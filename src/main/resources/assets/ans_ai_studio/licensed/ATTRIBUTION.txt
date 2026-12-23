@@ -1,0 +1,19 @@
+Block Library, original coordinate plans. CC0-1.0.
+https://blocklibrary.net/guides/original-builds.html
+https://creativecommons.org/publicdomain/zero/1.0/
+
+This Java 1.7.10 adaptation retains occupied coordinates and replaces newer materials with legacy blocks.
+Examples: cherry→jungle, deepslate→stone bricks, spruce doors→oak doors, diorite→quartz.
+The original dimensions and occupied cell counts are preserved. Placement and flowing water were not tested in a live world.
+
+Alpine cabin shell: 23 × 15 × 19, 1566 occupied cells.
+Source coordinate model: https://blocklibrary.net/guides/plans/cabin.json
+Source's published modern schematic hash for identification: 74036e0387a9c185da1dc071f691576b3910e1fb99f77898792a9ac5840f96f9
+
+Cherry garden pavilion: 23 × 12 × 19, 1853 occupied cells.
+Source coordinate model: https://blocklibrary.net/guides/plans/pavilion.json
+Source's published modern schematic hash for identification: dc33279fa9b01ae384b0df77b640be91ac21e37a847a265285cd5a32e4f5b51e
+
+Mossy stone garden bridge: 23 × 10 × 19, 1431 occupied cells.
+Source coordinate model: https://blocklibrary.net/guides/plans/bridge.json
+Source's published modern schematic hash for identification: 7789c160af4c1fba023ddda4141332c15549f72b7cc7542bbd69a644c3fc11c7

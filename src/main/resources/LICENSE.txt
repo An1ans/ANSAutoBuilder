@@ -1,0 +1,45 @@
+================================================================================
+ANS AutoBuilder — ALL RIGHTS RESERVED
+================================================================================
+
+Copyright (c) 2026 An1ans
+Discord ID:      380353343710822401
+Discord Profile: https://discord.com/users/380353343710822401
+Official & ONLY authorized project: https://pfp-project.com
+
+ALL RIGHTS RESERVED.
+
+Ukrainian:
+Цей мод («ANS AutoBuilder») є інтелектуальною власністю автора An1ans
+(Discord ID: 380353343710822401, https://discord.com/users/380353343710822401).
+
+БУДЬ-ЯКЕ використання, копіювання, розповсюдження, перезалив, модифікація,
+декомпіляція, створення форків або публікація цього мода чи будь-якої його
+частини ЗА межами проєкту https://pfp-project.com (включно з CurseForge,
+Modrinth, GitHub, сторонніми серверами, модпаками чи Discord-спільнотами)
+СУВОРО ЗАБОРОНЕНІ без попередньої письмової згоди автора.
+
+English:
+Permission is NOT granted to anyone to use, copy, modify, merge, publish,
+distribute, sublicense, re-upload, decompile, reverse engineer, or sell copies
+of this software ("ANS AutoBuilder") or any part of it anywhere outside the
+authorized project https://pfp-project.com (including CurseForge, Modrinth,
+GitHub, third-party servers, modpacks, or Discord communities) without explicit
+written permission from the author.
+
+Contact for permissions or DMCA / takedown coordination:
+  Author:          An1ans
+  Discord ID:      380353343710822401
+  Discord Profile: https://discord.com/users/380353343710822401
+  Website:         https://pfp-project.com
+================================================================================
+
+--------------------------------------------------------------------------------
+ДОЗВІЛ НА РЕДАГУВАННЯ ТА ЗБІРКУ / PERMISSION TO EDIT AND BUILD:
+Автор An1ans (Discord ID: 380353343710822401, https://discord.com/users/380353343710822401)
+дає явну згоду на редагування, модифікацію та компіляцію/збірку цього архіву
+для проєкту https://pfp-project.com і локального тестування.
+(Див. PERMISSION_TO_BUILD.md)
+Author An1ans explicitly permits editing, modifying, and building this archive
+for https://pfp-project.com and local testing. (See PERMISSION_TO_BUILD.md)
+--------------------------------------------------------------------------------

@@ -1,0 +1,23 @@
+# Secrets, generated keys & server tokens (NEVER commit)
+*.pem
+*.pem.txt
+*.token
+*.token.txt
+*.pub
+config/ans_license.token
+dist/keys/
+dist/server-config/
+
+# Gradle / IntelliJ / build outputs
+.gradle/
+build/
+dist/
+.idea/
+*.iml
+run/
+out/
+
+# Local dependencies & compiled JARs
+libs/*.jar
+!libs/README_LIBS.txt
+*.jar
