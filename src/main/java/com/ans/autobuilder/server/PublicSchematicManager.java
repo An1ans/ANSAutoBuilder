@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.zip.CRC32;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.nbt.CompressedStreamTools;
 import net.minecraft.nbt.NBTTagCompound;
@@ -61,6 +62,11 @@ public final class PublicSchematicManager {
    private static final Map<UUID, Long> lastList = new HashMap<>();
    private static final Map<UUID, Long> lastPost = new HashMap<>();
    private static long changes;
+   private static final long BYTE_WINDOW = 60000L;
+   private static final long WINDOW_BYTES = 33554432L;
+   private static final Map<UUID, long[]> sentBytes = new HashMap<>();
+   /** File path to length and checksum of the content that already passed SchematicGuard. */
+   private static final Map<String, String> validated = new HashMap<>();
 
    private PublicSchematicManager() {
    }
@@ -261,6 +267,18 @@ public final class PublicSchematicManager {
 
    public static synchronized boolean allowDownload(EntityPlayerMP player, boolean flag) {
       return player != null && rate(flag ? lastPreview : lastDownload, player.getUniqueID(), flag ? 750L : 2000L);
+   }
+
+   /** Per-player download/preview volume in a fixed window; kept across relog on purpose. */
+   public static synchronized boolean allowBytes(UUID uuid, long bytes, long now) {
+      sentBytes.values().removeIf(window -> now - window[0] >= BYTE_WINDOW);
+      long[] window = sentBytes.computeIfAbsent(uuid, k -> new long[]{now, 0L});
+      if (window[1] + bytes > WINDOW_BYTES) {
+         return false;
+      }
+
+      window[1] += bytes;
+      return true;
    }
 
    public static synchronized void forget(UUID uuid) {
@@ -515,6 +533,8 @@ public final class PublicSchematicManager {
       public String projectId = "";
       public String previousId = "";
       public String updatedBy = "";
+      /** Whose quota this version counts against. */
+      public String uploaderUuid = "";
       public boolean head;
       public boolean canEdit;
       public List<PublicSchematicManager.Comment> comments = new ArrayList<>();
@@ -585,6 +605,11 @@ public final class PublicSchematicManager {
                   publicEntry.category = PublicSchematicManager.category(compoundTagAt.getString("category"));
                   publicEntry.authorName = PublicSchematicManager.plain(compoundTagAt.getString("authorName"), 32);
                   publicEntry.authorUuid = compoundTagAt.getString("authorUuid");
+                  publicEntry.uploaderUuid = compoundTagAt.getString("uploaderUuid");
+                  if (publicEntry.uploaderUuid.isEmpty()) {
+                     publicEntry.uploaderUuid = publicEntry.authorUuid;
+                  }
+
                   publicEntry.publishedAt = compoundTagAt.getLong("publishedAt");
                   publicEntry.sizeBytes = compoundTagAt.getInteger("sizeBytes");
                   publicEntry.revision = Math.max(1, compoundTagAt.getInteger("revision"));
@@ -675,6 +700,7 @@ public final class PublicSchematicManager {
             tag2.setString("category", publicEntry.category);
             tag2.setString("authorName", publicEntry.authorName);
             tag2.setString("authorUuid", publicEntry.authorUuid);
+            tag2.setString("uploaderUuid", publicEntry.uploaderUuid);
             tag2.setLong("publishedAt", publicEntry.publishedAt);
             tag2.setInteger("sizeBytes", publicEntry.sizeBytes);
             tag2.setInteger("revision", publicEntry.revision);
@@ -838,7 +864,7 @@ public final class PublicSchematicManager {
                for (PublicSchematicManager.PublicEntry publicEntry2 : list) {
                   long value3 = this.bin(publicEntry2.id).length();
                   value2 += value3;
-                  if (publicEntry2.authorUuid.equals(authorUuid)) {
+                  if (publicEntry2.uploaderUuid.equals(uuid.toString())) {
                      value += value3;
                      index++;
                   }
@@ -854,6 +880,7 @@ public final class PublicSchematicManager {
                   publicEntry2.category = PublicSchematicManager.category(text2);
                   publicEntry2.authorName = publicEntry == null ? PublicSchematicManager.plain(text, 32) : publicEntry.authorName;
                   publicEntry2.authorUuid = authorUuid;
+                  publicEntry2.uploaderUuid = uuid.toString();
                   publicEntry2.publishedAt = System.currentTimeMillis();
                   publicEntry2.sizeBytes = bytes.length;
                   publicEntry2.revision = publicEntry == null ? 1 : publicEntry.revision + 1;
@@ -891,6 +918,10 @@ public final class PublicSchematicManager {
 
                      list.add(publicEntry2);
                      this.save(list);
+                     if (publicEntry != null) {
+                        this.dropDraft(publicEntry);
+                     }
+
                      return publicEntry2;
                   } catch (IOException ex) {
                      if (flag2) {
@@ -907,6 +938,15 @@ public final class PublicSchematicManager {
             }
          } else {
             throw new IOException("Недійсна базова версія");
+         }
+      }
+
+      /** Best effort: the index is already saved, so a locked draft file must not fail the operation. */
+      private void dropDraft(PublicSchematicManager.PublicEntry entry) {
+         try {
+            new DraftJournal(this.dir, entry.id + ":" + entry.revision).committed();
+         } catch (IOException ex) {
+            System.err.println("[ANS] " + ex);
          }
       }
 
@@ -958,7 +998,14 @@ public final class PublicSchematicManager {
                }
 
                fileInputStream.close();
-               SchematicGuard.validate(publicEntry.name, bytes);
+               CRC32 crc = new CRC32();
+               crc.update(bytes);
+               String stamp = publicEntry.name + ":" + bytes.length + ":" + crc.getValue();
+               if (!stamp.equals(validated.get(file.getPath()))) {
+                  SchematicGuard.validate(publicEntry.name, bytes);
+                  validated.put(file.getPath(), stamp);
+               }
+
                return bytes;
             } else {
                return null;
@@ -984,6 +1031,8 @@ public final class PublicSchematicManager {
 
                   list.remove(publicEntry);
                   this.save(list);
+                  validated.remove(this.bin(text).getPath());
+                  this.dropDraft(publicEntry);
                   Files.deleteIfExists(this.bin(text).toPath());
                   return true;
                }
@@ -1104,7 +1153,7 @@ public final class PublicSchematicManager {
          for (PublicSchematicManager.PublicEntry publicEntry : list) {
             long value3 = this.bin(publicEntry.id).length();
             value2 += value3;
-            if (uuid.toString().equals(publicEntry.authorUuid)) {
+            if (uuid.toString().equals(publicEntry.uploaderUuid)) {
                index++;
                value += value3;
             }

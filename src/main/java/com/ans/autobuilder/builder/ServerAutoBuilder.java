@@ -89,6 +89,8 @@ public class ServerAutoBuilder {
    private static final ConcurrentHashMap<UUID, AtomicInteger> PENDING = new ConcurrentHashMap<>();
    private static final Map<UUID, EntityPlayerMP> OVERFLOWED = new ConcurrentHashMap<>();
    private static final Map<UUID, Integer> STAGING_NEXT = new ConcurrentHashMap<>();
+   private static final Map<UUID, Long> STAGING_LAST = new ConcurrentHashMap<>();
+   private static final long STAGING_IDLE_MS = 120000L;
    private static final Map<UUID, Long> LAST_MATERIALS_MS = new ConcurrentHashMap<>();
    private static final ThreadLocal<SimpleDateFormat> DAY_FMT = new ThreadLocal<SimpleDateFormat>() {
       protected SimpleDateFormat initialValue() {
@@ -408,6 +410,7 @@ public class ServerAutoBuilder {
          }
 
          STAGING_NEXT.put(uuid, seq + 1);
+         STAGING_LAST.put(uuid, System.currentTimeMillis());
 
          List list2 = STAGING_BUFFERS.get(uuid);
          if (list2 != null) {
@@ -967,6 +970,24 @@ public class ServerAutoBuilder {
       }
    }
 
+   private void expireIdleUploads() {
+      long now = System.currentTimeMillis();
+      for (Iterator<Map.Entry<UUID, Long>> it = STAGING_LAST.entrySet().iterator(); it.hasNext(); ) {
+         Map.Entry<UUID, Long> entry = it.next();
+         if (now - entry.getValue() > STAGING_IDLE_MS) {
+            it.remove();
+            if (STAGING_BUFFERS.remove(entry.getKey()) != null) {
+               STAGING_NEXT.remove(entry.getKey());
+               MinecraftServer server = MinecraftServer.getServer();
+               EntityPlayerMP player = server == null ? null : this.findPlayer(server, entry.getKey());
+               if (player != null) {
+                  player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Передачу проєкту перервано. Спробуйте ще раз."));
+               }
+            }
+         }
+      }
+   }
+
    @SubscribeEvent
    public void onServerTick(ServerTickEvent serverTickEvent) {
       if (serverTickEvent.phase == Phase.START) {
@@ -990,6 +1011,10 @@ public class ServerAutoBuilder {
 
          abortOverflowedUploads();
          this.tickCounter++;
+         if (this.tickCounter % 100 == 0) {
+            this.expireIdleUploads();
+         }
+
          LiveCollaboration.tick();
          if (this.tickCounter % 600 == 0 && dirty) {
             saveTasksToDisk();
@@ -1039,6 +1064,9 @@ public class ServerAutoBuilder {
                                                 if (activeCraftLink != null) {
                                                    buildJob.activeCraftLink = activeCraftLink;
                                                    buildJob.craftWaitStartedMs = System.currentTimeMillis();
+                                                } else if (craftingJob != null && !craftingJob.isSimulation()) {
+                                                   // AE2 returns no link for a null requester even when it accepted the job.
+                                                   buildJob.outstandingCrafts.submitted(buildJob.craftWaitItemKey, buildJob.craftWaitCount, System.currentTimeMillis());
                                                 }
                                              } catch (Throwable ex) {
                                                 buildJob.pendingCraftFuture = null;
@@ -1396,6 +1424,9 @@ public class ServerAutoBuilder {
                               AE2Helper.ExtractResult extractResult = AE2Helper.extractOneFromME(buildJob.hasMeKey, buildJob.meSecurityKey, player, stack2, itemDamage, buildJob.meHandle);
                               flag2 = extractResult.success;
                               text = extractResult.errorReason;
+                              if (flag2) {
+                                 buildJob.outstandingCrafts.consumed(itemDamage);
+                              }
                            }
 
                            if (!flag2) {
@@ -1579,6 +1610,7 @@ public class ServerAutoBuilder {
       Integer value2 = buildJob.remainingByType.get(demandKey(buildBlock));
       int value3 = value > 1 ? 1 : Math.max(1, value2 == null ? 1 : value2);
       if (text == null
+         && !buildJob.outstandingCrafts.pending(craftWaitItemKey, System.currentTimeMillis())
          && AE2Helper.canAccess(buildJob.hasMeKey, buildJob.meSecurityKey, player, buildJob.meHandle, SecurityPermissions.CRAFT)
          && AE2Helper.isCraftableInME(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle)) {
          int value4 = Math.min(64, value3);
@@ -1586,6 +1618,7 @@ public class ServerAutoBuilder {
          if (pendingCraftFuture != null) {
             buildJob.pendingCraftFuture = pendingCraftFuture;
             buildJob.craftWaitItemKey = craftWaitItemKey;
+            buildJob.craftWaitCount = value4;
             buildJob.craftWaitItemName = stack.getDisplayName();
             buildJob.craftWaitStartedMs = System.currentTimeMillis();
             player.addChatMessage(new ChatComponentText("§b[ANS AutoBuilder] §fАвтокрафт AE2: " + stack.getDisplayName() + " x" + value4));
@@ -1951,6 +1984,8 @@ public class ServerAutoBuilder {
       public Future<ICraftingJob> pendingCraftFuture = null;
       public ICraftingLink activeCraftLink = null;
       public int craftWaitItemKey = 0;
+      public int craftWaitCount = 0;
+      final OutstandingCrafts outstandingCrafts = new OutstandingCrafts();
       public String craftWaitItemName = "";
       public long craftWaitStartedMs = 0L;
 

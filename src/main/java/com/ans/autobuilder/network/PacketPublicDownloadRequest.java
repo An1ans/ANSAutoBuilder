@@ -69,6 +69,11 @@ public class PacketPublicDownloadRequest implements IMessage {
          }
          if (PublicSchematicManager.allowDownload(player, packetPublicDownloadRequest.previewOnly)) {
             PublicSchematicManager.PublicEntry publicEntry = PublicSchematicManager.findById(player, packetPublicDownloadRequest.id);
+            if (publicEntry != null && !PublicSchematicManager.allowBytes(player.getUniqueID(), publicEntry.sizeBytes, System.currentTimeMillis())) {
+               player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Ліміт завантажень. Спробуйте за хвилину."));
+               return null;
+            }
+
             byte[] bytes = publicEntry != null ? PublicSchematicManager.readFileBytes(player, publicEntry.id) : null;
             if (publicEntry != null && bytes != null) {
                int value = 0;

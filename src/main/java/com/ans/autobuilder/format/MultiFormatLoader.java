@@ -140,6 +140,9 @@ public class MultiFormatLoader {
                }
             }
          }
+      } catch (NbtLimitException ex) {
+         // Falling back to Schematica's own reader would bypass the budget.
+         throw new IllegalArgumentException(ex.getMessage(), ex);
       } catch (Throwable throwable) {
          return null;
       }
@@ -248,6 +251,10 @@ public class MultiFormatLoader {
             int intValue5 = dataInputStream.readInt();
             if (intValue5 <= 0) {
                throw new IllegalArgumentException("Порожній .bp файл (немає BlockData).");
+            }
+
+            if (intValue5 > file4.length()) {
+               throw new IllegalArgumentException("Пошкоджений .bp файл (BlockData).");
             }
 
             byte[] byteArray4 = new byte[intValue5];
@@ -833,7 +840,7 @@ public class MultiFormatLoader {
          return new MultiFormatLoader.NbtEnd();
       } else {
          readNbtString(dataInputStream4);
-         return readPayload(byteValue2, dataInputStream4);
+         return readPayload(byteValue2, dataInputStream4, new long[]{MAX_NBT_BYTES}, 0);
       }
    }
 
@@ -852,6 +859,23 @@ public class MultiFormatLoader {
       }
    }
 
+   // Above the largest accepted volume (16M blocks: ids, add and data arrays).
+   private static final long MAX_NBT_BYTES = 128L * 1024 * 1024;
+   private static final int MAX_NBT_DEPTH = 64;
+
+   private static final class NbtLimitException extends IOException {
+      NbtLimitException(String message) {
+         super(message);
+      }
+   }
+
+   private static void charge(long[] budget, long bytes) throws IOException {
+      budget[0] -= bytes;
+      if (budget[0] < 0) {
+         throw new NbtLimitException("NBT перевищує ліміт пам'яті");
+      }
+   }
+
    private static int length(int n) throws IOException {
       if (n < 0 || n > MAX_ARRAY) {
          throw new IOException("Некоректна довжина NBT: " + n);
@@ -860,7 +884,12 @@ public class MultiFormatLoader {
       return n;
    }
 
-   private static MultiFormatLoader.NbtTag readPayload(byte number75, DataInputStream dataInputStream6) throws IOException {
+   private static MultiFormatLoader.NbtTag readPayload(byte number75, DataInputStream dataInputStream6, long[] budget, int depth) throws IOException {
+      if (depth > MAX_NBT_DEPTH) {
+         throw new NbtLimitException("NBT надто глибокий");
+      }
+
+      charge(budget, 16L);
       switch (number75) {
          case 0:
             return new MultiFormatLoader.NbtEnd();
@@ -878,18 +907,21 @@ public class MultiFormatLoader {
             return new MultiFormatLoader.NbtNumber(dataInputStream6.readDouble());
          case 7:
             int length3 = length(dataInputStream6.readInt());
+            charge(budget, length3);
             byte[] byteArray7 = new byte[length3];
             dataInputStream6.readFully(byteArray7);
             return new MultiFormatLoader.NbtByteArray(byteArray7);
          case 8:
-            return new MultiFormatLoader.NbtString(readNbtString(dataInputStream6));
+            String value = readNbtString(dataInputStream6);
+            charge(budget, 2L * value.length());
+            return new MultiFormatLoader.NbtString(value);
          case 9:
             byte byteValue3 = dataInputStream6.readByte();
             int length4 = length(dataInputStream6.readInt());
             MultiFormatLoader.NbtList nbtList = new MultiFormatLoader.NbtList();
 
             for (int number76 = 0; number76 < length4; number76++) {
-               nbtList.items.add(readPayload(byteValue3, dataInputStream6));
+               nbtList.items.add(readPayload(byteValue3, dataInputStream6, budget, depth + 1));
             }
 
             return nbtList;
@@ -903,10 +935,12 @@ public class MultiFormatLoader {
                }
 
                String nbtString = readNbtString(dataInputStream6);
-               nbtCompound19.tags.put(nbtString, readPayload(byteValue4, dataInputStream6));
+               charge(budget, 56L + 2L * nbtString.length());
+               nbtCompound19.tags.put(nbtString, readPayload(byteValue4, dataInputStream6, budget, depth + 1));
             }
          case 11:
             int length5 = length(dataInputStream6.readInt());
+            charge(budget, 4L * length5);
             int[] intArray2 = new int[length5];
 
             for (int number77 = 0; number77 < length5; number77++) {
@@ -916,6 +950,7 @@ public class MultiFormatLoader {
             return new MultiFormatLoader.NbtIntArray(intArray2);
          case 12:
             int length6 = length(dataInputStream6.readInt());
+            charge(budget, 8L * length6);
             long[] longArray3 = new long[length6];
 
             for (int number78 = 0; number78 < length6; number78++) {
