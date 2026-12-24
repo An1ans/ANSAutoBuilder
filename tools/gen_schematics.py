@@ -653,7 +653,7 @@ def main():
         if not name.endswith(".schematic"):
             keep[name] = data
             continue
-        if name[len(PREFIX):].startswith("ANS") and int(name[len(PREFIX) + 3:][:3]) > 210:
+        if name[len(PREFIX):].startswith("ANS") and 210 < int(name[len(PREFIX) + 3:][:3]) <= 260:
             continue  # regenerated below
         try:
             key = shape_key(*schemlib.check(data))
@@ -682,7 +682,7 @@ def main():
     csv_name = next(n for n in keep if n.endswith("sources.csv"))
     lines = keep[csv_name].decode("utf-8-sig").splitlines()
     gone = set(dropped)
-    lines = [x for x in lines if x.split(",")[0] not in gone and "(GENERATED)" not in x]
+    lines = [x for x in lines if x.split(",")[0] not in gone and "tools/gen_schematics.py (GENERATED)" not in x]
     keep[csv_name] = ("\ufeff" + "\r\n".join(lines + rows) + "\r\n").encode()
 
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
