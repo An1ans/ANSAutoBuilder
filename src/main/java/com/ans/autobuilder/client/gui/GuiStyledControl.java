@@ -664,7 +664,7 @@ public class GuiStyledControl extends GuiScreenBase {
       int value15 = this.logicalW - 140;
       DarkPurpleStyle.drawTranslucentOrnatePanel(value15, 14, 134, ModConfig.coordsCollapsed ? 276 : 254);
       this.drawCenteredString(this.fontRendererObj, "Операції", value15 + 67, 92, -7035976);
-      String text6 = "ANS AutoBuilder 1.2.1 BETA  /  An1ans";
+      String text6 = "ANS AutoBuilder 1.2.2 BETA  /  An1ans";
       String text7 = DarkPurpleStyle.frameMetrics();
       if (!text7.isEmpty()) {
          text6 = text7 + "  /  " + text6;
@@ -698,7 +698,7 @@ public class GuiStyledControl extends GuiScreenBase {
          int value19 = (this.logicalH - min3) / 2;
          DarkPurpleStyle.drawOrnatePanel(value18, value19, min2, min3);
          Gui.drawRect(value18 + 2, value19 + 2, value18 + min2 - 2, value19 + 4, -6467875);
-         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.2.1 BETA", value18 + min2 / 2, value19 + 14, -1);
+         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.2.2 BETA", value18 + min2 / 2, value19 + 14, -1);
          this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, -1315856);
          this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, -1315856);
          String text8 = "§9§nhttps://discord.gg/wgqgTbTrT";

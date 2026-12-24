@@ -12,5 +12,6 @@ description: Release checklist for ANSAutoBuilder. Use after ANY change to mod c
 4. Source archive, no mod JARs, no keys:
    `git archive --prefix=ANSAutoBuilder-<ver>/ -o ANSAutoBuilder-<ver>-gradle-source.zip HEAD -- . ':!.claude'`
    List it: the only .jar allowed is gradle/wrapper/gradle-wrapper.jar; no *.pem, *.token.
-5. Send the user: the archive, plus universal, client and server JARs (version in every file name). Never send dist/keys.
+5. Send the user: the source archive and dist/ANSAutoBuilder-<ver>-ready.zip (the app blocks bare .jar files). The ready zip
+   holds the server token: never attach it to a GitHub release. Each build makes a new key, so JARs and token go together.
 6. GitHub release is created by the user (tag v<ver>, attach only the archive). Give them a ready description text.
