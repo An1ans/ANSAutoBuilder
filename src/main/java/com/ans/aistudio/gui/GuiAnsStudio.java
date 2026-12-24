@@ -998,6 +998,7 @@ public class GuiAnsStudio extends GuiScreen {
             walker.yaw += Mouse.getDX() * 0.15f;
             walker.pitch = Math.max(-88f, Math.min(88f, walker.pitch - Mouse.getDY() * 0.15f));
          }
+         walker.step(doc);
          updateDrag();renderScene(scene());
          paintWalk();
          drawRect(0, this.height - 19, this.width, this.height, -837806048);
@@ -1259,8 +1260,17 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
+   // Walk mode ships only in the universal JAR (the side JARs carry a marker file).
+   static final boolean WALK_ENABLED = GuiAnsStudio.class.getResource("/ans-client-only") == null;
+
    private void startWalk() {
-      notifyWalkDisabled();
+      if (!WALK_ENABLED) { notifyWalkDisabled(); return; }
+      finishStroke();
+      if (walker == null) walker = new Walk(doc);
+      walker.resetTime();
+      overlay = 65;
+      rebuildControls();
+      Mouse.setGrabbed(true);
    }
 
    public void onGuiClosed() {
@@ -1304,9 +1314,9 @@ public class GuiAnsStudio extends GuiScreen {
          int[] area = this.layout.view;
          int walkWidth = Math.min(146, area[2] - 8);
          if (walkWidth > 20) {
-            this.addFlat(8891, area[0]+4, area[1]+4, walkWidth, 17, walkWidth >= 136 ? "Зануритись · В розробці" : "В розробці", false, UiTheme.TEXT_DIM);
+            this.addFlat(8891, area[0]+4, area[1]+4, walkWidth, 17, !WALK_ENABLED ? "В розробці" : "Зануритись у схему", false, WALK_ENABLED ? UiTheme.TEXT_MUTED : UiTheme.TEXT_DIM);
             if (!this.buttonList.isEmpty()) {
-               ((GuiButton)this.buttonList.get(this.buttonList.size() - 1)).enabled = false;
+               ((GuiButton)this.buttonList.get(this.buttonList.size() - 1)).enabled = WALK_ENABLED;
             }
          }
 
@@ -2605,7 +2615,7 @@ public class GuiAnsStudio extends GuiScreen {
                         }
 
                         if (index == 65) {
-                           notifyWalkDisabled();
+                           startWalk();
                            return;
                         }
                         this.overlay = index;
@@ -2793,7 +2803,7 @@ public class GuiAnsStudio extends GuiScreen {
       if (overlay == 0 && activeTab == 0 && !replacePickerOpen && index3 == 0) {
          for (Object control : buttonList) {
             GuiButton button = (GuiButton)control;
-            if (button.id == 8891 && index >= button.xPosition && index < button.xPosition + button.width && index2 >= button.yPosition && index2 < button.yPosition + button.height) { notifyWalkDisabled(); return; }
+            if (button.id == 8891 && index >= button.xPosition && index < button.xPosition + button.width && index2 >= button.yPosition && index2 < button.yPosition + button.height) { startWalk(); return; }
          }
       }
       if (!GuiPresetCatalog.click(this, index, index2, index3)) {
