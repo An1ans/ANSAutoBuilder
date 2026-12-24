@@ -29,7 +29,8 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
    modid = "ansautobuilder",
    name = "ANS AutoBuilder Ultimate Edition BETA",
    version = "1.1.5-beta",
-   dependencies = "after:LunatriusCore;after:Schematica;after:appliedenergistics2;after:gregtech"
+   // Only "after:*": naming a mod here moves it and its dependencies earlier in the pack, which breaks recipes.
+   dependencies = "after:*"
 )
 public class ANSAutoBuilderMod {
    public static final String MODID = "ansautobuilder";
