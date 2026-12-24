@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompressedStreamTools;
 import java.util.Set;
 import java.util.HashSet;
 import java.io.IOException;
+import net.minecraft.util.ChatComponentText;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.Gui;
@@ -184,6 +185,7 @@ public class GuiAutoBuildConfirm extends GuiScreen {
       int size2 = this.entries.size();
       int value = 0;
       int seq = 0;
+      int droppedTiles = 0;
 
       for (boolean flag2 = true; value < size2; flag2 = false) {
          ArrayList<ServerAutoBuilder.BuildBlock> buildBlockList = new ArrayList<>(256);
@@ -211,6 +213,10 @@ public class GuiAutoBuildConfirm extends GuiScreen {
 
             value++;
             bytes += size;
+            if (tile == null && blockEntry.tileNbt != null) {
+               droppedTiles++;
+            }
+
             palette.add(blockEntry.blockId);
             buildBlockList.add(new ServerAutoBuilder.BuildBlock(blockEntry.x, blockEntry.y, blockEntry.z, blockEntry.blockId, blockEntry.meta, tile));
             if (tile != null) {
@@ -235,6 +241,11 @@ public class GuiAutoBuildConfirm extends GuiScreen {
                buildBlockList);
          packet.seq = seq++;
          PacketHandler.INSTANCE.sendToServer(packet);
+      }
+
+      if (droppedTiles > 0) {
+         this.mc.thePlayer.addChatMessage(new ChatComponentText(
+               "§e[ANS AutoBuilder]§f Дані §e" + droppedTiles + "§f блоків завеликі для передачі: налаштуйте їх вручну."));
       }
 
       SchematicEditorState.exitEditorVisuals();
