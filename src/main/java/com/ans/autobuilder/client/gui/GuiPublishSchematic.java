@@ -40,12 +40,12 @@ public class GuiPublishSchematic extends GuiScreen {
       this.file = var2;
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.panelW = Math.min(this.field_146294_l - 12, 360);
-      this.panelH = Math.min(this.field_146295_m - 12, 242);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
+   public void initGui() {
+      this.buttonList.clear();
+      this.panelW = Math.min(this.width - 12, 360);
+      this.panelH = Math.min(this.height - 12, 242);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
       this.listX = this.panelX + 18;
       this.listY = this.panelY + 48;
       this.listW = this.panelW - 36;
@@ -54,23 +54,23 @@ public class GuiPublishSchematic extends GuiScreen {
       this.access = new DarkPurpleStyle.StyledButton(
          3, this.panelX + 18, this.listY + this.listH + 5, this.listW, 18, "Доступ: " + PublicSchematicManager.visibilityName(this.visibility), false
       );
-      this.field_146292_n.add(this.access);
-      String var1 = this.members == null ? "" : this.members.func_146179_b();
-      this.members = new GuiTextField(this.field_146289_q, this.listX, this.listY + this.listH + 36, this.listW, 17);
-      this.members.func_146203_f(700);
-      this.members.func_146180_a(var1);
-      this.field_146292_n
+      this.buttonList.add(this.access);
+      String var1 = this.members == null ? "" : this.members.getText();
+      this.members = new GuiTextField(this.fontRendererObj, this.listX, this.listY + this.listH + 36, this.listW, 17);
+      this.members.setMaxStringLength(700);
+      this.members.setText(var1);
+      this.buttonList
          .add(new DarkPurpleStyle.StyledButton(1, this.panelX + 18, this.panelY + this.panelH - 32, this.panelW / 2 - 22, 22, "Опублікувати", true));
-      this.field_146292_n
+      this.buttonList
          .add(
             new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW / 2 + 4, this.panelY + this.panelH - 32, this.panelW / 2 - 22, 22, "Скасувати", false)
          );
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (this.visibility == 2) {
-         this.members.func_146192_a(var1, var2, var3);
+         this.members.mouseClicked(var1, var2, var3);
       }
 
       if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
@@ -81,21 +81,21 @@ public class GuiPublishSchematic extends GuiScreen {
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 3) {
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.id == 3) {
          this.visibility = (this.visibility + 1) % 3;
-         this.access.field_146126_j = "Доступ: " + PublicSchematicManager.visibilityName(this.visibility);
-         this.members.func_146195_b(false);
-      } else if (var1.field_146127_k == 2) {
-         this.field_146297_k.func_147108_a(this.parentScreen);
-      } else if (var1.field_146127_k == 1) {
+         this.access.displayString = "Доступ: " + PublicSchematicManager.visibilityName(this.visibility);
+         this.members.setFocused(false);
+      } else if (var1.id == 2) {
+         this.mc.displayGuiScreen(this.parentScreen);
+      } else if (var1.id == 1) {
          try {
             if (this.file.length() > 4194304L) {
                this.errorMsg = "Макс. 4 МБ";
                return;
             }
 
-            if (this.visibility == 2 && this.members.func_146179_b().trim().isEmpty()) {
+            if (this.visibility == 2 && this.members.getText().trim().isEmpty()) {
                this.errorMsg = "Вкажіть учасників команди";
                return;
             }
@@ -119,66 +119,66 @@ public class GuiPublishSchematic extends GuiScreen {
                   PacketHandler.INSTANCE
                      .sendToServer(
                         new PacketPublicUploadChunk(
-                           this.file.getName(), var3, var5 == 0, var6 >= var2.length, var7, this.visibility, this.members.func_146179_b()
+                           this.file.getName(), var3, var5 == 0, var6 >= var2.length, var7, this.visibility, this.members.getText()
                         )
                      );
                   var5 = var6;
                }
             }
 
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
          } catch (Throwable var8) {
             this.errorMsg = "Помилка читання файлу: " + var8.getMessage();
          }
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lПублікація схеми на сервер", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      this.func_73732_a(this.field_146289_q, "§7Оберіть категорію для: §e" + this.file.getName(), this.panelX + this.panelW / 2, this.panelY + 26, -7035976);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.drawCenteredString(this.fontRendererObj, "§lПублікація схеми на сервер", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§7Оберіть категорію для: §e" + this.file.getName(), this.panelX + this.panelW / 2, this.panelY + 26, -7035976);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
 
       for (int var4 = 0; var4 < PublicSchematicManager.CATEGORIES.length; var4++) {
          int var5 = this.listY + 4 + var4 % 5 * this.rowHeight;
          int var6 = this.listX + var4 / 5 * (this.listW / 2);
          if (var4 == this.selectedCat) {
-            Gui.func_73734_a(var6 + 2, var5 - 1, var6 + this.listW / 2 - 2, var5 + 15, DarkPurpleStyle.BORDER_PURPLE);
+            Gui.drawRect(var6 + 2, var5 - 1, var6 + this.listW / 2 - 2, var5 + 15, DarkPurpleStyle.BORDER_PURPLE);
          }
 
-         this.field_146289_q
-            .func_78276_b(this.field_146289_q.func_78269_a(PublicSchematicManager.CATEGORIES[var4], this.listW / 2 - 12), var6 + 5, var5 + 3, -1906448);
+         this.fontRendererObj
+            .drawString(this.fontRendererObj.trimStringToWidth(PublicSchematicManager.CATEGORIES[var4], this.listW / 2 - 12), var6 + 5, var5 + 3, -1906448);
       }
 
       if (this.visibility == 2) {
-         this.field_146289_q.func_78276_b("Імена онлайн / UUID, через кому", this.listX, this.listY + this.listH + 25, -7035976);
-         this.members.func_146194_f();
+         this.fontRendererObj.drawString("Імена онлайн / UUID, через кому", this.listX, this.listY + this.listH + 25, -7035976);
+         this.members.drawTextBox();
       } else {
-         this.field_146289_q.func_78276_b("Для оновлення проєкту: Бібліотека → Нова версія", this.listX, this.listY + this.listH + 32, -7035976);
+         this.fontRendererObj.drawString("Для оновлення проєкту: Бібліотека → Нова версія", this.listX, this.listY + this.listH + 32, -7035976);
       }
 
       if (this.errorMsg != null) {
-         this.func_73732_a(this.field_146289_q, "§c" + this.errorMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -43691);
+         this.drawCenteredString(this.fontRendererObj, "§c" + this.errorMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -43691);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 != 1 && this.visibility == 2 && this.members.func_146206_l()) {
-         this.members.func_146201_a(var1, var2);
+   protected void keyTyped(char var1, int var2) {
+      if (var2 != 1 && this.visibility == 2 && this.members.isFocused()) {
+         this.members.textboxKeyTyped(var1, var2);
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (this.members != null) {
-         this.members.func_146178_a();
+         this.members.updateCursorCounter();
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

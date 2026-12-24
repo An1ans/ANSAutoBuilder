@@ -22,29 +22,29 @@ public class CommandStudio extends CommandBase {
       return super.compareTo((ICommand)var1);
    }
 
-   public String func_71517_b() {
+   public String getCommandName() {
       return "ansstudio";
    }
 
-   public List<String> func_71514_a() {
+   public List<String> getCommandAliases() {
       return Arrays.asList("studio", "aistudio");
    }
 
-   public String func_71518_a(ICommandSender var1) {
+   public String getCommandUsage(ICommandSender var1) {
       return "/ansstudio [builder | gen <prompt> | push | clear | import | save <name>]";
    }
 
-   public int func_82362_a() {
+   public int getRequiredPermissionLevel() {
       return 0;
    }
 
-   public void func_71515_b(final ICommandSender var1, String[] var2) {
-      final Minecraft var3 = Minecraft.func_71410_x();
+   public void processCommand(final ICommandSender var1, String[] var2) {
+      final Minecraft var3 = Minecraft.getMinecraft();
       if (var2.length == 0) {
          var3.func_152344_a(new Runnable() {
             @Override
             public void run() {
-               var3.func_147108_a(new GuiAnsStudio(ClientProxy.getActiveDocument()));
+               var3.displayGuiScreen(new GuiAnsStudio(ClientProxy.getActiveDocument()));
             }
          });
       } else {
@@ -53,19 +53,19 @@ public class CommandStudio extends CommandBase {
             var3.func_152344_a(new Runnable() {
                @Override
                public void run() {
-                  if (var3.field_71439_g != null) {
+                  if (var3.thePlayer != null) {
                      PacketHandler.INSTANCE.sendToServer(new PacketRequestStatus());
-                     var3.func_147108_a(BuilderHub.open());
+                     var3.displayGuiScreen(BuilderHub.open());
                   }
                }
             });
          } else {
             if ("push".equals(var4)) {
-               ClientProxy.getActiveDocument().pushToSchematica(var3.field_71439_g);
-               var1.func_145747_a(new ChatComponentText(EnumChatFormatting.GREEN + "[ANS AI Studio] Схему відправлено у Schematica."));
+               ClientProxy.getActiveDocument().pushToSchematica(var3.thePlayer);
+               var1.addChatMessage(new ChatComponentText(EnumChatFormatting.GREEN + "[ANS AI Studio] Схему відправлено у Schematica."));
             } else if ("import".equals(var4)) {
                boolean var5 = ClientProxy.getActiveDocument().loadFromSchematica();
-               var1.func_145747_a(
+               var1.addChatMessage(
                   new ChatComponentText(
                      var5
                         ? EnumChatFormatting.GREEN + "[ANS AI Studio] Імпортовано активну схему з Schematica."
@@ -74,11 +74,11 @@ public class CommandStudio extends CommandBase {
                );
             } else if ("clear".equals(var4)) {
                ClientProxy.getActiveDocument().clearAll();
-               var1.func_145747_a(new ChatComponentText(EnumChatFormatting.YELLOW + "[ANS AI Studio] Полотно очищено."));
+               var1.addChatMessage(new ChatComponentText(EnumChatFormatting.YELLOW + "[ANS AI Studio] Полотно очищено."));
             } else if ("save".equals(var4) && var2.length >= 2) {
                String var10 = var2[1];
                boolean var11 = ClientProxy.getActiveDocument().saveToSchematicFile(var10);
-               var1.func_145747_a(
+               var1.addChatMessage(
                   new ChatComponentText(
                      var11
                         ? EnumChatFormatting.GREEN + "[ANS AI Studio] Збережено: " + var10 + ".schematic"
@@ -89,7 +89,7 @@ public class CommandStudio extends CommandBase {
                final StudioDocument var9 = ClientProxy.getActiveDocument();
                final long var6 = var9.revision();
                String var8 = this.joinArgs(var2, 1);
-               var1.func_145747_a(new ChatComponentText(EnumChatFormatting.AQUA + "[ANS AI Studio] Генерація: " + var8 + "..."));
+               var1.addChatMessage(new ChatComponentText(EnumChatFormatting.AQUA + "[ANS AI Studio] Генерація: " + var8 + "..."));
                AiService.generateAsync(
                   var8,
                   new AiService.Callback() {
@@ -102,20 +102,20 @@ public class CommandStudio extends CommandBase {
                                  if (var1x.document != null) {
                                     if (var9 != ClientProxy.getActiveDocument()
                                        || var6 != var9.revision()
-                                       || var3.field_71439_g != var1
-                                       || var3.field_71462_r != null) {
-                                       var1.func_145747_a(new ChatComponentText("ANS · Документ чи екран змінився. Повтори запит у вкладці AI."));
+                                       || var3.thePlayer != var1
+                                       || var3.currentScreen != null) {
+                                       var1.addChatMessage(new ChatComponentText("ANS · Документ чи екран змінився. Повтори запит у вкладці AI."));
                                        return;
                                     }
 
                                     GuiAnsStudio var1xx = new GuiAnsStudio(var9, 1);
                                     var1xx.previewResult(var1x);
-                                    var3.func_147108_a(var1xx);
-                                    var1.func_145747_a(
+                                    var3.displayGuiScreen(var1xx);
+                                    var1.addChatMessage(
                                        new ChatComponentText(EnumChatFormatting.GREEN + "[ANS AI Studio] Готово (" + var1x.source + "): " + var1x.message)
                                     );
                                  } else {
-                                    var1.func_145747_a(new ChatComponentText(EnumChatFormatting.RED + "[ANS AI Studio] Помилка генерації: " + var1x.message));
+                                    var1.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "[ANS AI Studio] Помилка генерації: " + var1x.message));
                                  }
                               }
                            }
@@ -124,7 +124,7 @@ public class CommandStudio extends CommandBase {
                   }
                );
             } else {
-               var1.func_145747_a(new ChatComponentText(EnumChatFormatting.GRAY + this.func_71518_a(var1)));
+               var1.addChatMessage(new ChatComponentText(EnumChatFormatting.GRAY + this.getCommandUsage(var1)));
             }
          }
       }

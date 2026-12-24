@@ -99,12 +99,12 @@ public class PacketStartAutoBuild implements IMessage {
                   throw new IllegalArgumentException("Missing block registry name");
                }
                Block var7 = null;
-               Object var8 = Block.field_149771_c.func_82594_a(var6);
+               Object var8 = Block.blockRegistry.getObject(var6);
                if (var8 instanceof Block) {
                   var7 = (Block)var8;
                }
 
-               var3[var4] = var7 != null ? Block.func_149682_b(var7) : 0;
+               var3[var4] = var7 != null ? Block.getIdFromBlock(var7) : 0;
             }
 
             int var18 = var1.readInt();
@@ -189,8 +189,8 @@ public class PacketStartAutoBuild implements IMessage {
       for (int var8 = 0; var8 < var2.size(); var8++) {
          int var10 = (Integer)var2.get(var8);
          var1.writeInt(var10);
-         Block var6 = Block.func_149729_e(var10);
-         String var7 = var6 != null ? Block.field_149771_c.func_148750_c(var6) : "";
+         Block var6 = Block.getBlockById(var10);
+         String var7 = var6 != null ? Block.blockRegistry.getNameForObject(var6) : "";
          ByteBufUtils.writeUTF8String(var1, var7 != null ? var7 : "");
       }
 
@@ -247,11 +247,11 @@ public class PacketStartAutoBuild implements IMessage {
       }
 
       public IMessage onMessage(PacketStartAutoBuild var1, MessageContext var2) {
-         if (var1 == null || var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null) {
+         if (var1 == null || var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
             return null;
          }
-         EntityPlayerMP player = var2.getServerHandler().field_147369_b;
-         if (!allowPacket(player.func_110124_au(), var1.isFirst)) {
+         EntityPlayerMP player = var2.getServerHandler().playerEntity;
+         if (!allowPacket(player.getUniqueID(), var1.isFirst)) {
             return null;
          }
          ServerAutoBuilder.submit(player, () -> this.process(var1, var2));
@@ -259,7 +259,7 @@ public class PacketStartAutoBuild implements IMessage {
       }
 
       private IMessage process(PacketStartAutoBuild var1, MessageContext var2) {
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
          ServerAutoBuilder.receiveChunk(
             var3,
             var1.hasMeKey,

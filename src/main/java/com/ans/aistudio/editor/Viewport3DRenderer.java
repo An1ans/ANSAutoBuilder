@@ -376,13 +376,13 @@ public class Viewport3DRenderer {
 
    public void walk(StudioDocument var1, Walk var2) {
       var2.step(var1);
-      Minecraft var3 = Minecraft.func_71410_x();
+      Minecraft var3 = Minecraft.getMinecraft();
       GL11.glPushAttrib(1048575);
       GL11.glMatrixMode(5889);
       GL11.glPushMatrix();
       GL11.glLoadIdentity();
       double var4 = 0.034;
-      double var6 = var4 * var3.field_71443_c / var3.field_71440_d;
+      double var6 = var4 * var3.displayWidth / var3.displayHeight;
       GL11.glFrustum(-var6, var6, -var4, var4, 0.05, 1024.0);
       GL11.glMatrixMode(5888);
       GL11.glPushMatrix();
@@ -417,11 +417,11 @@ public class Viewport3DRenderer {
    public void render(StudioDocument var1, int var2, int var3, int var4, int var5) {
       if (var1 != null && var4 > 10 && var5 > 10) {
          long var6 = System.nanoTime();
-         Minecraft var8 = Minecraft.func_71410_x();
-         ScaledResolution var9 = new ScaledResolution(var8, var8.field_71443_c, var8.field_71440_d);
-         int var10 = var9.func_78325_e();
+         Minecraft var8 = Minecraft.getMinecraft();
+         ScaledResolution var9 = new ScaledResolution(var8, var8.displayWidth, var8.displayHeight);
+         int var10 = var9.getScaleFactor();
          int var11 = var2 * var10;
-         int var12 = var8.field_71440_d - (var3 + var5) * var10;
+         int var12 = var8.displayHeight - (var3 + var5) * var10;
          int var13 = var4 * var10;
          int var14 = var5 * var10;
          GL11.glPushAttrib(1048575);
@@ -556,7 +556,7 @@ public class Viewport3DRenderer {
    private void drawVoxelPass(StudioDocument var1, int var2, boolean var3) {
       if (this.textured()) {
          GL11.glEnable(3553);
-         Minecraft.func_71410_x().func_110434_K().func_110577_a(TextureMap.field_110575_b);
+         Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
       } else {
          GL11.glDisable(3553);
       }
@@ -565,8 +565,8 @@ public class Viewport3DRenderer {
          GL11.glPolygonMode(1032, 6913);
       }
 
-      Tessellator var4 = Tessellator.field_78398_a;
-      var4.func_78382_b();
+      Tessellator var4 = Tessellator.instance;
+      var4.startDrawingQuads();
       this.updateSurface(var1, var2);
 
       for (int var5 = 0; var5 < this.surfaceCount; var5++) {
@@ -741,7 +741,7 @@ public class Viewport3DRenderer {
          }
       }
 
-      var4.func_78381_a();
+      var4.draw();
       if (this.viewMode == 3) {
          GL11.glPolygonMode(1032, 6914);
       }
@@ -771,28 +771,28 @@ public class Viewport3DRenderer {
       float var19,
       float var20
    ) {
-      var1.func_78369_a(var16 * var20, var17 * var20, var18 * var20, var19);
+      var1.setColorRGBA_F(var16 * var20, var17 * var20, var18 * var20, var19);
       if (this.textured()) {
          IIcon var21 = null;
 
          try {
-            var21 = var2.block.func_149691_a(var3, var2.meta);
+            var21 = var2.block.getIcon(var3, var2.meta);
          } catch (Throwable var23) {
          }
 
          if (var21 != null) {
-            var1.func_78374_a(var4, var5, var6, var21.func_94209_e(), var21.func_94210_h());
-            var1.func_78374_a(var7, var8, var9, var21.func_94212_f(), var21.func_94210_h());
-            var1.func_78374_a(var10, var11, var12, var21.func_94212_f(), var21.func_94206_g());
-            var1.func_78374_a(var13, var14, var15, var21.func_94209_e(), var21.func_94206_g());
+            var1.addVertexWithUV(var4, var5, var6, var21.getMinU(), var21.getMaxV());
+            var1.addVertexWithUV(var7, var8, var9, var21.getMaxU(), var21.getMaxV());
+            var1.addVertexWithUV(var10, var11, var12, var21.getMaxU(), var21.getMinV());
+            var1.addVertexWithUV(var13, var14, var15, var21.getMinU(), var21.getMinV());
             return;
          }
       }
 
-      var1.func_78377_a(var4, var5, var6);
-      var1.func_78377_a(var7, var8, var9);
-      var1.func_78377_a(var10, var11, var12);
-      var1.func_78377_a(var13, var14, var15);
+      var1.addVertex(var4, var5, var6);
+      var1.addVertex(var7, var8, var9);
+      var1.addVertex(var10, var11, var12);
+      var1.addVertex(var13, var14, var15);
    }
 
    private boolean isFaceVisible(StudioDocument var1, int var2, int var3, int var4, int var5, boolean var6) {
@@ -809,7 +809,7 @@ public class Viewport3DRenderer {
    }
 
    private void setShadedColor(Tessellator var1, float var2, float var3, float var4, float var5, float var6) {
-      var1.func_78369_a(var2 * var6, var3 * var6, var4 * var6, var5);
+      var1.setColorRGBA_F(var2 * var6, var3 * var6, var4 * var6, var5);
    }
 
    private void drawSolidCube(float var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, float var10) {

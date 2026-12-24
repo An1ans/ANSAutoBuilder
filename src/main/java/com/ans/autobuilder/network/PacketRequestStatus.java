@@ -16,10 +16,10 @@ public class PacketRequestStatus implements IMessage {
 
    public static class Handler implements IMessageHandler<PacketRequestStatus, IMessage> {
       public IMessage onMessage(PacketRequestStatus var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null) {
+         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().field_147369_b, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(var2.getServerHandler().playerEntity, () -> this.process(var1, var2));
          return null;
       }
 
@@ -27,7 +27,7 @@ public class PacketRequestStatus implements IMessage {
          if (var2 == null || var2.getServerHandler() == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
          if (var3 != null) {
             ServerAutoBuilder.syncStatusToPlayer(var3);
          }

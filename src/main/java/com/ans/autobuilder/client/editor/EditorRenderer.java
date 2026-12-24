@@ -24,12 +24,12 @@ public class EditorRenderer {
    private static int[] hoveredBlockHit = null;
 
    public static void renderAll(float var0) {
-      Minecraft var1 = Minecraft.func_71410_x();
-      EntityClientPlayerMP var2 = var1.field_71439_g;
-      if (var2 != null && var1.field_71441_e != null) {
-         double var3 = var2.field_70142_S + (var2.field_70165_t - var2.field_70142_S) * var0;
-         double var5 = var2.field_70137_T + (var2.field_70163_u - var2.field_70137_T) * var0;
-         double var7 = var2.field_70136_U + (var2.field_70161_v - var2.field_70136_U) * var0;
+      Minecraft var1 = Minecraft.getMinecraft();
+      EntityClientPlayerMP var2 = var1.thePlayer;
+      if (var2 != null && var1.theWorld != null) {
+         double var3 = var2.lastTickPosX + (var2.posX - var2.lastTickPosX) * var0;
+         double var5 = var2.lastTickPosY + (var2.posY - var2.lastTickPosY) * var0;
+         double var7 = var2.lastTickPosZ + (var2.posZ - var2.lastTickPosZ) * var0;
          renderEditorScene(var1, var2, var0, var3, var5, var7);
          renderHologramOverlays(var1, var3, var5, var7);
       }
@@ -37,11 +37,11 @@ public class EditorRenderer {
 
    private static void renderEditorScene(Minecraft var0, EntityPlayer var1, float var2, double var3, double var5, double var7) {
       if (SchematicEditorState.editorMode && !SchematicEditorState.sceneItems.isEmpty()) {
-         Vec3 var9 = Vec3.func_72443_a(var3, var5 + var1.func_70047_e(), var7);
-         Vec3 var10 = var1.func_70676_i(var2);
-         if (SchematicEditorState.blockEditMode && var0.field_71462_r == null) {
+         Vec3 var9 = Vec3.createVectorHelper(var3, var5 + var1.getEyeHeight(), var7);
+         Vec3 var10 = var1.getLook(var2);
+         if (SchematicEditorState.blockEditMode && var0.currentScreen == null) {
             hoveredBlockHit = SchematicEditorState.raycastSchematicBlock(
-               var9.field_72450_a, var9.field_72448_b, var9.field_72449_c, var10.field_72450_a, var10.field_72448_b, var10.field_72449_c, 28.0
+               var9.xCoord, var9.yCoord, var9.zCoord, var10.xCoord, var10.yCoord, var10.zCoord, 28.0
             );
          } else {
             hoveredBlockHit = null;
@@ -105,12 +105,12 @@ public class EditorRenderer {
             GL11.glLineWidth(2.0F);
             drawWireBox(var40 - var47, var43 - var47, var46 - var47, var40 + var47, var43 + var47, var46 + var47, 1.0F, 1.0F, 1.0F, 0.95F);
             GL11.glLineWidth(2.0F);
-            Tessellator var28 = Tessellator.field_78398_a;
-            var28.func_78371_b(1);
-            var28.func_78369_a(var48, var26, var27, 0.85F);
-            var28.func_78377_a(var40, var32.y + var32.height, var46);
-            var28.func_78377_a(var40, var43 - var47, var46);
-            var28.func_78381_a();
+            Tessellator var28 = Tessellator.instance;
+            var28.startDrawing(1);
+            var28.setColorRGBA_F(var48, var26, var27, 0.85F);
+            var28.addVertex(var40, var32.y + var32.height, var46);
+            var28.addVertex(var40, var43 - var47, var46);
+            var28.draw();
          }
 
          if (SchematicEditorState.blockEditMode && hoveredBlockHit != null) {
@@ -154,12 +154,12 @@ public class EditorRenderer {
                   var22 = 1.1;
             }
 
-            Tessellator var50 = Tessellator.field_78398_a;
-            var50.func_78371_b(1);
-            var50.func_78369_a(1.0F, 0.92F, 0.2F, 1.0F);
-            var50.func_78377_a(var38, var41, var44);
-            var50.func_78377_a(var38 + var22, var41 + var24, var44 + var49);
-            var50.func_78381_a();
+            Tessellator var50 = Tessellator.instance;
+            var50.startDrawing(1);
+            var50.setColorRGBA_F(1.0F, 0.92F, 0.2F, 1.0F);
+            var50.addVertex(var38, var41, var44);
+            var50.addVertex(var38 + var22, var41 + var24, var44 + var49);
+            var50.draw();
             drawSolidBox(
                var38 + var22 - 0.12,
                var41 + var24 - 0.12,
@@ -191,7 +191,7 @@ public class EditorRenderer {
          boolean var8 = SchematicEditorState.highlightBlockId >= 0;
          if (var8) {
             int var9 = var7.getWidth();
-            int var10 = var7.func_72800_K();
+            int var10 = var7.getHeight();
             int var11 = var7.getLength();
             short var12 = 1024;
             int var13 = var7.position.x;
@@ -221,11 +221,11 @@ public class EditorRenderer {
                               int var27 = var15 + var26;
                               double var28 = var27 - var5;
                               if (!(var24 * var24 + var20 * var20 + var28 * var28 > var12)) {
-                                 Block var30 = var7.func_147439_a(var22, var18, var26);
-                                 int var31 = var7.func_72805_g(var22, var18, var26);
-                                 boolean var32 = var30 == null || var30 == Blocks.field_150350_a;
+                                 Block var30 = var7.getBlock(var22, var18, var26);
+                                 int var31 = var7.getBlockMetadata(var22, var18, var26);
+                                 boolean var32 = var30 == null || var30 == Blocks.air;
                                  if (!var32
-                                    && Block.func_149682_b(var30) == SchematicEditorState.highlightBlockId
+                                    && Block.getIdFromBlock(var30) == SchematicEditorState.highlightBlockId
                                     && (SchematicEditorState.highlightMeta < 0 || var31 == SchematicEditorState.highlightMeta)) {
                                     float var33 = var16 ? 0.95F : 0.45F;
                                     drawWireBox(var23 - 0.01, var19 - 0.01, var27 - 0.01, var23 + 1.01, var19 + 1.01, var27 + 1.01, 0.2F, 1.0F, 1.0F, var33);
@@ -252,13 +252,13 @@ public class EditorRenderer {
    }
 
    public static void refreshHoveredBlockNow() {
-      Minecraft var0 = Minecraft.func_71410_x();
-      if (var0 != null && var0.field_71439_g != null) {
-         EntityClientPlayerMP var1 = var0.field_71439_g;
-         Vec3 var2 = Vec3.func_72443_a(var1.field_70165_t, var1.field_70163_u + var1.func_70047_e(), var1.field_70161_v);
-         Vec3 var3 = var1.func_70676_i(1.0F);
+      Minecraft var0 = Minecraft.getMinecraft();
+      if (var0 != null && var0.thePlayer != null) {
+         EntityClientPlayerMP var1 = var0.thePlayer;
+         Vec3 var2 = Vec3.createVectorHelper(var1.posX, var1.posY + var1.getEyeHeight(), var1.posZ);
+         Vec3 var3 = var1.getLook(1.0F);
          hoveredBlockHit = SchematicEditorState.raycastSchematicBlock(
-            var2.field_72450_a, var2.field_72448_b, var2.field_72449_c, var3.field_72450_a, var3.field_72448_b, var3.field_72449_c, 28.0
+            var2.xCoord, var2.yCoord, var2.zCoord, var3.xCoord, var3.yCoord, var3.zCoord, 28.0
          );
       } else {
          hoveredBlockHit = null;
@@ -267,8 +267,8 @@ public class EditorRenderer {
 
    public static void handleMouse(MouseEvent var0) {
       if (SchematicEditorState.editorMode) {
-         final Minecraft var1 = Minecraft.func_71410_x();
-         if (var1.field_71462_r == null) {
+         final Minecraft var1 = Minecraft.getMinecraft();
+         if (var1.currentScreen == null) {
             if (SchematicEditorState.blockEditMode) {
                if (hoveredBlockHit == null && var0.buttonstate && var0.button == 0) {
                   refreshHoveredBlockNow();
@@ -291,14 +291,14 @@ public class EditorRenderer {
                         String var7 = SchematicEditorState.editDisplayName;
                         String var8 = SchematicEditorState.getFacingLabel(SchematicEditorState.editFacing);
                         SchematicEditorState.commitPendingBlockEdit();
-                        if (var1.field_71439_g != null) {
-                           var1.field_71439_g.func_145747_a(new ChatComponentText("§a[Заміна блока]§f Застосовано: §e" + var7 + " §7(" + var8 + ")"));
+                        if (var1.thePlayer != null) {
+                           var1.thePlayer.addChatMessage(new ChatComponentText("§a[Заміна блока]§f Застосовано: §e" + var7 + " §7(" + var8 + ")"));
                         }
                      } else {
                         SchematicEditorState.rotatePendingBlock(1);
-                        if (var1.field_71439_g != null) {
-                           var1.field_71439_g
-                              .func_145747_a(
+                        if (var1.thePlayer != null) {
+                           var1.thePlayer
+                              .addChatMessage(
                                  new ChatComponentText("§d[Заміна блока]§f Поворот: §e" + SchematicEditorState.getFacingLabel(SchematicEditorState.editFacing))
                               );
                         }
@@ -311,9 +311,9 @@ public class EditorRenderer {
                   if (var0.button == 0) {
                      if (var2) {
                         SchematicEditorState.rotatePendingBlock(1);
-                        if (var1.field_71439_g != null) {
-                           var1.field_71439_g
-                              .func_145747_a(
+                        if (var1.thePlayer != null) {
+                           var1.thePlayer
+                              .addChatMessage(
                                  new ChatComponentText("§d[Заміна блока]§f Поворот: §e" + SchematicEditorState.getFacingLabel(SchematicEditorState.editFacing))
                               );
                         }
@@ -328,7 +328,7 @@ public class EditorRenderer {
                         }
 
                         final int[] var6 = (int[])hoveredBlockHit.clone();
-                        var1.func_147108_a(
+                        var1.displayGuiScreen(
                            new GuiRegistryBlockPicker(
                               null,
                               "Заміна блока в схемі (NEI)",
@@ -340,9 +340,9 @@ public class EditorRenderer {
                                     SchematicEditorState.startPendingBlockEdit(
                                        var6[0], var6[1], var6[2], var6[3], var6[4], var6[5], var6[6], var1x.block, var1x.meta, var1x.gtMid, var1x.displayName
                                     );
-                                    if (var1.field_71439_g != null) {
-                                       var1.field_71439_g
-                                          .func_145747_a(
+                                    if (var1.thePlayer != null) {
+                                       var1.thePlayer
+                                          .addChatMessage(
                                              new ChatComponentText(
                                                 "§d[Заміна блока]§f Встановлено §e"
                                                    + var1x.displayName
@@ -362,8 +362,8 @@ public class EditorRenderer {
                         String var3 = SchematicEditorState.editDisplayName;
                         String var4 = SchematicEditorState.getFacingLabel(SchematicEditorState.editFacing);
                         SchematicEditorState.commitPendingBlockEdit();
-                        if (var1.field_71439_g != null) {
-                           var1.field_71439_g.func_145747_a(new ChatComponentText("§a[Заміна блока]§f Застосовано: §e" + var3 + " §7(" + var4 + ")"));
+                        if (var1.thePlayer != null) {
+                           var1.thePlayer.addChatMessage(new ChatComponentText("§a[Заміна блока]§f Застосовано: §e" + var3 + " §7(" + var4 + ")"));
                         }
 
                         var0.setCanceled(true);
@@ -371,8 +371,8 @@ public class EditorRenderer {
                      }
 
                      SchematicEditorState.blockEditMode = false;
-                     if (var1.field_71439_g != null) {
-                        var1.field_71439_g.func_145747_a(new ChatComponentText("§7[Заміна блока] Режим вимкнено."));
+                     if (var1.thePlayer != null) {
+                        var1.thePlayer.addChatMessage(new ChatComponentText("§7[Заміна блока] Режим вимкнено."));
                      }
 
                      var0.setCanceled(true);
@@ -400,8 +400,8 @@ public class EditorRenderer {
                   ClientStatusCache.saveGizmoTarget = 0;
                   ClientStatusCache.gizmoEnabled = true;
                   SchematicEditorState.SceneItem var5 = SchematicEditorState.getSelected();
-                  if (var5 != null && var1.field_71439_g != null) {
-                     var1.field_71439_g.func_145747_a(new ChatComponentText("§d[Редактор]§f Виділено схему: §e" + var5.name + " §7(Гізмо готове)"));
+                  if (var5 != null && var1.thePlayer != null) {
+                     var1.thePlayer.addChatMessage(new ChatComponentText("§d[Редактор]§f Виділено схему: §e" + var5.name + " §7(Гізмо готове)"));
                   }
 
                   var0.setCanceled(true);
@@ -416,16 +416,16 @@ public class EditorRenderer {
    }
 
    private static double distRayToPoint(Vec3 var0, Vec3 var1, double var2, double var4, double var6) {
-      double var8 = var2 - var0.field_72450_a;
-      double var10 = var4 - var0.field_72448_b;
-      double var12 = var6 - var0.field_72449_c;
-      double var14 = var8 * var1.field_72450_a + var10 * var1.field_72448_b + var12 * var1.field_72449_c;
+      double var8 = var2 - var0.xCoord;
+      double var10 = var4 - var0.yCoord;
+      double var12 = var6 - var0.zCoord;
+      double var14 = var8 * var1.xCoord + var10 * var1.yCoord + var12 * var1.zCoord;
       if (var14 < 0.0) {
          return Double.MAX_VALUE;
       } else {
-         double var16 = var0.field_72450_a + var1.field_72450_a * var14;
-         double var18 = var0.field_72448_b + var1.field_72448_b * var14;
-         double var20 = var0.field_72449_c + var1.field_72449_c * var14;
+         double var16 = var0.xCoord + var1.xCoord * var14;
+         double var18 = var0.yCoord + var1.yCoord * var14;
+         double var20 = var0.zCoord + var1.zCoord * var14;
          return Math.sqrt((var2 - var16) * (var2 - var16) + (var4 - var18) * (var4 - var18) + (var6 - var20) * (var6 - var20));
       }
    }
@@ -433,66 +433,66 @@ public class EditorRenderer {
    private static void drawWireBox(
       double var0, double var2, double var4, double var6, double var8, double var10, float var12, float var13, float var14, float var15
    ) {
-      Tessellator var16 = Tessellator.field_78398_a;
-      var16.func_78371_b(1);
-      var16.func_78369_a(var12, var13, var14, var15);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78381_a();
+      Tessellator var16 = Tessellator.instance;
+      var16.startDrawing(1);
+      var16.setColorRGBA_F(var12, var13, var14, var15);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.draw();
    }
 
    private static void drawSolidBox(
       double var0, double var2, double var4, double var6, double var8, double var10, float var12, float var13, float var14, float var15
    ) {
-      Tessellator var16 = Tessellator.field_78398_a;
-      var16.func_78382_b();
-      var16.func_78369_a(var12, var13, var14, var15);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78381_a();
+      Tessellator var16 = Tessellator.instance;
+      var16.startDrawingQuads();
+      var16.setColorRGBA_F(var12, var13, var14, var15);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var6, var2, var10);
+      var16.draw();
    }
 }

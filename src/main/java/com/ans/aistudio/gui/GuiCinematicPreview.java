@@ -40,9 +40,9 @@ public final class GuiCinematicPreview extends GuiScreen {
       this.path.add(this.frame());
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      int var1 = (this.field_146294_l - 18) / 6;
+   public void initGui() {
+      this.buttonList.clear();
+      int var1 = (this.width - 18) / 6;
       String[] var2 = new String[]{this.playing ? "Пауза" : "Пуск", this.orbit ? "Орбіта" : "Ключі", "Ключ +", "Ключ -", "Ключі скинути", "Вихід"};
 
       for (int var3 = 0; var3 < 6; var3++) {
@@ -54,17 +54,17 @@ public final class GuiCinematicPreview extends GuiScreen {
       };
 
       for (int var4 = 0; var4 < 6; var4++) {
-         this.add(10 + var4, 9 + var4 * var1, this.field_146295_m - 25, var1 - 2, var5[var4], var4 == 3);
+         this.add(10 + var4, 9 + var4 * var1, this.height - 25, var1 - 2, var5[var4], var4 == 3);
       }
    }
 
    private void add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 18, this.field_146289_q.func_78269_a(var5, var4 - 4), UiTheme.ACCENT_CYAN);
+      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 18, this.fontRendererObj.trimStringToWidth(var5, var4 - 4), UiTheme.ACCENT_CYAN);
       if (var6) {
          var7.kind = 3;
       }
 
-      this.field_146292_n.add(var7);
+      this.buttonList.add(var7);
    }
 
    private CameraPath.Frame frame() {
@@ -101,12 +101,12 @@ public final class GuiCinematicPreview extends GuiScreen {
 
          this.playing = !this.playing;
          this.lastTime = System.nanoTime();
-         this.func_73866_w_();
+         this.initGui();
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      switch (var1.field_146127_k) {
+   protected void actionPerformed(GuiButton var1) {
+      switch (var1.id) {
          case 0:
             this.play();
             return;
@@ -139,7 +139,7 @@ public final class GuiCinematicPreview extends GuiScreen {
             this.status = "Залишено перший ключ";
             break;
          case 5:
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
             return;
          case 6:
          case 7:
@@ -165,10 +165,10 @@ public final class GuiCinematicPreview extends GuiScreen {
             this.view.grid = !this.view.cinematic;
       }
 
-      this.func_73866_w_();
+      this.initGui();
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       if (this.playing) {
          long var4 = System.nanoTime();
          this.t = this.t + (float)(Math.max(0L, Math.min(250000000L, var4 - this.lastTime)) / (this.seconds * 1.0E9));
@@ -179,58 +179,58 @@ public final class GuiCinematicPreview extends GuiScreen {
             } else {
                this.t = 1.0F;
                this.playing = false;
-               this.func_73866_w_();
+               this.initGui();
             }
          }
 
          this.sample();
       }
 
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
-      this.view.render(this.doc, 6, 28, this.field_146294_l - 12, this.field_146295_m - 86);
-      func_73734_a(9, this.field_146295_m - 53, this.field_146294_l - 9, this.field_146295_m - 43, UiTheme.BG_INPUT);
-      func_73734_a(9, this.field_146295_m - 53, 9 + (int)((this.field_146294_l - 18) * this.t), this.field_146295_m - 43, UiTheme.ACCENT_CYAN);
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      this.view.render(this.doc, 6, 28, this.width - 12, this.height - 86);
+      drawRect(9, this.height - 53, this.width - 9, this.height - 43, UiTheme.BG_INPUT);
+      drawRect(9, this.height - 53, 9 + (int)((this.width - 18) * this.t), this.height - 43, UiTheme.ACCENT_CYAN);
       if (!this.orbit && this.path.size() > 1) {
          for (int var6 = 0; var6 < this.path.size(); var6++) {
-            int var5 = 9 + var6 * (this.field_146294_l - 18) / (this.path.size() - 1);
-            func_73734_a(var5 - 1, this.field_146295_m - 55, var5 + 1, this.field_146295_m - 41, UiTheme.TEXT_PRIMARY);
+            int var5 = 9 + var6 * (this.width - 18) / (this.path.size() - 1);
+            drawRect(var5 - 1, this.height - 55, var5 + 1, this.height - 41, UiTheme.TEXT_PRIMARY);
          }
       }
 
-      this.func_73731_b(
-         this.field_146289_q, this.field_146289_q.func_78269_a(this.status, this.field_146294_l - 18), 9, this.field_146295_m - 66, UiTheme.TEXT_MUTED
+      this.drawString(
+         this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.status, this.width - 18), 9, this.height - 66, UiTheme.TEXT_MUTED
       );
-      this.func_73731_b(
-         this.field_146289_q,
+      this.drawString(
+         this.fontRendererObj,
          String.format(Locale.ROOT, "%.1f / %d сек. | ключі %d/8", this.t * this.seconds, this.seconds, this.path.size()),
          9,
-         this.field_146295_m - 38,
+         this.height - 38,
          UiTheme.TEXT_PRIMARY
       );
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
-      if (this.field_146297_k.field_71462_r == this) {
-         if (var2 >= this.field_146295_m - 57 && var2 <= this.field_146295_m - 40) {
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
+      if (this.mc.currentScreen == this) {
+         if (var2 >= this.height - 57 && var2 <= this.height - 40) {
             this.playing = false;
-            this.t = Math.max(0.0F, Math.min(1.0F, (float)(var1 - 9) / (this.field_146294_l - 18)));
+            this.t = Math.max(0.0F, Math.min(1.0F, (float)(var1 - 9) / (this.width - 18)));
             this.sample();
-            this.func_73866_w_();
+            this.initGui();
          } else {
-            if (var2 >= 28 && var2 < this.field_146295_m - 68) {
+            if (var2 >= 28 && var2 < this.height - 68) {
                this.playing = false;
                this.dragging = true;
                this.lastX = var1;
                this.lastY = var2;
-               this.func_73866_w_();
+               this.initGui();
             }
          }
       }
    }
 
-   protected void func_146273_a(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int var1, int var2, int var3, long var4) {
       if (this.dragging) {
          this.view.yaw = this.view.yaw + (var1 - this.lastX);
          this.view.pitch = Math.max(-89.0F, Math.min(89.0F, this.view.pitch + (var2 - this.lastY) * 0.65F));
@@ -243,13 +243,13 @@ public final class GuiCinematicPreview extends GuiScreen {
       }
    }
 
-   protected void func_146286_b(int var1, int var2, int var3) {
-      super.func_146286_b(var1, var2, var3);
+   protected void mouseMovedOrUp(int var1, int var2, int var3) {
+      super.mouseMovedOrUp(var1, var2, var3);
       this.dragging = false;
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (var1 != 0) {
          this.playing = false;
@@ -259,19 +259,19 @@ public final class GuiCinematicPreview extends GuiScreen {
             this.t = 0.0F;
          }
 
-         this.func_73866_w_();
+         this.initGui();
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
+         this.mc.displayGuiScreen(this.parent);
       } else if (var2 == 57) {
          this.play();
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

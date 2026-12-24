@@ -50,13 +50,13 @@ public final class LocalPresets {
       long var0 = System.nanoTime();
       if (scanned == 0L || var0 - scanned >= 5000000000L) {
          scanned = var0;
-         Minecraft var2 = Minecraft.func_71410_x();
+         Minecraft var2 = Minecraft.getMinecraft();
          if (var2 != null) {
-            File var3 = var2.field_71412_D;
+            File var3 = var2.mcDataDir;
 
             File var4;
             try {
-               var4 = Schematica.proxy.getPlayerSchematicDirectory(var2.field_71439_g, true);
+               var4 = Schematica.proxy.getPlayerSchematicDirectory(var2.thePlayer, true);
             } catch (Exception var6) {
                var4 = null;
             }

@@ -21,7 +21,7 @@ public final class MultiFormatIO {
 
    public static boolean exportNbtStructure(StudioDocument var0, String var1) {
       try {
-         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.func_71410_x().field_71439_g, true);
+         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
          if (!var2.exists()) {
             var2.mkdirs();
          }
@@ -34,11 +34,11 @@ public final class MultiFormatIO {
          File var4 = new File(var2, var3);
          NBTTagCompound var5 = new NBTTagCompound();
          NBTTagList var6 = new NBTTagList();
-         var6.func_74742_a(new NBTTagInt(var0.getWidth()));
-         var6.func_74742_a(new NBTTagInt(var0.getHeight()));
-         var6.func_74742_a(new NBTTagInt(var0.getLength()));
-         var5.func_74782_a("size", var6);
-         var5.func_74768_a("DataVersion", 1);
+         var6.appendTag(new NBTTagInt(var0.getWidth()));
+         var6.appendTag(new NBTTagInt(var0.getHeight()));
+         var6.appendTag(new NBTTagInt(var0.getLength()));
+         var5.setTag("size", var6);
+         var5.setInteger("DataVersion", 1);
          HashMap var7 = new HashMap();
          ArrayList<String> var8 = new ArrayList<>();
          NBTTagList var9 = new NBTTagList();
@@ -58,12 +58,12 @@ public final class MultiFormatIO {
 
                      NBTTagCompound var16 = new NBTTagCompound();
                      NBTTagList var17 = new NBTTagList();
-                     var17.func_74742_a(new NBTTagInt(var12));
-                     var17.func_74742_a(new NBTTagInt(var10));
-                     var17.func_74742_a(new NBTTagInt(var11));
-                     var16.func_74782_a("pos", var17);
-                     var16.func_74768_a("state", var15);
-                     var9.func_74742_a(var16);
+                     var17.appendTag(new NBTTagInt(var12));
+                     var17.appendTag(new NBTTagInt(var10));
+                     var17.appendTag(new NBTTagInt(var11));
+                     var16.setTag("pos", var17);
+                     var16.setInteger("state", var15);
+                     var9.appendTag(var16);
                   }
                }
             }
@@ -73,17 +73,17 @@ public final class MultiFormatIO {
 
          for (String var24 : var8) {
             NBTTagCompound var25 = new NBTTagCompound();
-            var25.func_74778_a("Name", var24);
-            var21.func_74742_a(var25);
+            var25.setString("Name", var24);
+            var21.appendTag(var25);
          }
 
-         var5.func_74782_a("palette", var21);
-         var5.func_74782_a("blocks", var9);
-         var5.func_74782_a("entities", new NBTTagList());
+         var5.setTag("palette", var21);
+         var5.setTag("blocks", var9);
+         var5.setTag("entities", new NBTTagList());
          FileOutputStream var23 = new FileOutputStream(var4);
 
          try {
-            CompressedStreamTools.func_74799_a(var5, var23);
+            CompressedStreamTools.writeCompressed(var5, var23);
          } catch (Throwable var19) {
             try {
                var23.close();
@@ -117,7 +117,7 @@ public final class MultiFormatIO {
 
    public static StudioDocument importFromUrl(String var0) {
       try {
-         File var1 = new File(Minecraft.func_71410_x().field_71412_D, "ans-studio-imports");
+         File var1 = new File(Minecraft.getMinecraft().mcDataDir, "ans-studio-imports");
          return importAny(SchematicDownload.download(var0, var1));
       } catch (Exception var2) {
          AnsAiStudio.LOG.warn("Failed schematic download: " + var2.getMessage());
@@ -127,7 +127,7 @@ public final class MultiFormatIO {
 
    public static boolean exportMcFunction(StudioDocument var0, String var1) {
       try {
-         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.func_71410_x().field_71439_g, true);
+         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
          if (!var2.exists()) {
             var2.mkdirs();
          }

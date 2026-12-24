@@ -98,12 +98,12 @@ public class GizmoHandler {
       if (!var1 && !var2 && !var4) {
          draggingHandle = 0;
       } else {
-         Minecraft var5 = Minecraft.func_71410_x();
-         EntityClientPlayerMP var6 = var5.field_71439_g;
+         Minecraft var5 = Minecraft.getMinecraft();
+         EntityClientPlayerMP var6 = var5.thePlayer;
          if (var6 != null) {
-            double var7 = var6.field_70142_S + (var6.field_70165_t - var6.field_70142_S) * var0;
-            double var9 = var6.field_70137_T + (var6.field_70163_u - var6.field_70137_T) * var0;
-            double var11 = var6.field_70136_U + (var6.field_70161_v - var6.field_70136_U) * var0;
+            double var7 = var6.lastTickPosX + (var6.posX - var6.lastTickPosX) * var0;
+            double var9 = var6.lastTickPosY + (var6.posY - var6.lastTickPosY) * var0;
+            double var11 = var6.lastTickPosZ + (var6.posZ - var6.lastTickPosZ) * var0;
             double var13;
             double var15;
             double var17;
@@ -119,13 +119,13 @@ public class GizmoHandler {
                var17 = var28[2];
             } else {
                var13 = var3.position.x + var3.getWidth() * 0.5;
-               var15 = var3.position.y + var3.func_72800_K() * 0.5;
+               var15 = var3.position.y + var3.getHeight() * 0.5;
                var17 = var3.position.z + var3.getLength() * 0.5;
             }
 
             double var29 = Math.sqrt((var13 - var7) * (var13 - var7) + (var15 - var9) * (var15 - var9) + (var17 - var11) * (var17 - var11));
             double var21 = var1 ? Math.max(2.0, Math.min(12.0, var29 * 0.22)) : Math.max(3.0, Math.min(18.0, var29 * 0.25));
-            if (var5.field_71462_r == null) {
+            if (var5.currentScreen == null) {
                if (draggingHandle != 0) {
                   if (!Mouse.isButtonDown(0)) {
                      if (!draggedMoved && draggingHandle >= 1 && draggingHandle <= 6) {
@@ -162,7 +162,7 @@ public class GizmoHandler {
                   } else if (var3 != null) {
                      updateDrag(var6, var0, var3);
                      var13 = var3.position.x + var3.getWidth() * 0.5;
-                     var15 = var3.position.y + var3.func_72800_K() * 0.5;
+                     var15 = var3.position.y + var3.getHeight() * 0.5;
                      var17 = var3.position.z + var3.getLength() * 0.5;
                   }
                } else {
@@ -213,7 +213,7 @@ public class GizmoHandler {
             }
 
             GL11.glLineWidth(4.0F);
-            Tessellator var33 = Tessellator.field_78398_a;
+            Tessellator var33 = Tessellator.instance;
             drawAxisLine(var33, var13, var15, var17, var13 + var21, var15, var17, 1.0F, var31 == 1 ? 0.9F : 0.2F, 0.2F, var31 == 1 ? 1.0F : 0.85F);
             drawCube(var13 + var21, var15, var17, var31 == 1 ? 0.42 : 0.28, 1.0F, var31 == 1 ? 0.9F : 0.2F, 0.2F, 0.95F);
             drawAxisLine(var33, var13, var15, var17, var13 - var21, var15, var17, 0.85F, var31 == 2 ? 0.9F : 0.15F, 0.15F, var31 == 2 ? 1.0F : 0.65F);
@@ -254,11 +254,11 @@ public class GizmoHandler {
    private static void drawAxisLine(
       Tessellator var0, double var1, double var3, double var5, double var7, double var9, double var11, float var13, float var14, float var15, float var16
    ) {
-      var0.func_78371_b(1);
-      var0.func_78369_a(var13, var14, var15, var16);
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78381_a();
+      var0.startDrawing(1);
+      var0.setColorRGBA_F(var13, var14, var15, var16);
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var7, var9, var11);
+      var0.draw();
    }
 
    private static void drawCube(double var0, double var2, double var4, double var6, float var8, float var9, float var10, float var11) {
@@ -268,47 +268,47 @@ public class GizmoHandler {
    private static void drawBox(
       double var0, double var2, double var4, double var6, double var8, double var10, float var12, float var13, float var14, float var15
    ) {
-      Tessellator var16 = Tessellator.field_78398_a;
-      var16.func_78371_b(1);
-      var16.func_78369_a(var12, var13, var14, var15);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var0, var2, var4);
-      var16.func_78377_a(var0, var8, var4);
-      var16.func_78377_a(var6, var2, var4);
-      var16.func_78377_a(var6, var8, var4);
-      var16.func_78377_a(var6, var2, var10);
-      var16.func_78377_a(var6, var8, var10);
-      var16.func_78377_a(var0, var2, var10);
-      var16.func_78377_a(var0, var8, var10);
-      var16.func_78381_a();
+      Tessellator var16 = Tessellator.instance;
+      var16.startDrawing(1);
+      var16.setColorRGBA_F(var12, var13, var14, var15);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var0, var2, var4);
+      var16.addVertex(var0, var8, var4);
+      var16.addVertex(var6, var2, var4);
+      var16.addVertex(var6, var8, var4);
+      var16.addVertex(var6, var2, var10);
+      var16.addVertex(var6, var8, var10);
+      var16.addVertex(var0, var2, var10);
+      var16.addVertex(var0, var8, var10);
+      var16.draw();
    }
 
    private static Vec3 getEyePos(EntityPlayer var0, float var1) {
-      return Vec3.func_72443_a(
-         var0.field_70142_S + (var0.field_70165_t - var0.field_70142_S) * var1,
-         var0.field_70137_T + (var0.field_70163_u - var0.field_70137_T) * var1 + var0.func_70047_e(),
-         var0.field_70136_U + (var0.field_70161_v - var0.field_70136_U) * var1
+      return Vec3.createVectorHelper(
+         var0.lastTickPosX + (var0.posX - var0.lastTickPosX) * var1,
+         var0.lastTickPosY + (var0.posY - var0.lastTickPosY) * var1 + var0.getEyeHeight(),
+         var0.lastTickPosZ + (var0.posZ - var0.lastTickPosZ) * var1
       );
    }
 
    private static void updateHoveredHandle(EntityPlayer var0, float var1, double var2, double var4, double var6, double var8) {
       Vec3 var10 = getEyePos(var0, var1);
-      Vec3 var11 = var0.func_70676_i(var1);
+      Vec3 var11 = var0.getLook(var1);
       double var12 = distRayToPoint(var10, var11, var2, var4, var6);
       if (var12 < 1.35) {
          hoveredHandle = 7;
@@ -336,16 +336,16 @@ public class GizmoHandler {
    }
 
    private static double distRayToPoint(Vec3 var0, Vec3 var1, double var2, double var4, double var6) {
-      double var8 = var2 - var0.field_72450_a;
-      double var10 = var4 - var0.field_72448_b;
-      double var12 = var6 - var0.field_72449_c;
-      double var14 = var8 * var1.field_72450_a + var10 * var1.field_72448_b + var12 * var1.field_72449_c;
+      double var8 = var2 - var0.xCoord;
+      double var10 = var4 - var0.yCoord;
+      double var12 = var6 - var0.zCoord;
+      double var14 = var8 * var1.xCoord + var10 * var1.yCoord + var12 * var1.zCoord;
       if (var14 < 0.0) {
          return Double.MAX_VALUE;
       } else {
-         double var16 = var0.field_72450_a + var1.field_72450_a * var14;
-         double var18 = var0.field_72448_b + var1.field_72448_b * var14;
-         double var20 = var0.field_72449_c + var1.field_72449_c * var14;
+         double var16 = var0.xCoord + var1.xCoord * var14;
+         double var18 = var0.yCoord + var1.yCoord * var14;
+         double var20 = var0.zCoord + var1.zCoord * var14;
          return Math.sqrt((var2 - var16) * (var2 - var16) + (var4 - var18) * (var4 - var18) + (var6 - var20) * (var6 - var20));
       }
    }
@@ -366,10 +366,10 @@ public class GizmoHandler {
 
    private static void updateDrag(EntityPlayer var0, float var1, SchematicWorld var2) {
       Vec3 var3 = getEyePos(var0, var1);
-      Vec3 var4 = var0.func_70676_i(var1);
-      double var5 = var3.field_72450_a + var4.field_72450_a * grabDist;
-      double var7 = var3.field_72448_b + var4.field_72448_b * grabDist;
-      double var9 = var3.field_72449_c + var4.field_72449_c * grabDist;
+      Vec3 var4 = var0.getLook(var1);
+      double var5 = var3.xCoord + var4.xCoord * grabDist;
+      double var7 = var3.yCoord + var4.yCoord * grabDist;
+      double var9 = var3.zCoord + var4.zCoord * grabDist;
       int var11 = (int)Math.round(var5 - grabStartHitX);
       int var12 = (int)Math.round(var7 - grabStartHitY);
       int var13 = (int)Math.round(var9 - grabStartHitZ);
@@ -400,10 +400,10 @@ public class GizmoHandler {
 
    private static void updateSaveDrag(EntityPlayer var0, float var1) {
       Vec3 var2 = getEyePos(var0, var1);
-      Vec3 var3 = var0.func_70676_i(var1);
-      double var4 = var2.field_72450_a + var3.field_72450_a * grabDist;
-      double var6 = var2.field_72448_b + var3.field_72448_b * grabDist;
-      double var8 = var2.field_72449_c + var3.field_72449_c * grabDist;
+      Vec3 var3 = var0.getLook(var1);
+      double var4 = var2.xCoord + var3.xCoord * grabDist;
+      double var6 = var2.yCoord + var3.yCoord * grabDist;
+      double var8 = var2.zCoord + var3.zCoord * grabDist;
       int var10 = (int)Math.round(var4 - grabStartHitX);
       int var11 = (int)Math.round(var6 - grabStartHitY);
       int var12 = (int)Math.round(var8 - grabStartHitZ);
@@ -450,10 +450,10 @@ public class GizmoHandler {
 
    private static void updateEditorDrag(EntityPlayer var0, float var1, SchematicEditorState.SceneItem var2) {
       Vec3 var3 = getEyePos(var0, var1);
-      Vec3 var4 = var0.func_70676_i(var1);
-      double var5 = var3.field_72450_a + var4.field_72450_a * grabDist;
-      double var7 = var3.field_72448_b + var4.field_72448_b * grabDist;
-      double var9 = var3.field_72449_c + var4.field_72449_c * grabDist;
+      Vec3 var4 = var0.getLook(var1);
+      double var5 = var3.xCoord + var4.xCoord * grabDist;
+      double var7 = var3.yCoord + var4.yCoord * grabDist;
+      double var9 = var3.zCoord + var4.zCoord * grabDist;
       int var11 = (int)Math.round(var5 - grabStartHitX);
       int var12 = (int)Math.round(var7 - grabStartHitY);
       int var13 = (int)Math.round(var9 - grabStartHitZ);
@@ -509,8 +509,8 @@ public class GizmoHandler {
       SchematicWorld var3 = ClientProxy.schematic;
       boolean var4 = !var1 && !var2 && !SchematicEditorState.blockEditMode && ClientStatusCache.gizmoEnabled && var3 != null;
       if (var1 || var2 || var4) {
-         Minecraft var5 = Minecraft.func_71410_x();
-         if (var5.field_71462_r == null && var5.field_71439_g != null) {
+         Minecraft var5 = Minecraft.getMinecraft();
+         if (var5.currentScreen == null && var5.thePlayer != null) {
             if (var0.dwheel != 0 && hoveredHandle >= 1 && hoveredHandle <= 6) {
                int var17 = var0.dwheel > 0 ? 1 : -1;
                if (var1) {
@@ -527,8 +527,8 @@ public class GizmoHandler {
                draggingSaveMode = var1;
                draggingEditorMode = var2;
                draggedMoved = false;
-               Vec3 var16 = getEyePos(var5.field_71439_g, 1.0F);
-               Vec3 var18 = var5.field_71439_g.func_70676_i(1.0F);
+               Vec3 var16 = getEyePos(var5.thePlayer, 1.0F);
+               Vec3 var18 = var5.thePlayer.getLook(1.0F);
                double var8;
                double var10;
                double var12;
@@ -560,7 +560,7 @@ public class GizmoHandler {
                   }
                } else {
                   var8 = var3.position.x + var3.getWidth() * 0.5;
-                  var10 = var3.position.y + var3.func_72800_K() * 0.5;
+                  var10 = var3.position.y + var3.getHeight() * 0.5;
                   var12 = var3.position.z + var3.getLength() * 0.5;
                   grabStartX = var3.position.x;
                   grabStartY = var3.position.y;
@@ -570,14 +570,14 @@ public class GizmoHandler {
                grabDist = Math.max(
                   2.0,
                   Math.sqrt(
-                     (var8 - var16.field_72450_a) * (var8 - var16.field_72450_a)
-                        + (var10 - var16.field_72448_b) * (var10 - var16.field_72448_b)
-                        + (var12 - var16.field_72449_c) * (var12 - var16.field_72449_c)
+                     (var8 - var16.xCoord) * (var8 - var16.xCoord)
+                        + (var10 - var16.yCoord) * (var10 - var16.yCoord)
+                        + (var12 - var16.zCoord) * (var12 - var16.zCoord)
                   )
                );
-               grabStartHitX = var16.field_72450_a + var18.field_72450_a * grabDist;
-               grabStartHitY = var16.field_72448_b + var18.field_72448_b * grabDist;
-               grabStartHitZ = var16.field_72449_c + var18.field_72449_c * grabDist;
+               grabStartHitX = var16.xCoord + var18.xCoord * grabDist;
+               grabStartHitY = var16.yCoord + var18.yCoord * grabDist;
+               grabStartHitZ = var16.zCoord + var18.zCoord * grabDist;
                var0.setCanceled(true);
             } else {
                if (!var1 && !var2 && var0.buttonstate && var0.button == 1 && hoveredHandle >= 1 && hoveredHandle <= 6) {
@@ -587,7 +587,7 @@ public class GizmoHandler {
                   GuiStyledControl.recordTransform(var3, var6 == 1 ? "RX" : (var6 == 2 ? "RY" : "RZ"));
                   RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var3);
                   SchematicPrinter.INSTANCE.refresh();
-                  var5.field_71439_g.func_145747_a(new ChatComponentText("§d[Гізмо]§f Повернуто навколо осі §e" + (var6 == 1 ? "X" : (var6 == 2 ? "Y" : "Z"))));
+                  var5.thePlayer.addChatMessage(new ChatComponentText("§d[Гізмо]§f Повернуто навколо осі §e" + (var6 == 1 ? "X" : (var6 == 2 ? "Y" : "Z"))));
                   var0.setCanceled(true);
                }
             }

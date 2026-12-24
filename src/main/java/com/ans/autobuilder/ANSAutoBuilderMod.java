@@ -53,7 +53,7 @@ public class ANSAutoBuilderMod {
          throw new IllegalStateException("ANS AutoBuilder: встановіть universal або JAR для відповідної сторони");
       File var2 = new File(var1.getModConfigurationDirectory(), "ansautobuilder.cfg");
       ModConfig.init(var2);
-      meBuilderCard = new ItemMECard().func_77655_b("ans_me_card").func_77637_a(CreativeTabs.field_78040_i);
+      meBuilderCard = new ItemMECard().setUnlocalizedName("ans_me_card").setCreativeTab(CreativeTabs.tabTools);
       GameRegistry.registerItem(meBuilderCard, "ans_me_card");
       PacketHandler.init();
       hooks.prepare(var1);
@@ -64,7 +64,7 @@ public class ANSAutoBuilderMod {
       GameRegistry.addRecipe(
          new ShapedOreRecipe(
             new ItemStack(meBuilderCard),
-            new Object[]{"CGC", "DWD", "W W", 'C', "circuitBasic", 'G', "blockGlass", 'D', Items.field_151045_i, 'W', "wireGt01Tin"}
+            new Object[]{"CGC", "DWD", "W W", 'C', "circuitBasic", 'G', "blockGlass", 'D', Items.diamond, 'W', "wireGt01Tin"}
          )
       );
       ServerAutoBuilder var2 = new ServerAutoBuilder();

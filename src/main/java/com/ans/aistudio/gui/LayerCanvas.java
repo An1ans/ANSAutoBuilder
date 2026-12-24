@@ -64,9 +64,9 @@ final class LayerCanvas extends Gui {
             int var18 = Math.min(var7, var12 + this.size - var9);
             int var19 = Math.min(var8, var13 + this.size - var9);
             if (var18 > var20 && var19 > var17) {
-               func_73734_a(var20, var17, var18, var19, var15);
+               drawRect(var20, var17, var18, var19, var15);
                if (var3 >= var12 && var3 < var12 + this.size && var4 >= var13 && var4 < var13 + this.size) {
-                  func_73734_a(var20, var17, var18, var19, -1711276033);
+                  drawRect(var20, var17, var18, var19, -1711276033);
                }
 
                if (this.tool != null
@@ -74,7 +74,7 @@ final class LayerCanvas extends Gui {
                   && var11 <= Math.max(this.x0, this.x)
                   && var10 >= Math.min(this.z0, this.z)
                   && var10 <= Math.max(this.z0, this.z)) {
-                  func_73734_a(var20, var17, var18, var19, 1610678224);
+                  drawRect(var20, var17, var18, var19, 1610678224);
                }
 
                if (var1.hasSelection
@@ -84,7 +84,7 @@ final class LayerCanvas extends Gui {
                   && var11 <= var1.selMaxX
                   && var10 >= var1.selMinZ
                   && var10 <= var1.selMaxZ) {
-                  func_73734_a(var20, var17, var18, var19, 1728036644);
+                  drawRect(var20, var17, var18, var19, 1728036644);
                }
             }
          }

@@ -44,12 +44,12 @@ public final class GuiAiProviders extends GuiScreen {
       this.parent = var1;
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       Keyboard.enableRepeatEvents(true);
-      this.left = Math.max(4, (this.field_146294_l - 520) / 2);
-      this.top = Math.max(3, (this.field_146295_m - 280) / 2);
-      this.panelW = this.field_146294_l - 2 * this.left;
-      this.panelH = this.field_146295_m - 2 * this.top;
+      this.left = Math.max(4, (this.width - 520) / 2);
+      this.top = Math.max(3, (this.height - 280) / 2);
+      this.panelW = this.width - 2 * this.left;
+      this.panelH = this.height - 2 * this.top;
       this.perPage = Math.max(1, Math.min(15, (this.panelH - 68) / 20));
       this.page = Math.min(this.page, (this.order.length - 1) / this.perPage);
       this.rebuild();
@@ -58,13 +58,13 @@ public final class GuiAiProviders extends GuiScreen {
    private void button(int var1, int var2, int var3, int var4, int var5, String var6, boolean var7) {
       UiTheme.FlatButton var8 = new UiTheme.FlatButton(var1, var2, var3, var4, var5, var6, UiTheme.ACCENT_CYAN);
       var8.active = var7;
-      this.field_146292_n.add(var8);
+      this.buttonList.add(var8);
    }
 
    private GuiTextField field(int var1, int var2, int var3, String var4) {
-      GuiTextField var5 = new GuiTextField(this.field_146289_q, var1, var2, var3, 16);
-      var5.func_146203_f(4096);
-      var5.func_146180_a(var4);
+      GuiTextField var5 = new GuiTextField(this.fontRendererObj, var1, var2, var3, 16);
+      var5.setMaxStringLength(4096);
+      var5.setText(var4);
       return var5;
    }
 
@@ -161,9 +161,9 @@ public final class GuiAiProviders extends GuiScreen {
    }
 
    private void save() {
-      String var1 = this.model == null ? this.modelValue() : this.model.func_146179_b().trim();
-      String var2 = this.key == null ? this.keyValue() : this.key.func_146179_b().trim();
-      String var3 = this.extra == null ? this.extraValue() : this.extra.func_146179_b().trim();
+      String var1 = this.model == null ? this.modelValue() : this.model.getText().trim();
+      String var2 = this.key == null ? this.keyValue() : this.key.getText().trim();
+      String var3 = this.extra == null ? this.extraValue() : this.extra.getText().trim();
       switch (this.chosen) {
          case OLLAMA:
             StudioConfig.ollamaModel = var1;
@@ -258,7 +258,7 @@ public final class GuiAiProviders extends GuiScreen {
    }
 
    private void rebuild() {
-      this.field_146292_n.clear();
+      this.buttonList.clear();
       int var1 = this.panelW / 3 - 12;
 
       for (int var2 = this.page * this.perPage; var2 < Math.min(this.order.length, (this.page + 1) * this.perPage); var2++) {
@@ -293,7 +293,7 @@ public final class GuiAiProviders extends GuiScreen {
       }
 
       if (this.revealed && this.hasKey()) {
-         this.field_146292_n.remove(this.field_146292_n.size() - 1);
+         this.buttonList.remove(this.buttonList.size() - 1);
          this.button(4, this.left + this.panelW - 58, this.top + 81, 49, 15, "Сховати", false);
       }
 
@@ -310,24 +310,24 @@ public final class GuiAiProviders extends GuiScreen {
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
+   protected void actionPerformed(GuiButton var1) {
       this.save();
-      if (var1.field_146127_k == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
-      } else if (var1.field_146127_k == 6) {
-         this.field_146297_k.func_147108_a(new GuiAiQuota(this));
+      if (var1.id == 1) {
+         this.mc.displayGuiScreen(this.parent);
+      } else if (var1.id == 6) {
+         this.mc.displayGuiScreen(new GuiAiQuota(this));
       } else {
-         if (var1.field_146127_k == 2) {
+         if (var1.id == 2) {
             this.page = Math.max(0, this.page - 1);
-         } else if (var1.field_146127_k == 3) {
+         } else if (var1.id == 3) {
             this.page = Math.min((this.order.length - 1) / this.perPage, this.page + 1);
-         } else if (var1.field_146127_k == 4) {
+         } else if (var1.id == 4) {
             this.revealed = !this.revealed;
-         } else if (var1.field_146127_k == 5) {
+         } else if (var1.id == 5) {
             StudioConfig.allowBillable = !StudioConfig.allowBillable;
             StudioConfig.sync(true);
-         } else if (var1.field_146127_k >= 100 && var1.field_146127_k < 100 + this.order.length) {
-            this.chosen = this.order[var1.field_146127_k - 100];
+         } else if (var1.id >= 100 && var1.id < 100 + this.order.length) {
+            this.chosen = this.order[var1.id - 100];
             this.revealed = false;
             StudioConfig.aiProvider = this.chosen;
             StudioConfig.sync(true);
@@ -337,100 +337,100 @@ public final class GuiAiProviders extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       UiTheme.drawPanel(this.left, this.top, this.panelW, this.panelH, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.func_73731_b(this.field_146289_q, "ANS AI Studio · AI-провайдери", this.left + 8, this.top + 9, UiTheme.TEXT_PRIMARY);
-      this.func_73731_b(this.field_146289_q, this.chosen.label, this.sx(), this.top + 30, UiTheme.ACCENT_CYAN);
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(this.chosen.category, this.sw()), this.sx(), this.top + 42, UiTheme.TEXT_MUTED);
+      this.drawString(this.fontRendererObj, "ANS AI Studio · AI-провайдери", this.left + 8, this.top + 9, UiTheme.TEXT_PRIMARY);
+      this.drawString(this.fontRendererObj, this.chosen.label, this.sx(), this.top + 30, UiTheme.ACCENT_CYAN);
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.chosen.category, this.sw()), this.sx(), this.top + 42, UiTheme.TEXT_MUTED);
       if (this.model != null) {
-         this.func_73731_b(this.field_146289_q, "Модель (API ID)", this.sx(), this.top + 54, UiTheme.TEXT_DIM);
-         this.model.func_146194_f();
+         this.drawString(this.fontRendererObj, "Модель (API ID)", this.sx(), this.top + 54, UiTheme.TEXT_DIM);
+         this.model.drawTextBox();
       }
 
       if (this.key != null) {
-         this.func_73731_b(this.field_146289_q, "API-ключ (тільки клієнт)", this.sx(), this.top + 86, UiTheme.TEXT_DIM);
+         this.drawString(this.fontRendererObj, "API-ключ (тільки клієнт)", this.sx(), this.top + 86, UiTheme.TEXT_DIM);
          if (this.revealed) {
-            this.key.func_146194_f();
+            this.key.drawTextBox();
          }
       }
 
       if (this.extra != null) {
-         this.func_73731_b(this.field_146289_q, this.chosen == AiProvider.CLOUDFLARE ? "Account ID" : "URL", this.sx(), this.top + 118, UiTheme.TEXT_DIM);
-         this.extra.func_146194_f();
+         this.drawString(this.fontRendererObj, this.chosen == AiProvider.CLOUDFLARE ? "Account ID" : "URL", this.sx(), this.top + 118, UiTheme.TEXT_DIM);
+         this.extra.drawTextBox();
       }
 
       if (this.chosen == AiProvider.HYBRID_AUTO) {
-         this.field_146289_q
-            .func_78279_b(
+         this.fontRendererObj
+            .drawSplitString(
                "Ollama → OpenRouter Free (з ключем) → офлайн пресети. Без автоматичної оплати.", this.sx(), this.top + 58, this.sw(), UiTheme.TEXT_MUTED
             );
       }
 
       if (this.chosen == AiProvider.OR_FREE) {
-         this.field_146289_q.func_78279_b("Лише openrouter/free або ID :free; можливі квоти.", this.sx(), this.top + 119, this.sw(), UiTheme.TEXT_MUTED);
+         this.fontRendererObj.drawSplitString("Лише openrouter/free або ID :free; можливі квоти.", this.sx(), this.top + 119, this.sw(), UiTheme.TEXT_MUTED);
       }
 
       if (this.chosen == AiProvider.OFFLINE_ONLY) {
-         this.field_146289_q.func_78279_b("Готові процедурні моделі без запитів до AI.", this.sx(), this.top + 59, this.sw(), UiTheme.TEXT_MUTED);
+         this.fontRendererObj.drawSplitString("Готові процедурні моделі без запитів до AI.", this.sx(), this.top + 59, this.sw(), UiTheme.TEXT_MUTED);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
          this.save();
-         this.field_146297_k.func_147108_a(this.parent);
+         this.mc.displayGuiScreen(this.parent);
       } else {
          if (this.model != null) {
-            this.model.func_146201_a(var1, var2);
+            this.model.textboxKeyTyped(var1, var2);
          }
 
          if (this.key != null && this.revealed) {
-            this.key.func_146201_a(var1, var2);
+            this.key.textboxKeyTyped(var1, var2);
          }
 
          if (this.extra != null) {
-            this.extra.func_146201_a(var1, var2);
+            this.extra.textboxKeyTyped(var1, var2);
          }
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (this.model != null) {
-         this.model.func_146192_a(var1, var2, var3);
+         this.model.mouseClicked(var1, var2, var3);
       }
 
       if (this.key != null && this.revealed) {
-         this.key.func_146192_a(var1, var2, var3);
+         this.key.mouseClicked(var1, var2, var3);
       }
 
       if (this.extra != null) {
-         this.extra.func_146192_a(var1, var2, var3);
+         this.extra.mouseClicked(var1, var2, var3);
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (this.model != null) {
-         this.model.func_146178_a();
+         this.model.updateCursorCounter();
       }
 
       if (this.key != null) {
-         this.key.func_146178_a();
+         this.key.updateCursorCounter();
       }
 
       if (this.extra != null) {
-         this.extra.func_146178_a();
+         this.extra.updateCursorCounter();
       }
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       this.save();
       Keyboard.enableRepeatEvents(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

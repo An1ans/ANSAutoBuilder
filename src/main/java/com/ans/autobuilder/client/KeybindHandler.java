@@ -88,38 +88,38 @@ public class KeybindHandler {
 
    @SubscribeEvent
    public void onKeyInput(KeyInputEvent var1) {
-      Minecraft var2 = Minecraft.func_71410_x();
-      if (var2.field_71462_r == null && var2.field_71439_g != null) {
+      Minecraft var2 = Minecraft.getMinecraft();
+      if (var2.currentScreen == null && var2.thePlayer != null) {
          SchematicWorld var3 = ClientProxy.schematic;
-         if (keyOpenControl.func_151468_f()) {
+         if (keyOpenControl.isPressed()) {
             PacketHandler.INSTANCE.sendToServer(new PacketRequestStatus());
-            var2.func_147108_a(BuilderHub.open());
-         } else if (keyToggleGizmo.func_151468_f()) {
+            var2.displayGuiScreen(BuilderHub.open());
+         } else if (keyToggleGizmo.isPressed()) {
             ClientStatusCache.gizmoEnabled = !ClientStatusCache.gizmoEnabled;
             say(var2, "§d[Гізмо]§f " + (ClientStatusCache.gizmoEnabled ? "§aУВІМК." : "§cВИМК."));
-         } else if (keyOpenEditor.func_151468_f()) {
-            var2.func_147108_a(new GuiSchematicEditor(null));
-         } else if (keyOpenSettings.func_151468_f()) {
-            var2.func_147108_a(new GuiSettings(null));
-         } else if (keyOpenMaterials.func_151468_f()) {
-            var2.func_147108_a(new GuiStyledMaterials(null));
-         } else if (keyOpenTasks.func_151468_f()) {
-            var2.func_147108_a(new GuiTaskManager(null));
-         } else if (keyOpenPresets.func_151468_f()) {
-            var2.func_147108_a(new GuiGtnhPresets(null));
-         } else if (keyOpenCableTiers.func_151468_f()) {
-            var2.func_147108_a(new GuiCableTierSwap(null, false));
-         } else if (keyUndo.func_151468_f()) {
+         } else if (keyOpenEditor.isPressed()) {
+            var2.displayGuiScreen(new GuiSchematicEditor(null));
+         } else if (keyOpenSettings.isPressed()) {
+            var2.displayGuiScreen(new GuiSettings(null));
+         } else if (keyOpenMaterials.isPressed()) {
+            var2.displayGuiScreen(new GuiStyledMaterials(null));
+         } else if (keyOpenTasks.isPressed()) {
+            var2.displayGuiScreen(new GuiTaskManager(null));
+         } else if (keyOpenPresets.isPressed()) {
+            var2.displayGuiScreen(new GuiGtnhPresets(null));
+         } else if (keyOpenCableTiers.isPressed()) {
+            var2.displayGuiScreen(new GuiCableTierSwap(null, false));
+         } else if (keyUndo.isPressed()) {
             if (SchematicEditorState.editorMode && SchematicEditorState.undo()) {
                SchematicEditorState.syncToActiveHologram();
                say(var2, "§d[Редактор]§f Undo виконано.");
             }
-         } else if (keyRedo.func_151468_f()) {
+         } else if (keyRedo.isPressed()) {
             if (SchematicEditorState.editorMode && SchematicEditorState.redo()) {
                SchematicEditorState.syncToActiveHologram();
                say(var2, "§d[Редактор]§f Redo виконано.");
             }
-         } else if (keyToggleHighlight.func_151468_f()) {
+         } else if (keyToggleHighlight.isPressed()) {
             if (MultiblockHighlighter.enabled && !MultiblockHighlighter.collapsed) {
                MultiblockHighlighter.collapsed = true;
             } else if (MultiblockHighlighter.enabled && MultiblockHighlighter.collapsed) {
@@ -131,30 +131,30 @@ public class KeybindHandler {
 
             String var4 = !MultiblockHighlighter.enabled ? "§cВИМК." : (MultiblockHighlighter.collapsed ? "§eЗгорнуто" : "§aУВІМК.");
             say(var2, "§d[Позиції]§f " + var4);
-         } else if (keyToggleVisible.func_151468_f() && var3 != null) {
+         } else if (keyToggleVisible.isPressed() && var3 != null) {
             var3.toggleRendering();
             say(var2, "§d[Голограма]§f " + (var3.isRendering ? "§aПоказано" : "§7Сховано"));
-         } else if (keyMoveHere.func_151468_f() && var3 != null) {
+         } else if (keyMoveHere.isPressed() && var3 != null) {
             ClientProxy.moveSchematicToPlayer(var3);
             RendererSchematicGlobal.INSTANCE.refresh();
             SchematicPrinter.INSTANCE.refresh();
             say(var2, "§d[Схема]§f Пересунуто до вас.");
-         } else if (keyLayerToggle.func_151468_f() && var3 != null) {
+         } else if (keyLayerToggle.isPressed() && var3 != null) {
             var3.isRenderingLayer = !var3.isRenderingLayer;
             RendererSchematicGlobal.INSTANCE.refresh();
             SchematicPrinter.INSTANCE.refresh();
             say(var2, "§d[Шар]§f " + (var3.isRenderingLayer ? "Лише шар §e" + var3.renderingLayer : "§aУсі шари"));
-         } else if (keyLayerUp.func_151468_f() && var3 != null) {
+         } else if (keyLayerUp.isPressed() && var3 != null) {
             var3.isRenderingLayer = true;
-            var3.renderingLayer = Math.min(Math.max(0, var3.func_72800_K() - 1), var3.renderingLayer + 1);
+            var3.renderingLayer = Math.min(Math.max(0, var3.getHeight() - 1), var3.renderingLayer + 1);
             RendererSchematicGlobal.INSTANCE.refresh();
             say(var2, "§d[Шар]§f §e" + var3.renderingLayer);
-         } else if (keyLayerDown.func_151468_f() && var3 != null) {
+         } else if (keyLayerDown.isPressed() && var3 != null) {
             var3.isRenderingLayer = true;
             var3.renderingLayer = Math.max(0, var3.renderingLayer - 1);
             RendererSchematicGlobal.INSTANCE.refresh();
             say(var2, "§d[Шар]§f §e" + var3.renderingLayer);
-         } else if (keyRotateY.func_151468_f() && var3 != null) {
+         } else if (keyRotateY.isPressed() && var3 != null) {
             if (SchematicEditorState.sceneItems.size() > 1 && SchematicEditorState.getSelected() != null) {
                SchematicEditorState.rotateSelected(ForgeDirection.UP);
                say(var2, "§d[Схема]§f Повернуто вибрану схему навколо Y.");
@@ -164,7 +164,7 @@ public class KeybindHandler {
                SchematicPrinter.INSTANCE.refresh();
                say(var2, "§d[Схема]§f Повернуто навколо Y.");
             }
-         } else if (keyMirrorX.func_151468_f() && var3 != null) {
+         } else if (keyMirrorX.isPressed() && var3 != null) {
             if (SchematicEditorState.sceneItems.size() > 1 && SchematicEditorState.getSelected() != null) {
                SchematicEditorState.flipSelected(ForgeDirection.EAST);
                say(var2, "§d[Схема]§f Віддзеркалено вибрану схему по X.");
@@ -174,10 +174,10 @@ public class KeybindHandler {
                SchematicPrinter.INSTANCE.refresh();
                say(var2, "§d[Схема]§f Віддзеркалено по X.");
             }
-         } else if (keySaveCoords.func_151468_f() && var3 != null) {
+         } else if (keySaveCoords.isPressed() && var3 != null) {
             ModConfig.saveSchematicCoords(var3.name, var3.position.x, var3.position.y, var3.position.z, "");
             say(var2, "§a[Схема]§f Координати збережено.");
-         } else if (keyStopBuild.func_151468_f()) {
+         } else if (keyStopBuild.isPressed()) {
             PacketHandler.INSTANCE.sendToServer(new PacketStopAutoBuild());
             say(var2, "§e[Автобудівництво]§f Надіслано запит зупинки.");
          }
@@ -185,8 +185,8 @@ public class KeybindHandler {
    }
 
    private static void say(Minecraft var0, String var1) {
-      if (var0.field_71439_g != null) {
-         var0.field_71439_g.func_145747_a(new ChatComponentText(var1));
+      if (var0.thePlayer != null) {
+         var0.thePlayer.addChatMessage(new ChatComponentText(var1));
       }
    }
 }

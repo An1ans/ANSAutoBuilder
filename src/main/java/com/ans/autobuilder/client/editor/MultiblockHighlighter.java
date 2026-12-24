@@ -88,11 +88,11 @@ public class MultiblockHighlighter {
    }
 
    private static MultiblockHighlighter.Role classifyBlock(SchematicWorld var0, int var1, int var2, int var3, Block var4, int var5) {
-      if (var4 != null && var4 != Blocks.field_150350_a) {
+      if (var4 != null && var4 != Blocks.air) {
          String var6 = "";
 
          try {
-            var6 = var4.func_149739_a();
+            var6 = var4.getUnlocalizedName();
             if (var6 == null) {
                var6 = "";
             }
@@ -104,7 +104,7 @@ public class MultiblockHighlighter {
             TileEntity var8 = null;
 
             try {
-               var8 = var0.func_147438_o(var1, var2, var3);
+               var8 = var0.getTileEntity(var1, var2, var3);
             } catch (Throwable var15) {
             }
 
@@ -112,12 +112,12 @@ public class MultiblockHighlighter {
                NBTTagCompound var9 = new NBTTagCompound();
 
                try {
-                  var8.func_145841_b(var9);
+                  var8.writeToNBT(var9);
                } catch (Throwable var14) {
                }
 
-               if (var9.func_74764_b("mID")) {
-                  int var10 = var9.func_74765_d("mID") & '\uffff';
+               if (var9.hasKey("mID")) {
+                  int var10 = var9.getShort("mID") & '\uffff';
                   Object[] var11 = getMtes();
                   if (var11 != null && var10 < var11.length && var11[var10] != null) {
                      Class var12 = var11[var10].getClass();
@@ -251,15 +251,15 @@ public class MultiblockHighlighter {
          missingCounts.clear();
          hasMultiblockContent = false;
          int var1 = var0.getWidth();
-         int var2 = var0.func_72800_K();
+         int var2 = var0.getHeight();
          int var3 = var0.getLength();
          if (var1 > 0 && var2 > 0 && var3 > 0 && (long)var1 * var2 * var3 <= 200000L) {
             for (int var4 = 0; var4 < var2; var4++) {
                for (int var5 = 0; var5 < var3; var5++) {
                   for (int var6 = 0; var6 < var1; var6++) {
-                     Block var7 = var0.func_147439_a(var6, var4, var5);
-                     if (var7 != null && var7 != Blocks.field_150350_a) {
-                        int var8 = var0.func_72805_g(var6, var4, var5);
+                     Block var7 = var0.getBlock(var6, var4, var5);
+                     if (var7 != null && var7 != Blocks.air) {
+                        int var8 = var0.getBlockMetadata(var6, var4, var5);
                         MultiblockHighlighter.Role var9 = classifyBlock(var0, var6, var4, var5, var7, var8);
                         if (var9 != null) {
                            if (markers.size() < 800) {
@@ -287,12 +287,12 @@ public class MultiblockHighlighter {
                for (int var16 = 0; var16 < var2 && var15 < 160 && markers.size() < 800; var16++) {
                   for (int var17 = 0; var17 < var3 && var15 < 160 && markers.size() < 800; var17++) {
                      for (int var18 = 0; var18 < var1 && var15 < 160 && markers.size() < 800; var18++) {
-                        Block var19 = var0.func_147439_a(var18, var16, var17);
-                        if (var19 != null && var19 != Blocks.field_150350_a) {
+                        Block var19 = var0.getBlock(var18, var16, var17);
+                        if (var19 != null && var19 != Blocks.air) {
                            String var10 = "";
 
                            try {
-                              var10 = var19.func_149739_a();
+                              var10 = var19.getUnlocalizedName();
                            } catch (Throwable var13) {
                            }
 
@@ -305,16 +305,16 @@ public class MultiblockHighlighter {
                                     || var16 == var2 - 1
                                     || var17 == 0
                                     || var17 == var3 - 1
-                                    || var0.func_147437_c(var18 + 1, var16, var17)
-                                    || var0.func_147437_c(var18 - 1, var16, var17)
-                                    || var0.func_147437_c(var18, var16 + 1, var17)
-                                    || var0.func_147437_c(var18, var16 - 1, var17)
-                                    || var0.func_147437_c(var18, var16, var17 + 1)
-                                    || var0.func_147437_c(var18, var16, var17 - 1);
+                                    || var0.isAirBlock(var18 + 1, var16, var17)
+                                    || var0.isAirBlock(var18 - 1, var16, var17)
+                                    || var0.isAirBlock(var18, var16 + 1, var17)
+                                    || var0.isAirBlock(var18, var16 - 1, var17)
+                                    || var0.isAirBlock(var18, var16, var17 + 1)
+                                    || var0.isAirBlock(var18, var16, var17 - 1);
                                  if (var12) {
                                     markers.add(
                                        new MultiblockHighlighter.Marker(
-                                          var18, var16, var17, var19, var0.func_72805_g(var18, var16, var17), MultiblockHighlighter.Role.ANY_HATCH
+                                          var18, var16, var17, var19, var0.getBlockMetadata(var18, var16, var17), MultiblockHighlighter.Role.ANY_HATCH
                                        )
                                     );
                                     var15++;
@@ -348,7 +348,7 @@ public class MultiblockHighlighter {
                int var5 = var0.position.x + var4.lx;
                int var6 = var0.position.y + var4.ly;
                int var7 = var0.position.z + var4.lz;
-               Block var8 = var1.func_147439_a(var5, var6, var7);
+               Block var8 = var1.getBlock(var5, var6, var7);
                boolean var9 = var8 == var4.expectedBlock;
                var4.placed = var9;
                if (!var9) {
@@ -361,24 +361,24 @@ public class MultiblockHighlighter {
 
    public static void renderWorld(float var0) {
       if (enabled) {
-         Minecraft var1 = Minecraft.func_71410_x();
-         if (var1 != null && var1.field_71439_g != null && var1.field_71441_e != null) {
+         Minecraft var1 = Minecraft.getMinecraft();
+         if (var1 != null && var1.thePlayer != null && var1.theWorld != null) {
             SchematicWorld var2 = ClientProxy.schematic;
             if (var2 == null) {
                invalidate();
             } else if (var2.isRendering) {
                rebuildIfNeeded(var2);
                if (hasMultiblockContent && !markers.isEmpty()) {
-                  refreshPlacement(var2, var1.field_71441_e, var1.field_71439_g.field_70173_aa);
-                  double var3 = var1.field_71439_g.field_70142_S + (var1.field_71439_g.field_70165_t - var1.field_71439_g.field_70142_S) * var0;
-                  double var5 = var1.field_71439_g.field_70137_T + (var1.field_71439_g.field_70163_u - var1.field_71439_g.field_70137_T) * var0;
-                  double var7 = var1.field_71439_g.field_70136_U + (var1.field_71439_g.field_70161_v - var1.field_71439_g.field_70136_U) * var0;
+                  refreshPlacement(var2, var1.theWorld, var1.thePlayer.ticksExisted);
+                  double var3 = var1.thePlayer.lastTickPosX + (var1.thePlayer.posX - var1.thePlayer.lastTickPosX) * var0;
+                  double var5 = var1.thePlayer.lastTickPosY + (var1.thePlayer.posY - var1.thePlayer.lastTickPosY) * var0;
+                  double var7 = var1.thePlayer.lastTickPosZ + (var1.thePlayer.posZ - var1.thePlayer.lastTickPosZ) * var0;
                   GL11.glPushAttrib(24836);
                   GL11.glDisable(3553);
                   GL11.glDisable(2896);
                   GL11.glDisable(2884);
                   GL11.glEnable(3042);
-                  OpenGlHelper.func_148821_a(770, 771, 1, 0);
+                  OpenGlHelper.glBlendFunc(770, 771, 1, 0);
                   GL11.glDepthMask(false);
                   GL11.glDisable(2929);
                   GL11.glLineWidth(1.5F);
@@ -386,7 +386,7 @@ public class MultiblockHighlighter {
                   float var10 = Math.max(0.05F, Math.min(1.0F, 0.48F * var9));
                   float var11 = Math.max(0.03F, Math.min(0.85F, 0.26F * var9));
                   float var12 = (float)(System.currentTimeMillis() % 3000L) / 3000.0F;
-                  Tessellator var13 = Tessellator.field_78398_a;
+                  Tessellator var13 = Tessellator.instance;
 
                   for (int var14 = 0; var14 < markers.size(); var14++) {
                      MultiblockHighlighter.Marker var15 = markers.get(var14);
@@ -423,15 +423,15 @@ public class MultiblockHighlighter {
 
    public static void renderHud(int var0, int var1) {
       if (enabled) {
-         Minecraft var2 = Minecraft.func_71410_x();
-         if (var2 != null && var2.field_71439_g != null && var2.field_71441_e != null) {
-            if (var2.field_71462_r == null) {
+         Minecraft var2 = Minecraft.getMinecraft();
+         if (var2 != null && var2.thePlayer != null && var2.theWorld != null) {
+            if (var2.currentScreen == null) {
                SchematicWorld var3 = ClientProxy.schematic;
                if (var3 != null && var3.isRendering) {
                   rebuildIfNeeded(var3);
                   if (hasMultiblockContent && !totalCounts.isEmpty()) {
-                     refreshPlacement(var3, var2.field_71441_e, var2.field_71439_g.field_70173_aa);
-                     FontRenderer var4 = var2.field_71466_p;
+                     refreshPlacement(var3, var2.theWorld, var2.thePlayer.ticksExisted);
+                     FontRenderer var4 = var2.fontRenderer;
                      HUD_ROWS.clear();
                      List var5 = HUD_ROWS;
                      MultiblockHighlighter.Role[] var6 = MultiblockHighlighter.Role.values();
@@ -452,17 +452,17 @@ public class MultiblockHighlighter {
                         GL11.glScalef(var22, var22, 1.0F);
                         if (collapsed) {
                            byte var23 = 16;
-                           Gui.func_73734_a(var8, var9, var8 + 108, var9 + var23, -1474948828);
-                           Gui.func_73734_a(var8, var9, var8 + 108, var9 + 1, -7447322);
-                           var4.func_78261_a("§dПозиції §7(Alt+H [+])", var8 + 5, var9 + 4, -1);
+                           Gui.drawRect(var8, var9, var8 + 108, var9 + var23, -1474948828);
+                           Gui.drawRect(var8, var9, var8 + 108, var9 + 1, -7447322);
+                           var4.drawStringWithShadow("§dПозиції §7(Alt+H [+])", var8 + 5, var9 + 4, -1);
                            GL11.glPopMatrix();
                         } else {
                            int var12 = Math.min(var5.size(), Math.max(4, (int)((var1 - 48) / var22 - var9) / var11));
                            int var13 = 17 + var12 * var11 + 4;
-                           Gui.func_73734_a(var8, var9, var8 + var10, var9 + var13, -1474948828);
-                           Gui.func_73734_a(var8, var9, var8 + var10, var9 + 1, -7447322);
-                           Gui.func_73734_a(var8, var9 + var13 - 1, var8 + var10, var9 + var13, -11915654);
-                           var4.func_78261_a("§dПозиції §7(Alt+H)", var8 + 5, var9 + 4, -1);
+                           Gui.drawRect(var8, var9, var8 + var10, var9 + var13, -1474948828);
+                           Gui.drawRect(var8, var9, var8 + var10, var9 + 1, -7447322);
+                           Gui.drawRect(var8, var9 + var13 - 1, var8 + var10, var9 + var13, -11915654);
+                           var4.drawStringWithShadow("§dПозиції §7(Alt+H)", var8 + 5, var9 + 4, -1);
                            int var14 = var9 + 16;
 
                            for (int var15 = 0; var15 < var12; var15++) {
@@ -475,11 +475,11 @@ public class MultiblockHighlighter {
                                  var19 = 0xFF000000 | Color.HSBtoRGB(var20, 0.8F, 1.0F) & 16777215;
                               }
 
-                              Gui.func_73734_a(var8 + 5, var14 + 1, var8 + 12, var14 + 8, var19);
-                              var4.func_78261_a(var16.label, var8 + 16, var14, var18 > 0 ? -1315856 : -6693462);
+                              Gui.drawRect(var8 + 5, var14 + 1, var8 + 12, var14 + 8, var19);
+                              var4.drawStringWithShadow(var16.label, var8 + 16, var14, var18 > 0 ? -1315856 : -6693462);
                               String var24 = var18 > 0 ? "§c" + var18 + "§7/" + var17 : "§a✓";
-                              int var21 = var4.func_78256_a(var24);
-                              var4.func_78261_a(var24, var8 + var10 - 5 - var21, var14, -1);
+                              int var21 = var4.getStringWidth(var24);
+                              var4.drawStringWithShadow(var24, var8 + var10 - 5 - var21, var14, -1);
                               var14 += var11;
                            }
 
@@ -494,61 +494,61 @@ public class MultiblockHighlighter {
    }
 
    private static void drawBoxFill(Tessellator var0, double var1, double var3, double var5, double var7, double var9, double var11) {
-      var0.func_78382_b();
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var7, var3, var5);
-      var0.func_78377_a(var7, var3, var11);
-      var0.func_78377_a(var1, var3, var11);
-      var0.func_78377_a(var1, var9, var5);
-      var0.func_78377_a(var1, var9, var11);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var7, var9, var5);
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var1, var9, var5);
-      var0.func_78377_a(var7, var9, var5);
-      var0.func_78377_a(var7, var3, var5);
-      var0.func_78377_a(var1, var3, var11);
-      var0.func_78377_a(var7, var3, var11);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var1, var9, var11);
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var1, var3, var11);
-      var0.func_78377_a(var1, var9, var11);
-      var0.func_78377_a(var1, var9, var5);
-      var0.func_78377_a(var7, var3, var5);
-      var0.func_78377_a(var7, var9, var5);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var7, var3, var11);
-      var0.func_78381_a();
+      var0.startDrawingQuads();
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var7, var3, var5);
+      var0.addVertex(var7, var3, var11);
+      var0.addVertex(var1, var3, var11);
+      var0.addVertex(var1, var9, var5);
+      var0.addVertex(var1, var9, var11);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var7, var9, var5);
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var1, var9, var5);
+      var0.addVertex(var7, var9, var5);
+      var0.addVertex(var7, var3, var5);
+      var0.addVertex(var1, var3, var11);
+      var0.addVertex(var7, var3, var11);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var1, var9, var11);
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var1, var3, var11);
+      var0.addVertex(var1, var9, var11);
+      var0.addVertex(var1, var9, var5);
+      var0.addVertex(var7, var3, var5);
+      var0.addVertex(var7, var9, var5);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var7, var3, var11);
+      var0.draw();
    }
 
    private static void drawBoxEdges(Tessellator var0, double var1, double var3, double var5, double var7, double var9, double var11) {
-      var0.func_78371_b(1);
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var7, var3, var5);
-      var0.func_78377_a(var7, var3, var5);
-      var0.func_78377_a(var7, var3, var11);
-      var0.func_78377_a(var7, var3, var11);
-      var0.func_78377_a(var1, var3, var11);
-      var0.func_78377_a(var1, var3, var11);
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var1, var9, var5);
-      var0.func_78377_a(var7, var9, var5);
-      var0.func_78377_a(var7, var9, var5);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var1, var9, var11);
-      var0.func_78377_a(var1, var9, var11);
-      var0.func_78377_a(var1, var9, var5);
-      var0.func_78377_a(var1, var3, var5);
-      var0.func_78377_a(var1, var9, var5);
-      var0.func_78377_a(var7, var3, var5);
-      var0.func_78377_a(var7, var9, var5);
-      var0.func_78377_a(var7, var3, var11);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var1, var3, var11);
-      var0.func_78377_a(var1, var9, var11);
-      var0.func_78381_a();
+      var0.startDrawing(1);
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var7, var3, var5);
+      var0.addVertex(var7, var3, var5);
+      var0.addVertex(var7, var3, var11);
+      var0.addVertex(var7, var3, var11);
+      var0.addVertex(var1, var3, var11);
+      var0.addVertex(var1, var3, var11);
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var1, var9, var5);
+      var0.addVertex(var7, var9, var5);
+      var0.addVertex(var7, var9, var5);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var1, var9, var11);
+      var0.addVertex(var1, var9, var11);
+      var0.addVertex(var1, var9, var5);
+      var0.addVertex(var1, var3, var5);
+      var0.addVertex(var1, var9, var5);
+      var0.addVertex(var7, var3, var5);
+      var0.addVertex(var7, var9, var5);
+      var0.addVertex(var7, var3, var11);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var1, var3, var11);
+      var0.addVertex(var1, var9, var11);
+      var0.draw();
    }
 
    private static class Marker {

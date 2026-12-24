@@ -17,8 +17,8 @@ public class DeluxeHelper {
       if (player == null) {
          return false;
       }
-      String name = player.func_70005_c_();
-      UUID uuid = player.func_110124_au();
+      String name = player.getCommandSenderName();
+      UUID uuid = player.getUniqueID();
 
       if (ModConfig.deluxePlayers != null) {
          for (String entry : ModConfig.deluxePlayers) {
@@ -31,8 +31,8 @@ public class DeluxeHelper {
          }
       }
 
-      MinecraftServer server = MinecraftServer.func_71276_C();
-      if (ModConfig.opCountsAsDeluxe && server != null && server.func_71203_ab() != null && server.func_71203_ab().func_152596_g(player.func_146103_bH())) {
+      MinecraftServer server = MinecraftServer.getServer();
+      if (ModConfig.opCountsAsDeluxe && server != null && server.getConfigurationManager() != null && server.getConfigurationManager().func_152596_g(player.getGameProfile())) {
          return true;
       }
 

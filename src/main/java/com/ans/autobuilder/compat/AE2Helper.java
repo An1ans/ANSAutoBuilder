@@ -124,7 +124,7 @@ public class AE2Helper {
    }
 
    public static long getAvailableInME(boolean var0, long var1, ItemStack var3, int var4, AE2Helper.CachedMEHandle var5) {
-      if (var3 == null || var3.func_77973_b() == null) {
+      if (var3 == null || var3.getItem() == null) {
          return 0L;
       } else if (ensureConnected(var0, var1, var5) != null) {
          return 0L;
@@ -144,7 +144,7 @@ public class AE2Helper {
    }
 
    public static boolean isCraftableInME(boolean var0, long var1, ItemStack var3, int var4, AE2Helper.CachedMEHandle var5) {
-      if (var3 == null || var3.func_77973_b() == null) {
+      if (var3 == null || var3.getItem() == null) {
          return false;
       } else if (ensureConnected(var0, var1, var5) != null) {
          return false;
@@ -168,14 +168,14 @@ public class AE2Helper {
    public static Future<ICraftingJob> beginAutocraftJob(
       boolean var0, long var1, World var3, EntityPlayer var4, ItemStack var5, int var6, long var7, AE2Helper.CachedMEHandle var9
    ) {
-      if (var5 == null || var5.func_77973_b() == null || var7 <= 0L) {
+      if (var5 == null || var5.getItem() == null || var7 <= 0L) {
          return null;
       } else if (ensureConnected(var0, var1, var9) != null) {
          return null;
       } else if (canAccess(var0, var1, var4, var9, SecurityPermissions.CRAFT) && var9.craftingGrid != null && var9.grid != null) {
          try {
-            ItemStack var10 = var5.func_77946_l();
-            var10.field_77994_a = 1;
+            ItemStack var10 = var5.copy();
+            var10.stackSize = 1;
             IAEItemStack var11 = AEApi.instance().storage().createItemStack(var10);
             if (var11 == null) {
                return null;
@@ -210,16 +210,16 @@ public class AE2Helper {
    }
 
    private static IAEItemStack getOrCreateRequest(ItemStack var0, int var1, AE2Helper.CachedMEHandle var2, long var3) {
-      IAEItemStack var5 = var0.func_77942_o() ? null : var2.aeRequestCache.get(var1);
+      IAEItemStack var5 = var0.hasTagCompound() ? null : var2.aeRequestCache.get(var1);
       if (var5 == null) {
-         ItemStack var6 = var0.func_77946_l();
-         var6.field_77994_a = 1;
+         ItemStack var6 = var0.copy();
+         var6.stackSize = 1;
          var5 = AEApi.instance().storage().createItemStack(var6);
          if (var5 == null) {
             return null;
          }
 
-         if (!var0.func_77942_o() && var2.aeRequestCache.size() < 4096) {
+         if (!var0.hasTagCompound() && var2.aeRequestCache.size() < 4096) {
             var2.aeRequestCache.put(var1, var5);
          }
       }
@@ -248,7 +248,7 @@ public class AE2Helper {
    }
 
    public static AE2Helper.ExtractResult extractOneFromME(boolean var0, long var1, EntityPlayer var3, ItemStack var4, int var5, AE2Helper.CachedMEHandle var6) {
-      if (var4 != null && var4.func_77973_b() != null) {
+      if (var4 != null && var4.getItem() != null) {
          String var7 = ensureConnected(var0, var1, var6);
          if (var7 != null) {
             return new AE2Helper.ExtractResult(false, var7);

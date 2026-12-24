@@ -97,7 +97,7 @@ public class PacketPublicDownloadChunk implements IMessage {
                      try {
                         byte[] var21 = var20.toByteArray();
                         SchematicGuard.validate(var1.fileName, var21);
-                        Path var23 = new File(Minecraft.func_71410_x().field_71412_D, "schematics").toPath();
+                        Path var23 = new File(Minecraft.getMinecraft().mcDataDir, "schematics").toPath();
                         Files.createDirectories(var23);
                         String var24 = var1.fileName;
                         int var8 = var24.lastIndexOf(46);

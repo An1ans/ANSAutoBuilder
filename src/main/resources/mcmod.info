@@ -3,8 +3,8 @@
     "modid": "ansautobuilder",
     "name": "ANS AutoBuilder Ultimate Edition BETA",
     "description": "GTNH 2.9 / UNIVERSAL / ANS AI Studio 7.3.0. Автоматичне будівництво схем Schematica з інтеграцією AE2 ME мережі для GTNH 2.9. All Rights Reserved — використання дозволено лише на pfp-project.com.",
-    "version": "1.1.5-beta",
-    "mcversion": "1.7.10",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
     "url": "https://pfp-project.com",
     "updateUrl": "",
     "authorList": [

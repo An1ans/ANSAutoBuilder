@@ -71,12 +71,12 @@ public final class GuiLiveEditor extends GuiScreen {
       this.viewport.grid = false;
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       Keyboard.enableRepeatEvents(true);
       if (!this.opened) {
          this.opened = true;
          this.state = new LiveClientState.Session(
-            this.entry.id, this.field_146297_k.field_71439_g == null ? "" : this.field_146297_k.field_71439_g.func_110124_au().toString()
+            this.entry.id, this.mc.thePlayer == null ? "" : this.mc.thePlayer.getUniqueID().toString()
          );
          LiveClientState.open(this.entry.id);
          this.send(0, 0, 0, 0, 0, 0);
@@ -88,34 +88,34 @@ public final class GuiLiveEditor extends GuiScreen {
 
    private GuiButton add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
       DarkPurpleStyle.StyledButton var7 = new DarkPurpleStyle.StyledButton(var1, var2, var3, Math.max(1, var4), 18, var5, var6);
-      this.field_146292_n.add(var7);
+      this.buttonList.add(var7);
       return var7;
    }
 
    private void build() {
-      this.field_146292_n.clear();
+      this.buttonList.clear();
       this.gx = 9;
       this.gy = 84;
-      this.gw = this.field_146294_l - 18;
-      this.gh = Math.max(12, this.field_146295_m - this.gy - 56);
-      int var1 = (this.field_146294_l - 24) / 5;
+      this.gw = this.width - 18;
+      this.gh = Math.max(12, this.height - this.gy - 56);
+      int var1 = (this.width - 24) / 5;
       this.add(1, 8, 24, var1, "Назад", false);
       this.add(2, 12 + var1, 24, var1, "Синхрон.", false);
       this.toggle = this.add(3, 16 + 2 * var1, 24, var1, this.threeD ? "2D шари" : "3D огляд", false);
       this.undo = this.add(4, 20 + 3 * var1, 24, var1, "Скасувати", false);
       this.save = this.add(5, 24 + 4 * var1, 24, var1, this.confirmSave ? "Точно зберегти?" : "Зберегти версію", true);
-      int var2 = (this.field_146294_l - 28) / 4;
+      int var2 = (this.width - 28) / 4;
       this.layerDown = this.add(6, 9, 45, var2, "Шар –", false);
       this.layerUp = this.add(7, 13 + var2, 45, var2, "Шар +", false);
       this.add(8, 17 + 2 * var2, 45, var2, "Зум –", false);
       this.add(9, 21 + 3 * var2, 45, var2, "Зум +", false);
-      String var3 = this.material == null ? "minecraft:stone" : this.material.func_146179_b();
-      this.material = new GuiTextField(this.field_146289_q, 9, 66, Math.max(40, this.field_146294_l - 198), 16);
-      this.material.func_146203_f(128);
-      this.material.func_146180_a(var3);
-      this.add(10, this.field_146294_l - 185, 65, 58, "Блок", false);
-      this.add(11, this.field_146294_l - 123, 65, 56, "Гумка", false);
-      this.add(12, this.field_146294_l - 63, 65, 54, "Копія", false);
+      String var3 = this.material == null ? "minecraft:stone" : this.material.getText();
+      this.material = new GuiTextField(this.fontRendererObj, 9, 66, Math.max(40, this.width - 198), 16);
+      this.material.setMaxStringLength(128);
+      this.material.setText(var3);
+      this.add(10, this.width - 185, 65, 58, "Блок", false);
+      this.add(11, this.width - 123, 65, 56, "Гумка", false);
+      this.add(12, this.width - 63, 65, 54, "Копія", false);
       this.geometry();
    }
 
@@ -132,7 +132,7 @@ public final class GuiLiveEditor extends GuiScreen {
    }
 
    private void send(int var1, int var2, int var3, int var4, int var5, int var6) {
-      if (this.field_146297_k.field_71439_g != null) {
+      if (this.mc.thePlayer != null) {
          PacketHandler.INSTANCE
             .sendToServer(new PacketLiveAction(var1, this.entry.id, this.state == null ? 0L : this.state.version, var2, var3, var4, var5, var6));
       }
@@ -156,11 +156,11 @@ public final class GuiLiveEditor extends GuiScreen {
          if (var3 == 0) {
             var2 = BlockEntry.AIR;
          } else {
-            Block var4 = Block.func_149729_e(var3);
-            if (var4 != null && var4 != Blocks.field_150350_a) {
+            Block var4 = Block.getBlockById(var3);
+            if (var4 != null && var4 != Blocks.air) {
                var2 = new BlockEntry(var4, var1 & 15);
             } else {
-               var2 = new BlockEntry(Blocks.field_150325_L, 2);
+               var2 = new BlockEntry(Blocks.wool, 2);
             }
          }
 
@@ -170,11 +170,11 @@ public final class GuiLiveEditor extends GuiScreen {
    }
 
    private boolean exact(int var1) {
-      return var1 >>> 4 == 0 || Block.func_149729_e(var1 >>> 4) != null && Block.func_149729_e(var1 >>> 4) != Blocks.field_150350_a;
+      return var1 >>> 4 == 0 || Block.getBlockById(var1 >>> 4) != null && Block.getBlockById(var1 >>> 4) != Blocks.air;
    }
 
    private boolean parseMaterial() {
-      String var1 = this.material.func_146179_b().trim();
+      String var1 = this.material.getText().trim();
       int var2 = 0;
       int var3 = var1.lastIndexOf(58);
       String var4 = var1;
@@ -192,16 +192,16 @@ public final class GuiLiveEditor extends GuiScreen {
          var4 = "minecraft:" + var4;
       }
 
-      Block var5 = (Block)GameData.getBlockRegistry().func_82594_a(var4);
-      if (var5 == null || var5 == Blocks.field_150350_a) {
-         var5 = Block.func_149684_b(var4);
+      Block var5 = (Block)GameData.getBlockRegistry().getObject(var4);
+      if (var5 == null || var5 == Blocks.air) {
+         var5 = Block.getBlockFromName(var4);
       }
 
-      if (var2 >= 0 && var2 <= 15 && var5 != null && (var5 != Blocks.field_150350_a || var4.equals("minecraft:air"))) {
-         int var6 = Block.func_149682_b(var5);
+      if (var2 >= 0 && var2 <= 15 && var5 != null && (var5 != Blocks.air || var4.equals("minecraft:air"))) {
+         int var6 = Block.getIdFromBlock(var5);
          if (var6 >= 0 && var6 <= 65535) {
             this.brush = var6 == 0 ? 0 : var6 << 4 | var2;
-            this.inputStatus = "Пензель: " + this.material.func_146179_b();
+            this.inputStatus = "Пензель: " + this.material.getText();
             return true;
          } else {
             this.inputStatus = "ID блоку поза діапазоном";
@@ -242,9 +242,9 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (this.state != null) {
-         this.material.func_146178_a();
+         this.material.updateCursorCounter();
          LiveClientState.drain(this.state);
          long var1 = System.currentTimeMillis();
          if (this.state.timedOut(var1)) {
@@ -276,11 +276,11 @@ public final class GuiLiveEditor extends GuiScreen {
          }
 
          this.geometry();
-         this.undo.field_146124_l = this.state.canUndo();
-         this.save.field_146124_l = this.state.editable();
-         this.layerUp.field_146124_l = this.state.ready && !this.threeD && this.layer < this.state.height - 1;
-         this.layerDown.field_146124_l = this.state.ready && !this.threeD && this.layer > 0;
-         this.save.field_146126_j = this.confirmSave ? "Точно?" : "Зберегти версію";
+         this.undo.enabled = this.state.canUndo();
+         this.save.enabled = this.state.editable();
+         this.layerUp.enabled = this.state.ready && !this.threeD && this.layer < this.state.height - 1;
+         this.layerDown.enabled = this.state.ready && !this.threeD && this.layer > 0;
+         this.save.displayString = this.confirmSave ? "Точно?" : "Зберегти версію";
          this.refreshPreview();
       }
    }
@@ -309,21 +309,21 @@ public final class GuiLiveEditor extends GuiScreen {
 
          StudioDocument var4 = ClientProxy.getActiveDocument();
          var4.acceptGenerated(var1);
-         this.field_146297_k.func_147108_a(new GuiAnsStudio(var4, 0));
+         this.mc.displayGuiScreen(new GuiAnsStudio(var4, 0));
       } else {
          this.inputStatus = "Дочекайтесь синхронізації";
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         if (var1.field_146127_k != 5) {
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.enabled) {
+         if (var1.id != 5) {
             this.confirmSave = false;
          }
 
-         switch (var1.field_146127_k) {
+         switch (var1.id) {
             case 1:
-               this.field_146297_k.func_147108_a(this.parent);
+               this.mc.displayGuiScreen(this.parent);
                break;
             case 2:
                if (!this.state.closed) {
@@ -333,7 +333,7 @@ public final class GuiLiveEditor extends GuiScreen {
                break;
             case 3:
                this.threeD = !this.threeD;
-               this.toggle.field_146126_j = this.threeD ? "2D шари" : "3D огляд";
+               this.toggle.displayString = this.threeD ? "2D шари" : "3D огляд";
                this.refreshPreview();
                break;
             case 4:
@@ -378,7 +378,7 @@ public final class GuiLiveEditor extends GuiScreen {
                break;
             case 11:
                this.brush = 0;
-               this.material.func_146180_a("minecraft:air");
+               this.material.setText("minecraft:air");
                this.inputStatus = "Гумка";
                break;
             case 12:
@@ -391,9 +391,9 @@ public final class GuiLiveEditor extends GuiScreen {
       return var1 >= this.gx && var2 >= this.gy && var1 < this.gx + this.gw && var2 < this.gy + this.gh;
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      this.material.func_146192_a(var1, var2, var3);
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      this.material.mouseClicked(var1, var2, var3);
+      super.mouseClicked(var1, var2, var3);
       if (this.inGrid(var1, var2) && this.state.ready) {
          this.confirmSave = false;
          if (!this.threeD) {
@@ -405,11 +405,11 @@ public final class GuiLiveEditor extends GuiScreen {
                if (var3 == 1) {
                   this.brush = this.state.value(var6, this.layer, var7);
                   if (this.exact(this.brush)) {
-                     this.material.func_146180_a(this.block(this.brush).getSpec());
+                     this.material.setText(this.block(this.brush).getSpec());
                      this.inputStatus = "Піпетка";
                   } else {
                      this.brush = 0;
-                     this.material.func_146180_a("minecraft:air");
+                     this.material.setText("minecraft:air");
                      this.inputStatus = "Відсутній блок, піпетка недоступна";
                   }
                } else if (var3 == 0 && this.state.editable()) {
@@ -426,7 +426,7 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   protected void func_146273_a(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int var1, int var2, int var3, long var4) {
       if (this.threeD && this.dragging) {
          this.viewport.yaw = this.viewport.yaw + (var1 - this.mouseLastX) * 0.8F;
          this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (var2 - this.mouseLastY) * 0.8F));
@@ -435,13 +435,13 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
-      } else if (this.material.func_146206_l() && var2 == 28) {
+         this.mc.displayGuiScreen(this.parent);
+      } else if (this.material.isFocused() && var2 == 28) {
          this.parseMaterial();
-         this.material.func_146195_b(false);
-      } else if (!this.material.func_146201_a(var1, var2)) {
+         this.material.setFocused(false);
+      } else if (!this.material.textboxKeyTyped(var1, var2)) {
          if (this.threeD) {
             if (var2 == 203) {
                this.viewport.yaw -= 10.0F;
@@ -459,7 +459,7 @@ public final class GuiLiveEditor extends GuiScreen {
                this.viewport.pitch = Math.max(-89.0F, this.viewport.pitch - 10.0F);
             }
          } else {
-            int var3 = GuiScreen.func_146272_n() ? 10 : 1;
+            int var3 = GuiScreen.isShiftKeyDown() ? 10 : 1;
             if (var2 == 203) {
                this.ox -= var3;
             }
@@ -481,8 +481,8 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (var1 != 0 && this.state.ready) {
          if (this.threeD) {
@@ -495,11 +495,11 @@ public final class GuiLiveEditor extends GuiScreen {
    }
 
    private void drawGrid(int var1, int var2) {
-      func_73734_a(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
+      drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
       if (this.state.ready) {
          GL11.glDisable(3553);
-         Tessellator var3 = Tessellator.field_78398_a;
-         var3.func_78382_b();
+         Tessellator var3 = Tessellator.instance;
+         var3.startDrawingQuads();
 
          for (int var4 = 0; var4 < this.nz; var4++) {
             for (int var5 = 0; var5 < this.nx; var5++) {
@@ -517,15 +517,15 @@ public final class GuiLiveEditor extends GuiScreen {
             }
          }
 
-         var3.func_78381_a();
+         var3.draw();
          GL11.glEnable(3553);
          GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
          if (this.inGrid(var1, var2)) {
             int var10 = (var1 - this.gx) / this.cell;
             int var11 = (var2 - this.gy) / this.cell;
             if (var10 < this.nx && var11 < this.nz) {
-               func_73734_a(this.gx + var10 * this.cell, this.gy + var11 * this.cell, this.gx + (var10 + 1) * this.cell, this.gy + var11 * this.cell + 1, -1);
-               func_73734_a(
+               drawRect(this.gx + var10 * this.cell, this.gy + var11 * this.cell, this.gx + (var10 + 1) * this.cell, this.gy + var11 * this.cell + 1, -1);
+               drawRect(
                   this.gx + var10 * this.cell, this.gy + (var11 + 1) * this.cell - 1, this.gx + (var10 + 1) * this.cell, this.gy + (var11 + 1) * this.cell, -1
                );
                int var12 = this.state.value(this.ox + var10, this.layer, this.oz + var11);
@@ -539,7 +539,7 @@ public final class GuiLiveEditor extends GuiScreen {
                      + " | "
                      + (this.exact(var12) ? this.block(var12).getSpec() : "Невідомий ID " + (var12 >>> 4)),
                   9,
-                  this.field_146295_m - 47,
+                  this.height - 47,
                   -1906448
                );
             }
@@ -548,19 +548,19 @@ public final class GuiLiveEditor extends GuiScreen {
    }
 
    private static void quad(Tessellator var0, int var1, int var2, int var3, int var4, int var5) {
-      var0.func_78378_d(var1 & 16777215);
-      var0.func_78377_a(var2, var5, 0.0);
-      var0.func_78377_a(var4, var5, 0.0);
-      var0.func_78377_a(var4, var3, 0.0);
-      var0.func_78377_a(var2, var3, 0.0);
+      var0.setColorOpaque_I(var1 & 16777215);
+      var0.addVertex(var2, var5, 0.0);
+      var0.addVertex(var4, var5, 0.0);
+      var0.addVertex(var4, var3, 0.0);
+      var0.addVertex(var2, var3, 0.0);
    }
 
    private void text(String var1, int var2, int var3, int var4) {
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, Math.max(1, this.field_146294_l - var2 - 7)), var2, var3, var4);
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, Math.max(1, this.width - var2 - 7)), var2, var3, var4);
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      DarkPurpleStyle.drawOrnatePanel(5, 5, this.field_146294_l - 10, this.field_146295_m - 10);
+   public void drawScreen(int var1, int var2, float var3) {
+      DarkPurpleStyle.drawOrnatePanel(5, 5, this.width - 10, this.height - 10);
       this.text(
          this.entry.name
             + " | Live "
@@ -573,14 +573,14 @@ public final class GuiLiveEditor extends GuiScreen {
          12,
          DarkPurpleStyle.ACCENT_GLOW
       );
-      this.material.func_146194_f();
+      this.material.drawTextBox();
       if (this.threeD) {
-         func_73734_a(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
+         drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
          if (this.state.ready && this.preview != null) {
             this.viewport.render(this.preview, this.gx, this.gy, this.gw, this.gh);
          }
 
-         this.text("3D перегляд; перейдіть у 2D для редагування", 9, this.field_146295_m - 47, -7035976);
+         this.text("3D перегляд; перейдіть у 2D для редагування", 9, this.height - 47, -7035976);
       } else {
          this.drawGrid(var1, var2);
       }
@@ -590,21 +590,21 @@ public final class GuiLiveEditor extends GuiScreen {
             ? "Y " + this.layer + "/" + (this.state.height - 1) + " · X " + this.ox + " Z " + this.oz + " · стрілки рух / колесо шар / ПКМ піпетка"
             : "",
          9,
-         this.field_146295_m - 36,
+         this.height - 36,
          -7035976
       );
-      this.text(this.state.status + " | " + this.inputStatus, 9, this.field_146295_m - 24, -1906448);
-      this.text("Зміни в RAM до «Зберегти версію»; копія лише блоків, без NBT.", 9, this.field_146295_m - 13, -7035976);
-      super.func_73863_a(var1, var2, var3);
+      this.text(this.state.status + " | " + this.inputStatus, 9, this.height - 24, -1906448);
+      this.text("Зміни в RAM до «Зберегти версію»; копія лише блоків, без NBT.", 9, this.height - 13, -7035976);
+      super.drawScreen(var1, var2, var3);
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       Keyboard.enableRepeatEvents(false);
       if (this.opened) {
          try {
             if (!this.state.closed) {
                this.send(1, 0, 0, 0, 0, 0);
-            } else if (this.field_146297_k.field_71439_g != null) {
+            } else if (this.mc.thePlayer != null) {
                PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest());
             }
          } finally {
@@ -614,7 +614,7 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

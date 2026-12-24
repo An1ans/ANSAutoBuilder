@@ -79,7 +79,7 @@ public class SchematicEditorState {
 
    public static void toggleHighlightMaterial(Block var0, int var1, String var2) {
       if (var0 != null) {
-         int var3 = Block.func_149682_b(var0);
+         int var3 = Block.getIdFromBlock(var0);
          if (highlightBlockId == var3 && highlightMeta == var1) {
             clearHighlight();
          } else {
@@ -176,11 +176,11 @@ public class SchematicEditorState {
          for (int var10 = 0; var10 < var5; var10++) {
             for (int var11 = 0; var11 < var7; var11++) {
                Block var12 = var1.getBlock(var10, var9, var11);
-               if (var12 != null && var12 != Blocks.field_150350_a) {
+               if (var12 != null && var12 != Blocks.air) {
                   int var13 = var1.getBlockMetadata(var10, var9, var11);
                   TileEntity var14 = var1.getTileEntity(var10, var9, var11);
                   NBTTagCompound var15 = var14 != null ? ModTileCompat.captureAndSanitizeTileNbt(var14) : null;
-                  var8.setLocal(var10, var9, var11, Block.func_149682_b(var12), var13, var15);
+                  var8.setLocal(var10, var9, var11, Block.getIdFromBlock(var12), var13, var15);
                }
             }
          }
@@ -395,7 +395,7 @@ public class SchematicEditorState {
       SchematicEditorState.SceneItem var2 = getSelected();
       if (var2 != null && var0 != null) {
          pushUndo();
-         int var3 = Block.func_149682_b(var0);
+         int var3 = Block.getIdFromBlock(var0);
          int[] var4 = getLocalBounds(var2);
 
          for (int var5 = var4[1]; var5 <= var4[4]; var5++) {
@@ -412,8 +412,8 @@ public class SchematicEditorState {
       SchematicEditorState.SceneItem var4 = getSelected();
       if (var4 != null && var2 != null) {
          pushUndo();
-         int var5 = var0 != null ? Block.func_149682_b(var0) : -1;
-         int var6 = Block.func_149682_b(var2);
+         int var5 = var0 != null ? Block.getIdFromBlock(var0) : -1;
+         int var6 = Block.getIdFromBlock(var2);
          int[] var7 = getLocalBounds(var4);
 
          for (int var8 = var7[1]; var8 <= var7[4]; var8++) {
@@ -430,14 +430,14 @@ public class SchematicEditorState {
    }
 
    public static void clearRegion() {
-      fillRegion(Blocks.field_150350_a, 0);
+      fillRegion(Blocks.air, 0);
    }
 
    public static void wallsRegion(Block var0, int var1) {
       SchematicEditorState.SceneItem var2 = getSelected();
       if (var2 != null && var0 != null) {
          pushUndo();
-         int var3 = Block.func_149682_b(var0);
+         int var3 = Block.getIdFromBlock(var0);
          int[] var4 = getLocalBounds(var2);
 
          for (int var5 = var4[1]; var5 <= var4[4]; var5++) {
@@ -477,8 +477,8 @@ public class SchematicEditorState {
                               break;
                            }
 
-                           Block var13 = Block.func_149729_e(var12.blockId);
-                           if (var13 != null && var13.func_149662_c()) {
+                           Block var13 = Block.getBlockById(var12.blockId);
+                           if (var13 != null && var13.isOpaqueCube()) {
                               var8++;
                               continue;
                            }
@@ -602,7 +602,7 @@ public class SchematicEditorState {
             if ((long)var26 * var27 * var28 > 15000000L) {
                return false;
             } else {
-               ItemStack var29 = new ItemStack(Blocks.field_150348_b);
+               ItemStack var29 = new ItemStack(Blocks.stone);
                Schematic var30 = new Schematic(var29, var26, var27, var28);
 
                for (SchematicEditorState.SceneItem var33 : sceneItems) {
@@ -618,7 +618,7 @@ public class SchematicEditorState {
                                  for (int var23 = 0; var23 < var33.length; var23++) {
                                     SchematicEditorState.BlockCell var24 = var33.getLocal(var22, var21, var23);
                                     if (var24 != null) {
-                                       Block var25 = Block.func_149729_e(var24.blockId);
+                                       Block var25 = Block.getBlockById(var24.blockId);
                                        if (var25 != null) {
                                           var30.setBlock(var18 + var22, var19 + var21, var20 + var23, var25, var24.meta);
                                           if (var24.tileNbt != null) {
@@ -663,14 +663,14 @@ public class SchematicEditorState {
          int var3 = var2[3] - var2[0] + 1;
          int var4 = var2[4] - var2[1] + 1;
          int var5 = var2[5] - var2[2] + 1;
-         Schematic var6 = new Schematic(new ItemStack(Blocks.field_150348_b), var3, var4, var5);
+         Schematic var6 = new Schematic(new ItemStack(Blocks.stone), var3, var4, var5);
 
          for (int var7 = var2[1]; var7 <= var2[4]; var7++) {
             for (int var8 = var2[0]; var8 <= var2[3]; var8++) {
                for (int var9 = var2[2]; var9 <= var2[5]; var9++) {
                   SchematicEditorState.BlockCell var10 = var1.getLocal(var8, var7, var9);
                   if (var10 != null) {
-                     Block var11 = Block.func_149729_e(var10.blockId);
+                     Block var11 = Block.getBlockById(var10.blockId);
                      if (var11 != null) {
                         var6.setBlock(var8 - var2[0], var7 - var2[1], var9 - var2[2], var11, var10.meta);
                      }
@@ -707,7 +707,7 @@ public class SchematicEditorState {
 
             String var10 = var5 + var3.ext;
             Vector3i var11 = new Vector3i(0, 0, 0);
-            Vector3i var12 = new Vector3i(var4.getWidth() - 1, var4.func_72800_K() - 1, var4.getLength() - 1);
+            Vector3i var12 = new Vector3i(var4.getWidth() - 1, var4.getHeight() - 1, var4.getLength() - 1);
             return MultiFormatSaver.save(var0, var1, var10, var3, var4, var11, var12);
          }
       } else {
@@ -740,14 +740,14 @@ public class SchematicEditorState {
       SchematicEditorState.SceneItem var2 = getSelected();
       if (var2 != null && var0 != null) {
          try {
-            Schematic var3 = new Schematic(new ItemStack(Blocks.field_150348_b), var2.width, var2.height, var2.length);
+            Schematic var3 = new Schematic(new ItemStack(Blocks.stone), var2.width, var2.height, var2.length);
 
             for (int var4 = 0; var4 < var2.height; var4++) {
                for (int var5 = 0; var5 < var2.width; var5++) {
                   for (int var6 = 0; var6 < var2.length; var6++) {
                      SchematicEditorState.BlockCell var7 = var2.getLocal(var5, var4, var6);
                      if (var7 != null) {
-                        Block var8 = Block.func_149729_e(var7.blockId);
+                        Block var8 = Block.getBlockById(var7.blockId);
                         if (var8 != null) {
                            var3.setBlock(var5, var4, var6, var8, var7.meta);
                            if (var7.tileNbt != null) {
@@ -901,8 +901,8 @@ public class SchematicEditorState {
          SchematicEditorState.SceneItem var11 = sceneItems.get(var0);
          SchematicEditorState.BlockCell var12 = var11.getLocal(var1, var2, var3);
          int var13 = 2;
-         if (var12 != null && var12.tileNbt != null && var12.tileNbt.func_74764_b("mFacing")) {
-            var13 = var12.tileNbt.func_74762_e("mFacing") & 7;
+         if (var12 != null && var12.tileNbt != null && var12.tileNbt.hasKey("mFacing")) {
+            var13 = var12.tileNbt.getInteger("mFacing") & 7;
          }
 
          pushUndo();
@@ -914,20 +914,20 @@ public class SchematicEditorState {
          editWX = var4;
          editWY = var5;
          editWZ = var6;
-         editCurrentBlockId = Block.func_149682_b(var7);
+         editCurrentBlockId = Block.getIdFromBlock(var7);
          editCurrentMeta = var8;
          editGtMid = var9;
          editFacing = var13 >= 0 && var13 <= 5 ? var13 : 2;
-         editDisplayName = var10 != null ? var10 : var7.func_149732_F();
+         editDisplayName = var10 != null ? var10 : var7.getLocalizedName();
          if (var9 > 0) {
             NBTTagCompound var14 = new NBTTagCompound();
-            var14.func_74778_a("id", "BaseMetaTileEntity");
-            var14.func_74768_a("x", var1);
-            var14.func_74768_a("y", var2);
-            var14.func_74768_a("z", var3);
-            var14.func_74777_a("mID", (short)var9);
-            var14.func_74774_a("mFacing", (byte)editFacing);
-            var14.func_74774_a("mColor", (byte)0);
+            var14.setString("id", "BaseMetaTileEntity");
+            var14.setInteger("x", var1);
+            var14.setInteger("y", var2);
+            var14.setInteger("z", var3);
+            var14.setShort("mID", (short)var9);
+            var14.setByte("mFacing", (byte)editFacing);
+            var14.setByte("mColor", (byte)0);
             editCurrentNbt = var14;
          } else {
             editCurrentNbt = null;
@@ -944,10 +944,10 @@ public class SchematicEditorState {
          SchematicEditorState.SceneItem var1 = sceneItems.get(editSceneIndex);
          int var2 = var0 >= 0 ? 1 : -1;
          editFacing = (editFacing + var2 + 6) % 6;
-         if (editCurrentNbt != null && editCurrentNbt.func_74764_b("mID")) {
-            editCurrentNbt.func_74774_a("mFacing", (byte)editFacing);
+         if (editCurrentNbt != null && editCurrentNbt.hasKey("mID")) {
+            editCurrentNbt.setByte("mFacing", (byte)editFacing);
          } else {
-            Block var3 = Block.func_149729_e(editCurrentBlockId);
+            Block var3 = Block.getBlockById(editCurrentBlockId);
             if (var3 != null) {
                String var4 = var3.getClass().getName().toLowerCase();
                if (var4.contains("stairs")) {
@@ -1004,7 +1004,7 @@ public class SchematicEditorState {
       public BlockCell(int var1, int var2, NBTTagCompound var3) {
          this.blockId = var1;
          this.meta = var2;
-         this.tileNbt = var3 != null ? (NBTTagCompound)var3.func_74737_b() : null;
+         this.tileNbt = var3 != null ? (NBTTagCompound)var3.copy() : null;
       }
    }
 
@@ -1063,7 +1063,7 @@ public class SchematicEditorState {
       }
 
       public void setLocal(int var1, int var2, int var3, int var4, int var5, NBTTagCompound var6) {
-         if (var4 > 0 && Block.func_149729_e(var4) != Blocks.field_150350_a) {
+         if (var4 > 0 && Block.getBlockById(var4) != Blocks.air) {
             this.blocks.put(key(var1, var2, var3), new SchematicEditorState.BlockCell(var4, var5, var6));
          } else {
             this.blocks.remove(key(var1, var2, var3));

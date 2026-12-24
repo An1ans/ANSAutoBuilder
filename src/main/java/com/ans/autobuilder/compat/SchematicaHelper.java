@@ -59,21 +59,21 @@ public class SchematicaHelper {
          int var5 = var3.position.y;
          int var6 = var3.position.z;
          int var7 = var3.getWidth();
-         int var8 = var3.func_72800_K();
+         int var8 = var3.getHeight();
          int var9 = var3.getLength();
 
          for (int var10 = 0; var10 < var8; var10++) {
             if (!var3.isRenderingLayer || var3.renderingLayer == var10) {
                for (int var11 = 0; var11 < var7; var11++) {
                   for (int var12 = 0; var12 < var9; var12++) {
-                     Block var13 = var3.func_147439_a(var11, var10, var12);
-                     if (var13 != null && var13 != Blocks.field_150350_a) {
+                     Block var13 = var3.getBlock(var11, var10, var12);
+                     if (var13 != null && var13 != Blocks.air) {
                         if (ModTileCompat.isLiquidBlock(var13)) {
                            var1++;
                         } else {
-                           int var14 = var3.func_72805_g(var11, var10, var12);
-                           int var15 = Block.func_149682_b(var13);
-                           TileEntity var16 = var3.func_147438_o(var11, var10, var12);
+                           int var14 = var3.getBlockMetadata(var11, var10, var12);
+                           int var15 = Block.getIdFromBlock(var13);
+                           TileEntity var16 = var3.getTileEntity(var11, var10, var12);
                            NBTTagCompound var17 = ModTileCompat.captureAndSanitizeTileNbt(var16);
                            var0.add(new SchematicaHelper.BlockEntry(var4 + var11, var5 + var10, var6 + var12, var15, var14, var17));
                         }
@@ -84,8 +84,8 @@ public class SchematicaHelper {
          }
 
          try {
-            if (var3.field_72996_f != null) {
-               for (Object var20 : var3.field_72996_f) {
+            if (var3.loadedEntityList != null) {
+               for (Object var20 : var3.loadedEntityList) {
                   if (var20 instanceof Entity && !(var20 instanceof EntityPlayer)) {
                      var2++;
                   }
@@ -102,18 +102,18 @@ public class SchematicaHelper {
       LinkedHashMap var1 = new LinkedHashMap();
 
       for (SchematicaHelper.BlockEntry var3 : var0) {
-         Block var4 = Block.func_149729_e(var3.blockId);
-         if (var4 != null && var4 != Blocks.field_150350_a && !ModTileCompat.isLiquidBlock(var4)) {
+         Block var4 = Block.getBlockById(var3.blockId);
+         if (var4 != null && var4 != Blocks.air && !ModTileCompat.isLiquidBlock(var4)) {
             List var5 = ModTileCompat.resolveItemStacks(var4, var3.meta, var3.tileNbt);
 
             for (int var6 = 0; var6 < var5.size(); var6++) {
                ItemStack var7 = (ItemStack)var5.get(var6);
-               if (var7 != null && var7.func_77973_b() != null) {
-                  int var8 = var7.func_77960_j();
-                  String var9 = Item.func_150891_b(var7.func_77973_b()) + ":" + var8;
+               if (var7 != null && var7.getItem() != null) {
+                  int var8 = var7.getItemDamage();
+                  String var9 = Item.getIdFromItem(var7.getItem()) + ":" + var8;
                   SchematicaHelper.MaterialSummary var10 = (SchematicaHelper.MaterialSummary)var1.get(var9);
                   if (var10 == null) {
-                     var1.put(var9, new SchematicaHelper.MaterialSummary(new ItemStack(var7.func_77973_b(), 1, var8), 1));
+                     var1.put(var9, new SchematicaHelper.MaterialSummary(new ItemStack(var7.getItem(), 1, var8), 1));
                   } else {
                      var10.count++;
                   }

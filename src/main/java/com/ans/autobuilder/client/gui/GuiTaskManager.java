@@ -42,12 +42,12 @@ public class GuiTaskManager extends GuiScreen {
       this.parentScreen = var1;
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.panelW = Math.min(this.field_146294_l - 20, 440);
-      this.panelH = Math.min(this.field_146295_m - 20, 290);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
+   public void initGui() {
+      this.buttonList.clear();
+      this.panelW = Math.min(this.width - 20, 440);
+      this.panelH = Math.min(this.height - 20, 290);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
       this.listX = this.panelX + 16;
       this.listY = this.panelY + 38;
       this.listW = this.panelW - 32;
@@ -58,11 +58,11 @@ public class GuiTaskManager extends GuiScreen {
       this.btnPauseResume = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, var2, var1, 20, "Пауза / Продовж.", true);
       this.btnMoveUp = new DarkPurpleStyle.StyledButton(2, this.panelX + 22 + var1, var2, var1, 20, "Підняти в черзі", false);
       this.btnCancelTask = new DarkPurpleStyle.StyledButton(3, this.panelX + 28 + 2 * var1, var2, var1, 20, "Скасувати", false);
-      this.field_146292_n.add(this.btnPauseResume);
-      this.field_146292_n.add(this.btnMoveUp);
-      this.field_146292_n.add(this.btnCancelTask);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(4, this.panelX + 16, this.panelY + this.panelH - 28, var1, 20, "Оновити", false));
-      this.field_146292_n
+      this.buttonList.add(this.btnPauseResume);
+      this.buttonList.add(this.btnMoveUp);
+      this.buttonList.add(this.btnCancelTask);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + 16, this.panelY + this.panelH - 28, var1, 20, "Оновити", false));
+      this.buttonList
          .add(new DarkPurpleStyle.StyledButton(5, this.panelX + this.panelW - 16 - var1, this.panelY + this.panelH - 28, var1, 20, "Назад", false));
       PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(3, ""));
       this.updateButtons();
@@ -86,8 +86,8 @@ public class GuiTaskManager extends GuiScreen {
       }
    }
 
-   public void func_73876_c() {
-      super.func_73876_c();
+   public void updateScreen() {
+      super.updateScreen();
       if (++this.ticks % 20 == 0) {
          PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(3, ""));
       }
@@ -114,20 +114,20 @@ public class GuiTaskManager extends GuiScreen {
       this.scrollOffset = Math.max(0, Math.min(this.scrollOffset, var1.size() - this.visibleRows));
       boolean var4 = this.selectedIdx >= 0 && this.selectedIdx < var1.size();
       ClientStatusCache.TaskInfo var3 = active();
-      this.btnPauseResume.field_146124_l = var3 != null || ClientStatusCache.buildActive;
-      this.btnPauseResume.field_146126_j = (var3 == null ? !ClientStatusCache.buildPaused : var3.status != 1) ? "Пауза" : "Продовжити";
-      this.btnMoveUp.field_146124_l = var4 && ((ClientStatusCache.TaskInfo)var1.get(this.selectedIdx)).status == 2 && this.selectedIdx > 1;
-      this.btnCancelTask.field_146124_l = var4;
+      this.btnPauseResume.enabled = var3 != null || ClientStatusCache.buildActive;
+      this.btnPauseResume.displayString = (var3 == null ? !ClientStatusCache.buildPaused : var3.status != 1) ? "Пауза" : "Продовжити";
+      this.btnMoveUp.enabled = var4 && ((ClientStatusCache.TaskInfo)var1.get(this.selectedIdx)).status == 2 && this.selectedIdx > 1;
+      this.btnCancelTask.enabled = var4;
    }
 
-   protected void func_146284_a(GuiButton var1) {
+   protected void actionPerformed(GuiButton var1) {
       List var2 = ClientStatusCache.tasks;
       ClientStatusCache.TaskInfo var3 = this.selectedIdx >= 0
             && this.selectedIdx < var2.size()
             && ((ClientStatusCache.TaskInfo)var2.get(this.selectedIdx)).taskId.equals(this.selection)
          ? (ClientStatusCache.TaskInfo)var2.get(this.selectedIdx)
          : null;
-      switch (var1.field_146127_k) {
+      switch (var1.id) {
          case 1:
             quickPause();
             break;
@@ -146,14 +146,14 @@ public class GuiTaskManager extends GuiScreen {
             PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(3, ""));
             break;
          case 5:
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
       }
 
       this.updateButtons();
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
          int var4 = (var2 - this.listY - 2) / 34;
          int var5 = this.scrollOffset + var4;
@@ -166,8 +166,8 @@ public class GuiTaskManager extends GuiScreen {
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (var1 != 0) {
          int var2 = Math.max(0, ClientStatusCache.tasks.size() - this.visibleRows);
@@ -181,14 +181,14 @@ public class GuiTaskManager extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lПроєкти та менеджер завдань", this.panelX + this.panelW / 2, this.panelY + 14, -1906448);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.drawCenteredString(this.fontRendererObj, "§lПроєкти та менеджер завдань", this.panelX + this.panelW / 2, this.panelY + 14, -1906448);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
       List var4 = ClientStatusCache.tasks;
       if (var4.isEmpty()) {
-         this.func_73732_a(
-            this.field_146289_q,
+         this.drawCenteredString(
+            this.fontRendererObj,
             ClientStatusCache.buildActive ? "Оновлення стану будівництва…" : "Черга порожня",
             this.listX + this.listW / 2,
             this.listY + this.listH / 2 - 4,
@@ -204,9 +204,9 @@ public class GuiTaskManager extends GuiScreen {
             ClientStatusCache.TaskInfo var7 = (ClientStatusCache.TaskInfo)var4.get(var6);
             int var8 = this.listY + 2 + var5 * 34;
             boolean var9 = var6 == this.selectedIdx;
-            Gui.func_73734_a(this.listX + 2, var8, this.listX + this.listW - 2, var8 + 34 - 2, var9 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
+            Gui.drawRect(this.listX + 2, var8, this.listX + this.listW - 2, var8 + 34 - 2, var9 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
             if (var7.total > 0) {
-               Gui.func_73734_a(
+               Gui.drawRect(
                   this.listX + 3,
                   var8 + 34 - 4,
                   this.listX + 3 + (int)((this.listW - 6) * Math.min(1.0, (double)var7.placed / var7.total)),
@@ -216,18 +216,18 @@ public class GuiTaskManager extends GuiScreen {
             }
 
             String var10 = var7.status == 0 ? "§a[АКТИВНЕ]" : (var7.status == 1 ? "§e[ПАУЗА]" : "§b[ЧЕРГА]");
-            this.field_146289_q
-               .func_78276_b(this.field_146289_q.func_78269_a(var10 + " §f" + var7.projectName, this.listW - 18), this.listX + 8, var8 + 5, -1906448);
+            this.fontRendererObj
+               .drawString(this.fontRendererObj.trimStringToWidth(var10 + " §f" + var7.projectName, this.listW - 18), this.listX + 8, var8 + 5, -1906448);
             String var11 = "Прогрес: §6" + var7.placed + "/" + var7.total + " §7| Порядок: §b" + BuildOrder.fromOrdinal(var7.buildOrder).displayName;
-            this.field_146289_q.func_78276_b(this.field_146289_q.func_78269_a(var11, this.listW - 18), this.listX + 8, var8 + 18, -7035976);
+            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(var11, this.listW - 18), this.listX + 8, var8 + 18, -7035976);
          }
       }
 
       this.updateButtons();
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

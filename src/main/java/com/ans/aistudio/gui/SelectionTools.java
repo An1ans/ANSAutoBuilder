@@ -47,9 +47,9 @@ public final class SelectionTools {
          } else if ((long)var6 * var7 * var8 > 250000L) {
             return -4;
          } else {
-            BlockEntry var9 = var1 == 4 ? new BlockEntry(Blocks.field_150333_U, 5) : null;
-            BlockEntry var10 = var1 == 5 ? new BlockEntry(Blocks.field_150349_c, 0) : null;
-            BlockEntry var11 = var1 == 5 ? new BlockEntry(Blocks.field_150328_O, 0) : null;
+            BlockEntry var9 = var1 == 4 ? new BlockEntry(Blocks.stone_slab, 5) : null;
+            BlockEntry var10 = var1 == 5 ? new BlockEntry(Blocks.grass, 0) : null;
+            BlockEntry var11 = var1 == 5 ? new BlockEntry(Blocks.red_flower, 0) : null;
             if ((var1 != 4 || var9 != null && !var9.isAir()) && (var1 != 5 || var10 != null && !var10.isAir() && var11 != null && !var11.isAir())) {
                var0.beginAction(NAMES[var1]);
                int var12 = 0;

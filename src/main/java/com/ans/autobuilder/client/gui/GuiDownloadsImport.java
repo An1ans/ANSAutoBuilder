@@ -50,7 +50,7 @@ public class GuiDownloadsImport extends GuiScreen {
    }
 
    private File getSchematicsDir() {
-      File var1 = new File(Minecraft.func_71410_x().field_71412_D, "schematics");
+      File var1 = new File(Minecraft.getMinecraft().mcDataDir, "schematics");
       if (!var1.exists()) {
          var1.mkdirs();
       }
@@ -117,12 +117,12 @@ public class GuiDownloadsImport extends GuiScreen {
       );
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.panelW = Math.min(this.field_146294_l - 20, 560);
-      this.panelH = Math.min(this.field_146295_m - 20, 326);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
+   public void initGui() {
+      this.buttonList.clear();
+      this.panelW = Math.min(this.width - 20, 560);
+      this.panelH = Math.min(this.height - 20, 326);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
       this.listX = this.panelX + 16;
       this.listY = this.panelY + 54;
       this.listW = this.panelW - 32;
@@ -131,15 +131,15 @@ public class GuiDownloadsImport extends GuiScreen {
       int var1 = this.panelY + this.panelH - 32;
       this.btnAddSelected = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, var1, 172, 22, "Додати обрану до списку", true);
       this.btnAddAll = new DarkPurpleStyle.StyledButton(2, this.panelX + 194, var1, 198, 22, "Завантажити всі в список", false);
-      this.field_146292_n.add(this.btnAddSelected);
-      this.field_146292_n.add(this.btnAddAll);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(3, this.panelX + this.panelW - 140, var1, 124, 22, "Назад", false));
+      this.buttonList.add(this.btnAddSelected);
+      this.buttonList.add(this.btnAddAll);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(3, this.panelX + this.panelW - 140, var1, 124, 22, "Назад", false));
       this.updateButtons();
    }
 
    private void updateButtons() {
-      this.btnAddSelected.field_146124_l = this.selectedIndex >= 0 && this.selectedIndex < this.found.size();
-      this.btnAddAll.field_146124_l = !this.found.isEmpty();
+      this.btnAddSelected.enabled = this.selectedIndex >= 0 && this.selectedIndex < this.found.size();
+      this.btnAddAll.enabled = !this.found.isEmpty();
    }
 
    private boolean copyToSchematics(GuiDownloadsImport.FoundEntry var1) {
@@ -153,25 +153,25 @@ public class GuiDownloadsImport extends GuiScreen {
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 3) {
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.id == 3) {
          this.parentScreen.refreshFiles();
-         this.field_146297_k.func_147108_a(this.parentScreen);
-      } else if (var1.field_146127_k == 1 && this.selectedIndex >= 0 && this.selectedIndex < this.found.size()) {
+         this.mc.displayGuiScreen(this.parentScreen);
+      } else if (var1.id == 1 && this.selectedIndex >= 0 && this.selectedIndex < this.found.size()) {
          GuiDownloadsImport.FoundEntry var5 = this.found.get(this.selectedIndex);
          if (this.copyToSchematics(var5)) {
             this.statusMsg = "§aДодано: §e" + var5.name;
-            if (this.field_146297_k.field_71439_g != null) {
-               this.field_146297_k
-                  .field_71439_g
-                  .func_145747_a(new ChatComponentText("§a[ANS AutoBuilder]§f Схему §e" + var5.name + "§f скопійовано в папку schematics/."));
+            if (this.mc.thePlayer != null) {
+               this.mc
+                  .thePlayer
+                  .addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Схему §e" + var5.name + "§f скопійовано в папку schematics/."));
             }
 
             this.parentScreen.refreshFiles();
          } else {
             this.statusMsg = "§cПомилка копіювання файлу!";
          }
-      } else if (var1.field_146127_k == 2 && !this.found.isEmpty()) {
+      } else if (var1.id == 2 && !this.found.isEmpty()) {
          int var2 = 0;
 
          for (GuiDownloadsImport.FoundEntry var4 : this.found) {
@@ -180,17 +180,17 @@ public class GuiDownloadsImport extends GuiScreen {
             }
          }
 
-         if (this.field_146297_k.field_71439_g != null) {
-            this.field_146297_k.field_71439_g.func_145747_a(new ChatComponentText("§a[ANS AutoBuilder]§f Додано схем до списку: §e" + var2 + "§f."));
+         if (this.mc.thePlayer != null) {
+            this.mc.thePlayer.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Додано схем до списку: §e" + var2 + "§f."));
          }
 
          this.parentScreen.refreshFiles();
-         this.field_146297_k.func_147108_a(this.parentScreen);
+         this.mc.displayGuiScreen(this.parentScreen);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (var3 == 0 && var2 >= this.listY - 14 && var2 <= this.listY - 1) {
          if (var1 >= this.listX + 86 && var1 <= this.listX + 260) {
             if (this.sortMode == GuiDownloadsImport.SortMode.NAME) {
@@ -227,8 +227,8 @@ public class GuiDownloadsImport extends GuiScreen {
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (var1 != 0) {
          int var2 = Math.max(0, this.found.size() - this.visibleRows);
@@ -242,11 +242,11 @@ public class GuiDownloadsImport extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lПошук схем у папці Завантаження (Downloads)", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      this.func_73732_a(
-         this.field_146289_q,
+      this.drawCenteredString(this.fontRendererObj, "§lПошук схем у папці Завантаження (Downloads)", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(
+         this.fontRendererObj,
          "§7Знайдено файлів: " + this.found.size() + "  |  Копіюються у minecraft/schematics/",
          this.panelX + this.panelW / 2,
          this.panelY + 25,
@@ -254,16 +254,16 @@ public class GuiDownloadsImport extends GuiScreen {
       );
       String var4 = this.sortMode == GuiDownloadsImport.SortMode.NAME ? (this.sortAsc ? " §d▲" : " §d▼") : "";
       String var5 = this.sortMode == GuiDownloadsImport.SortMode.DATE ? (this.sortAsc ? " §d▲" : " §d▼") : "";
-      this.field_146289_q.func_78276_b("§7Тип", this.listX + 8, this.listY - 12, -7035976);
-      this.field_146289_q.func_78276_b("§7Назва схеми" + var4, this.listX + 92, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString("§7Тип", this.listX + 8, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString("§7Назва схеми" + var4, this.listX + 92, this.listY - 12, -7035976);
       String var6 = "§7Дата" + var5;
-      this.field_146289_q.func_78276_b(var6, this.listX + this.listW - this.field_146289_q.func_78256_a(var6) - 8, this.listY - 12, -7035976);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      this.fontRendererObj.drawString(var6, this.listX + this.listW - this.fontRendererObj.getStringWidth(var6) - 8, this.listY - 12, -7035976);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.found.isEmpty()) {
-         this.func_73732_a(
-            this.field_146289_q, "Нових схем у папці Завантаження не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+         this.drawCenteredString(
+            this.fontRendererObj, "Нових схем у папці Завантаження не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
          );
       } else {
          for (int var7 = 0; var7 < this.visibleRows; var7++) {
@@ -276,27 +276,27 @@ public class GuiDownloadsImport extends GuiScreen {
             int var10 = this.listY + 4 + var7 * 20;
             boolean var11 = var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= var10 - 1 && var2 <= var10 + 20 - 3;
             if (var8 == this.selectedIndex) {
-               Gui.func_73734_a(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, -1435686695);
+               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, -1435686695);
             } else if (var11) {
-               Gui.func_73734_a(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, 1144730455);
+               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, 1144730455);
             }
 
-            this.field_146289_q.func_78276_b(var9.badge, this.listX + 6, var10 + 4, -1906448);
+            this.fontRendererObj.drawString(var9.badge, this.listX + 6, var10 + 4, -1906448);
             String var12 = var9.alreadyExists ? " §a(вже в списку)" : "";
-            this.field_146289_q.func_78276_b(var9.nameColor + var9.name + var12, this.listX + 92, var10 + 4, -1906448);
-            int var13 = this.field_146289_q.func_78256_a(var9.dateStr);
-            this.field_146289_q.func_78276_b("§7" + var9.dateStr, this.listX + this.listW - var13 - 8, var10 + 4, -7035976);
+            this.fontRendererObj.drawString(var9.nameColor + var9.name + var12, this.listX + 92, var10 + 4, -1906448);
+            int var13 = this.fontRendererObj.getStringWidth(var9.dateStr);
+            this.fontRendererObj.drawString("§7" + var9.dateStr, this.listX + this.listW - var13 - 8, var10 + 4, -7035976);
          }
       }
 
       if (this.statusMsg != null) {
-         this.func_73732_a(this.field_146289_q, this.statusMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
+         this.drawCenteredString(this.fontRendererObj, this.statusMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 

@@ -17,11 +17,11 @@ public class WorldOverlayRenderer {
          SchematicWorld var2 = ClientProxy.schematic;
          StudioDocument var3 = com.ans.aistudio.proxy.ClientProxy.getActiveDocument();
          if (var2 != null && var3 != null && var3.hasSelection) {
-            EntityClientPlayerMP var4 = Minecraft.func_71410_x().field_71439_g;
+            EntityClientPlayerMP var4 = Minecraft.getMinecraft().thePlayer;
             if (var4 != null) {
-               double var5 = var4.field_70142_S + (var4.field_70165_t - var4.field_70142_S) * var1.partialTicks;
-               double var7 = var4.field_70137_T + (var4.field_70163_u - var4.field_70137_T) * var1.partialTicks;
-               double var9 = var4.field_70136_U + (var4.field_70161_v - var4.field_70136_U) * var1.partialTicks;
+               double var5 = var4.lastTickPosX + (var4.posX - var4.lastTickPosX) * var1.partialTicks;
+               double var7 = var4.lastTickPosY + (var4.posY - var4.lastTickPosY) * var1.partialTicks;
+               double var9 = var4.lastTickPosZ + (var4.posZ - var4.lastTickPosZ) * var1.partialTicks;
                double var11 = var2.position.x + var3.selMinX - var5;
                double var13 = var2.position.y + var3.selMinY - var7;
                double var15 = var2.position.z + var3.selMinZ - var9;

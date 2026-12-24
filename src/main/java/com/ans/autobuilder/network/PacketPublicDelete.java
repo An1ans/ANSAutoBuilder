@@ -32,10 +32,10 @@ public class PacketPublicDelete implements IMessage {
       private static final java.util.Map<java.util.UUID, Long> LAST_DELETE_MS = new java.util.concurrent.ConcurrentHashMap<>();
 
       public IMessage onMessage(PacketPublicDelete var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null) {
+         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
             return null;
          }
-         EntityPlayerMP player = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP player = var2.getServerHandler().playerEntity;
          ServerAutoBuilder.submit(player, () -> this.process(var1, var2));
          return null;
       }
@@ -44,7 +44,7 @@ public class PacketPublicDelete implements IMessage {
          if (var2 == null || var2.getServerHandler() == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
          if (var3 == null || var1 == null || var1.id == null || var1.id.trim().isEmpty() || var1.id.length() > 128) {
             return null;
          }
@@ -52,15 +52,15 @@ public class PacketPublicDelete implements IMessage {
          if (LAST_DELETE_MS.size() > 512) {
             LAST_DELETE_MS.entrySet().removeIf(e -> now - e.getValue() > 60000L);
          }
-         Long prev = LAST_DELETE_MS.put(var3.func_110124_au(), now);
+         Long prev = LAST_DELETE_MS.put(var3.getUniqueID(), now);
          if (prev != null && now - prev < 500L) {
             return null;
          } else {
             boolean var4 = PublicSchematicManager.deleteEntry(var3, var1.id);
             if (var4) {
-               var3.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Схему видалено з публічного списку."));
+               var3.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Схему видалено з публічного списку."));
             } else {
-               var3.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Немає прав або це остання версія з історією (спочатку видаліть старі)."));
+               var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Немає прав або це остання версія з історією (спочатку видаліть старі)."));
             }
 
             PacketHandler.INSTANCE.sendTo(new PacketPublicListResponse(PublicSchematicManager.isAdmin(var3), PublicSchematicManager.listEntries(var3)), var3);

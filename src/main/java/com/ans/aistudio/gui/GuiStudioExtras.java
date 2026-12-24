@@ -38,35 +38,35 @@ public final class GuiStudioExtras extends GuiScreen {
       this.view = var3;
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.w = Math.min(430, this.field_146294_l - 12);
-      this.x = (this.field_146294_l - this.w) / 2;
+   public void initGui() {
+      this.buttonList.clear();
+      this.w = Math.min(430, this.width - 12);
+      this.x = (this.width - this.w) / 2;
       int var1 = (IDS.length + 1) / 2;
-      int var2 = Math.min(24, Math.max(13, (this.field_146295_m - 44) / var1));
+      int var2 = Math.min(24, Math.max(13, (this.height - 44) / var1));
       this.h = 38 + var2 * var1;
-      this.y = (this.field_146295_m - this.h) / 2;
+      this.y = (this.height - this.h) / 2;
       int var3 = (this.w - 19) / 2;
 
       for (int var4 = 0; var4 < IDS.length; var4++) {
          int var5 = IDS[var4];
          int var6 = this.x + 6 + var4 % 2 * (var3 + 7);
          int var7 = this.y + 32 + var4 / 2 * var2;
-         String var8 = this.field_146289_q.func_78269_a(LABELS[var4], var3 - 8);
+         String var8 = this.fontRendererObj.trimStringToWidth(LABELS[var4], var3 - 8);
          DarkPurpleStyle.StyledButton var9 = new DarkPurpleStyle.StyledButton(var5, var6, var7, var3, var2 - 3, var8, var5 == 15);
          if (var5 == 4 && this.parent.aiRequestPending()) {
-            var9.field_146124_l = false;
+            var9.enabled = false;
          }
 
-         this.field_146292_n.add(var9);
+         this.buttonList.add(var9);
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.enabled) {
          long var3 = this.doc.revision();
          Object var2;
-         switch (var1.field_146127_k) {
+         switch (var1.id) {
             case 1:
                var2 = new GuiStudioProjects(this.parent);
                break;
@@ -115,27 +115,27 @@ public final class GuiStudioExtras extends GuiScreen {
                var2 = this.parent;
          }
 
-         this.field_146297_k.func_147108_a((GuiScreen)var2);
+         this.mc.displayGuiScreen((GuiScreen)var2);
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
+   public void drawScreen(int var1, int var2, float var3) {
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
-      this.func_73731_b(this.field_146289_q, "ANS AI Studio · Додаткове", this.x + 7, this.y + 7, UiTheme.TEXT_PRIMARY);
-      this.func_73731_b(this.field_146289_q, "Схеми та імпорт — у вкладці «Пресети».", this.x + 7, this.y + 19, UiTheme.TEXT_MUTED);
-      super.func_73863_a(var1, var2, var3);
+      this.drawString(this.fontRendererObj, "ANS AI Studio · Додаткове", this.x + 7, this.y + 7, UiTheme.TEXT_PRIMARY);
+      this.drawString(this.fontRendererObj, "Схеми та імпорт — у вкладці «Пресети».", this.x + 7, this.y + 19, UiTheme.TEXT_MUTED);
+      super.drawScreen(var1, var2, var3);
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
+         this.mc.displayGuiScreen(this.parent);
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

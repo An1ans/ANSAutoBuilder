@@ -25,13 +25,13 @@ public final class StudioSafety {
       for (StudioStats.MaterialCount var4 : var2.materials) {
          BlockEntry var5 = var4.entry;
          var1.mods.add(var5.getModId());
-         if (GameData.getBlockRegistry().func_82594_a(var5.registryName) != var5.block) {
+         if (GameData.getBlockRegistry().getObject(var5.registryName) != var5.block) {
             var1.unregistered = var1.unregistered + var4.count;
             var1.add("Registry mismatch: " + var5.getSpec());
          }
 
          try {
-            if (Item.func_150898_a(var5.block) == null) {
+            if (Item.getItemFromBlock(var5.block) == null) {
                var1.noItem = var1.noItem + var4.count;
                var1.add("No item form: " + var5.getSpec());
             }

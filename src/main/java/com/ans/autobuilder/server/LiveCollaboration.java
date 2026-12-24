@@ -36,19 +36,19 @@ public final class LiveCollaboration {
          long var2 = System.currentTimeMillis();
          synchronized (inbound) {
             return var1 == 3
-               ? inbound.computeIfAbsent(var0.func_110124_au(), var0x -> new LiveCollaboration.Rate())
+               ? inbound.computeIfAbsent(var0.getUniqueID(), var0x -> new LiveCollaboration.Rate())
                   .allow(Math.min(128, Math.max(20, ModConfig.liveEditsPerSecond + 8)), var2)
-               : controls.computeIfAbsent(var0.func_110124_au(), var0x -> new LiveCollaboration.Rate()).allow(5, var2);
+               : controls.computeIfAbsent(var0.getUniqueID(), var0x -> new LiveCollaboration.Rate()).allow(5, var2);
          }
       }
    }
 
    private static boolean member(LiveCollaboration.Room var0, EntityPlayerMP var1) {
-      return var1 != null && PublicSchematicManager.canRead(var0.acl, var1.func_110124_au(), PublicSchematicManager.isAdmin(var1));
+      return var1 != null && PublicSchematicManager.canRead(var0.acl, var1.getUniqueID(), PublicSchematicManager.isAdmin(var1));
    }
 
    private static boolean editor(LiveCollaboration.Room var0, EntityPlayerMP var1) {
-      return member(var0, var1) && PublicSchematicManager.canEdit(var0.acl, var1.func_110124_au(), PublicSchematicManager.isAdmin(var1));
+      return member(var0, var1) && PublicSchematicManager.canEdit(var0.acl, var1.getUniqueID(), PublicSchematicManager.isAdmin(var1));
    }
 
    private static PacketLiveState packet(LiveCollaboration.Room var0, int var1, boolean var2, String var3) {
@@ -93,8 +93,8 @@ public final class LiveCollaboration {
    }
 
    private static boolean connected(EntityPlayerMP var0) {
-      MinecraftServer var1 = MinecraftServer.func_71276_C();
-      return var1 != null && var1.func_71203_ab() != null && var1.func_71203_ab().field_72404_b.contains(var0);
+      MinecraftServer var1 = MinecraftServer.getServer();
+      return var1 != null && var1.getConfigurationManager() != null && var1.getConfigurationManager().playerEntityList.contains(var0);
    }
 
    private static void presence(LiveCollaboration.Room var0) {
@@ -161,7 +161,7 @@ public final class LiveCollaboration {
    }
 
    private static void snapshot(LiveCollaboration.Room var0, EntityPlayerMP var1, long var2, boolean var4) {
-      UUID var5 = var1.func_110124_au();
+      UUID var5 = var1.getUniqueID();
       Long var6 = snapshotAt.get(var5);
       if (!var4 && var6 != null && var2 - var6 < 1000L) {
          notice(var0, var1, "Зачекайте перед синхронізацією");
@@ -183,7 +183,7 @@ public final class LiveCollaboration {
 
    private static void leave(EntityPlayerMP var0, String var1, long var2) {
       LiveCollaboration.Room var4 = rooms.get(var1);
-      if (var4 != null && var4.viewers.remove(var0.func_110124_au()) != null) {
+      if (var4 != null && var4.viewers.remove(var0.getUniqueID()) != null) {
          if (var4.viewers.isEmpty()) {
             if (var4.schematic.grid.version() == 0L) {
                rooms.remove(var4.id);
@@ -197,7 +197,7 @@ public final class LiveCollaboration {
    }
 
    private static void join(EntityPlayerMP var0, String var1, long var2) {
-      UUID var4 = var0.func_110124_au();
+      UUID var4 = var0.getUniqueID();
       if (activityAt.containsKey(var4) && var2 - activityAt.get(var4) < 1500L) {
          error(var0, var1, "Зачекайте перед підключенням");
       } else {
@@ -234,7 +234,7 @@ public final class LiveCollaboration {
                      throw new IOException("Ліміт оперативної пам'яті спільних сесій");
                   }
 
-                  DraftJournal journal = new DraftJournal(net.minecraft.server.MinecraftServer.func_71276_C().func_71209_f("ansautobuilder_public"), var6.id + ":" + var6.revision);
+                  DraftJournal journal = new DraftJournal(net.minecraft.server.MinecraftServer.getServer().getFile("ansautobuilder_public"), var6.id + ":" + var6.revision);
                   journal.restore(var8.grid);
                   var8.grid.journal = journal;
                   var5 = new LiveCollaboration.Room(var1, var8, var6);
@@ -276,7 +276,7 @@ public final class LiveCollaboration {
             } else {
                LiveCollaboration.Room var4 = rooms.get(var1.id);
                if (var4 != null && refresh(var4, var2)) {
-                  LiveCollaboration.Viewer var5 = var4.viewers.get(var0.func_110124_au());
+                  LiveCollaboration.Viewer var5 = var4.viewers.get(var0.getUniqueID());
                   if (var5 == null || var5.player != var0 || !member(var4, var0)) {
                      error(var0, var1.id, "Потрібне підключення до сесії");
                   } else if (var1.action == 2) {
@@ -295,10 +295,10 @@ public final class LiveCollaboration {
 
                         try {
                            if (var1.meta < 0 || var1.meta > 15 || var1.blockId < 0 || var1.blockId > 65535) throw new IOException("Недопустимий блок або метадані");
-                           Block var12 = Block.func_149729_e(var1.blockId);
+                           Block var12 = Block.getBlockById(var1.blockId);
                            if (var12 == null
-                              || Block.func_149682_b(var12) != var1.blockId
-                              || var1.blockId != 0 && var12 == Blocks.field_150350_a
+                              || Block.getIdFromBlock(var12) != var1.blockId
+                              || var1.blockId != 0 && var12 == Blocks.air
                               || var12.hasTileEntity(var1.meta)) {
                               throw new IOException("TileEntity або невідомий блок недоступний");
                            }
@@ -306,7 +306,7 @@ public final class LiveCollaboration {
                            var4.schematic.grid.set(var1.version, var1.x, var1.y, var1.z, var1.blockId << 4 | var1.meta);
 
                            for (LiveCollaboration.Viewer var14 : var4.viewers.values()) {
-                              PacketLiveState var9 = packet(var4, 3, editor(var4, var14.player), var0.func_110124_au().toString());
+                              PacketLiveState var9 = packet(var4, 3, editor(var4, var14.player), var0.getUniqueID().toString());
                               var9.x = var1.x;
                               var9.y = var1.y;
                               var9.z = var1.z;
@@ -318,12 +318,12 @@ public final class LiveCollaboration {
                            notice(var4, var0, var11.getMessage() == null ? "Некоректна операція" : var11.getMessage());
                         }
                      } else if (var1.action == 4) {
-                        if (activityAt.containsKey(var0.func_110124_au()) && var2 - activityAt.get(var0.func_110124_au()) < 1500L) {
+                        if (activityAt.containsKey(var0.getUniqueID()) && var2 - activityAt.get(var0.getUniqueID()) < 1500L) {
                            notice(var4, var0, "Зачекайте перед збереженням");
                            return;
                         }
 
-                        activityAt.put(var0.func_110124_au(), var2);
+                        activityAt.put(var0.getUniqueID(), var2);
 
                         try {
                            if (var4.schematic.grid.version() == 0L) {

@@ -55,8 +55,8 @@ public class CablePipeTierManager {
          SchematicEditorState.SceneItem var2 = SchematicEditorState.getSelected();
          if (var2 != null) {
             for (SchematicEditorState.BlockCell var19 : var2.blocks.values()) {
-               Block var20 = Block.func_149729_e(var19.blockId);
-               if (var20 != null && var20 != Blocks.field_150350_a) {
+               Block var20 = Block.getBlockById(var19.blockId);
+               if (var20 != null && var20 != Blocks.air) {
                   int var21 = extractGtMid(var19.tileNbt);
                   inspectBlock(var1, var20, var19.meta, var21);
                }
@@ -79,7 +79,7 @@ public class CablePipeTierManager {
             for (int var8 = 0; var8 < var4; var8++) {
                for (int var9 = 0; var9 < var6; var9++) {
                   Block var10 = var3.getBlock(var8, var7, var9);
-                  if (var10 != null && var10 != Blocks.field_150350_a) {
+                  if (var10 != null && var10 != Blocks.air) {
                      int var11 = var3.getBlockMetadata(var8, var7, var9);
                      TileEntity var12 = var3.getTileEntity(var8, var7, var9);
                      int var13 = -1;
@@ -87,7 +87,7 @@ public class CablePipeTierManager {
                         NBTTagCompound var14 = new NBTTagCompound();
 
                         try {
-                           var12.func_145841_b(var14);
+                           var12.writeToNBT(var14);
                            var13 = extractGtMid(var14);
                         } catch (Throwable var16) {
                         }
@@ -107,12 +107,12 @@ public class CablePipeTierManager {
       if (var0 == null) {
          return -1;
       } else {
-         return var0.func_74764_b("mID") ? var0.func_74765_d("mID") & 65535 : -1;
+         return var0.hasKey("mID") ? var0.getShort("mID") & 65535 : -1;
       }
    }
 
    private static void inspectBlock(Map<String, CablePipeTierManager.Entry> var0, Block var1, int var2, int var3) {
-      int var4 = Block.func_149682_b(var1);
+      int var4 = Block.getIdFromBlock(var1);
       String var5 = "";
 
       try {
@@ -243,9 +243,9 @@ public class CablePipeTierManager {
 
    private static String resolveGtDisplayName(Block var0, int var1, int var2) {
       try {
-         Item var3 = Item.func_150898_a(var0);
+         Item var3 = Item.getItemFromBlock(var0);
          if (var3 != null) {
-            String var4 = new ItemStack(var3, 1, var1).func_82833_r();
+            String var4 = new ItemStack(var3, 1, var1).getDisplayName();
             if (var4 != null && !var4.isEmpty() && !var4.startsWith("tile.null")) {
                return var4;
             }
@@ -258,10 +258,10 @@ public class CablePipeTierManager {
 
    private static String resolveDisplayName(Block var0, int var1) {
       try {
-         Item var2 = Item.func_150898_a(var0);
-         return var2 != null ? new ItemStack(var2, 1, var0.func_149692_a(var1)).func_82833_r() : var0.func_149732_F();
+         Item var2 = Item.getItemFromBlock(var0);
+         return var2 != null ? new ItemStack(var2, 1, var0.damageDropped(var1)).getDisplayName() : var0.getLocalizedName();
       } catch (Throwable var3) {
-         return var0.func_149739_a();
+         return var0.getUnlocalizedName();
       }
    }
 
@@ -326,7 +326,7 @@ public class CablePipeTierManager {
                   if (var22 >= 0 && (var1 == null || var1.equals("gt:" + var22))) {
                      int var23 = computeNewMid(var22, var2, var3, var4);
                      if (var23 != var22 && var21.tileNbt != null) {
-                        var21.tileNbt.func_74777_a("mID", (short)var23);
+                        var21.tileNbt.setShort("mID", (short)var23);
                         var5++;
                      }
                   }
@@ -350,13 +350,13 @@ public class CablePipeTierManager {
                            NBTTagCompound var15 = new NBTTagCompound();
 
                            try {
-                              var14.func_145841_b(var15);
+                              var14.writeToNBT(var15);
                               int var16 = extractGtMid(var15);
                               if (var16 >= 0 && (var1 == null || var1.equals("gt:" + var16))) {
                                  int var17 = computeNewMid(var16, var2, var3, var4);
                                  if (var17 != var16) {
-                                    var15.func_74777_a("mID", (short)var17);
-                                    var14.func_145839_a(var15);
+                                    var15.setShort("mID", (short)var17);
+                                    var14.readFromNBT(var15);
                                     var5++;
                                  }
                               }
@@ -383,7 +383,7 @@ public class CablePipeTierManager {
    public static int replaceEntryWithPicked(boolean var0, CablePipeTierManager.Entry var1, GuiRegistryBlockPicker.PickResult var2) {
       if (var1 != null && var2 != null && var2.block != null) {
          int var3 = 0;
-         int var4 = Block.func_149682_b(var2.block);
+         int var4 = Block.getIdFromBlock(var2.block);
          String var5 = var2.gtMid >= 0 ? "gt:" + var2.gtMid : "blk:" + var4 + ":" + var2.meta + ":-1";
          TRACKED_CUSTOM_KEYS.add(var5);
          if (var0 && SchematicEditorState.editorMode) {
@@ -398,14 +398,14 @@ public class CablePipeTierManager {
                   int var26 = extractGtMid(var25.tileNbt);
                   boolean var27 = var1.gtMetaId >= 0 ? var26 == var1.gtMetaId : var25.blockId == var1.blockId && var25.meta == var1.blockMeta;
                   if (var27) {
-                     NBTTagCompound var28 = var25.tileNbt != null ? (NBTTagCompound)var25.tileNbt.func_74737_b() : null;
+                     NBTTagCompound var28 = var25.tileNbt != null ? (NBTTagCompound)var25.tileNbt.copy() : null;
                      if (var2.gtMid >= 0) {
                         if (var28 == null) {
                            var28 = new NBTTagCompound();
-                           var28.func_74778_a("id", "BaseMetaTileEntity");
+                           var28.setString("id", "BaseMetaTileEntity");
                         }
 
-                        var28.func_74777_a("mID", (short)var2.gtMid);
+                        var28.setShort("mID", (short)var2.gtMid);
                      }
 
                      var24.setValue(new SchematicEditorState.BlockCell(var4, var2.meta, var28));
@@ -431,8 +431,8 @@ public class CablePipeTierManager {
                   for (int var12 = 0; var12 < var8; var12++) {
                      for (int var13 = 0; var13 < var10; var13++) {
                         Block var14 = var7.getBlock(var12, var11, var13);
-                        if (var14 != null && var14 != Blocks.field_150350_a) {
-                           int var15 = Block.func_149682_b(var14);
+                        if (var14 != null && var14 != Blocks.air) {
+                           int var15 = Block.getIdFromBlock(var14);
                            int var16 = var7.getBlockMetadata(var12, var11, var13);
                            TileEntity var17 = var7.getTileEntity(var12, var11, var13);
                            int var18 = -1;
@@ -441,7 +441,7 @@ public class CablePipeTierManager {
                               var19 = new NBTTagCompound();
 
                               try {
-                                 var17.func_145841_b(var19);
+                                 var17.writeToNBT(var19);
                                  var18 = extractGtMid(var19);
                               } catch (Throwable var21) {
                               }
@@ -453,10 +453,10 @@ public class CablePipeTierManager {
                               if (var2.gtMid >= 0) {
                                  if (var19 == null) {
                                     var19 = new NBTTagCompound();
-                                    var19.func_74778_a("id", "BaseMetaTileEntity");
+                                    var19.setString("id", "BaseMetaTileEntity");
                                  }
 
-                                 var19.func_74777_a("mID", (short)var2.gtMid);
+                                 var19.setShort("mID", (short)var2.gtMid);
                                  if (var7 instanceof Schematic) {
                                     GtnhPresets.attachTileEntity((Schematic)var7, var12, var11, var13, var2.block, var2.meta, var19);
                                  }

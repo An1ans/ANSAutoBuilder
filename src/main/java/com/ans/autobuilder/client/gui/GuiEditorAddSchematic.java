@@ -42,8 +42,8 @@ public class GuiEditorAddSchematic extends GuiScreen {
    private void scanFiles() {
       this.allFiles.clear();
       File var1 = ConfigurationHandler.schematicDirectory;
-      if (var1 == null && this.field_146297_k != null) {
-         var1 = new File(this.field_146297_k.field_71412_D, "schematics");
+      if (var1 == null && this.mc != null) {
+         var1 = new File(this.mc.mcDataDir, "schematics");
       }
 
       if (var1 != null && var1.exists()) {
@@ -79,47 +79,47 @@ public class GuiEditorAddSchematic extends GuiScreen {
       }
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
+   public void initGui() {
+      this.buttonList.clear();
       this.scanFiles();
-      this.panelW = Math.min(this.field_146294_l - 24, 460);
-      this.panelH = Math.min(this.field_146295_m - 24, 300);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
-      this.tfSearch = new GuiTextField(this.field_146289_q, this.panelX + 12, this.panelY + 34, this.panelW - 24, 18);
-      this.tfSearch.func_146203_f(64);
-      this.tfSearch.func_146180_a(this.searchText);
-      this.tfSearch.func_146195_b(true);
+      this.panelW = Math.min(this.width - 24, 460);
+      this.panelH = Math.min(this.height - 24, 300);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
+      this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 12, this.panelY + 34, this.panelW - 24, 18);
+      this.tfSearch.setMaxStringLength(64);
+      this.tfSearch.setText(this.searchText);
+      this.tfSearch.setFocused(true);
       this.listX = this.panelX + 12;
       this.listY = this.panelY + 58;
       this.listW = this.panelW - 24;
       this.listH = this.panelH - 96;
       this.visibleRows = Math.max(3, (this.listH - 4) / 22);
-      this.field_146292_n
+      this.buttonList
          .add(new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 122, this.panelY + this.panelH - 30, 110, 20, "Скасувати", false));
       this.rebuildFiltered();
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 1) {
-         this.field_146297_k.func_147108_a(this.parentScreen);
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.id == 1) {
+         this.mc.displayGuiScreen(this.parentScreen);
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (this.tfSearch != null && this.tfSearch.func_146201_a(var1, var2)) {
-         this.searchText = this.tfSearch.func_146179_b();
+   protected void keyTyped(char var1, int var2) {
+      if (this.tfSearch != null && this.tfSearch.textboxKeyTyped(var1, var2)) {
+         this.searchText = this.tfSearch.getText();
          this.scrollOffset = 0;
          this.rebuildFiltered();
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (this.tfSearch != null) {
-         this.tfSearch.func_146192_a(var1, var2, var3);
+         this.tfSearch.mouseClicked(var1, var2, var3);
       }
 
       if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
@@ -127,22 +127,22 @@ public class GuiEditorAddSchematic extends GuiScreen {
          int var5 = this.scrollOffset + var4;
          if (var5 >= 0 && var5 < this.filtered.size()) {
             File var6 = this.filtered.get(var5);
-            int var7 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70165_t) + 1;
-            int var8 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70163_u);
-            int var9 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70161_v) + 1;
+            int var7 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
+            int var8 = (int)Math.floor(this.mc.thePlayer.posY);
+            int var9 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
             SchematicEditorState.addSchematicFile(var6, var7, var8, var9);
             SchematicEditorState.syncToActiveHologram();
-            if (this.field_146297_k.field_71439_g != null) {
-               this.field_146297_k.field_71439_g.func_145747_a(new ChatComponentText("§d[Редактор]§f Додано в сцену: §e" + var6.getName()));
+            if (this.mc.thePlayer != null) {
+               this.mc.thePlayer.addChatMessage(new ChatComponentText("§d[Редактор]§f Додано в сцену: §e" + var6.getName()));
             }
 
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
          }
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (var1 != 0) {
          int var2 = Math.max(0, this.filtered.size() - this.visibleRows);
@@ -156,26 +156,26 @@ public class GuiEditorAddSchematic extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lДодати схему до сцени", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      this.func_73732_a(
-         this.field_146289_q,
+      this.drawCenteredString(this.fontRendererObj, "§lДодати схему до сцени", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(
+         this.fontRendererObj,
          "§7Усі формати (.schematic/.litematic/.schem/.nbt/.bp): (" + this.filtered.size() + ")",
          this.panelX + this.panelW / 2,
          this.panelY + 23,
          -7035976
       );
       if (this.tfSearch != null) {
-         this.tfSearch.func_146194_f();
+         this.tfSearch.drawTextBox();
       }
 
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.filtered.isEmpty()) {
-         this.func_73732_a(
-            this.field_146289_q, "Схеми не знайдено у папці schematics/", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+         this.drawCenteredString(
+            this.fontRendererObj, "Схеми не знайдено у папці schematics/", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
          );
       } else {
          for (int var4 = 0; var4 < this.visibleRows; var4++) {
@@ -188,20 +188,20 @@ public class GuiEditorAddSchematic extends GuiScreen {
             int var7 = this.listY + 2 + var4 * 22;
             boolean var8 = var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= var7 && var2 < var7 + 22;
             if (var8) {
-               Gui.func_73734_a(this.listX + 2, var7, this.listX + this.listW - 2, var7 + 22 - 1, 2003711416);
+               Gui.drawRect(this.listX + 2, var7, this.listX + this.listW - 2, var7 + 22 - 1, 2003711416);
             }
 
-            this.field_146289_q.func_78276_b("§e+ §f" + var6.getName(), this.listX + 8, var7 + 7, -1906448);
+            this.fontRendererObj.drawString("§e+ §f" + var6.getName(), this.listX + 8, var7 + 7, -1906448);
             String var9 = String.format("§8%.1f KB", var6.length() / 1024.0);
-            int var10 = this.field_146289_q.func_78256_a(var9);
-            this.field_146289_q.func_78276_b(var9, this.listX + this.listW - var10 - 8, var7 + 7, -7035976);
+            int var10 = this.fontRendererObj.getStringWidth(var9);
+            this.fontRendererObj.drawString(var9, this.listX + this.listW - var10 - 8, var7 + 7, -7035976);
          }
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

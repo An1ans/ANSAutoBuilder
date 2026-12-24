@@ -41,14 +41,14 @@ public final class ModernBlockMapper {
             var19 = "minecraft:" + var19;
          }
 
-         Block var22 = (Block)GameData.getBlockRegistry().func_82594_a(var19);
-         if (var22 == null || var22 == Blocks.field_150350_a) {
-            var22 = Block.func_149684_b(var19);
+         Block var22 = (Block)GameData.getBlockRegistry().getObject(var19);
+         if (var22 == null || var22 == Blocks.air) {
+            var22 = Block.getBlockFromName(var19);
          }
 
-         if (var22 != null && var22 != Blocks.field_150350_a && !var19.startsWith("minecraft:")) {
+         if (var22 != null && var22 != Blocks.air && !var19.startsWith("minecraft:")) {
             return new BlockEntry(var22, var20);
-         } else if (var4 < 0 && var22 != null && var22 != Blocks.field_150350_a) {
+         } else if (var4 < 0 && var22 != null && var22 != Blocks.air) {
             return new BlockEntry(var22, var20);
          } else {
             int var10 = var2.indexOf(91);
@@ -155,7 +155,7 @@ public final class ModernBlockMapper {
                   return parse(
                      "minecraft:stonebrick:" + (var11.startsWith("mossy") ? 1 : (var11.startsWith("cracked") ? 2 : (var11.startsWith("chiseled") ? 3 : 0)))
                   );
-               } else if (var22 != null && var22 != Blocks.field_150350_a) {
+               } else if (var22 != null && var22 != Blocks.air) {
                   return new BlockEntry(var22, var20);
                } else if (var2.equals("air") || var2.equals("minecraft:air") || var2.contains("cave_air") || var2.contains("void_air")) {
                   return BlockEntry.AIR;
@@ -252,12 +252,12 @@ public final class ModernBlockMapper {
          var3 = Integer.parseInt(var0.substring(var1 + 1));
       }
 
-      Block var4 = (Block)GameData.getBlockRegistry().func_82594_a(var2);
-      if (var4 == null || var4 == Blocks.field_150350_a) {
-         var4 = Block.func_149684_b(var2);
+      Block var4 = (Block)GameData.getBlockRegistry().getObject(var2);
+      if (var4 == null || var4 == Blocks.air) {
+         var4 = Block.getBlockFromName(var2);
       }
 
-      return var4 != null && var4 != Blocks.field_150350_a ? new BlockEntry(var4, var3) : BlockEntry.parse(var0);
+      return var4 != null && var4 != Blocks.air ? new BlockEntry(var4, var3) : BlockEntry.parse(var0);
    }
 
    private static int stairMeta(Map<String, String> var0) {

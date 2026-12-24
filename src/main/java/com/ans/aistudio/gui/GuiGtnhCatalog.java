@@ -74,12 +74,12 @@ final class GuiGtnhCatalog extends GuiScreen {
    }
 
    void resize(Minecraft var1) {
-      this.func_146280_a(var1, this.studio.field_146294_l, this.studio.field_146295_m);
+      this.setWorldAndResolution(var1, this.studio.width, this.studio.height);
    }
 
    void tick() {
       if (this.search != null) {
-         this.search.func_146178_a();
+         this.search.updateCursorCounter();
       }
 
       this.updatePreview();
@@ -142,11 +142,11 @@ final class GuiGtnhCatalog extends GuiScreen {
    }
 
    private int w() {
-      return this.field_146294_l;
+      return this.width;
    }
 
    private int h() {
-      return this.field_146295_m;
+      return this.height;
    }
 
    private int previewWidth() {
@@ -283,24 +283,24 @@ final class GuiGtnhCatalog extends GuiScreen {
    }
 
    private boolean canWorld() {
-      return this.field_146297_k.field_71439_g != null && this.field_146297_k.field_71441_e != null;
+      return this.mc.thePlayer != null && this.mc.theWorld != null;
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       this.tabs = StudioLayout.header(this.w());
-      this.field_146292_n.clear();
+      this.buttonList.clear();
 
       for (StudioLayout.Control var2 : this.tabs) {
-         this.field_146292_n.add(new UiTheme.FlatButton(var2, var2.id == 3));
+         this.buttonList.add(new UiTheme.FlatButton(var2, var2.id == 3));
       }
 
-      this.search = new GuiTextField(this.field_146289_q, 9, 48, Math.max(43, this.w() - 102), 17);
-      this.search.func_146203_f(80);
-      this.search.func_146180_a(this.query);
+      this.search = new GuiTextField(this.fontRendererObj, 9, 48, Math.max(43, this.w() - 102), 17);
+      this.search.setMaxStringLength(80);
+      this.search.setText(this.query);
       this.rebuild(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 
@@ -308,7 +308,7 @@ final class GuiGtnhCatalog extends GuiScreen {
       return var1 >= var3 && var1 < var3 + var5 && var2 >= var4 && var2 < var4 + var6;
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
+   protected void mouseClicked(int var1, int var2, int var3) {
       if (var3 == 0) {
          for (int var4 = 0; var4 < this.tabs.size(); var4++) {
             StudioLayout.Control var5 = this.tabs.get(var4);
@@ -317,12 +317,12 @@ final class GuiGtnhCatalog extends GuiScreen {
                   this.chooseLayout = false;
                   this.armed = 0;
                   GuiPresetCatalog.close(this.studio);
-                  GuiPresetCatalog.openFromGtnh(this.studio, this.field_146297_k);
+                  GuiPresetCatalog.openFromGtnh(this.studio, this.mc);
                   return;
                }
 
                GuiPresetCatalog.close(this.studio);
-               this.studio.func_146284_a((GuiButton)this.field_146292_n.get(var4));
+               this.studio.actionPerformed((GuiButton)this.buttonList.get(var4));
                return;
             }
          }
@@ -342,10 +342,10 @@ final class GuiGtnhCatalog extends GuiScreen {
 
             this.chooseLayout = false;
          } else {
-            this.search.func_146192_a(var1, var2, var3);
+            this.search.mouseClicked(var1, var2, var3);
             if (this.hit(var1, var2, this.w() - 85, 47, 76, 19)) {
                this.query = "";
-               this.search.func_146180_a("");
+               this.search.setText("");
                this.layout = 0;
                this.group = 0;
                this.rebuild(true);
@@ -364,7 +364,7 @@ final class GuiGtnhCatalog extends GuiScreen {
                   this.armed = 0;
                } else if (this.hit(var1, var2, this.presetsBtnX(), 73, this.modeW(), 19)) {
                   GuiPresetCatalog.close(this.studio);
-                  GuiPresetCatalog.openFromGtnh(this.studio, this.field_146297_k);
+                  GuiPresetCatalog.openFromGtnh(this.studio, this.mc);
                   return;
                } else if (this.hit(var1, var2, this.factoriesBtnX(), 73, this.modeW(), 19)) {
                   return;
@@ -425,7 +425,7 @@ final class GuiGtnhCatalog extends GuiScreen {
       this.status = "";
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
          if (this.chooseLayout) {
             this.chooseLayout = false;
@@ -434,12 +434,12 @@ final class GuiGtnhCatalog extends GuiScreen {
             this.status = "Дію скасовано.";
          } else {
             GuiPresetCatalog.close(this.studio);
-            this.studio.func_73866_w_();
+            this.studio.initGui();
          }
       } else if (!this.chooseLayout) {
          if (var2 != 201 && var2 != 209) {
-            if (this.search != null && this.search.func_146201_a(var1, var2)) {
-               String var3 = this.search.func_146179_b();
+            if (this.search != null && this.search.textboxKeyTyped(var1, var2)) {
+               String var3 = this.search.getText();
                if (!var3.equals(this.query)) {
                   this.query = var3;
                   this.rebuild(true);
@@ -472,10 +472,10 @@ final class GuiGtnhCatalog extends GuiScreen {
                   case 1:
                      this.studio.ansApplyCatalogPreset(this.generated.doc);
                      GuiPresetCatalog.close(this.studio);
-                     this.studio.func_73866_w_();
+                     this.studio.initGui();
                      break;
                   case 2:
-                     this.status = this.generated.doc.pushToSchematica(this.field_146297_k.field_71439_g)
+                     this.status = this.generated.doc.pushToSchematica(this.mc.thePlayer)
                         ? "Передано в Schematica: " + this.generated.doc.getName()
                         : "Не вдалося передати у Schematica.";
                      break;
@@ -496,7 +496,7 @@ final class GuiGtnhCatalog extends GuiScreen {
 
    private void text(String var1, int var2, int var3, int var4, int var5) {
       if (var1 != null && var4 > 0) {
-         this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, var4), var2, var3, var5);
+         this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, var4), var2, var3, var5);
       }
    }
 
@@ -541,14 +541,14 @@ final class GuiGtnhCatalog extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       int var4 = this.w();
       int var5 = this.h();
-      func_73734_a(0, 0, var4, var5, UiTheme.BG_BACKDROP);
+      drawRect(0, 0, var4, var5, UiTheme.BG_BACKDROP);
       this.text("ANS AI STUDIO", 9, 10, 91, UiTheme.ACCENT_CYAN);
       this.text("GTNH  /  КАТАЛОГ КОМПЛЕКСІВ", 9, 33, var4 - 18, UiTheme.TEXT_PRIMARY);
-      this.search.func_146194_f();
-      if (this.query.isEmpty() && !this.search.func_146206_l()) {
+      this.search.drawTextBox();
+      if (this.query.isEmpty() && !this.search.isFocused()) {
          this.text("Назва, призначення або планування…", 13, 53, var4 - 113, UiTheme.TEXT_MUTED);
       }
 
@@ -628,6 +628,6 @@ final class GuiGtnhCatalog extends GuiScreen {
          }
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 }

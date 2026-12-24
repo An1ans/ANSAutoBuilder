@@ -83,19 +83,19 @@ public class GtnhPresets {
             }
 
             if (var7 == null) {
-               var7 = TileEntity.func_145827_c(var6);
+               var7 = TileEntity.createAndLoadEntity(var6);
             } else {
-               NBTTagCompound var8 = (NBTTagCompound)var6.func_74737_b();
-               var8.func_74768_a("x", var1);
-               var8.func_74768_a("y", var2);
-               var8.func_74768_a("z", var3);
-               var7.func_145839_a(var8);
+               NBTTagCompound var8 = (NBTTagCompound)var6.copy();
+               var8.setInteger("x", var1);
+               var8.setInteger("y", var2);
+               var8.setInteger("z", var3);
+               var7.readFromNBT(var8);
             }
 
             if (var7 != null) {
-               var7.field_145851_c = var1;
-               var7.field_145848_d = var2;
-               var7.field_145849_e = var3;
+               var7.xCoord = var1;
+               var7.yCoord = var2;
+               var7.zCoord = var3;
                var0.setTileEntity(var1, var2, var3, var7);
             }
          } catch (Throwable var10) {
@@ -105,8 +105,8 @@ public class GtnhPresets {
 
    private static Block resolveBlock(String var0, Block var1) {
       try {
-         Object var2 = Block.field_149771_c.func_82594_a(var0);
-         if (var2 instanceof Block && var2 != Blocks.field_150350_a) {
+         Object var2 = Block.blockRegistry.getObject(var0);
+         if (var2 instanceof Block && var2 != Blocks.air) {
             return (Block)var2;
          }
       } catch (Throwable var3) {
@@ -117,14 +117,14 @@ public class GtnhPresets {
 
    private static NBTTagCompound makeGtTile(int var0, int var1, int var2, int var3, byte var4) {
       NBTTagCompound var5 = new NBTTagCompound();
-      var5.func_74778_a("id", "BaseMetaTileEntity");
-      var5.func_74768_a("x", var0);
-      var5.func_74768_a("y", var1);
-      var5.func_74768_a("z", var2);
-      var5.func_74777_a("mID", (short)var3);
-      var5.func_74774_a("mFacing", var4);
-      var5.func_74774_a("mColor", (byte)0);
-      var5.func_74757_a("mActive", false);
+      var5.setString("id", "BaseMetaTileEntity");
+      var5.setInteger("x", var0);
+      var5.setInteger("y", var1);
+      var5.setInteger("z", var2);
+      var5.setShort("mID", (short)var3);
+      var5.setByte("mFacing", var4);
+      var5.setByte("mColor", (byte)0);
+      var5.setBoolean("mActive", false);
       return var5;
    }
 
@@ -168,7 +168,7 @@ public class GtnhPresets {
             if (var5 != null) {
                var0.set(var1, var2, var3, var5, 0, null);
             } else {
-               Block var6 = resolveBlock("gregtech:gt.blockglass", Blocks.field_150359_w);
+               Block var6 = resolveBlock("gregtech:gt.blockglass", Blocks.glass);
                var0.set(var1, var2, var3, var6, 0, null);
             }
          }
@@ -180,13 +180,13 @@ public class GtnhPresets {
    }
 
    public static GtnhPresets.BuiltPreset build(GtnhPresets.PresetConfig var0) {
-      Block var1 = resolveBlock("gregtech:gt.blockcasings", Blocks.field_150339_S);
-      Block var2 = resolveBlock("gregtech:gt.blockcasings2", Blocks.field_150339_S);
-      Block var3 = resolveBlock("gregtech:gt.blockcasings3", Blocks.field_150339_S);
-      Block var4 = resolveBlock("gregtech:gt.blockcasings4", Blocks.field_150339_S);
+      Block var1 = resolveBlock("gregtech:gt.blockcasings", Blocks.iron_block);
+      Block var2 = resolveBlock("gregtech:gt.blockcasings2", Blocks.iron_block);
+      Block var3 = resolveBlock("gregtech:gt.blockcasings3", Blocks.iron_block);
+      Block var4 = resolveBlock("gregtech:gt.blockcasings4", Blocks.iron_block);
       Block var5 = resolveBlock("gregtech:gt.blockcasings5", null);
-      Block var6 = resolveBlock("gregtech:gt.blockcasings8", Blocks.field_150371_ca);
-      Block var7 = resolveBlock("Railcraft:brick.infernal", Blocks.field_150336_V);
+      Block var6 = resolveBlock("gregtech:gt.blockcasings8", Blocks.quartz_block);
+      Block var7 = resolveBlock("Railcraft:brick.infernal", Blocks.brick_block);
       int var8 = COIL_METAS[clamp(var0.coilIdx, 0, COIL_METAS.length - 1)];
       int var9 = ENERGY_HATCH_IDS[clamp(var0.energyTier, 0, 9)];
       int var10 = INPUT_BUS_IDS[clamp(var0.ioTier, 0, 9)];
@@ -216,14 +216,14 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var42, 1, 0, 0, null, 1000, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var42, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var42, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var42, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var42, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var42, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var42, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
-            setPickedOrDefault(var42, 1, 3, 1, var0.customMuffler, var15, (byte)1, Blocks.field_150438_bZ);
+            setPickedOrDefault(var42, 1, 0, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var42, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var42, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var42, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var42, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var42, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var42, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
+            setPickedOrDefault(var42, 1, 3, 1, var0.customMuffler, var15, (byte)1, Blocks.hopper);
             return var42;
          case COKE_OVEN:
             GtnhPresets.BuiltPreset var41 = new GtnhPresets.BuiltPreset("CokeOven", 3, 3, 3);
@@ -239,7 +239,7 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var41, 1, 1, 0, null, 108, (byte)2, Blocks.field_150460_al);
+            setPickedOrDefault(var41, 1, 1, 0, null, 108, (byte)2, Blocks.furnace);
             return var41;
          case PYROLYSE:
             GtnhPresets.BuiltPreset var40 = new GtnhPresets.BuiltPreset("Pyrolyse_" + TIER_NAMES[clamp(var0.energyTier, 0, 9)], 5, 4, 5);
@@ -261,14 +261,14 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var40, 2, 1, 0, null, 1159, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var40, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var40, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var40, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var40, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var40, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var40, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
-            setPickedOrDefault(var40, 2, 3, 2, var0.customMuffler, var15, (byte)1, Blocks.field_150438_bZ);
+            setPickedOrDefault(var40, 2, 1, 0, null, 1159, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var40, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var40, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var40, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var40, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var40, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var40, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.anvil);
+            setPickedOrDefault(var40, 2, 3, 2, var0.customMuffler, var15, (byte)1, Blocks.hopper);
             return var40;
          case CLEANROOM:
             int var39 = var0.sizeParam <= 5 ? 5 : (var0.sizeParam <= 7 ? 7 : 9);
@@ -292,11 +292,11 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var61, var85, var39 - 1, var85, null, 1172, (byte)1, Blocks.field_150461_bJ);
-            setPickedOrDefault(var61, var85, 0, 0, var0.customEnergy, var9, (byte)2, Blocks.field_150451_bX);
-            setPickedOrDefault(var61, var85 + 1, 0, 0, var0.customMaint, var14, (byte)2, Blocks.field_150467_bQ);
-            var61.set(var85, 1, 0, Blocks.field_150454_av, 0, null);
-            var61.set(var85, 2, 0, Blocks.field_150454_av, 8, null);
+            setPickedOrDefault(var61, var85, var39 - 1, var85, null, 1172, (byte)1, Blocks.beacon);
+            setPickedOrDefault(var61, var85, 0, 0, var0.customEnergy, var9, (byte)2, Blocks.redstone_block);
+            setPickedOrDefault(var61, var85 + 1, 0, 0, var0.customMaint, var14, (byte)2, Blocks.anvil);
+            var61.set(var85, 1, 0, Blocks.iron_door, 0, null);
+            var61.set(var85, 2, 0, Blocks.iron_door, 8, null);
             return var61;
          case VACUUM_FREEZER:
             GtnhPresets.BuiltPreset var38 = new GtnhPresets.BuiltPreset("VacuumFreezer", 3, 3, 3);
@@ -311,13 +311,13 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var38, 1, 1, 0, null, 1002, (byte)2, Blocks.field_150403_cj);
-            setPickedOrDefault(var38, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var38, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var38, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var38, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var38, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var38, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
+            setPickedOrDefault(var38, 1, 1, 0, null, 1002, (byte)2, Blocks.packed_ice);
+            setPickedOrDefault(var38, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var38, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var38, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var38, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var38, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var38, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
             return var38;
          case DISTILLATION:
             int var37 = clamp(var0.sizeParam, 4, 12);
@@ -333,15 +333,15 @@ public class GtnhPresets {
                }
 
                if (var83 > 0) {
-                  setPickedOrDefault(var59, 2, var83, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
+                  setPickedOrDefault(var59, 2, var83, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
                }
             }
 
-            setPickedOrDefault(var59, 1, 0, 0, null, 1126, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var59, 0, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var59, 2, 0, 0, var0.customInputHatch, var12, (byte)2, Blocks.field_150383_bp);
-            setPickedOrDefault(var59, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var59, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
+            setPickedOrDefault(var59, 1, 0, 0, null, 1126, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var59, 0, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var59, 2, 0, 0, var0.customInputHatch, var12, (byte)2, Blocks.cauldron);
+            setPickedOrDefault(var59, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var59, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
             return var59;
          case LCR:
             GtnhPresets.BuiltPreset var36 = new GtnhPresets.BuiltPreset("LCR", 3, 3, 3);
@@ -360,13 +360,13 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var36, 1, 1, 0, null, 1169, (byte)2, Blocks.field_150382_bo);
-            setPickedOrDefault(var36, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var36, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var36, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var36, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var36, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var36, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
+            setPickedOrDefault(var36, 1, 1, 0, null, 1169, (byte)2, Blocks.brewing_stand);
+            setPickedOrDefault(var36, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var36, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var36, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var36, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var36, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var36, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
             return var36;
          case PBF:
          default:
@@ -382,7 +382,7 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var35, 1, 1, 0, null, 109, (byte)2, Blocks.field_150460_al);
+            setPickedOrDefault(var35, 1, 1, 0, null, 109, (byte)2, Blocks.furnace);
             return var35;
          case IMPLOSION:
             GtnhPresets.BuiltPreset var34 = new GtnhPresets.BuiltPreset("ImplosionCompressor", 3, 3, 3);
@@ -397,12 +397,12 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var34, 1, 1, 0, null, 1001, (byte)2, Blocks.field_150331_J);
-            setPickedOrDefault(var34, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var34, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var34, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var34, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
-            setPickedOrDefault(var34, 1, 2, 1, var0.customMuffler, var15, (byte)1, Blocks.field_150438_bZ);
+            setPickedOrDefault(var34, 1, 1, 0, null, 1001, (byte)2, Blocks.piston);
+            setPickedOrDefault(var34, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var34, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var34, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var34, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
+            setPickedOrDefault(var34, 1, 2, 1, var0.customMuffler, var15, (byte)1, Blocks.hopper);
             return var34;
          case MULTI_SMELTER:
             GtnhPresets.BuiltPreset var33 = new GtnhPresets.BuiltPreset("MultiSmelter", 3, 3, 3);
@@ -417,12 +417,12 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var33, 1, 0, 0, null, 1003, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var33, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var33, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var33, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var33, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
-            setPickedOrDefault(var33, 1, 2, 1, var0.customMuffler, var15, (byte)1, Blocks.field_150438_bZ);
+            setPickedOrDefault(var33, 1, 0, 0, null, 1003, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var33, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var33, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var33, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var33, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
+            setPickedOrDefault(var33, 1, 2, 1, var0.customMuffler, var15, (byte)1, Blocks.hopper);
             return var33;
          case LARGE_STEAM_TURBINE:
             GtnhPresets.BuiltPreset var32 = new GtnhPresets.BuiltPreset("LargeSteamTurbine", 3, 3, 4);
@@ -437,17 +437,17 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var32, 1, 1, 0, null, 1131, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var32, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var32, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var32, 0, 0, 2, var0.customMaint, var14, (byte)4, Blocks.field_150467_bQ);
+            setPickedOrDefault(var32, 1, 1, 0, null, 1131, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var32, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var32, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var32, 0, 0, 2, var0.customMaint, var14, (byte)4, Blocks.anvil);
             return var32;
          case ASSEMBLY_LINE:
             int var31 = clamp(var0.sizeParam, 5, 16);
             GtnhPresets.BuiltPreset var53 = new GtnhPresets.BuiltPreset("AssemblyLine_L" + var31, 3, 4, var31);
 
             for (int var77 = 0; var77 < var31; var77++) {
-               setPickedOrDefault(var53, 1, 0, var77, var0.customInputBus, var10, (byte)0, Blocks.field_150486_ae);
+               setPickedOrDefault(var53, 1, 0, var77, var0.customInputBus, var10, (byte)0, Blocks.chest);
                var53.set(0, 0, var77, var2, 0, null);
                var53.set(2, 0, var77, var2, 0, null);
                setGlass(var53, 0, 1, var77, var0);
@@ -460,10 +460,10 @@ public class GtnhPresets {
                var53.set(2, 3, var77, var2, 0, null);
             }
 
-            setPickedOrDefault(var53, 1, 1, 0, null, 1170, (byte)2, Blocks.field_150462_ai);
-            setPickedOrDefault(var53, 1, 0, var31 - 1, var0.customOutputBus, var11, (byte)3, Blocks.field_150486_ae);
-            setPickedOrDefault(var53, 1, 3, var31 - 1, var0.customEnergy, var9, (byte)1, Blocks.field_150451_bX);
-            setPickedOrDefault(var53, 0, 3, 0, var0.customMaint, var14, (byte)4, Blocks.field_150467_bQ);
+            setPickedOrDefault(var53, 1, 1, 0, null, 1170, (byte)2, Blocks.crafting_table);
+            setPickedOrDefault(var53, 1, 0, var31 - 1, var0.customOutputBus, var11, (byte)3, Blocks.chest);
+            setPickedOrDefault(var53, 1, 3, var31 - 1, var0.customEnergy, var9, (byte)1, Blocks.redstone_block);
+            setPickedOrDefault(var53, 0, 3, 0, var0.customMaint, var14, (byte)4, Blocks.anvil);
             return var53;
          case MEGA_EBF:
             GtnhPresets.BuiltPreset var30 = new GtnhPresets.BuiltPreset("MegaEBF_base", 5, 6, 5);
@@ -486,14 +486,14 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var30, 2, 0, 0, null, 1000, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var30, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var30, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var30, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var30, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var30, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var30, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
-            setPickedOrDefault(var30, 2, 5, 2, var0.customMuffler, var15, (byte)1, Blocks.field_150438_bZ);
+            setPickedOrDefault(var30, 2, 0, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var30, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var30, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var30, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var30, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var30, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var30, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.anvil);
+            setPickedOrDefault(var30, 2, 5, 2, var0.customMuffler, var15, (byte)1, Blocks.hopper);
             return var30;
          case OIL_CRACKER:
             GtnhPresets.BuiltPreset var29 = new GtnhPresets.BuiltPreset("OilCracker", 5, 3, 3);
@@ -512,11 +512,11 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var29, 2, 1, 0, null, 1169, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var29, 0, 1, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var29, 4, 1, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var29, 2, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var29, 2, 0, 0, var0.customMaint, var14, (byte)2, Blocks.field_150467_bQ);
+            setPickedOrDefault(var29, 2, 1, 0, null, 1169, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var29, 0, 1, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var29, 4, 1, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var29, 2, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var29, 2, 0, 0, var0.customMaint, var14, (byte)2, Blocks.anvil);
             return var29;
          case STEAM_OVEN:
          case STEAM_GRINDER:
@@ -532,9 +532,9 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var28, 1, 1, 0, null, 109, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var28, 0, 1, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var28, 2, 1, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
+            setPickedOrDefault(var28, 1, 1, 0, null, 109, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var28, 0, 1, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var28, 2, 1, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
             return var28;
          case LARGE_GAS_TURBINE:
          case LARGE_PLASMA_TURBINE:
@@ -554,12 +554,12 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var48, 1, 1, 0, null, 1131, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var48, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var48, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var48, 0, 0, 2, var0.customMaint, var14, (byte)4, Blocks.field_150467_bQ);
+            setPickedOrDefault(var48, 1, 1, 0, null, 1131, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var48, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var48, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var48, 0, 0, 2, var0.customMaint, var14, (byte)4, Blocks.anvil);
             if (var0.type.hasMuffler) {
-               setPickedOrDefault(var48, 1, 2, 2, var0.customMuffler, var15, (byte)1, Blocks.field_150438_bZ);
+               setPickedOrDefault(var48, 1, 2, 2, var0.customMuffler, var15, (byte)1, Blocks.hopper);
             }
 
             return var48;
@@ -580,16 +580,16 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var26, 1, 1, 0, null, 1000, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var26, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var26, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var26, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var26, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
+            setPickedOrDefault(var26, 1, 1, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var26, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var26, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var26, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var26, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
             if (var0.type.hasEnergy) {
-               setPickedOrDefault(var26, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
+               setPickedOrDefault(var26, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
             }
 
-            setPickedOrDefault(var26, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
+            setPickedOrDefault(var26, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
             return var26;
          case ORE_DRILL:
             GtnhPresets.BuiltPreset var25 = new GtnhPresets.BuiltPreset("OreDrillingPlant", 3, 6, 3);
@@ -608,10 +608,10 @@ public class GtnhPresets {
                var25.set(1, var46, 1, var2, 12, null);
             }
 
-            setPickedOrDefault(var25, 1, 0, 0, null, 1000, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var25, 0, 0, 1, var0.customOutputBus, var11, (byte)4, Blocks.field_150486_ae);
-            setPickedOrDefault(var25, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var25, 2, 0, 1, var0.customMaint, var14, (byte)5, Blocks.field_150467_bQ);
+            setPickedOrDefault(var25, 1, 0, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var25, 0, 0, 1, var0.customOutputBus, var11, (byte)4, Blocks.chest);
+            setPickedOrDefault(var25, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var25, 2, 0, 1, var0.customMaint, var14, (byte)5, Blocks.anvil);
             return var25;
          case MEGA_VF:
          case MEGA_LCR:
@@ -637,13 +637,13 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var44, 2, 1, 0, null, var24 ? 1169 : 1002, (byte)2, Blocks.field_150460_al);
-            setPickedOrDefault(var44, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var44, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var44, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var44, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var44, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var44, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
+            setPickedOrDefault(var44, 2, 1, 0, null, var24 ? 1169 : 1002, (byte)2, Blocks.furnace);
+            setPickedOrDefault(var44, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var44, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var44, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var44, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var44, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var44, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.anvil);
             return var44;
          case FUSION_MK1:
          case FUSION_MK2:
@@ -667,10 +667,10 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var23, 4, 1, 0, null, 1000, (byte)2, Blocks.field_150461_bJ);
-            setPickedOrDefault(var23, 0, 1, 4, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var23, 8, 1, 4, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var23, 4, 1, 8, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
+            setPickedOrDefault(var23, 4, 1, 0, null, 1000, (byte)2, Blocks.beacon);
+            setPickedOrDefault(var23, 0, 1, 4, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var23, 8, 1, 4, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var23, 4, 1, 8, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
             return var23;
          case SPACE_ELEVATOR:
          case DTPF:
@@ -705,13 +705,13 @@ public class GtnhPresets {
                }
             }
 
-            setPickedOrDefault(var17, var18, 1, 0, null, 1000, (byte)2, Blocks.field_150461_bJ);
-            setPickedOrDefault(var17, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var17, var16 - 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.field_150486_ae);
-            setPickedOrDefault(var17, 0, 0, var18, var0.customInputHatch, var12, (byte)4, Blocks.field_150383_bp);
-            setPickedOrDefault(var17, var16 - 1, 0, var18, var0.customOutputHatch, var13, (byte)5, Blocks.field_150383_bp);
-            setPickedOrDefault(var17, var18, 0, var16 - 1, var0.customEnergy, var9, (byte)3, Blocks.field_150451_bX);
-            setPickedOrDefault(var17, 1, 0, var16 - 1, var0.customMaint, var14, (byte)3, Blocks.field_150467_bQ);
+            setPickedOrDefault(var17, var18, 1, 0, null, 1000, (byte)2, Blocks.beacon);
+            setPickedOrDefault(var17, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
+            setPickedOrDefault(var17, var16 - 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
+            setPickedOrDefault(var17, 0, 0, var18, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(var17, var16 - 1, 0, var18, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(var17, var18, 0, var16 - 1, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(var17, 1, 0, var16 - 1, var0.customMaint, var14, (byte)3, Blocks.anvil);
             return var17;
       }
    }
@@ -768,8 +768,8 @@ public class GtnhPresets {
 
       public void set(int var1, int var2, int var3, Block var4, int var5, NBTTagCompound var6) {
          if (var1 >= 0 && var2 >= 0 && var3 >= 0 && var1 < this.width && var2 < this.height && var3 < this.length) {
-            if (var4 != null && var4 != Blocks.field_150350_a) {
-               int var7 = Block.func_149682_b(var4);
+            if (var4 != null && var4 != Blocks.air) {
+               int var7 = Block.getIdFromBlock(var4);
                long var8 = SchematicEditorState.SceneItem.key(var1, var2, var3);
                if (!this.cells.containsKey(var8)) {
                   this.blockCount++;
@@ -785,7 +785,7 @@ public class GtnhPresets {
       }
 
       public Schematic toISchematic() {
-         Schematic var1 = new Schematic(new ItemStack(Blocks.field_150339_S), this.width, this.height, this.length);
+         Schematic var1 = new Schematic(new ItemStack(Blocks.iron_block), this.width, this.height, this.length);
 
          for (Entry var3 : this.cells.entrySet()) {
             long var4 = (Long)var3.getKey();
@@ -793,7 +793,7 @@ public class GtnhPresets {
             int var7 = (int)(var4 >> 20 & 1048575L);
             int var8 = (int)(var4 & 1048575L);
             SchematicEditorState.BlockCell var9 = (SchematicEditorState.BlockCell)var3.getValue();
-            Block var10 = Block.func_149729_e(var9.blockId);
+            Block var10 = Block.getBlockById(var9.blockId);
             if (var10 != null) {
                var1.setBlock(var6, var7, var8, var10, var9.meta);
                GtnhPresets.attachTileEntity(var1, var6, var7, var8, var10, var9.meta, var9.tileNbt);

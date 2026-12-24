@@ -40,7 +40,7 @@ public class StudioStats {
 
       ArrayList var9 = new ArrayList(var3.size());
 
-      for (Entry var11 : var3.entrySet()) {
+      for (Entry var11 : (java.util.Set<Entry>)var3.entrySet()) {
          var9.add(new StudioStats.MaterialCount((BlockEntry)var11.getKey(), (Integer)var11.getValue()));
       }
 

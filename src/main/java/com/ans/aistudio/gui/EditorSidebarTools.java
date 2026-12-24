@@ -95,11 +95,11 @@ final class EditorSidebarTools {
    }
 
    static boolean dispatch(GuiButton var0) {
-      return var0 != null && var0.field_146124_l && var0.field_146127_k >= 145 && var0.field_146127_k <= 150;
+      return var0 != null && var0.enabled && var0.id >= 145 && var0.id <= 150;
    }
 
    static void otherButton(StudioDocument var0, GuiButton var1) {
-      if (var1 != null && var1.field_146124_l && !dispatch(var1)) {
+      if (var1 != null && var1.enabled && !dispatch(var1)) {
          cancel(var0);
       }
    }
@@ -108,7 +108,7 @@ final class EditorSidebarTools {
       for (Object var5 : var0) {
          if (var5 instanceof UiTheme.FlatButton) {
             GuiButton var6 = (GuiButton)var5;
-            if (dispatch(var6) && var6.func_146116_c(var1, var2, var3)) {
+            if (dispatch(var6) && var6.mousePressed(var1, var2, var3)) {
                return var6;
             }
          }
@@ -330,7 +330,7 @@ final class EditorSidebarTools {
          && !(var1.block instanceof BlockContainer)
          && !lockedOrHidden(var0, var1)
          && "minecraft".equals(var1.getModId())
-         && Arrays.binarySearch(TUNNEL_SAFE, Block.func_149682_b(var1.block)) >= 0;
+         && Arrays.binarySearch(TUNNEL_SAFE, Block.getIdFromBlock(var1.block)) >= 0;
    }
 
    private static int stairs(StudioDocument var0, EditorSidebarTools.Box var1, BlockEntry var2) {
@@ -365,7 +365,7 @@ final class EditorSidebarTools {
          return var0;
       } else {
          short var3;
-         int var2 = Block.func_149682_b(var0.block);
+         int var2 = Block.getIdFromBlock(var0.block);
          var3 = 0;
          label45:
          switch (var2) {
@@ -416,7 +416,7 @@ final class EditorSidebarTools {
                }
          }
 
-         Block var4 = var3 == 0 ? null : Block.func_149729_e(var3);
+         Block var4 = var3 == 0 ? null : Block.getBlockById(var3);
          return var4 == null ? var0 : new BlockEntry(var4, var1 ? 0 : 2);
       }
    }

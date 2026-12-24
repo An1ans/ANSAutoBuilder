@@ -189,11 +189,11 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   public void func_73866_w_() {
-      this.uiScale = Math.min(1.0F, Math.min(this.field_146294_l / 652.0F, this.field_146295_m / 390.0F));
-      this.logicalW = (int)(this.field_146294_l / this.uiScale);
-      this.logicalH = (int)(this.field_146295_m / this.uiScale);
-      this.field_146292_n.clear();
+   public void initGui() {
+      this.uiScale = Math.min(1.0F, Math.min(this.width / 652.0F, this.height / 390.0F));
+      this.logicalW = (int)(this.width / this.uiScale);
+      this.logicalH = (int)(this.height / this.uiScale);
+      this.buttonList.clear();
       this.panelW = Math.min(this.logicalW - 14, 636);
       this.panelH = Math.min(this.logicalH - 14, 374);
       this.panelX = (this.logicalW - this.panelW) / 2;
@@ -203,11 +203,11 @@ public class GuiGtnhPresets extends GuiScreen {
       this.btnTabAll = new DarkPurpleStyle.StyledButton(
          1, this.listX, this.panelY + 32, this.listW, 16, "Контролери з гри · " + this.allGameMbs.size(), this.showAllFromGame
       );
-      this.field_146292_n.add(this.btnTabAll);
+      this.buttonList.add(this.btnTabAll);
       this.btnBetaAccept = new DarkPurpleStyle.StyledButton(99, this.logicalW / 2 - 70, this.logicalH / 2 + 52, 140, 22, "§lПрийняти", true);
-      this.tfSearch = new GuiTextField(this.field_146289_q, this.listX, this.panelY + 51, this.listW, 16);
-      this.tfSearch.func_146203_f(48);
-      this.tfSearch.func_146180_a(this.searchText);
+      this.tfSearch = new GuiTextField(this.fontRendererObj, this.listX, this.panelY + 51, this.listW, 16);
+      this.tfSearch.setMaxStringLength(48);
+      this.tfSearch.setText(this.searchText);
       this.listY = this.panelY + 70;
       this.listH = this.panelH - 110;
       int right=listX+listW+16, half=(panelX+panelW-right-18)/2;
@@ -249,12 +249,12 @@ public class GuiGtnhPresets extends GuiScreen {
 
    private DarkPurpleStyle.StyledButton control(int id,int x,int y,int width,String title,boolean main){
       DarkPurpleStyle.StyledButton b=new DarkPurpleStyle.StyledButton(id,x,y,width,19,title,main);
-      field_146292_n.add(b);
+      buttonList.add(b);
       return b;
    }
    private void section(String title,int x,int y){
-      field_146289_q.func_78276_b(title,x,y,DarkPurpleStyle.ACCENT_GLOW);
-      Gui.func_73734_a(x+field_146289_q.func_78256_a(title)+8,y+4,panelX+panelW-12,y+5,DarkPurpleStyle.BORDER_MUTED);
+      fontRendererObj.drawString(title,x,y,DarkPurpleStyle.ACCENT_GLOW);
+      Gui.drawRect(x+fontRendererObj.getStringWidth(title)+8,y+4,panelX+panelW-12,y+5,DarkPurpleStyle.BORDER_MUTED);
    }
 
    private String labelPick(String var1, GuiRegistryBlockPicker.PickResult var2, String var3, int var4) {
@@ -267,16 +267,16 @@ public class GuiGtnhPresets extends GuiScreen {
    }
 
    private void updateClrBtn(DarkPurpleStyle.StyledButton var1, boolean var2, GuiRegistryBlockPicker.PickResult var3) {
-      var1.field_146124_l = var2;
-      var1.field_146126_j = var3 == GtnhPresets.SKIP_SLOT ? "§a↺" : "§c×";
+      var1.enabled = var2;
+      var1.displayString = var3 == GtnhPresets.SKIP_SLOT ? "§a↺" : "§c×";
    }
 
    private void refreshButtons() {
-      for (Object var2 : this.field_146292_n) {
+      for (Object var2 : this.buttonList) {
          if (var2 instanceof GuiButton) {
             GuiButton var3 = (GuiButton)var2;
-            if (var3.field_146127_k == 22 || var3.field_146127_k == 20 || var3.field_146127_k == 21) {
-               var3.field_146124_l = this.previewPreset != null && this.previewPreset.blockCount > 0;
+            if (var3.id == 22 || var3.id == 20 || var3.id == 21) {
+               var3.enabled = this.previewPreset != null && this.previewPreset.blockCount > 0;
             }
          }
       }
@@ -284,63 +284,63 @@ public class GuiGtnhPresets extends GuiScreen {
       boolean var6 = this.showAllFromGame;
       GtnhPresets.PresetType var7 = this.cfg.type;
       GtnhMultiblockCatalog.MultiblockCaps var8 = this.activeCaps != null ? this.activeCaps : new GtnhMultiblockCatalog.MultiblockCaps();
-      this.btnCoil.field_146124_l = var6 ? var8.hasCoils : var7.hasCoils;
-      this.btnCoil.field_146126_j = this.btnCoil.field_146124_l
+      this.btnCoil.enabled = var6 ? var8.hasCoils : var7.hasCoils;
+      this.btnCoil.displayString = this.btnCoil.enabled
          ? this.labelPick("Котушки: §e", this.cfg.customCoil, var6 ? "авто" : GtnhPresets.COIL_NAMES[this.cfg.coilIdx], 36)
          : "Котушки: §7—";
-      this.updateClrBtn(this.btnClrCoil, this.btnCoil.field_146124_l, this.cfg.customCoil);
-      this.btnEnergy.field_146124_l = var6 ? var8.hasEnergy : var7.hasEnergy;
-      this.btnEnergy.field_146126_j = this.btnEnergy.field_146124_l
+      this.updateClrBtn(this.btnClrCoil, this.btnCoil.enabled, this.cfg.customCoil);
+      this.btnEnergy.enabled = var6 ? var8.hasEnergy : var7.hasEnergy;
+      this.btnEnergy.displayString = this.btnEnergy.enabled
          ? this.labelPick("Енерговхід NEI: §b", this.cfg.customEnergy, "вибрати...", 18)
          : "Енерговвод: §7—";
-      this.updateClrBtn(this.btnClrEnergy, this.btnEnergy.field_146124_l, this.cfg.customEnergy);
-      this.btnInBus.field_146124_l = var6 ? var8.hasInputBus : var7.hasIO;
-      this.btnInBus.field_146126_j = this.btnInBus.field_146124_l
+      this.updateClrBtn(this.btnClrEnergy, this.btnEnergy.enabled, this.cfg.customEnergy);
+      this.btnInBus.enabled = var6 ? var8.hasInputBus : var7.hasIO;
+      this.btnInBus.displayString = this.btnInBus.enabled
          ? this.labelPick("Вх. люк (предм.): §a", this.cfg.customInputBus, "вибрати", 11)
          : "Вх. шлюз: §7—";
-      this.updateClrBtn(this.btnClrInBus, this.btnInBus.field_146124_l, this.cfg.customInputBus);
-      this.btnOutBus.field_146124_l = var6 ? var8.hasOutputBus : var7.hasIO;
-      this.btnOutBus.field_146126_j = this.btnOutBus.field_146124_l
+      this.updateClrBtn(this.btnClrInBus, this.btnInBus.enabled, this.cfg.customInputBus);
+      this.btnOutBus.enabled = var6 ? var8.hasOutputBus : var7.hasIO;
+      this.btnOutBus.displayString = this.btnOutBus.enabled
          ? this.labelPick("Вих. люк (предм.): §e", this.cfg.customOutputBus, "вибрати", 10)
          : "Вих. шлюз: §7—";
-      this.updateClrBtn(this.btnClrOutBus, this.btnOutBus.field_146124_l, this.cfg.customOutputBus);
-      this.btnInHatch.field_146124_l = var6 ? var8.hasInputHatch : var7.hasIO;
-      this.btnInHatch.field_146126_j = this.btnInHatch.field_146124_l
+      this.updateClrBtn(this.btnClrOutBus, this.btnOutBus.enabled, this.cfg.customOutputBus);
+      this.btnInHatch.enabled = var6 ? var8.hasInputHatch : var7.hasIO;
+      this.btnInHatch.displayString = this.btnInHatch.enabled
          ? this.labelPick("Вх. шлюз (рід.): §b", this.cfg.customInputHatch, "вибрати", 11)
          : "Вх. шлюз: §7—";
-      this.updateClrBtn(this.btnClrInHatch, this.btnInHatch.field_146124_l, this.cfg.customInputHatch);
-      this.btnOutHatch.field_146124_l = var6 ? var8.hasOutputHatch : var7.hasIO;
-      this.btnOutHatch.field_146126_j = this.btnOutHatch.field_146124_l
+      this.updateClrBtn(this.btnClrInHatch, this.btnInHatch.enabled, this.cfg.customInputHatch);
+      this.btnOutHatch.enabled = var6 ? var8.hasOutputHatch : var7.hasIO;
+      this.btnOutHatch.displayString = this.btnOutHatch.enabled
          ? this.labelPick("Вих. шлюз (рід.): §3", this.cfg.customOutputHatch, "вибрати", 10)
          : "Вих. шлюз: §7—";
-      this.updateClrBtn(this.btnClrOutHatch, this.btnOutHatch.field_146124_l, this.cfg.customOutputHatch);
-      this.btnMaint.field_146124_l = var6 ? var8.hasMaint : var7.hasMaint;
-      this.btnMaint.field_146126_j = this.btnMaint.field_146124_l ? this.labelPick("Тех. люк: §d", this.cfg.customMaint, "Standard", 11) : "Тех. люк: §7—";
-      this.updateClrBtn(this.btnClrMaint, this.btnMaint.field_146124_l, this.cfg.customMaint);
-      this.btnMuffler.field_146124_l = var6 ? var8.hasMuffler : var7.hasMuffler;
-      this.btnMuffler.field_146126_j = this.btnMuffler.field_146124_l ? this.labelPick("Вихлоп: §6", this.cfg.customMuffler, "вибрати", 11) : "Вихлоп: §7—";
-      this.updateClrBtn(this.btnClrMuffler, this.btnMuffler.field_146124_l, this.cfg.customMuffler);
-      this.btnGlass.field_146124_l = var6 ? var8.hasGlass : var7.hasGlass;
-      this.btnGlass.field_146126_j = this.btnGlass.field_146124_l
+      this.updateClrBtn(this.btnClrOutHatch, this.btnOutHatch.enabled, this.cfg.customOutputHatch);
+      this.btnMaint.enabled = var6 ? var8.hasMaint : var7.hasMaint;
+      this.btnMaint.displayString = this.btnMaint.enabled ? this.labelPick("Тех. люк: §d", this.cfg.customMaint, "Standard", 11) : "Тех. люк: §7—";
+      this.updateClrBtn(this.btnClrMaint, this.btnMaint.enabled, this.cfg.customMaint);
+      this.btnMuffler.enabled = var6 ? var8.hasMuffler : var7.hasMuffler;
+      this.btnMuffler.displayString = this.btnMuffler.enabled ? this.labelPick("Вихлоп: §6", this.cfg.customMuffler, "вибрати", 11) : "Вихлоп: §7—";
+      this.updateClrBtn(this.btnClrMuffler, this.btnMuffler.enabled, this.cfg.customMuffler);
+      this.btnGlass.enabled = var6 ? var8.hasGlass : var7.hasGlass;
+      this.btnGlass.displayString = this.btnGlass.enabled
          ? this.labelPick("Спец. скло: §f", this.cfg.customGlass, "Borosilicate", 10)
          : "Спец. скло: §7—";
-      this.updateClrBtn(this.btnClrGlass, this.btnGlass.field_146124_l, this.cfg.customGlass);
-      this.btnSize.field_146124_l = var6 ? var8.maxTier > 1 : var7.hasSizeParam;
+      this.updateClrBtn(this.btnClrGlass, this.btnGlass.enabled, this.cfg.customGlass);
+      this.btnSize.enabled = var6 ? var8.maxTier > 1 : var7.hasSizeParam;
       if (var6) {
          int var4 = Math.max(1, var8.maxTier);
          int var5 = Math.max(1, Math.min(var4, this.cfg.sizeParam));
-         this.btnSize.field_146126_j = this.btnSize.field_146124_l
+         this.btnSize.displayString = this.btnSize.enabled
             ? "Тір/Розмір: §e" + var5 + "§7/" + var4 + (this.sizeDropdownOpen ? " ▲" : " ▼")
             : "Тір/Розмір: §7фікс.";
       } else if (var7 == GtnhPresets.PresetType.CLEANROOM) {
          int var9 = this.cfg.sizeParam <= 5 ? 5 : (this.cfg.sizeParam <= 7 ? 7 : 9);
-         this.btnSize.field_146126_j = "Розмір: §e" + var9 + "x" + var9 + "x" + var9;
+         this.btnSize.displayString = "Розмір: §e" + var9 + "x" + var9 + "x" + var9;
       } else if (!var6 && var7 == GtnhPresets.PresetType.DISTILLATION) {
-         this.btnSize.field_146126_j = "Висота: §e" + Math.max(4, Math.min(12, this.cfg.sizeParam));
+         this.btnSize.displayString = "Висота: §e" + Math.max(4, Math.min(12, this.cfg.sizeParam));
       } else if (!var6 && var7 == GtnhPresets.PresetType.ASSEMBLY_LINE) {
-         this.btnSize.field_146126_j = "Довжина: §e" + Math.max(5, Math.min(16, this.cfg.sizeParam));
+         this.btnSize.displayString = "Довжина: §e" + Math.max(5, Math.min(16, this.cfg.sizeParam));
       } else {
-         this.btnSize.field_146126_j = "Розмір: §7авто";
+         this.btnSize.displayString = "Розмір: §7авто";
       }
 
       ArrayList var10 = new ArrayList();
@@ -393,8 +393,8 @@ public class GuiGtnhPresets extends GuiScreen {
       int pages=Math.max(1,(var10.size()+1)/2);
       specPage=Math.floorMod(specPage,pages);
       int first=specPage*2;
-      nextSpec.field_146125_m=pages>1;
-      nextSpec.field_146126_j="Спец. слоти  "+(specPage+1)+"/"+pages+"  >";
+      nextSpec.visible=pages>1;
+      nextSpec.displayString="Спец. слоти  "+(specPage+1)+"/"+pages+"  >";
       specSlot1=var10.size()>first?(Integer)var10.get(first):0;
       specSlot2=var10.size()>first+1?(Integer)var10.get(first+1):0;
       this.applySpecBtn(this.btnSpec1, this.btnClrSpec1, this.specSlot1);
@@ -404,14 +404,14 @@ public class GuiGtnhPresets extends GuiScreen {
    private void applySpecBtn(DarkPurpleStyle.StyledButton var1, DarkPurpleStyle.StyledButton var2, int var3) {
       if (var1 != null && var2 != null) {
          if (var3 == 0) {
-            var1.field_146124_l = false;
-            var1.field_146126_j = "Спец.: §7—";
-            var2.field_146124_l = false;
-            var2.field_146126_j = "§7×";
+            var1.enabled = false;
+            var1.displayString = "Спец.: §7—";
+            var2.enabled = false;
+            var2.displayString = "§7×";
          } else {
-            var1.field_146124_l = true;
+            var1.enabled = true;
             GuiRegistryBlockPicker.PickResult var4 = this.getSpecValue(var3);
-            var1.field_146126_j = this.labelPick(this.getSpecPrefix(var3), var4, "вибрати", 10);
+            var1.displayString = this.labelPick(this.getSpecPrefix(var3), var4, "вибрати", 10);
             this.updateClrBtn(var2, true, var4);
          }
       }
@@ -571,7 +571,7 @@ public class GuiGtnhPresets extends GuiScreen {
    }
 
    private void openPicker(String var1, GuiRegistryBlockPicker.FilterMode var2, String var3, final int var4) {
-      this.field_146297_k.func_147108_a(new GuiRegistryBlockPicker(this, var1, var2, var3, new GuiRegistryBlockPicker.Callback() {
+      this.mc.displayGuiScreen(new GuiRegistryBlockPicker(this, var1, var2, var3, new GuiRegistryBlockPicker.Callback() {
          @Override
          public void onPicked(GuiRegistryBlockPicker.PickResult var1) {
             switch (var4) {
@@ -613,14 +613,14 @@ public class GuiGtnhPresets extends GuiScreen {
       }));
    }
 
-   protected void func_146284_a(GuiButton var1) {
+   protected void actionPerformed(GuiButton var1) {
       if (this.showBetaWarning) {
-         if (var1.field_146127_k == 99) {
+         if (var1.id == 99) {
             ModConfig.saveGtPresetsBetaAccepted(true);
             this.showBetaWarning = false;
          }
       } else {
-         switch (var1.field_146127_k) {
+         switch (var1.id) {
             case 1:
             
                this.showAllFromGame = true;
@@ -630,7 +630,7 @@ public class GuiGtnhPresets extends GuiScreen {
                this.rebuildPreview();
                this.scrollOffset = 0;
                this.sizeDropdownOpen = false;
-               this.func_73866_w_();
+               this.initGui();
                break;
             case 10:
                this.openPicker("Котушки (усі тіри GTNH)", GuiRegistryBlockPicker.FilterMode.COILS, "", 10);
@@ -665,12 +665,12 @@ public class GuiGtnhPresets extends GuiScreen {
                   if (this.sizeDropdownOpen) {
                      int var9 = this.activeCaps.maxTier;
                      this.ddVisible = Math.min(7, var9);
-                     this.ddW = this.btnSize.field_146120_f;
+                     this.ddW = this.btnSize.width;
                      this.ddH = this.ddVisible * 15 + 2;
-                     this.ddX = this.btnSize.field_146128_h;
-                     this.ddY = this.btnSize.field_146129_i + this.btnSize.field_146121_g + 1;
+                     this.ddX = this.btnSize.xPosition;
+                     this.ddY = this.btnSize.yPosition + this.btnSize.height + 1;
                      if (this.ddY + this.ddH > this.logicalH - 6) {
-                        this.ddY = this.btnSize.field_146129_i - this.ddH - 1;
+                        this.ddY = this.btnSize.yPosition - this.ddH - 1;
                      }
 
                      int var12 = Math.max(1, Math.min(var9, this.cfg.sizeParam));
@@ -693,27 +693,27 @@ public class GuiGtnhPresets extends GuiScreen {
                }
                break;
             case 20:
-               int var8 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70165_t) + 1;
-               int var11 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70163_u);
-               int var14 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70161_v) + 1;
+               int var8 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
+               int var11 = (int)Math.floor(this.mc.thePlayer.posY);
+               int var14 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
                GtnhPresets.loadAsActiveHologram(this.previewPreset, var8, var11, var14);
                MultiblockHighlighter.enabled = true;
                MultiblockHighlighter.invalidate();
                this.say("§aЗавантажено: §e" + this.previewPreset.name + " §7(" + this.previewPreset.blockCount + " блоків)");
-               this.field_146297_k.func_147108_a(null);
+               this.mc.displayGuiScreen(null);
                break;
             case 21:
-               int var7 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70165_t) + 1;
-               int var10 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70163_u);
-               int var13 = (int)Math.floor(this.field_146297_k.field_71439_g.field_70161_v) + 1;
+               int var7 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
+               int var10 = (int)Math.floor(this.mc.thePlayer.posY);
+               int var13 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
                GtnhPresets.addToEditorScene(this.previewPreset, var7, var10, var13);
                this.say("§aДодано в Редактор: §e" + this.previewPreset.name);
-               this.field_146297_k.func_147108_a(new GuiSchematicEditor(this.parentScreen));
+               this.mc.displayGuiScreen(new GuiSchematicEditor(this.parentScreen));
                break;
             case 22:
                File var6 = ConfigurationHandler.schematicDirectory;
                if (var6 == null) {
-                  var6 = new File(this.field_146297_k.field_71412_D, "schematics");
+                  var6 = new File(this.mc.mcDataDir, "schematics");
                }
 
                if (!var6.exists()) {
@@ -726,7 +726,7 @@ public class GuiGtnhPresets extends GuiScreen {
                this.say(var4 ? "§aЗбережено: §e" + var3.getName() : "§cПомилка збереження.");
                break;
             case 23:
-               this.field_146297_k.func_147108_a(this.parentScreen);
+               this.mc.displayGuiScreen(this.parentScreen);
                break;
             case 30:
                this.cfg.customCoil = GtnhPresets.SKIP_SLOT;
@@ -842,34 +842,34 @@ public class GuiGtnhPresets extends GuiScreen {
    }
 
    private void say(String var1) {
-      if (this.field_146297_k.field_71439_g != null) {
-         this.field_146297_k.field_71439_g.func_145747_a(new ChatComponentText("§d[Мультиблоки GTNH]§f " + var1));
+      if (this.mc.thePlayer != null) {
+         this.mc.thePlayer.addChatMessage(new ChatComponentText("§d[Мультиблоки GTNH]§f " + var1));
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (this.showBetaWarning) {
          if (var2 == 1) {
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
          }
       } else if (this.sizeDropdownOpen && var2 == 1) {
          this.sizeDropdownOpen = false;
          this.refreshButtons();
-      } else if (this.tfSearch != null && this.tfSearch.func_146201_a(var1, var2)) {
-         this.searchText = this.tfSearch.func_146179_b(); this.sizeDropdownOpen=false;
+      } else if (this.tfSearch != null && this.tfSearch.textboxKeyTyped(var1, var2)) {
+         this.searchText = this.tfSearch.getText(); this.sizeDropdownOpen=false;
          this.scrollOffset = 0;
          this.rebuildFiltered();
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
+   protected void mouseClicked(int var1, int var2, int var3) {
       var1 = (int)(var1 / this.uiScale);
       var2 = (int)(var2 / this.uiScale);
       if (this.showBetaWarning) {
-         if (var3 == 0 && this.btnBetaAccept != null && this.btnBetaAccept.func_146116_c(this.field_146297_k, var1, var2)) {
-            this.btnBetaAccept.func_146113_a(this.field_146297_k.func_147118_V());
+         if (var3 == 0 && this.btnBetaAccept != null && this.btnBetaAccept.mousePressed(this.mc, var1, var2)) {
+            this.btnBetaAccept.func_146113_a(this.mc.getSoundHandler());
             ModConfig.saveGtPresetsBetaAccepted(true);
             this.showBetaWarning = false;
          }
@@ -889,10 +889,10 @@ public class GuiGtnhPresets extends GuiScreen {
                return;
             }
 
-            boolean var4 = var1 >= this.btnSize.field_146128_h
-               && var1 <= this.btnSize.field_146128_h + this.btnSize.field_146120_f
-               && var2 >= this.btnSize.field_146129_i
-               && var2 <= this.btnSize.field_146129_i + this.btnSize.field_146121_g;
+            boolean var4 = var1 >= this.btnSize.xPosition
+               && var1 <= this.btnSize.xPosition + this.btnSize.width
+               && var2 >= this.btnSize.yPosition
+               && var2 <= this.btnSize.yPosition + this.btnSize.height;
             this.sizeDropdownOpen = false;
             this.refreshButtons();
             if (var4) {
@@ -900,9 +900,9 @@ public class GuiGtnhPresets extends GuiScreen {
             }
          }
 
-         super.func_73864_a(var1, var2, var3);
+         super.mouseClicked(var1, var2, var3);
          if (this.tfSearch != null) {
-            this.tfSearch.func_146192_a(var1, var2, var3);
+            this.tfSearch.mouseClicked(var1, var2, var3);
          }
 
          if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= listY+2 && var2 < listY+2+((listH-4)/24)*24) {
@@ -937,8 +937,8 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       if (!this.showBetaWarning) {
          int var1 = Mouse.getEventDWheel();
          if (var1 != 0) {
@@ -970,7 +970,7 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       GL11.glPushMatrix();
 
       try {
@@ -984,30 +984,30 @@ public class GuiGtnhPresets extends GuiScreen {
    private void renderPanel(int var1, int var2, float var3) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       int right=listX+listW+16;
-      field_146289_q.func_78276_b("§lGTNH 2.9   /   Мультиблоки",listX,panelY+11,DarkPurpleStyle.TEXT_PRIMARY);
+      fontRendererObj.drawString("§lGTNH 2.9   /   Мультиблоки",listX,panelY+11,DarkPurpleStyle.TEXT_PRIMARY);
       int count=showAllFromGame?filteredGameMbs.size():filteredPresets.size();
       String found="Знайдено  "+count;
-      field_146289_q.func_78276_b(found,panelX+panelW-12-field_146289_q.func_78256_a(found),panelY+11,DarkPurpleStyle.TEXT_MUTED);
-      Gui.func_73734_a(listX,panelY+24,panelX+panelW-12,panelY+25,DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(right-8,panelY+32,right-7,panelY+329,DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(listX,panelY+337,panelX+panelW-12,panelY+338,DarkPurpleStyle.BORDER_MUTED);
+      fontRendererObj.drawString(found,panelX+panelW-12-fontRendererObj.getStringWidth(found),panelY+11,DarkPurpleStyle.TEXT_MUTED);
+      Gui.drawRect(listX,panelY+24,panelX+panelW-12,panelY+25,DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(right-8,panelY+32,right-7,panelY+329,DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(listX,panelY+337,panelX+panelW-12,panelY+338,DarkPurpleStyle.BORDER_MUTED);
       section("Конструкція",right,panelY+111);
       section("Вхід та вихід",right,panelY+178);
       section("Обслуговування й корпус",right,panelY+244);
       if (this.tfSearch != null) {
-         this.tfSearch.func_146194_f();
-         if(searchText.isEmpty() && !tfSearch.func_146206_l())field_146289_q.func_78276_b("Пошук за назвою, модом або ID",listX+5,panelY+55,DarkPurpleStyle.TEXT_MUTED);
+         this.tfSearch.drawTextBox();
+         if(searchText.isEmpty() && !tfSearch.isFocused())fontRendererObj.drawString("Пошук за назвою, модом або ID",listX+5,panelY+55,DarkPurpleStyle.TEXT_MUTED);
       }
 
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       int var4 = Math.max(1, (this.listH - 4) / 24);
-      if(count==0)field_146289_q.func_78276_b("Нічого не знайдено",listX+8,listY+10,DarkPurpleStyle.TEXT_MUTED);
+      if(count==0)fontRendererObj.drawString("Нічого не знайдено",listX+8,listY+10,DarkPurpleStyle.TEXT_MUTED);
       if(count>var4){
          int thumb=Math.max(12,listH*var4/count);
          int y=listY+(listH-thumb)*scrollOffset/(count-var4);
-         Gui.func_73734_a(listX+listW-2,y,listX+listW,y+thumb,DarkPurpleStyle.ACCENT_GLOW);
+         Gui.drawRect(listX+listW-2,y,listX+listW,y+thumb,DarkPurpleStyle.ACCENT_GLOW);
       }
       if (this.showAllFromGame) {
          for (int var5 = 0; var5 < var4; var5++) {
@@ -1020,20 +1020,20 @@ public class GuiGtnhPresets extends GuiScreen {
             int var8 = this.listY + 2 + var5 * 24;
             boolean var9 = var7 == this.selectedGameMb;
             if (var9) {
-               Gui.func_73734_a(this.listX + 2, var8, this.listX + this.listW - 2, var8 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
+               Gui.drawRect(this.listX + 2, var8, this.listX + this.listW - 2, var8 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
             }
 
-            RenderHelper.func_74520_c();
+            RenderHelper.enableGUIStandardItemLighting();
 
             try {
-               ITEM_RENDERER.func_82406_b(this.field_146289_q, this.field_146297_k.func_110434_K(), var7.iconStack, this.listX + 4, var8 + 3);
+               ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), var7.iconStack, this.listX + 4, var8 + 3);
             } catch (Throwable var14) {
             }
 
-            RenderHelper.func_74518_a();
+            RenderHelper.disableStandardItemLighting();
             GL11.glDisable(2896);
-            this.field_146289_q.func_78276_b(field_146289_q.func_78269_a(var7.displayName,listW-32), this.listX + 24, var8 + 3, -1906448);
-            this.field_146289_q.func_78276_b("§7[" + var7.sourceTag + "] mID:" + var7.mId, this.listX + 24, var8 + 13, -7035976);
+            this.fontRendererObj.drawString(fontRendererObj.trimStringToWidth(var7.displayName,listW-32), this.listX + 24, var8 + 3, -1906448);
+            this.fontRendererObj.drawString("§7[" + var7.sourceTag + "] mID:" + var7.mId, this.listX + 24, var8 + 13, -7035976);
          }
       } else {
          for (int var15 = 0; var15 < var4; var15++) {
@@ -1046,28 +1046,28 @@ public class GuiGtnhPresets extends GuiScreen {
             int var23 = this.listY + 2 + var15 * 24;
             boolean var26 = var19 == this.cfg.type;
             if (var26) {
-               Gui.func_73734_a(this.listX + 2, var23, this.listX + this.listW - 2, var23 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
+               Gui.drawRect(this.listX + 2, var23, this.listX + this.listW - 2, var23 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
             }
 
-            this.field_146289_q.func_78276_b((var26 ? "§e▶ " : "§7  ") + this.trim(var19.title, 28), this.listX + 4, var23 + 3, -1906448);
-            this.field_146289_q.func_78276_b("§7" + this.trim(var19.subtitle, 32), this.listX + 10, var23 + 13, -7035976);
+            this.fontRendererObj.drawString((var26 ? "§e▶ " : "§7  ") + this.trim(var19.title, 28), this.listX + 4, var23 + 3, -1906448);
+            this.fontRendererObj.drawString("§7" + this.trim(var19.subtitle, 32), this.listX + 10, var23 + 13, -7035976);
          }
       }
 
       int var16 = this.listX + this.listW + 16;
       int var18 = this.panelY + 32;
       if (this.previewPreset != null && !this.previewPreset.missingSlots.isEmpty()) {
-         this.field_146289_q
-            .func_78276_b(this.field_146289_q.func_78269_a("Не знайдено позицій · " + this.previewPreset.missingSlots, 316), var16 + 6, var18 + 60, -1726149);
+         this.fontRendererObj
+            .drawString(this.fontRendererObj.trimStringToWidth("Не знайдено позицій · " + this.previewPreset.missingSlots, 316), var16 + 6, var18 + 60, -1726149);
       }
 
       if (this.previewPreset != null) {
          int var20 = this.panelX + this.panelW - 12 - var16;
-         Gui.func_73734_a(var16, var18, var16 + var20, var18 + 72, DarkPurpleStyle.CARD_BG);
-         Gui.func_73734_a(var16, var18, var16 + var20, var18 + 1, DarkPurpleStyle.BORDER_PURPLE);
-         this.field_146289_q.func_78276_b("§l" + this.trim(this.previewPreset.name, 30), var16 + 8, var18 + 8, -1906448);
-         this.field_146289_q
-            .func_78276_b(
+         Gui.drawRect(var16, var18, var16 + var20, var18 + 72, DarkPurpleStyle.CARD_BG);
+         Gui.drawRect(var16, var18, var16 + var20, var18 + 1, DarkPurpleStyle.BORDER_PURPLE);
+         this.fontRendererObj.drawString("§l" + this.trim(this.previewPreset.name, 30), var16 + 8, var18 + 8, -1906448);
+         this.fontRendererObj
+            .drawString(
                "Розміри: §e"
                   + this.previewPreset.width
                   + "x"
@@ -1081,29 +1081,29 @@ public class GuiGtnhPresets extends GuiScreen {
                -7035976
             );
          if (this.showAllFromGame && this.selectedGameMb != null) {
-            this.field_146289_q
-               .func_78276_b("Мод · " + this.selectedGameMb.sourceTag + "   /  ID " + this.selectedGameMb.mId, var16 + 8, var18 + 34, -7035976);
-            this.field_146289_q
-               .func_78276_b("StructureLib · " + this.trim(StructureLibCapture.lastMethodUsed, 35), var16 + 8, var18 + 46, DarkPurpleStyle.ACCENT_GLOW);
+            this.fontRendererObj
+               .drawString("Мод · " + this.selectedGameMb.sourceTag + "   /  ID " + this.selectedGameMb.mId, var16 + 8, var18 + 34, -7035976);
+            this.fontRendererObj
+               .drawString("StructureLib · " + this.trim(StructureLibCapture.lastMethodUsed, 35), var16 + 8, var18 + 46, DarkPurpleStyle.ACCENT_GLOW);
          } else {
-            this.field_146289_q.func_78276_b("Ручний шаблон   /   " + this.trim(this.cfg.type.title, 29), var16 + 8, var18 + 42, -7035976);
+            this.fontRendererObj.drawString("Ручний шаблон   /   " + this.trim(this.cfg.type.title, 29), var16 + 8, var18 + 42, -7035976);
          }
       } else {
-         this.field_146289_q.func_78276_b("Немає геометрії для цього контролера", var16 + 6, var18 + 10, -1726149);
-         this.field_146289_q.func_78276_b("Обери інший розмір або контролер", var16 + 6, var18 + 26, -1906448);
+         this.fontRendererObj.drawString("Немає геометрії для цього контролера", var16 + 6, var18 + 10, -1726149);
+         this.fontRendererObj.drawString("Обери інший розмір або контролер", var16 + 6, var18 + 26, -1906448);
          if (StructureLibCapture.lastError != null) {
-            this.field_146289_q.func_78276_b(this.field_146289_q.func_78269_a(StructureLibCapture.lastError, 300), var16 + 6, var18 + 43, -7035976);
+            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(StructureLibCapture.lastError, 300), var16 + 6, var18 + 43, -7035976);
          }
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
       if (this.sizeDropdownOpen && !this.showBetaWarning) {
          int var21 = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
-         Gui.func_73734_a(this.ddX, this.ddY, this.ddX + this.ddW, this.ddY + this.ddH, -266923484);
-         Gui.func_73734_a(this.ddX, this.ddY, this.ddX + this.ddW, this.ddY + 1, DarkPurpleStyle.BORDER_PURPLE);
-         Gui.func_73734_a(this.ddX, this.ddY + this.ddH - 1, this.ddX + this.ddW, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
-         Gui.func_73734_a(this.ddX, this.ddY, this.ddX + 1, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
-         Gui.func_73734_a(this.ddX + this.ddW - 1, this.ddY, this.ddX + this.ddW, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
+         Gui.drawRect(this.ddX, this.ddY, this.ddX + this.ddW, this.ddY + this.ddH, -266923484);
+         Gui.drawRect(this.ddX, this.ddY, this.ddX + this.ddW, this.ddY + 1, DarkPurpleStyle.BORDER_PURPLE);
+         Gui.drawRect(this.ddX, this.ddY + this.ddH - 1, this.ddX + this.ddW, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
+         Gui.drawRect(this.ddX, this.ddY, this.ddX + 1, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
+         Gui.drawRect(this.ddX + this.ddW - 1, this.ddY, this.ddX + this.ddW, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
 
          for (int var24 = 0; var24 < this.ddVisible; var24++) {
             int var27 = this.sizeDropdownScroll + var24 + 1;
@@ -1115,33 +1115,33 @@ public class GuiGtnhPresets extends GuiScreen {
             boolean var11 = var1 >= this.ddX && var1 <= this.ddX + this.ddW && var2 >= var10 && var2 < var10 + 15;
             boolean var12 = var27 == this.cfg.sizeParam;
             if (var11) {
-               Gui.func_73734_a(this.ddX + 1, var10, this.ddX + this.ddW - 1, var10 + 15, -865192520);
+               Gui.drawRect(this.ddX + 1, var10, this.ddX + this.ddW - 1, var10 + 15, -865192520);
             } else if (var12) {
-               Gui.func_73734_a(this.ddX + 1, var10, this.ddX + this.ddW - 1, var10 + 15, 1716135290);
+               Gui.drawRect(this.ddX + 1, var10, this.ddX + this.ddW - 1, var10 + 15, 1716135290);
             }
 
             String var13 = (var12 ? "§e▶ Тір/Розмір: " : "§f  Тір/Розмір: ") + var27;
-            this.field_146289_q.func_78276_b(var13, this.ddX + 6, var10 + 4, -1906448);
+            this.fontRendererObj.drawString(var13, this.ddX + 6, var10 + 4, -1906448);
          }
       }
 
       if (this.showBetaWarning) {
-         Gui.func_73734_a(0, 0, this.logicalW, this.logicalH, -871692270);
+         Gui.drawRect(0, 0, this.logicalW, this.logicalH, -871692270);
          int var22 = Math.min(this.logicalW - 24, 380);
          short var25 = 152;
          int var28 = (this.logicalW - var22) / 2;
          int var29 = (this.logicalH - var25) / 2;
          DarkPurpleStyle.drawOrnatePanel(var28, var29, var22, var25);
-         Gui.func_73734_a(var28 + 2, var29 + 2, var28 + var22 - 2, var29 + 4, -22016);
-         this.func_73732_a(this.field_146289_q, "§6§l⚠ УВАГА: ПРЕСЕТИ GT (BETA)", var28 + var22 / 2, var29 + 18, -13244);
-         this.func_73732_a(this.field_146289_q, "§f§lЦей розділ перебуває у BETA-тестуванні.", var28 + var22 / 2, var29 + 40, -1);
-         this.func_73732_a(this.field_146289_q, "§e§lМожливі неточності у структурі мультиблоків,", var28 + var22 / 2, var29 + 58, -8056);
-         this.func_73732_a(this.field_146289_q, "§e§lпідборі блоків, котушок, люків або розмірів.", var28 + var22 / 2, var29 + 72, -8056);
-         this.func_73732_a(this.field_146289_q, "§f§lЗавжди перевіряйте голограму перед будівництвом!", var28 + var22 / 2, var29 + 92, -1);
+         Gui.drawRect(var28 + 2, var29 + 2, var28 + var22 - 2, var29 + 4, -22016);
+         this.drawCenteredString(this.fontRendererObj, "§6§l⚠ УВАГА: ПРЕСЕТИ GT (BETA)", var28 + var22 / 2, var29 + 18, -13244);
+         this.drawCenteredString(this.fontRendererObj, "§f§lЦей розділ перебуває у BETA-тестуванні.", var28 + var22 / 2, var29 + 40, -1);
+         this.drawCenteredString(this.fontRendererObj, "§e§lМожливі неточності у структурі мультиблоків,", var28 + var22 / 2, var29 + 58, -8056);
+         this.drawCenteredString(this.fontRendererObj, "§e§lпідборі блоків, котушок, люків або розмірів.", var28 + var22 / 2, var29 + 72, -8056);
+         this.drawCenteredString(this.fontRendererObj, "§f§lЗавжди перевіряйте голограму перед будівництвом!", var28 + var22 / 2, var29 + 92, -1);
          if (this.btnBetaAccept != null) {
-            this.btnBetaAccept.field_146128_h = var28 + var22 / 2 - 70;
-            this.btnBetaAccept.field_146129_i = var29 + var25 - 36;
-            this.btnBetaAccept.func_146112_a(this.field_146297_k, var1, var2);
+            this.btnBetaAccept.xPosition = var28 + var22 / 2 - 70;
+            this.btnBetaAccept.yPosition = var29 + var25 - 36;
+            this.btnBetaAccept.drawButton(this.mc, var1, var2);
          }
       }
    }
@@ -1154,7 +1154,7 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

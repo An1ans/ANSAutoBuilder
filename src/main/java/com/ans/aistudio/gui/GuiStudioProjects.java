@@ -53,10 +53,10 @@ public final class GuiStudioProjects extends GuiScreen {
       this.parent = var1;
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       Keyboard.enableRepeatEvents(true);
       if (this.store == null) {
-         this.store = new StudioProjects(new File(this.field_146297_k.field_71412_D, "ans-studio-projects").toPath());
+         this.store = new StudioProjects(new File(this.mc.mcDataDir, "ans-studio-projects").toPath());
          this.refresh();
       }
 
@@ -79,20 +79,20 @@ public final class GuiStudioProjects extends GuiScreen {
 
    private DarkPurpleStyle.StyledButton add(int var1, int var2, int var3, int var4, int var5, String var6, boolean var7) {
       DarkPurpleStyle.StyledButton var8 = new DarkPurpleStyle.StyledButton(var1, var2, var3, Math.max(1, var4), var5, var6, var7);
-      this.field_146292_n.add(var8);
-      var8.field_146124_l = !this.busy;
+      this.buttonList.add(var8);
+      var8.enabled = !this.busy;
       return var8;
    }
 
    private void rebuild() {
       this.x = 9;
-      this.w = this.field_146294_l - 18;
-      this.rowCount = Math.max(1, (this.field_146295_m - this.body - 70) / 19);
-      this.field_146292_n.clear();
+      this.w = this.width - 18;
+      this.rowCount = Math.max(1, (this.height - this.body - 70) / 19);
+      this.buttonList.clear();
       if (this.mode == 0) {
-         this.search = new GuiTextField(this.field_146289_q, this.x + 4, 31, this.w - 102, 18);
-         this.search.func_146203_f(128);
-         this.search.func_146180_a(this.find);
+         this.search = new GuiTextField(this.fontRendererObj, this.x + 4, 31, this.w - 102, 18);
+         this.search.setMaxStringLength(128);
+         this.search.setText(this.find);
          this.add(1, this.x + this.w - 94, 30, 94, 20, "+ Проєкт", true);
          this.filtered.clear();
          String var1 = this.find.toLowerCase(Locale.ROOT);
@@ -117,17 +117,17 @@ public final class GuiStudioProjects extends GuiScreen {
             String[] var6 = this.project == null
                ? new String[]{ClientProxy.getActiveDocument().getName(), "Основні", "", "", "0"}
                : new String[]{this.project.name, this.project.folder, this.project.tags, this.project.notes, Integer.toString(this.project.budget)};
-            this.fieldStep = Math.max(18, Math.min(25, (this.field_146295_m - 82) / 5));
+            this.fieldStep = Math.max(18, Math.min(25, (this.height - 82) / 5));
 
             for (int var9 = 0; var9 < 5; var9++) {
                int var12 = this.body - 15 + var9 * this.fieldStep;
-               this.fields[var9] = new GuiTextField(this.field_146289_q, this.x + this.w / 3 + 4, var12, this.w * 2 / 3 - 8, 19);
-               this.fields[var9].func_146203_f(var9 == 3 ? 1000 : (var9 == 2 ? 160 : (var9 == 4 ? 8 : 100)));
-               this.fields[var9].func_146180_a(var6[var9]);
+               this.fields[var9] = new GuiTextField(this.fontRendererObj, this.x + this.w / 3 + 4, var12, this.w * 2 / 3 - 8, 19);
+               this.fields[var9].setMaxStringLength(var9 == 3 ? 1000 : (var9 == 2 ? 160 : (var9 == 4 ? 8 : 100)));
+               this.fields[var9].setText(var6[var9]);
             }
 
-            this.add(2, this.x + this.w - 118, this.field_146295_m - 23, 118, 19, this.project == null ? "Створити" : "Зберегти метадані", true);
-            this.add(3, this.x, this.field_146295_m - 23, 66, 19, "Назад", false);
+            this.add(2, this.x + this.w - 118, this.height - 23, 118, 19, this.project == null ? "Створити" : "Зберегти метадані", true);
+            this.add(3, this.x, this.height - 23, 66, 19, "Назад", false);
             return;
          }
 
@@ -135,8 +135,8 @@ public final class GuiStudioProjects extends GuiScreen {
             int var4 = (this.w - 9) / 4;
             this.add(4, this.x, 29, var4, 19, "Метадані", false);
             this.add(5, this.x + var4 + 3, 29, var4, 19, "+ Версія", true);
-            this.add(6, this.x + (var4 + 3) * 2, 29, var4, 19, "Матеріали", false).field_146124_l = this.info != null && !this.busy;
-            this.add(7, this.x + (var4 + 3) * 3, 29, var4, 19, "Залежності", false).field_146124_l = this.info != null && !this.busy;
+            this.add(6, this.x + (var4 + 3) * 2, 29, var4, 19, "Матеріали", false).enabled = this.info != null && !this.busy;
+            this.add(7, this.x + (var4 + 3) * 3, 29, var4, 19, "Залежності", false).enabled = this.info != null && !this.busy;
             this.clampPage(this.versions.size());
 
             for (int var8 = 0; var8 < this.rowCount && this.page * this.rowCount + var8 < this.versions.size(); var8++) {
@@ -153,12 +153,12 @@ public final class GuiStudioProjects extends GuiScreen {
             }
 
             this.pagination(this.versions.size());
-            this.add(8, this.x + 72, this.field_146295_m - 23, Math.max(55, (this.w - 80) / 3), 19, "Відновити", true).field_146124_l = this.info != null
+            this.add(8, this.x + 72, this.height - 23, Math.max(55, (this.w - 80) / 3), 19, "Відновити", true).enabled = this.info != null
                && !this.busy;
-            this.add(9, this.x + 72 + Math.max(55, (this.w - 80) / 3) + 3, this.field_146295_m - 23, Math.max(55, (this.w - 80) / 3), 19, "Порівняти", false).field_146124_l = this.info
+            this.add(9, this.x + 72 + Math.max(55, (this.w - 80) / 3) + 3, this.height - 23, Math.max(55, (this.w - 80) / 3), 19, "Порівняти", false).enabled = this.info
                   != null
                && !this.busy;
-            this.add(10, this.x + this.w - Math.max(55, (this.w - 80) / 3), this.field_146295_m - 23, Math.max(55, (this.w - 80) / 3), 19, "3D-різниця", false).field_146124_l = this.diff
+            this.add(10, this.x + this.w - Math.max(55, (this.w - 80) / 3), this.height - 23, Math.max(55, (this.w - 80) / 3), 19, "3D-різниця", false).enabled = this.diff
                   != null
                && !this.busy;
          } else if (this.mode == 3 || this.mode == 4) {
@@ -166,12 +166,12 @@ public final class GuiStudioProjects extends GuiScreen {
             this.clampPage(var5.size());
             this.pagination(var5.size());
             if (this.mode == 3) {
-               this.add(11, this.x + this.w - 110, this.field_146295_m - 23, 110, 19, "Копіювати BOM", false).field_146124_l = !this.busy;
+               this.add(11, this.x + this.w - 110, this.height - 23, 110, 19, "Копіювати BOM", false).enabled = !this.busy;
             }
          }
       }
 
-      this.add(3, this.x, this.field_146295_m - 23, 66, 19, "Назад", false);
+      this.add(3, this.x, this.height - 23, 66, 19, "Назад", false);
    }
 
    private void clampPage(int var1) {
@@ -179,9 +179,9 @@ public final class GuiStudioProjects extends GuiScreen {
    }
 
    private void pagination(int var1) {
-      int var2 = this.field_146295_m - 63;
-      this.add(20, this.x, var2, 36, 17, "‹", false).field_146124_l = this.page > 0 && !this.busy;
-      this.add(21, this.x + 40, var2, 36, 17, "›", false).field_146124_l = (this.page + 1) * this.rowCount < var1 && !this.busy;
+      int var2 = this.height - 63;
+      this.add(20, this.x, var2, 36, 17, "‹", false).enabled = this.page > 0 && !this.busy;
+      this.add(21, this.x + 40, var2, 36, 17, "›", false).enabled = (this.page + 1) * this.rowCount < var1 && !this.busy;
    }
 
    private String versionLabel(String var1, String var2) {
@@ -249,15 +249,15 @@ public final class GuiStudioProjects extends GuiScreen {
       }
    }
 
-   public void func_73876_c() {
-      super.func_73876_c();
+   public void updateScreen() {
+      super.updateScreen();
       if (this.search != null) {
-         this.search.func_146178_a();
+         this.search.updateCursorCounter();
       }
 
       if (this.fields != null) {
          for (GuiTextField var4 : this.fields) {
-            var4.func_146178_a();
+            var4.updateCursorCounter();
          }
       }
 
@@ -309,7 +309,7 @@ public final class GuiStudioProjects extends GuiScreen {
       String[] var1 = new String[5];
 
       for (int var2 = 0; var2 < 5; var2++) {
-         var1[var2] = this.fields[var2].func_146179_b();
+         var1[var2] = this.fields[var2].getText();
       }
 
       int var8;
@@ -385,15 +385,15 @@ public final class GuiStudioProjects extends GuiScreen {
          } else {
             return () -> {
                var4.acceptGenerated(var7);
-               this.field_146297_k.func_147108_a(new GuiAnsStudio(var4, 0));
+               this.mc.displayGuiScreen(new GuiAnsStudio(var4, 0));
             };
          }
       });
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l && !this.busy) {
-         int var2 = var1.field_146127_k;
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.enabled && !this.busy) {
+         int var2 = var1.id;
          if (var2 >= 200 && var2 < 200 + this.rowCount) {
             int var9 = this.page * this.rowCount + var2 - 200;
             if (var9 < this.versions.size()) {
@@ -415,7 +415,7 @@ public final class GuiStudioProjects extends GuiScreen {
                   break;
                case 3:
                   if (this.mode == 0) {
-                     this.field_146297_k.func_147108_a(this.parent);
+                     this.mc.displayGuiScreen(this.parent);
                      return;
                   }
 
@@ -449,7 +449,7 @@ public final class GuiStudioProjects extends GuiScreen {
                   if (this.diff != null) {
                      StudioDocument var7 = ClientProxy.getActiveDocument();
                      var7.acceptGenerated(this.diff.document);
-                     this.field_146297_k.func_147108_a(new GuiAnsStudio(var7, 0));
+                     this.mc.displayGuiScreen(new GuiAnsStudio(var7, 0));
                   }
                   break;
                case 11:
@@ -487,11 +487,11 @@ public final class GuiStudioProjects extends GuiScreen {
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
          if (!this.busy) {
             if (this.mode == 0) {
-               this.field_146297_k.func_147108_a(this.parent);
+               this.mc.displayGuiScreen(this.parent);
             } else if (this.mode != 2 && (this.mode != 1 || this.project != null)) {
                this.navigate(2);
             } else {
@@ -500,17 +500,17 @@ public final class GuiStudioProjects extends GuiScreen {
             }
          }
       } else if (!this.busy) {
-         if (this.mode == 0 && this.search != null && this.search.func_146201_a(var1, var2)) {
-            this.find = this.search.func_146179_b();
-            int var7 = this.search.func_146198_h();
+         if (this.mode == 0 && this.search != null && this.search.textboxKeyTyped(var1, var2)) {
+            this.find = this.search.getText();
+            int var7 = this.search.getCursorPosition();
             this.page = 0;
             this.rebuild();
-            this.search.func_146195_b(true);
-            this.search.func_146190_e(var7);
+            this.search.setFocused(true);
+            this.search.setCursorPosition(var7);
          } else {
             if (this.mode == 1 && this.fields != null) {
                for (GuiTextField var6 : this.fields) {
-                  if (var6.func_146201_a(var1, var2)) {
+                  if (var6.textboxKeyTyped(var1, var2)) {
                      return;
                   }
                }
@@ -519,33 +519,33 @@ public final class GuiStudioProjects extends GuiScreen {
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
+   protected void mouseClicked(int var1, int var2, int var3) {
       if (!this.busy) {
          if (this.mode == 0 && this.search != null) {
-            this.search.func_146192_a(var1, var2, var3);
+            this.search.mouseClicked(var1, var2, var3);
          }
 
          if (this.mode == 1 && this.fields != null) {
             for (GuiTextField var7 : this.fields) {
-               var7.func_146192_a(var1, var2, var3);
+               var7.mouseClicked(var1, var2, var3);
             }
          }
       }
 
-      super.func_73864_a(var1, var2, var3);
+      super.mouseClicked(var1, var2, var3);
    }
 
    private void line(String var1, int var2, int var3, int var4, int var5) {
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, var4), var2, var3, var5);
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, var4), var2, var3, var5);
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      DarkPurpleStyle.drawOrnatePanel(this.x, 7, this.w, this.field_146295_m - 14);
+   public void drawScreen(int var1, int var2, float var3) {
+      DarkPurpleStyle.drawOrnatePanel(this.x, 7, this.w, this.height - 14);
       String var4 = "ANS AI Studio / Проєкти" + (this.project != null && this.mode != 0 ? " / " + this.project.name : "");
       this.line(var4, this.x + 4, 14, this.w - 8, DarkPurpleStyle.ACCENT_GLOW);
       if (this.mode == 0 && this.search != null) {
-         this.search.func_146194_f();
-         if (!this.search.func_146206_l() && this.search.func_146179_b().isEmpty()) {
+         this.search.drawTextBox();
+         if (!this.search.isFocused() && this.search.getText().isEmpty()) {
             this.line("Пошук: назва, папка, теги", this.x + 8, 36, this.w - 110, -7035976);
          }
       }
@@ -553,7 +553,7 @@ public final class GuiStudioProjects extends GuiScreen {
       if (this.mode == 1 && this.fields != null) {
          for (int var5 = 0; var5 < this.fields.length; var5++) {
             this.line(FIELD_NAMES[var5], this.x + 4, this.body - 15 + var5 * this.fieldStep + 5, this.w / 3 - 4, -7035976);
-            this.fields[var5].func_146194_f();
+            this.fields[var5].drawTextBox();
          }
       }
 
@@ -576,7 +576,7 @@ public final class GuiStudioProjects extends GuiScreen {
          this.line(
             this.page + 1 + "/" + Math.max(1, (var8 + this.rowCount - 1) / this.rowCount) + "  |  " + var8,
             this.x + 84,
-            this.field_146295_m - 59,
+            this.height - 59,
             this.w - 88,
             -7035976
          );
@@ -590,22 +590,22 @@ public final class GuiStudioProjects extends GuiScreen {
                + (this.project.budget == 0 ? "без ліміту" : this.project.budget)
                + (this.project.budget > 0 && this.info.solid > this.project.budget ? " (перевищено " + (this.info.solid - this.project.budget) + ")" : ""),
             this.x + 5,
-            this.field_146295_m - 42,
+            this.height - 42,
             this.w - 10,
             this.project.budget > 0 && this.info.solid > this.project.budget ? -21880 : DarkPurpleStyle.ACCENT_GLOW
          );
       } else {
-         this.line(this.status, this.x + 5, this.field_146295_m - 42, this.w - 10, -7035976);
+         this.line(this.status, this.x + 5, this.height - 42, this.w - 10, -7035976);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       Keyboard.enableRepeatEvents(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 

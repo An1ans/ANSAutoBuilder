@@ -71,7 +71,7 @@ public final class SchematicImport {
    }
 
    private static SchematicImport.State unknown() {
-      return new SchematicImport.State(new BlockEntry(Blocks.field_150325_L, 2), true, false);
+      return new SchematicImport.State(new BlockEntry(Blocks.wool, 2), true, false);
    }
 
    private static SchematicImport.State modern(String var0) throws IOException {
@@ -210,7 +210,7 @@ public final class SchematicImport {
       if (!var8.isEmpty() && var8.size() <= 65536) {
          HashMap var9 = new HashMap();
 
-         for (Entry var11 : var8.entrySet()) {
+         for (Entry var11 : (java.util.Set<Entry>)var8.entrySet()) {
             int var12 = SafeNbt.integer(var11.getValue());
             if (var12 < 0 || var9.put(var12, modern((String)var11.getKey())) != null) {
                throw new IOException("Некоректний ID палітри");
@@ -246,9 +246,9 @@ public final class SchematicImport {
    }
 
    private static Block lookup(String var0) {
-      Block var1 = (Block)GameData.getBlockRegistry().func_82594_a(var0);
-      if (var1 == null || var1 == Blocks.field_150350_a) {
-         var1 = Block.func_149684_b(var0);
+      Block var1 = (Block)GameData.getBlockRegistry().getObject(var0);
+      if (var1 == null || var1 == Blocks.air) {
+         var1 = Block.getBlockFromName(var0);
       }
 
       return var1;
@@ -286,8 +286,8 @@ public final class SchematicImport {
             if (var18 == null) {
                Block var19 = var10.containsKey(var15)
                   ? lookup((String)var10.get(var15))
-                  : (var10.isEmpty() ? Block.func_149729_e(var15) : (var15 == 0 ? Blocks.field_150350_a : null));
-               var18 = var19 != null && (var19 != Blocks.field_150350_a || var15 == 0)
+                  : (var10.isEmpty() ? Block.getBlockById(var15) : (var15 == 0 ? Blocks.air : null));
+               var18 = var19 != null && (var19 != Blocks.air || var15 == 0)
                   ? new SchematicImport.State(new BlockEntry(var19, var16), false, false)
                   : unknown();
                var21.put(var17, var18);

@@ -61,12 +61,12 @@ public final class InteriorDesigner {
          throw new IllegalArgumentException("Блок не знайдено у реєстрі: " + var2);
       } else if (var3.block.hasTileEntity(var3.meta)
          || var3.block instanceof BlockFalling
-         || !var3.block.func_149688_o().func_76220_a()
+         || !var3.block.getMaterial().isSolid()
          || var3.toItemStack() == null) {
          throw new IllegalArgumentException("Небезпечний або непереносний блок: " + var2);
-      } else if (!var3.block.func_149662_c() && !var1) {
+      } else if (!var3.block.isOpaqueCube() && !var1) {
          throw new IllegalArgumentException("Меблі потребують повного твердого блоку: " + var2);
-      } else if (var1 && var3.block.func_149750_m() <= 0) {
+      } else if (var1 && var3.block.getLightValue() <= 0) {
          throw new IllegalArgumentException("Блок не випромінює світло: " + var2);
       } else {
          String var4 = var2.toLowerCase(Locale.ROOT);

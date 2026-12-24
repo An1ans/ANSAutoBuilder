@@ -90,17 +90,17 @@ public final class CatalogExtensions {
             }
          }
 
-         BlockEntry var29 = new BlockEntry(Blocks.field_150417_aV, 0);
-         BlockEntry var30 = new BlockEntry(Blocks.field_150344_f, 0);
-         BlockEntry var31 = new BlockEntry(Blocks.field_150359_w, 0);
-         BlockEntry var32 = new BlockEntry(Blocks.field_150371_ca, 0);
-         BlockEntry var11 = new BlockEntry(Blocks.field_150339_S, 0);
-         BlockEntry var12 = new BlockEntry(Blocks.field_150426_aN, 0);
-         BlockEntry var13 = new BlockEntry(Blocks.field_150349_c, 0);
-         BlockEntry var14 = new BlockEntry(Blocks.field_150362_t, 0);
-         BlockEntry var15 = new BlockEntry(Blocks.field_150336_V, 0);
-         BlockEntry var16 = new BlockEntry(Blocks.field_150347_e, 0);
-         BlockEntry var17 = new BlockEntry(Blocks.field_150406_ce, 11);
+         BlockEntry var29 = new BlockEntry(Blocks.stonebrick, 0);
+         BlockEntry var30 = new BlockEntry(Blocks.planks, 0);
+         BlockEntry var31 = new BlockEntry(Blocks.glass, 0);
+         BlockEntry var32 = new BlockEntry(Blocks.quartz_block, 0);
+         BlockEntry var11 = new BlockEntry(Blocks.iron_block, 0);
+         BlockEntry var12 = new BlockEntry(Blocks.glowstone, 0);
+         BlockEntry var13 = new BlockEntry(Blocks.grass, 0);
+         BlockEntry var14 = new BlockEntry(Blocks.leaves, 0);
+         BlockEntry var15 = new BlockEntry(Blocks.brick_block, 0);
+         BlockEntry var16 = new BlockEntry(Blocks.cobblestone, 0);
+         BlockEntry var17 = new BlockEntry(Blocks.stained_hardened_clay, 11);
          int var18 = var3 + 5;
          int var19 = Math.max(4, (var5 - 19) / 2);
          int var20 = var19 + 8;

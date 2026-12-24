@@ -53,7 +53,7 @@ public class StructureLibCapture {
          Object[] var4 = fetchMetaTileEntities();
          if (var4 != null && var0 >= 0 && var0 < var4.length && var4[var0] != null) {
             Object var5 = var4[var0];
-            Block var6 = (Block)Block.field_149771_c.func_82594_a("gregtech:gt.blockmachines");
+            Block var6 = (Block)Block.blockRegistry.getObject("gregtech:gt.blockmachines");
             if (var6 == null) {
                lastError = "gt.blockmachines missing";
                return null;
@@ -62,7 +62,7 @@ public class StructureLibCapture {
                ItemStack var8 = buildProjectorTrigger(var6, var7, var0);
                StructureLibCapture.RecordingWorld var9 = new StructureLibCapture.RecordingWorld();
                NBTTagCompound var10 = makeCtrlNbt(var0, 0, 0, 0);
-               var9.cells.put(pack(0, 0, 0), new SchematicEditorState.BlockCell(Block.func_149682_b(var6), 0, var10));
+               var9.cells.put(pack(0, 0, 0), new SchematicEditorState.BlockCell(Block.getIdFromBlock(var6), 0, var10));
                var9.minX = var9.maxX = 0;
                var9.minY = var9.maxY = 0;
                var9.minZ = var9.maxZ = 0;
@@ -72,7 +72,7 @@ public class StructureLibCapture {
                   return null;
                } else {
                   if (var11 instanceof TileEntity) {
-                     var9.func_147455_a(0, 0, 0, (TileEntity)var11);
+                     var9.setTileEntity(0, 0, 0, (TileEntity)var11);
                   }
 
                   Object var12 = createClone(var5, var11);
@@ -197,18 +197,18 @@ public class StructureLibCapture {
             int var14 = unpackY(var11) - var0.minY;
             int var15 = unpackZ(var11) - var0.minZ;
             SchematicEditorState.BlockCell var16 = (SchematicEditorState.BlockCell)var10.getValue();
-            Block var17 = Block.func_149729_e(var16.blockId);
-            if (var17 != null && var17 != Blocks.field_150350_a) {
+            Block var17 = Block.getBlockById(var16.blockId);
+            if (var17 != null && var17 != Blocks.air) {
                NBTTagCompound var18 = var16.tileNbt;
                TileEntity var19 = var0.tiles.get(var11);
                if (var18 == null && var19 != null) {
                   try {
                      NBTTagCompound var20 = new NBTTagCompound();
-                     var19.func_145841_b(var20);
-                     if (var20.func_74764_b("id")) {
-                        var20.func_74768_a("x", var13);
-                        var20.func_74768_a("y", var14);
-                        var20.func_74768_a("z", var15);
+                     var19.writeToNBT(var20);
+                     if (var20.hasKey("id")) {
+                        var20.setInteger("x", var13);
+                        var20.setInteger("y", var14);
+                        var20.setInteger("z", var15);
                         var18 = var20;
                      }
                   } catch (Throwable var21) {
@@ -222,10 +222,10 @@ public class StructureLibCapture {
          int var22 = -var0.minX;
          int var23 = -var0.minY;
          int var24 = -var0.minZ;
-         NBTTagCompound var12 = (NBTTagCompound)var2.func_74737_b();
-         var12.func_74768_a("x", var22);
-         var12.func_74768_a("y", var23);
-         var12.func_74768_a("z", var24);
+         NBTTagCompound var12 = (NBTTagCompound)var2.copy();
+         var12.setInteger("x", var22);
+         var12.setInteger("y", var23);
+         var12.setInteger("z", var24);
          var8.set(var22, var23, var24, var1, 0, var12);
          return var8;
       } else {
@@ -235,13 +235,13 @@ public class StructureLibCapture {
 
    private static NBTTagCompound makeCtrlNbt(int var0, int var1, int var2, int var3) {
       NBTTagCompound var4 = new NBTTagCompound();
-      var4.func_74778_a("id", "BaseMetaTileEntity");
-      var4.func_74768_a("x", var1);
-      var4.func_74768_a("y", var2);
-      var4.func_74768_a("z", var3);
-      var4.func_74777_a("mID", (short)var0);
-      var4.func_74774_a("mFacing", (byte)ForgeDirection.NORTH.ordinal());
-      var4.func_74774_a("mColor", (byte)0);
+      var4.setString("id", "BaseMetaTileEntity");
+      var4.setInteger("x", var1);
+      var4.setInteger("y", var2);
+      var4.setInteger("z", var3);
+      var4.setShort("mID", (short)var0);
+      var4.setByte("mFacing", (byte)ForgeDirection.NORTH.ordinal());
+      var4.setByte("mColor", (byte)0);
       return var4;
    }
 
@@ -295,7 +295,7 @@ public class StructureLibCapture {
    private static ItemStack buildProjectorTrigger(Block var0, int var1, int var2) {
       ItemStack var3;
       try {
-         Item var4 = (Item)Item.field_150901_e.func_82594_a("structurelib:item.structurelib.constructableTrigger");
+         Item var4 = (Item)Item.itemRegistry.getObject("structurelib:item.structurelib.constructableTrigger");
          if (var4 != null) {
             var3 = new ItemStack(var4, var1);
          } else {
@@ -305,22 +305,22 @@ public class StructureLibCapture {
          var3 = new ItemStack(var0, var1, var2);
       }
 
-      NBTTagCompound var7 = var3.func_77978_p();
+      NBTTagCompound var7 = var3.getTagCompound();
       if (var7 == null) {
          var7 = new NBTTagCompound();
-         var3.func_77982_d(var7);
+         var3.setTagCompound(var7);
       }
 
       NBTTagCompound var5 = new NBTTagCompound();
-      var5.func_74768_a("gt_hatch", 1);
-      var5.func_74768_a("coil", var1);
-      var5.func_74768_a("glass", var1);
-      var5.func_74768_a("casing", var1);
-      var5.func_74768_a("machine_casing", var1);
-      var5.func_74768_a("unit_casing", Math.min(var1, 5));
-      var5.func_74768_a("height", Math.max(4, Math.min(var1 + 3, 12)));
-      var5.func_74768_a("length", Math.max(5, Math.min(var1 + 4, 16)));
-      var7.func_74782_a("channelData", var5);
+      var5.setInteger("gt_hatch", 1);
+      var5.setInteger("coil", var1);
+      var5.setInteger("glass", var1);
+      var5.setInteger("casing", var1);
+      var5.setInteger("machine_casing", var1);
+      var5.setInteger("unit_casing", Math.min(var1, 5));
+      var5.setInteger("height", Math.max(4, Math.min(var1 + 3, 12)));
+      var5.setInteger("length", Math.max(5, Math.min(var1 + 4, 16)));
+      var7.setTag("channelData", var5);
       return var3;
    }
 
@@ -333,16 +333,16 @@ public class StructureLibCapture {
                if ("takeOne".equals(var4) && var3 != null && var3.length >= 1) {
                   Object var5 = var3[0];
                   if (var5 instanceof ItemStack) {
-                     ItemStack var10 = ((ItemStack)var5).func_77946_l();
-                     var10.field_77994_a = 1;
+                     ItemStack var10 = ((ItemStack)var5).copy();
+                     var10.stackSize = 1;
                      return var10;
                   }
 
                   if (var5 instanceof Iterable) {
                      for (Object var7 : (Iterable)var5) {
                         if (var7 instanceof ItemStack) {
-                           ItemStack var8 = ((ItemStack)var7).func_77946_l();
-                           var8.field_77994_a = 1;
+                           ItemStack var8 = ((ItemStack)var7).copy();
+                           var8.stackSize = 1;
                            return var8;
                         }
                      }
@@ -440,10 +440,10 @@ public class StructureLibCapture {
          Object var3 = var7.newInstance();
          if (var3 instanceof TileEntity) {
             TileEntity var4 = (TileEntity)var3;
-            var4.func_145834_a(var0);
-            var4.field_145851_c = 0;
-            var4.field_145848_d = 0;
-            var4.field_145849_e = 0;
+            var4.setWorldObj(var0);
+            var4.xCoord = 0;
+            var4.yCoord = 0;
+            var4.zCoord = 0;
          }
 
          setFieldIfPresent(var3, "mID", (short)var1);
@@ -583,18 +583,18 @@ public class StructureLibCapture {
                               }
                            } else {
                               return var3x != null && var3x.length >= 3 && var3x[0] instanceof Integer
-                                 ? var0.func_147438_o((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
+                                 ? var0.getTileEntity((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
                                  : null;
                            }
                         } else {
                            return var3x != null && var3x.length >= 3 && var3x[0] instanceof Integer
-                              ? (byte)var0.func_72805_g((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
+                              ? (byte)var0.getBlockMetadata((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
                               : (byte)0;
                         }
                      } else {
                         return var3x != null && var3x.length >= 3 && var3x[0] instanceof Integer
-                           ? var0.func_147439_a((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
-                           : Blocks.field_150350_a;
+                           ? var0.getBlock((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
+                           : Blocks.air;
                      }
                   } else {
                      return 0;
@@ -618,8 +618,8 @@ public class StructureLibCapture {
       public int maxZ = Integer.MIN_VALUE;
 
       public RecordingWorld() {
-         super(new Schematic(new ItemStack(Blocks.field_150348_b), 1, 1, 1), "gtnh_capture");
-         this.field_72995_K = false;
+         super(new Schematic(new ItemStack(Blocks.stone), 1, 1, 1), "gtnh_capture");
+         this.isRemote = false;
       }
 
       private void expand(int var1, int var2, int var3) {
@@ -648,11 +648,11 @@ public class StructureLibCapture {
          }
       }
 
-      public boolean func_147465_d(int var1, int var2, int var3, Block var4, int var5, int var6) {
+      public boolean setBlock(int var1, int var2, int var3, Block var4, int var5, int var6) {
          if (Math.abs(var1) <= 96 && Math.abs(var2) <= 96 && Math.abs(var3) <= 96) {
             long var7 = StructureLibCapture.pack(var1, var2, var3);
-            if (var4 != null && var4 != Blocks.field_150350_a) {
-               int var9 = Block.func_149682_b(var4);
+            if (var4 != null && var4 != Blocks.air) {
+               int var9 = Block.getIdFromBlock(var4);
                if (var9 <= 0) {
                   return false;
                } else {
@@ -670,11 +670,11 @@ public class StructureLibCapture {
          }
       }
 
-      public boolean func_147449_b(int var1, int var2, int var3, Block var4) {
-         return this.func_147465_d(var1, var2, var3, var4, 0, 2);
+      public boolean setBlock(int var1, int var2, int var3, Block var4) {
+         return this.setBlock(var1, var2, var3, var4, 0, 2);
       }
 
-      public boolean func_72921_c(int var1, int var2, int var3, int var4, int var5) {
+      public boolean setBlockMetadataWithNotify(int var1, int var2, int var3, int var4, int var5) {
          long var6 = StructureLibCapture.pack(var1, var2, var3);
          SchematicEditorState.BlockCell var8 = this.cells.get(var6);
          if (var8 != null) {
@@ -685,40 +685,40 @@ public class StructureLibCapture {
          }
       }
 
-      public Block func_147439_a(int var1, int var2, int var3) {
+      public Block getBlock(int var1, int var2, int var3) {
          SchematicEditorState.BlockCell var4 = this.cells.get(StructureLibCapture.pack(var1, var2, var3));
          if (var4 == null) {
-            return Blocks.field_150350_a;
+            return Blocks.air;
          } else {
-            Block var5 = Block.func_149729_e(var4.blockId);
-            return var5 != null ? var5 : Blocks.field_150350_a;
+            Block var5 = Block.getBlockById(var4.blockId);
+            return var5 != null ? var5 : Blocks.air;
          }
       }
 
-      public int func_72805_g(int var1, int var2, int var3) {
+      public int getBlockMetadata(int var1, int var2, int var3) {
          SchematicEditorState.BlockCell var4 = this.cells.get(StructureLibCapture.pack(var1, var2, var3));
          return var4 != null ? var4.meta : 0;
       }
 
-      public boolean func_147437_c(int var1, int var2, int var3) {
-         return this.func_147439_a(var1, var2, var3) == Blocks.field_150350_a;
+      public boolean isAirBlock(int var1, int var2, int var3) {
+         return this.getBlock(var1, var2, var3) == Blocks.air;
       }
 
-      public boolean func_72899_e(int var1, int var2, int var3) {
+      public boolean blockExists(int var1, int var2, int var3) {
          return true;
       }
 
-      public boolean func_147472_a(Block var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7, ItemStack var8) {
+      public boolean canPlaceEntityOnSide(Block var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7, ItemStack var8) {
          return true;
       }
 
-      public void func_147455_a(int var1, int var2, int var3, TileEntity var4) {
+      public void setTileEntity(int var1, int var2, int var3, TileEntity var4) {
          if (var4 != null && Math.abs(var1) <= 96 && Math.abs(var2) <= 96 && Math.abs(var3) <= 96) {
             try {
-               var4.func_145834_a(this);
-               var4.field_145851_c = var1;
-               var4.field_145848_d = var2;
-               var4.field_145849_e = var3;
+               var4.setWorldObj(this);
+               var4.xCoord = var1;
+               var4.yCoord = var2;
+               var4.zCoord = var3;
             } catch (Throwable var6) {
             }
 
@@ -727,36 +727,36 @@ public class StructureLibCapture {
          }
       }
 
-      public TileEntity func_147438_o(int var1, int var2, int var3) {
+      public TileEntity getTileEntity(int var1, int var2, int var3) {
          return this.tiles.get(StructureLibCapture.pack(var1, var2, var3));
       }
 
-      public void func_147471_g(int var1, int var2, int var3) {
+      public void markBlockForUpdate(int var1, int var2, int var3) {
       }
 
-      public void func_147444_c(int var1, int var2, int var3, Block var4) {
+      public void notifyBlockChange(int var1, int var2, int var3, Block var4) {
       }
 
-      public boolean func_72838_d(Entity var1) {
+      public boolean spawnEntityInWorld(Entity var1) {
          return false;
       }
 
-      public void func_72908_a(double var1, double var3, double var5, String var7, float var8, float var9) {
+      public void playSoundEffect(double var1, double var3, double var5, String var7, float var8, float var9) {
       }
 
-      public boolean func_72864_z(int var1, int var2, int var3) {
+      public boolean isBlockIndirectlyGettingPowered(int var1, int var2, int var3) {
          return false;
       }
 
-      public boolean func_72904_c(int var1, int var2, int var3, int var4, int var5, int var6) {
+      public boolean checkChunksExist(int var1, int var2, int var3, int var4, int var5, int var6) {
          return true;
       }
 
-      public boolean func_72873_a(int var1, int var2, int var3, int var4) {
+      public boolean doChunksNearChunkExist(int var1, int var2, int var3, int var4) {
          return true;
       }
 
-      public int func_94577_B(int var1, int var2, int var3) {
+      public int getBlockPowerInput(int var1, int var2, int var3) {
          return 0;
       }
    }

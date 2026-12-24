@@ -1094,7 +1094,7 @@ public class StudioDocument {
    }
 
    public ISchematic toISchematic() {
-      Schematic var1 = new Schematic(new ItemStack(Blocks.field_150417_aV), this.width, this.height, this.length);
+      Schematic var1 = new Schematic(new ItemStack(Blocks.stonebrick), this.width, this.height, this.length);
 
       for (int var2 = 0; var2 < this.height; var2++) {
          for (int var3 = 0; var3 < this.length; var3++) {
@@ -1136,7 +1136,7 @@ public class StudioDocument {
       } else {
          try {
             int var2 = var1.getWidth();
-            int var3 = var1.func_72800_K();
+            int var3 = var1.getHeight();
             int var4 = var1.getLength();
             validateSize(var2, var3, var4);
             BlockEntry[] var5 = new BlockEntry[var2 * var3 * var4];
@@ -1144,9 +1144,9 @@ public class StudioDocument {
             for (int var6 = 0; var6 < var3; var6++) {
                for (int var7 = 0; var7 < var4; var7++) {
                   for (int var8 = 0; var8 < var2; var8++) {
-                     Block var9 = var1.func_147439_a(var8, var6, var7);
-                     int var10 = var1.func_72805_g(var8, var6, var7);
-                     var5[(var6 * var4 + var7) * var2 + var8] = var9 != null && var9 != Blocks.field_150350_a ? new BlockEntry(var9, var10) : BlockEntry.AIR;
+                     Block var9 = var1.getBlock(var8, var6, var7);
+                     int var10 = var1.getBlockMetadata(var8, var6, var7);
+                     var5[(var6 * var4 + var7) * var2 + var8] = var9 != null && var9 != Blocks.air ? new BlockEntry(var9, var10) : BlockEntry.AIR;
                   }
                }
             }
@@ -1173,7 +1173,7 @@ public class StudioDocument {
 
    public boolean saveToSchematicFile(String var1) {
       try {
-         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.func_71410_x().field_71439_g, true);
+         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
          if (!var2.exists()) {
             var2.mkdirs();
          }
@@ -1192,7 +1192,7 @@ public class StudioDocument {
 
          boolean var6;
          try {
-            if (!SchematicFormat.writeToFile(var5, this.toISchematic(), Minecraft.func_71410_x().field_71441_e) || var5.length() == 0L) {
+            if (!SchematicFormat.writeToFile(var5, this.toISchematic(), Minecraft.getMinecraft().theWorld) || var5.length() == 0L) {
                return false;
             }
 
@@ -1236,7 +1236,7 @@ public class StudioDocument {
                      for (int var9 = 0; var9 < var3; var9++) {
                         Block var10 = var2.getBlock(var9, var7, var8);
                         int var11 = var2.getBlockMetadata(var9, var7, var8);
-                        var6[(var7 * var5 + var8) * var3 + var9] = var10 != null && var10 != Blocks.field_150350_a
+                        var6[(var7 * var5 + var8) * var3 + var9] = var10 != null && var10 != Blocks.air
                            ? new BlockEntry(var10, var11)
                            : BlockEntry.AIR;
                      }

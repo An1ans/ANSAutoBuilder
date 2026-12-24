@@ -66,10 +66,10 @@ public final class PacketLiveAction implements IMessage {
 
    public static class Handler implements IMessageHandler<PacketLiveAction, IMessage> {
       public IMessage onMessage(PacketLiveAction var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null || var1 == null) {
+         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null || var1 == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
          if (LiveCollaboration.admit(var3, var1.action)) {
             ServerAutoBuilder.submit(var3, () -> LiveCollaboration.action(var3, var1));
          }

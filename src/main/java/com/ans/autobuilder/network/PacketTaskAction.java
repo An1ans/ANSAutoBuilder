@@ -50,10 +50,10 @@ public class PacketTaskAction implements IMessage {
 
    public static class Handler implements IMessageHandler<PacketTaskAction, IMessage> {
       public IMessage onMessage(PacketTaskAction var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null || var1 == null) {
+         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null || var1 == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().field_147369_b, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(var2.getServerHandler().playerEntity, () -> this.process(var1, var2));
          return null;
       }
 
@@ -61,7 +61,7 @@ public class PacketTaskAction implements IMessage {
          if (var2 == null || var2.getServerHandler() == null || var1 == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
          if (var3 == null) {
             return null;
          }

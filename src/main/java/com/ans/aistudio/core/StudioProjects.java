@@ -169,11 +169,11 @@ public final class StudioProjects {
    }
 
    public List<StudioProjects.Project> list() throws IOException {
-      ArrayList var1 = new ArrayList();
+      ArrayList<StudioProjects.Project> var1 = new ArrayList<>();
       if (!Files.isDirectory(this.root)) {
          return var1;
       } else {
-         DirectoryStream var2 = Files.newDirectoryStream(this.root);
+         DirectoryStream<Path> var2 = Files.newDirectoryStream(this.root);
 
          try {
             for (Path var4 : var2) {
@@ -249,7 +249,7 @@ public final class StudioProjects {
    public List<String> versions(String var1) throws IOException {
       ArrayList var2 = new ArrayList();
       Path var3 = this.projectDir(var1);
-      DirectoryStream var4 = Files.newDirectoryStream(var3, "*.ansproj");
+      DirectoryStream<Path> var4 = Files.newDirectoryStream(var3, "*.ansproj");
 
       try {
          for (Path var6 : var4) {
@@ -296,7 +296,7 @@ public final class StudioProjects {
    private static String spec(BlockEntry var0) {
       String var1 = var0.registryName;
       if (var1 == null || "minecraft:air".equals(var1) && !var0.isAir()) {
-         String var2 = Block.field_149771_c.func_148750_c(var0.block);
+         String var2 = Block.blockRegistry.getNameForObject(var0.block);
          var1 = var2 == null ? var1 : var2.toString();
       }
 
@@ -325,12 +325,12 @@ public final class StudioProjects {
          }
 
          if (var2 >= 0 && var2 <= 15 && var3.matches("[A-Za-z0-9_.-]+:[A-Za-z0-9_./-]+")) {
-            Block var4 = (Block)GameData.getBlockRegistry().func_82594_a(var3);
-            if (var4 == null || var4 == Blocks.field_150350_a) {
-               var4 = Block.func_149684_b(var3);
+            Block var4 = (Block)GameData.getBlockRegistry().getObject(var3);
+            if (var4 == null || var4 == Blocks.air) {
+               var4 = Block.getBlockFromName(var3);
             }
 
-            return var4 != null && var4 != Blocks.field_150350_a ? new BlockEntry(var4, var2) : null;
+            return var4 != null && var4 != Blocks.air ? new BlockEntry(var4, var2) : null;
          } else {
             return null;
          }
@@ -393,7 +393,7 @@ public final class StudioProjects {
                   var28.writeInt(var3.length);
                   var28.writeInt(var7.size());
 
-                  for (Entry var16 : var7.entrySet()) {
+                  for (Entry<String, Integer> var16 : (java.util.Set<Entry<String, Integer>>)(java.util.Set)var7.entrySet()) {
                      var28.writeUTF((String)var16.getKey());
                      var28.writeInt(var9[var16.getValue()]);
                   }
@@ -620,7 +620,7 @@ public final class StudioProjects {
          TreeSet var8 = new TreeSet();
          int var9 = 0;
 
-         for (Entry var11 : var6.entrySet()) {
+         for (Entry<String, Integer> var11 : (java.util.Set<Entry<String, Integer>>)(java.util.Set)var6.entrySet()) {
             String var12 = (String)var11.getKey();
             if (!"minecraft:air".equals(var12)) {
                var9 += var11.getValue();

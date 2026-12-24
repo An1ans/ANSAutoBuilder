@@ -20,55 +20,55 @@ public final class GuiSelectionTools extends GuiScreen {
    }
 
    private int left() {
-      return Math.max(6, (this.field_146294_l - 380) / 2);
+      return Math.max(6, (this.width - 380) / 2);
    }
 
    private int top() {
-      return Math.max(5, (this.field_146295_m - 182) / 2);
+      return Math.max(5, (this.height - 182) / 2);
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
+   public void initGui() {
+      this.buttonList.clear();
       int var1 = this.left();
       int var2 = this.top() + 42;
-      int var3 = this.field_146294_l - 2 * var1;
+      int var3 = this.width - 2 * var1;
 
       for (int var4 = 0; var4 < 7; var4++) {
          int var5 = var4 % 2;
-         this.field_146292_n
+         this.buttonList
             .add(
                new UiTheme.FlatButton(var4, var1 + var5 * (var3 / 2), var2 + var4 / 2 * 23, var3 / 2 - 4, 20, SelectionTools.NAMES[var4], UiTheme.ACCENT_CYAN)
             );
       }
 
-      this.field_146292_n.add(new UiTheme.FlatButton(8, var1 + var3 / 2, var2 + 69, var3 / 2 - 4, 20, "Назад", UiTheme.ACCENT_CYAN));
+      this.buttonList.add(new UiTheme.FlatButton(8, var1 + var3 / 2, var2 + 69, var3 / 2 - 4, 20, "Назад", UiTheme.ACCENT_CYAN));
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_PANEL);
-      this.func_73732_a(this.field_146289_q, "Інструменти ділянки та автодекор", this.field_146294_l / 2, this.top() + 5, UiTheme.TEXT_PRIMARY);
-      this.func_73731_b(this.field_146289_q, "4 інструменти · нові блоки тільки в порожніх клітинках", this.left(), this.top() + 22, UiTheme.TEXT_DIM);
-      super.func_73863_a(var1, var2, var3);
-      this.func_73731_b(
-         this.field_146289_q,
-         this.field_146289_q.func_78269_a(this.status, this.field_146294_l - 2 * this.left()),
+   public void drawScreen(int var1, int var2, float var3) {
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_PANEL);
+      this.drawCenteredString(this.fontRendererObj, "Інструменти ділянки та автодекор", this.width / 2, this.top() + 5, UiTheme.TEXT_PRIMARY);
+      this.drawString(this.fontRendererObj, "4 інструменти · нові блоки тільки в порожніх клітинках", this.left(), this.top() + 22, UiTheme.TEXT_DIM);
+      super.drawScreen(var1, var2, var3);
+      this.drawString(
+         this.fontRendererObj,
+         this.fontRendererObj.trimStringToWidth(this.status, this.width - 2 * this.left()),
          this.left(),
          this.top() + 145,
          UiTheme.TEXT_PRIMARY
       );
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
+         this.mc.displayGuiScreen(this.parent);
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         int var2 = var1.field_146127_k;
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.enabled) {
+         int var2 = var1.id;
          if (var2 == 8) {
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
          } else {
             int var3;
             if (var2 == 6) {

@@ -196,8 +196,8 @@ final class AuthorPresets {
                            BlockEntry var17 = (BlockEntry)var12.get(var16);
                            if (var17 == null) {
                               int var18 = var16 >>> 4;
-                              Block var19 = Block.func_149729_e(var18);
-                              if (var18 == 0 || var19 == null || Block.func_149682_b(var19) != var18) {
+                              Block var19 = Block.getBlockById(var18);
+                              if (var18 == 0 || var19 == null || Block.getIdFromBlock(var19) != var18) {
                                  throw new IOException("missing legacy block " + var18);
                               }
 

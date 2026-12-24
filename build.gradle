@@ -1,15 +1,14 @@
-import java.nio.charset.StandardCharsets
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
-import java.security.PrivateKey
 import java.security.Signature
+import java.security.interfaces.RSAPrivateCrtKey
 import java.security.spec.PKCS8EncodedKeySpec
+import java.security.spec.RSAPublicKeySpec
 import java.time.LocalDate
-import java.util.Base64
 
 plugins {
     id 'java'
-    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.8'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.10'
 }
 
 version = project.modVersion
@@ -25,6 +24,11 @@ java {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xmaxerrs', '2000'])
+}
+
 minecraft {
     mcVersion = '1.7.10'
     username = 'An1ans'
@@ -38,156 +42,119 @@ repositories {
     mavenCentral()
 }
 
+// GTNH 2.9.0 pack versions. Compile-time only: GregTech, NEI and ServerUtilities are reached by reflection.
 dependencies {
-    // Compile-time dependencies only (GregTech/NEI/ServerUtilities are accessed via reflection at runtime)
-    implementation rfg.deobf(fileTree(dir: 'libs', include: [
-        'Schematica-*.jar',
-        'LunatriusCore-*.jar',
-        'appliedenergistics2-*.jar'
-    ]))
+    ['com.github.GTNewHorizons:Schematica:1.12.6-GTNH:dev',
+     'com.github.GTNewHorizons:LunatriusCore:1.2.1-GTNH:dev',
+     'com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-1095-GTNH:dev'].each {
+        compileOnly(it) { transitive = false }
+    }
 }
 
-def generatedLicenseResDir = file("${buildDir}/generated-license-resources")
-sourceSets.main.resources.srcDir generatedLicenseResDir
+def licenseResDir = layout.buildDirectory.dir('generated-license-resources')
+sourceSets.main.resources.srcDir(licenseResDir)
 
-// Generates a fresh RSA-2048 keypair + signed token on every build (nothing secret stored in source/git).
-// Pass -PansReuseKey=true to reuse dist/keys/ans_license_private.pem if it already exists.
-// Optional: -PansLicenseIp=<ip>, -PansLicenseExpires=YYYY-MM-DD
+// The private key in dist/keys/ is created once and never overwritten; license.pub is derived from it,
+// so issued server tokens stay valid across rebuilds. Optional: -PansLicenseIp, -PansLicenseExpires=YYYY-MM-DD
 tasks.register('generateLicenseAssets') {
     group = 'build'
-    description = 'Generates RSA-2048 license.pub (for JARs), private key (dist/keys/), and server token (dist/server-config/config/)'
+    description = 'Writes license.pub into the JAR resources and a signed server token into dist/server-config/'
 
     doLast {
-        def reuse = project.hasProperty('ansReuseKey') && project.property('ansReuseKey').toString().toBoolean()
-        def boundIp = project.hasProperty('ansLicenseIp') ? project.property('ansLicenseIp').toString().trim() : '*'
-        def expires = project.hasProperty('ansLicenseExpires') ? project.property('ansLicenseExpires').toString().trim() : LocalDate.now().plusYears(4).toString()
-
-        def pubFile = new File(generatedLicenseResDir, 'assets/ansautobuilder/license.pub')
-        def keysDir = file('dist/keys')
-        def privFile = new File(keysDir, 'ans_license_private.pem')
-        def serverCfgDir = file('dist/server-config/config')
-        def tokenFile = new File(serverCfgDir, 'ans_license.token')
-
-        pubFile.parentFile.mkdirs()
-        keysDir.mkdirs()
-        serverCfgDir.mkdirs()
-
-        PrivateKey privKey
-        String pubB64
-
-        if (reuse && privFile.isFile() && pubFile.isFile()) {
-            def pem = privFile.getText('UTF-8')
-                .replaceAll('-----BEGIN [A-Z ]+-----', '')
-                .replaceAll('-----END [A-Z ]+-----', '')
-                .replaceAll('\\s+', '')
-            byte[] pkcs8 = Base64.getDecoder().decode(pem)
-            privKey = KeyFactory.getInstance('RSA').generatePrivate(new PKCS8EncodedKeySpec(pkcs8))
-            pubB64 = pubFile.getText('UTF-8').trim()
-            println "[ANS License] Reusing existing keypair from dist/keys/"
-        } else {
+        def privFile = file('dist/keys/ans_license_private.pem')
+        def rsa = KeyFactory.getInstance('RSA')
+        if (!privFile.isFile()) {
             def kpg = KeyPairGenerator.getInstance('RSA')
             kpg.initialize(2048)
-            def kp = kpg.generateKeyPair()
-            privKey = kp.getPrivate()
-            pubB64 = Base64.getEncoder().encodeToString(kp.getPublic().getEncoded())
-
-            def privB64 = Base64.getMimeEncoder(64, '\n'.getBytes(StandardCharsets.US_ASCII))
-                .encodeToString(privKey.getEncoded())
-            privFile.setText("-----BEGIN PRIVATE KEY-----\n${privB64}\n-----END PRIVATE KEY-----\n", 'UTF-8')
-            pubFile.setText("${pubB64}\n", 'UTF-8')
-            println "[ANS License] Generated fresh RSA-2048 keypair -> dist/keys/ & build resource license.pub"
+            def b64 = kpg.generateKeyPair().private.encoded.encodeBase64().toString()
+            privFile.parentFile.mkdirs()
+            privFile.setText("-----BEGIN PRIVATE KEY-----\n${b64}\n-----END PRIVATE KEY-----\n", 'UTF-8')
         }
+        def pem = privFile.getText('UTF-8').replaceAll('-----[A-Z ]+-----', '').replaceAll('\\s+', '')
+        def priv = (RSAPrivateCrtKey) rsa.generatePrivate(new PKCS8EncodedKeySpec(pem.decodeBase64()))
+        def pub = rsa.generatePublic(new RSAPublicKeySpec(priv.modulus, priv.publicExponent))
 
-        def payload = "pfp-project.com|An1ans|${boundIp}|${expires}"
-        byte[] payloadBytes = payload.getBytes(StandardCharsets.UTF_8)
+        def pubFile = licenseResDir.get().file('assets/ansautobuilder/license.pub').asFile
+        pubFile.parentFile.mkdirs()
+        pubFile.setText(pub.encoded.encodeBase64().toString() + '\n', 'UTF-8')
+
+        def ip = (project.findProperty('ansLicenseIp') ?: '*').toString().trim()
+        def expires = (project.findProperty('ansLicenseExpires') ?: LocalDate.now().plusYears(4)).toString().trim()
+        byte[] payload = "pfp-project.com|An1ans|${ip}|${expires}".getBytes('UTF-8')
         def signer = Signature.getInstance('SHA256withRSA')
-        signer.initSign(privKey)
-        signer.update(payloadBytes)
-        byte[] sigBytes = signer.sign()
+        signer.initSign(priv)
+        signer.update(payload)
+        def enc = java.util.Base64.urlEncoder.withoutPadding()
 
-        def payloadB64 = Base64.getUrlEncoder().withoutPadding().encodeToString(payloadBytes)
-        def sigB64 = Base64.getUrlEncoder().withoutPadding().encodeToString(sigBytes)
-        tokenFile.setText("${payloadB64}.${sigB64}\n", 'UTF-8')
-
-        def srcCfg = file('config/ansautobuilder.cfg')
-        if (srcCfg.isFile()) {
-            copy {
-                from srcCfg
-                into serverCfgDir
-            }
+        def cfgDir = file('dist/server-config/config')
+        cfgDir.mkdirs()
+        new File(cfgDir, 'ans_license.token').setText("${enc.encodeToString(payload)}.${enc.encodeToString(signer.sign())}\n", 'UTF-8')
+        copy {
+            from 'config/ansautobuilder.cfg'
+            into cfgDir
         }
-        println "[ANS License] Signed server token written to: dist/server-config/config/ans_license.token (${payload})"
     }
 }
 
 processResources {
     dependsOn 'generateLicenseAssets'
     inputs.property 'version', project.version
-    inputs.property 'mcversion', '1.7.10'
     filesMatching('mcmod.info') {
         expand 'version': project.version, 'mcversion': '1.7.10'
     }
 }
 
-// Builds:
-//   dist/ansautobuilder-client.jar
-//   dist/ansautobuilder-server.jar
-//   dist/ansautobuilder-<version>-universal.jar
-//   dist/server-config/config/{ansautobuilder.cfg, ans_license.token}
-//   dist/keys/ans_license_private.pem (keep private!)
-tasks.register('buildAnsJars') {
-    group = 'build'
-    description = 'Builds ansautobuilder-client.jar, ansautobuilder-server.jar, and ansautobuilder-<version>-universal.jar in dist/'
-    dependsOn 'reobfJar'
-
-    doLast {
-        def reobfTask = tasks.named('reobfJar').get()
-        def baseJar = reobfTask.outputs.files.files.find { it.name.endsWith('.jar') }
-        if (baseJar == null || !baseJar.isFile()) {
-            throw new GradleException("RFG reobfJar output not found. Run 'gradle reobfJar' first.")
+// dist/: client, server and universal JARs, all repacked from the reobfuscated (SRG) JAR.
+def sideJars = ['client', 'server', 'universal'].collect { side ->
+    tasks.register("${side}DistJar", Jar) {
+        dependsOn 'reobfJar'
+        destinationDirectory = file('dist')
+        archiveFileName = side == 'universal' ? "ansautobuilder-${project.version}-universal.jar" : "ansautobuilder-${side}.jar"
+        from(zipTree(tasks.named('reobfJar').flatMap { it.archiveFile })) {
+            exclude 'META-INF/MANIFEST.MF'
+            if (side == 'client') exclude 'assets/ansautobuilder/license.pub'
+            if (side == 'server') exclude 'ans_author_presets/**', 'assets/ans_ai_studio/licensed/**',
+                    'assets/ansautobuilder/textures/**', 'ans-library.zip'
         }
-
-        def srgCandidateJars = []
-        configurations.compileClasspath.resolve().each { f ->
-            srgCandidateJars.add(f.absolutePath)
+        if (side != 'universal') {
+            from(resources.text.fromString(side)) { rename { "ans-${side}-only" } }
         }
-        def cacheRoot = file("${gradle.gradleUserHomeDir}/caches")
-        if (cacheRoot.isDirectory()) {
-            fileTree(dir: cacheRoot, includes: ['**/minecraft*srg*.jar', '**/forge*srg*.jar', '**/rfg*/**/*.jar']).each { f ->
-                srgCandidateJars.add(f.absolutePath)
-            }
-        }
-        fileTree(dir: 'libs', include: ['*.jar']).each { f ->
-            srgCandidateJars.add(f.absolutePath)
-        }
-
-        def cp = srgCandidateJars.unique().join(File.pathSeparator)
-        def javacExec = javaToolchains.compilerFor {
-            languageVersion = JavaLanguageVersion.of(8)
-        }.get().executablePath.asFile.absolutePath
-
-        println "Using JAVAC: ${javacExec}"
-        println "Running build.py with Gradle-managed classpath..."
-
-        def runBuildPy = { String pyCmd ->
-            def proc = new ProcessBuilder(pyCmd, 'build.py', baseJar.absolutePath)
-                .directory(projectDir)
-                .inheritIO()
-            proc.environment().put('JAVAC', javacExec)
-            proc.environment().put('ANS_CP', cp)
-            proc.environment().put('ANS_MOD_VERSION', project.modVersion.toString())
-            if (!System.getenv('ANS_BUILD_ID')) {
-                proc.environment().put('ANS_BUILD_ID', 'An1ans56-gradle')
-            }
-            return proc.start().waitFor()
-        }
-
-        int exit = runBuildPy('python')
-        if (exit != 0) {
-            exit = runBuildPy('python3')
-        }
-        if (exit != 0) {
-            throw new GradleException("buildAnsJars failed (exit=${exit})")
+        manifest {
+            attributes 'Implementation-Version': project.version, 'ANS-Distribution': side, 'ANS-Owner': 'An1ans',
+                    'ANS-License': 'All Rights Reserved - pfp-project.com only'
         }
     }
+}
+
+tasks.register('buildAnsJars') {
+    group = 'build'
+    description = 'Builds the client, server and universal JARs into dist/'
+    dependsOn sideJars
+}
+
+// tests/ holds standalone main() checks; `gradlew check` compiles and runs each one.
+sourceSets {
+    test.java.srcDirs = ['tests']
+}
+
+configurations {
+    testImplementation.extendsFrom compileClasspath
+}
+
+def testMains = fileTree('tests').include('*.java').files.collect { it.name - '.java' }.sort().collect { name ->
+    def pkg = (file("tests/${name}.java").text =~ /(?m)^package\s+([\w.]+);/)
+    def fqn = pkg.find() ? "${pkg.group(1)}.${name}" : name
+    tasks.register("run${name}", JavaExec) {
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = fqn
+        jvmArgs '-ea'
+        workingDir = temporaryDir
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
+    }
+}
+tasks.named('test') {
+    enabled = false
+}
+tasks.named('check') {
+    dependsOn testMains
 }

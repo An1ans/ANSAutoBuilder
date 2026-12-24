@@ -578,8 +578,6 @@ public final class GtnhComplexBuilder {
       public final String label;
       public final String desc;
       public final String baseId;
-      // $VF: synthetic field
-      private static final GtnhComplexBuilder.ComplexType[] $VALUES = $values();
 
       private ComplexType(String nullxx, String nullxxx, String nullxxxx) {
          this.label = nullxx;

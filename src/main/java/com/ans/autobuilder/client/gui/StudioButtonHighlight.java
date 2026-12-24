@@ -13,8 +13,8 @@ public final class StudioButtonHighlight {
    }
 
    private static void v(Tessellator var0, int var1, int var2, int var3) {
-      var0.func_78370_a(var3 >> 16 & 0xFF, var3 >> 8 & 0xFF, var3 & 0xFF, 225);
-      var0.func_78377_a(var1, var2, 0.0);
+      var0.setColorRGBA(var3 >> 16 & 0xFF, var3 >> 8 & 0xFF, var3 & 0xFF, 225);
+      var0.addVertex(var1, var2, 0.0);
    }
 
    private static void quad(Tessellator var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
@@ -25,9 +25,9 @@ public final class StudioButtonHighlight {
    }
 
    public static void draw(GuiButton var0, int var1, int var2) {
-      if (var0.field_146127_k == 609 && var0.field_146124_l) {
-         int var3 = var0.field_146128_h;
-         int var4 = var0.field_146129_i;
+      if (var0.id == 609 && var0.enabled) {
+         int var3 = var0.xPosition;
+         int var4 = var0.yPosition;
          if (var1 >= 5 && var2 >= 5) {
             double var5 = System.currentTimeMillis() % 4400L * 0.0014279966607226332;
             int var7 = color(var5);
@@ -41,13 +41,13 @@ public final class StudioButtonHighlight {
                GL11.glEnable(3042);
                GL11.glBlendFunc(770, 771);
                GL11.glShadeModel(7425);
-               Tessellator var11 = Tessellator.field_78398_a;
-               var11.func_78382_b();
+               Tessellator var11 = Tessellator.instance;
+               var11.startDrawingQuads();
                quad(var11, var3, var4, var3 + var1, var4 + 1, var7, var8, var8, var7);
                quad(var11, var3 + var1 - 1, var4 + 1, var3 + var1, var4 + var2 - 1, var8, var8, var9, var9);
                quad(var11, var3, var4 + var2 - 1, var3 + var1, var4 + var2, var10, var9, var9, var10);
                quad(var11, var3, var4 + 1, var3 + 1, var4 + var2 - 1, var7, var7, var10, var10);
-               var11.func_78381_a();
+               var11.draw();
             } finally {
                GL11.glPopAttrib();
             }

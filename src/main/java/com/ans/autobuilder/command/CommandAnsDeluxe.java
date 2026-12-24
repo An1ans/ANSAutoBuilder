@@ -14,34 +14,34 @@ import net.minecraft.util.ChatComponentText;
 
 public class CommandAnsDeluxe extends CommandBase {
    public int compareTo(Object var1) {
-      return this.func_71517_b().compareTo(((ICommand)var1).func_71517_b());
+      return this.getCommandName().compareTo(((ICommand)var1).getCommandName());
    }
 
-   public String func_71517_b() {
+   public String getCommandName() {
       return "ansdeluxe";
    }
 
-   public String func_71518_a(ICommandSender var1) {
+   public String getCommandUsage(ICommandSender var1) {
       return "/ansdeluxe <add|remove|list|check> [нік]";
    }
 
-   public int func_82362_a() {
+   public int getRequiredPermissionLevel() {
       return 2;
    }
 
-   public void func_71515_b(ICommandSender var1, String[] var2) {
+   public void processCommand(ICommandSender var1, String[] var2) {
       if (var2.length == 0) {
-         var1.func_145747_a(new ChatComponentText("§eВикористання: §f" + this.func_71518_a(var1)));
+         var1.addChatMessage(new ChatComponentText("§eВикористання: §f" + this.getCommandUsage(var1)));
       } else {
          String var3 = var2[0].toLowerCase();
          if (!var3.equals("list")) {
             if (var2.length < 2) {
-               var1.func_145747_a(new ChatComponentText("§cВкажіть нікнейм гравця: §f" + this.func_71518_a(var1)));
+               var1.addChatMessage(new ChatComponentText("§cВкажіть нікнейм гравця: §f" + this.getCommandUsage(var1)));
             } else {
                String var7 = var2[1];
                if (var3.equals("add")) {
                   boolean var5 = ModConfig.addDeluxePlayer(var7);
-                  var1.func_145747_a(
+                  var1.addChatMessage(
                      new ChatComponentText(
                         var5
                            ? "§a[ANS AutoBuilder]§f Гравцю §e" + var7 + "§f видано привілей §dDeluxe§f."
@@ -51,7 +51,7 @@ public class CommandAnsDeluxe extends CommandBase {
                   this.syncOnlinePlayer(var7);
                } else if (var3.equals("remove")) {
                   boolean var8 = ModConfig.removeDeluxePlayer(var7);
-                  var1.func_145747_a(
+                  var1.addChatMessage(
                      new ChatComponentText(
                         var8
                            ? "§e[ANS AutoBuilder]§f У гравця §e" + var7 + "§f забрано привілей §dDeluxe§f."
@@ -60,12 +60,12 @@ public class CommandAnsDeluxe extends CommandBase {
                   );
                   this.syncOnlinePlayer(var7);
                } else if (var3.equals("check")) {
-                  EntityPlayerMP var9 = MinecraftServer.func_71276_C().func_71203_ab().func_152612_a(var7);
+                  EntityPlayerMP var9 = MinecraftServer.getServer().getConfigurationManager().func_152612_a(var7);
                   if (var9 == null) {
-                     var1.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Гравець §e" + var7 + "§f не в мережі."));
+                     var1.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Гравець §e" + var7 + "§f не в мережі."));
                   } else {
                      boolean var6 = DeluxeHelper.hasDeluxe(var9);
-                     var1.func_145747_a(
+                     var1.addChatMessage(
                         new ChatComponentText(
                            "§d[ANS AutoBuilder]§f Статус §e"
                               + var7
@@ -75,33 +75,33 @@ public class CommandAnsDeluxe extends CommandBase {
                      );
                   }
                } else {
-                  var1.func_145747_a(new ChatComponentText("§eВикористання: §f" + this.func_71518_a(var1)));
+                  var1.addChatMessage(new ChatComponentText("§eВикористання: §f" + this.getCommandUsage(var1)));
                }
             }
          } else {
             String var4 = ModConfig.deluxePlayers != null && ModConfig.deluxePlayers.length != 0
                ? String.join(", ", Arrays.asList(ModConfig.deluxePlayers))
                : "(порожньо)";
-            var1.func_145747_a(new ChatComponentText("§d[ANS AutoBuilder]§f Список Deluxe-гравців у конфігу: §e" + var4));
+            var1.addChatMessage(new ChatComponentText("§d[ANS AutoBuilder]§f Список Deluxe-гравців у конфігу: §e" + var4));
          }
       }
    }
 
    private void syncOnlinePlayer(String var1) {
-      MinecraftServer var2 = MinecraftServer.func_71276_C();
-      if (var2 != null && var2.func_71203_ab() != null) {
-         EntityPlayerMP var3 = var2.func_71203_ab().func_152612_a(var1);
+      MinecraftServer var2 = MinecraftServer.getServer();
+      if (var2 != null && var2.getConfigurationManager() != null) {
+         EntityPlayerMP var3 = var2.getConfigurationManager().func_152612_a(var1);
          if (var3 != null) {
             ServerAutoBuilder.syncStatusToPlayer(var3);
          }
       }
    }
 
-   public List func_71516_a(ICommandSender var1, String[] var2) {
+   public List addTabCompletionOptions(ICommandSender var1, String[] var2) {
       if (var2.length == 1) {
-         return func_71530_a(var2, new String[]{"add", "remove", "list", "check"});
+         return getListOfStringsMatchingLastWord(var2, new String[]{"add", "remove", "list", "check"});
       } else {
-         return var2.length == 2 ? func_71530_a(var2, MinecraftServer.func_71276_C().func_71213_z()) : null;
+         return var2.length == 2 ? getListOfStringsMatchingLastWord(var2, MinecraftServer.getServer().getAllUsernames()) : null;
       }
    }
 }

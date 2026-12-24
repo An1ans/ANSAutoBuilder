@@ -98,11 +98,11 @@ public class MultiFormatSaver {
                int var20 = var2 + var19;
                int var21 = var3 + var17;
                int var22 = var4 + var18;
-               Block var23 = var1.func_147439_a(var20, var21, var22);
+               Block var23 = var1.getBlock(var20, var21, var22);
                int var24 = (var17 * var7 + var18) * var5 + var19;
-               if (var23 != null && var23 != Blocks.field_150350_a) {
-                  int var25 = Block.func_149682_b(var23) & 65535;
-                  int var26 = var1.func_72805_g(var20, var21, var22) & 15;
+               if (var23 != null && var23 != Blocks.air) {
+                  int var25 = Block.getIdFromBlock(var23) & 65535;
+                  int var26 = var1.getBlockMetadata(var20, var21, var22) & 15;
                   String var27 = getBlockName(var23);
                   var15.put(var27, var25);
                   var9[var24] = (byte)(var25 & 0xFF);
@@ -123,13 +123,13 @@ public class MultiFormatSaver {
                      var14 = true;
                   }
 
-                  TileEntity var30 = var1.func_147438_o(var20, var21, var22);
+                  TileEntity var30 = var1.getTileEntity(var20, var21, var22);
                   if (var30 != null) {
                      NBTTagCompound var31 = ModTileCompat.captureAndSanitizeTileNbt(var30);
                      if (var31 != null) {
-                        var31.func_74768_a("x", var19);
-                        var31.func_74768_a("y", var17);
-                        var31.func_74768_a("z", var18);
+                        var31.setInteger("x", var19);
+                        var31.setInteger("y", var17);
+                        var31.setInteger("z", var18);
                         var16.add(fromMcCompound(var31));
                      }
                   }
@@ -159,7 +159,7 @@ public class MultiFormatSaver {
 
       MultiFormatSaver.NbtOutCompound var33 = new MultiFormatSaver.NbtOutCompound();
 
-      for (Entry var35 : var15.entrySet()) {
+      for (Entry var35 : (java.util.Set<Entry>)var15.entrySet()) {
          var33.putShort((String)var35.getKey(), ((Integer)var35.getValue()).shortValue());
       }
 
@@ -198,10 +198,10 @@ public class MultiFormatSaver {
                                  int var27 = var3 + var26;
                                  int var28 = var4 + var22;
                                  int var29 = var5 + var24;
-                                 Block var30 = var2.func_147439_a(var27, var28, var29);
-                                 if (var30 != null && var30 != Blocks.field_150350_a) {
+                                 Block var30 = var2.getBlock(var27, var28, var29);
+                                 if (var30 != null && var30 != Blocks.air) {
                                     var20 = true;
-                                    int var31 = var2.func_72805_g(var27, var28, var29) & 15;
+                                    int var31 = var2.getBlockMetadata(var27, var28, var29) & 15;
                                     String var32 = getBlockName(var30) + "|" + var31;
                                     Integer var33 = (Integer)var17.get(var32);
                                     if (var33 == null) {
@@ -212,13 +212,13 @@ public class MultiFormatSaver {
 
                                     int var34 = var21 << 8 | var23 << 4 | var25;
                                     var19[var34] = var33;
-                                    TileEntity var35 = var2.func_147438_o(var27, var28, var29);
+                                    TileEntity var35 = var2.getTileEntity(var27, var28, var29);
                                     if (var35 != null) {
                                        NBTTagCompound var36 = ModTileCompat.captureAndSanitizeTileNbt(var35);
                                        if (var36 != null) {
-                                          var36.func_74768_a("x", var26);
-                                          var36.func_74768_a("y", var22);
-                                          var36.func_74768_a("z", var24);
+                                          var36.setInteger("x", var26);
+                                          var36.setInteger("y", var22);
+                                          var36.setInteger("z", var24);
                                           var13.add(fromMcCompound(var36));
                                        }
                                     }
@@ -286,7 +286,7 @@ public class MultiFormatSaver {
       byte[] var43 = var41.toByteArray();
       MultiFormatSaver.NbtOutCompound var44 = new MultiFormatSaver.NbtOutCompound();
       var44.putString("Name", var1.getName());
-      var44.putString("Author", var0 != null ? var0.func_70005_c_() : "ANSAutoBuilder");
+      var44.putString("Author", var0 != null ? var0.getCommandSenderName() : "ANSAutoBuilder");
       ByteArrayOutputStream var45 = new ByteArrayOutputStream();
       DataOutputStream var46 = new DataOutputStream(var45);
       var46.writeByte(10);
@@ -309,8 +309,8 @@ public class MultiFormatSaver {
    }
 
    private static String getBlockName(Block var0) {
-      if (var0 != null && var0 != Blocks.field_150350_a) {
-         String var1 = Block.field_149771_c.func_148750_c(var0);
+      if (var0 != null && var0 != Blocks.air) {
+         String var1 = Block.blockRegistry.getNameForObject(var0);
          return var1 != null && !var1.isEmpty() ? var1 : "minecraft:air";
       } else {
          return "minecraft:air";
@@ -333,10 +333,10 @@ public class MultiFormatSaver {
                int var18 = var3 + var17;
                int var19 = var4 + var15;
                int var20 = var5 + var16;
-               Block var21 = var2.func_147439_a(var18, var19, var20);
+               Block var21 = var2.getBlock(var18, var19, var20);
                int var22 = (var15 * var8 + var16) * var6 + var17;
-               if (var21 != null && var21 != Blocks.field_150350_a) {
-                  int var23 = var2.func_72805_g(var18, var19, var20) & 15;
+               if (var21 != null && var21 != Blocks.air) {
+                  int var23 = var2.getBlockMetadata(var18, var19, var20) & 15;
                   String var24 = getBlockName(var21);
                   String var25 = var24 + "|" + var23;
                   Integer var26 = (Integer)var9.get(var25);
@@ -348,13 +348,13 @@ public class MultiFormatSaver {
 
                   var12[var22] = var26;
                   var13++;
-                  TileEntity var27 = var2.func_147438_o(var18, var19, var20);
+                  TileEntity var27 = var2.getTileEntity(var18, var19, var20);
                   if (var27 != null) {
                      NBTTagCompound var28 = ModTileCompat.captureAndSanitizeTileNbt(var27);
                      if (var28 != null) {
-                        var28.func_74768_a("x", var17);
-                        var28.func_74768_a("y", var15);
-                        var28.func_74768_a("z", var16);
+                        var28.setInteger("x", var17);
+                        var28.setInteger("y", var15);
+                        var28.setInteger("z", var16);
                         var14.add(var28);
                      }
                   }
@@ -388,7 +388,7 @@ public class MultiFormatSaver {
       var41.putInt("MinecraftDataVersion", 3465);
       long var43 = System.currentTimeMillis();
       MultiFormatSaver.NbtOutCompound var45 = new MultiFormatSaver.NbtOutCompound();
-      var45.putString("Author", var0 != null ? var0.func_70005_c_() : "ANSAutoBuilder");
+      var45.putString("Author", var0 != null ? var0.getCommandSenderName() : "ANSAutoBuilder");
       var45.putString("Name", var1.getName());
       var45.putString("Description", "Saved by ANS AutoBuilder (GTNH 2.9)");
       var45.putInt("RegionCount", 1);
@@ -459,10 +459,10 @@ public class MultiFormatSaver {
                int var14 = var2 + var13;
                int var15 = var3 + var11;
                int var16 = var4 + var12;
-               Block var17 = var1.func_147439_a(var14, var15, var16);
+               Block var17 = var1.getBlock(var14, var15, var16);
                int var18;
-               if (var17 != null && var17 != Blocks.field_150350_a) {
-                  int var19 = var1.func_72805_g(var14, var15, var16) & 15;
+               if (var17 != null && var17 != Blocks.air) {
+                  int var19 = var1.getBlockMetadata(var14, var15, var16) & 15;
                   String var20 = getBlockName(var17);
                   String var21 = var19 == 0 ? var20 : var20 + "[meta=" + var19 + "]";
                   Integer var22 = (Integer)var8.get(var21);
@@ -473,14 +473,14 @@ public class MultiFormatSaver {
                      var18 = var22;
                   }
 
-                  TileEntity var23 = var1.func_147438_o(var14, var15, var16);
+                  TileEntity var23 = var1.getTileEntity(var14, var15, var16);
                   if (var23 != null) {
                      NBTTagCompound var24 = ModTileCompat.captureAndSanitizeTileNbt(var23);
                      if (var24 != null) {
                         MultiFormatSaver.NbtOutCompound var25 = fromMcCompound(var24);
                         var25.putIntArray("Pos", new int[]{var13, var11, var12});
-                        if (var24.func_74764_b("id")) {
-                           var25.putString("Id", var24.func_74779_i("id"));
+                        if (var24.hasKey("id")) {
+                           var25.putString("Id", var24.getString("id"));
                         }
 
                         var10.add(var25);
@@ -510,7 +510,7 @@ public class MultiFormatSaver {
       var26.putInt("PaletteMax", var8.size());
       MultiFormatSaver.NbtOutCompound var27 = new MultiFormatSaver.NbtOutCompound();
 
-      for (Entry var29 : var8.entrySet()) {
+      for (Entry var29 : (java.util.Set<Entry>)var8.entrySet()) {
          var27.putInt((String)var29.getKey(), (Integer)var29.getValue());
       }
 
@@ -531,9 +531,9 @@ public class MultiFormatSaver {
                int var14 = var2 + var13;
                int var15 = var3 + var11;
                int var16 = var4 + var12;
-               Block var17 = var1.func_147439_a(var14, var15, var16);
-               if (var17 != null && var17 != Blocks.field_150350_a) {
-                  int var18 = var1.func_72805_g(var14, var15, var16) & 15;
+               Block var17 = var1.getBlock(var14, var15, var16);
+               if (var17 != null && var17 != Blocks.air) {
+                  int var18 = var1.getBlockMetadata(var14, var15, var16) & 15;
                   String var19 = getBlockName(var17) + "|" + var18;
                   Integer var20 = (Integer)var8.get(var19);
                   if (var20 == null) {
@@ -549,13 +549,13 @@ public class MultiFormatSaver {
                   var22.add(new MultiFormatSaver.NbtOutPrimitive((byte)3, var12));
                   var21.put("pos", var22);
                   var21.putInt("state", var20);
-                  TileEntity var23 = var1.func_147438_o(var14, var15, var16);
+                  TileEntity var23 = var1.getTileEntity(var14, var15, var16);
                   if (var23 != null) {
                      NBTTagCompound var24 = ModTileCompat.captureAndSanitizeTileNbt(var23);
                      if (var24 != null) {
-                        var24.func_74768_a("x", var13);
-                        var24.func_74768_a("y", var11);
-                        var24.func_74768_a("z", var12);
+                        var24.setInteger("x", var13);
+                        var24.setInteger("y", var11);
+                        var24.setInteger("z", var12);
                         var21.put("nbt", fromMcCompound(var24));
                      }
                   }
@@ -616,8 +616,8 @@ public class MultiFormatSaver {
    private static MultiFormatSaver.NbtOutCompound fromMcCompound(NBTTagCompound var0) {
       MultiFormatSaver.NbtOutCompound var1 = new MultiFormatSaver.NbtOutCompound();
 
-      for (String var4 : var0.func_150296_c()) {
-         NBTBase var5 = var0.func_74781_a(var4);
+      for (String var4 : (java.util.Set<String>)var0.func_150296_c()) {
+         NBTBase var5 = var0.getTag(var4);
          MultiFormatSaver.NbtOutTag var6 = fromMcBase(var5);
          if (var6 != null) {
             var1.put(var4, var6);
@@ -655,18 +655,18 @@ public class MultiFormatSaver {
          byte var2 = (byte)var1.func_150303_d();
          MultiFormatSaver.NbtOutList var3 = new MultiFormatSaver.NbtOutList(var2 == 0 ? 10 : var2);
          if (var2 == 10) {
-            for (int var4 = 0; var4 < var1.func_74745_c(); var4++) {
-               var3.add(fromMcCompound(var1.func_150305_b(var4)));
+            for (int var4 = 0; var4 < var1.tagCount(); var4++) {
+               var3.add(fromMcCompound(var1.getCompoundTagAt(var4)));
             }
          } else if (var2 == 8) {
-            for (int var9 = 0; var9 < var1.func_74745_c(); var9++) {
-               var3.add(new MultiFormatSaver.NbtOutPrimitive((byte)8, var1.func_150307_f(var9)));
+            for (int var9 = 0; var9 < var1.tagCount(); var9++) {
+               var3.add(new MultiFormatSaver.NbtOutPrimitive((byte)8, var1.getStringTagAt(var9)));
             }
          } else if (var2 == 3) {
-            int[] var10 = new int[var1.func_74745_c()];
+            int[] var10 = new int[var1.tagCount()];
 
-            for (int var5 = 0; var5 < var1.func_74745_c(); var5++) {
-               String var6 = var1.func_150307_f(var5);
+            for (int var5 = 0; var5 < var1.tagCount(); var5++) {
+               String var6 = var1.getStringTagAt(var5);
 
                try {
                   var10[var5] = Integer.parseInt(var6);
@@ -676,11 +676,11 @@ public class MultiFormatSaver {
                var3.add(new MultiFormatSaver.NbtOutPrimitive((byte)3, var10[var5]));
             }
          } else if (var2 == 6) {
-            for (int var11 = 0; var11 < var1.func_74745_c(); var11++) {
+            for (int var11 = 0; var11 < var1.tagCount(); var11++) {
                var3.add(new MultiFormatSaver.NbtOutPrimitive((byte)6, var1.func_150309_d(var11)));
             }
          } else if (var2 == 5) {
-            for (int var12 = 0; var12 < var1.func_74745_c(); var12++) {
+            for (int var12 = 0; var12 < var1.tagCount(); var12++) {
                var3.add(new MultiFormatSaver.NbtOutPrimitive((byte)5, var1.func_150308_e(var12)));
             }
          }

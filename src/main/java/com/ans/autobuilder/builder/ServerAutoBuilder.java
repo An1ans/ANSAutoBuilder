@@ -107,8 +107,8 @@ public class ServerAutoBuilder {
    public static void submit(EntityPlayerMP var0, Runnable var1) {
       if (var0 != null && !serverStopping) {
          requests.offer(() -> {
-            MinecraftServer var2 = MinecraftServer.func_71276_C();
-            if (var2 != null && var2.func_71203_ab().field_72404_b.contains(var0)) {
+            MinecraftServer var2 = MinecraftServer.getServer();
+            if (var2 != null && var2.getConfigurationManager().playerEntityList.contains(var0)) {
                var1.run();
             }
          });
@@ -116,8 +116,8 @@ public class ServerAutoBuilder {
    }
 
    private static boolean verifiedCard(EntityPlayerMP var0, long var1) {
-      for (ItemStack var6 : var0.field_71071_by.field_70462_a) {
-         if (var6 != null && var6.func_77973_b() instanceof ItemMECard && ItemMECard.isLinked(var6) && ItemMECard.getParsedKey(var6) == var1) {
+      for (ItemStack var6 : var0.inventory.mainInventory) {
+         if (var6 != null && var6.getItem() instanceof ItemMECard && ItemMECard.isLinked(var6) && ItemMECard.getParsedKey(var6) == var1) {
             return true;
          }
       }
@@ -140,7 +140,7 @@ public class ServerAutoBuilder {
       dirty = true;
       if (var0 != null) {
          try {
-            File var1 = var0.func_130014_f_().func_72860_G().func_75765_b();
+            File var1 = var0.getEntityWorld().getSaveHandler().getWorldDirectory();
             File var2 = new File(var1, "ansautobuilder");
             if (!var2.exists()) {
                var2.mkdirs();
@@ -191,23 +191,23 @@ public class ServerAutoBuilder {
 
    public static void setPersistedMeKey(EntityPlayerMP var0, long var1) {
       NBTTagCompound var3 = var0.getEntityData();
-      NBTTagCompound var4 = var3.func_74775_l("PlayerPersisted");
-      var4.func_74772_a("ansAutoBuilderMeKey", var1);
-      var3.func_74782_a("PlayerPersisted", var4);
+      NBTTagCompound var4 = var3.getCompoundTag("PlayerPersisted");
+      var4.setLong("ansAutoBuilderMeKey", var1);
+      var3.setTag("PlayerPersisted", var4);
    }
 
    public static boolean hasPersistedMeKey(EntityPlayerMP var0) {
       NBTTagCompound var1 = var0.getEntityData();
-      if (var1.func_74764_b("PlayerPersisted")) {
-         NBTTagCompound var2 = var1.func_74775_l("PlayerPersisted");
-         return var2.func_74764_b("ansAutoBuilderMeKey");
+      if (var1.hasKey("PlayerPersisted")) {
+         NBTTagCompound var2 = var1.getCompoundTag("PlayerPersisted");
+         return var2.hasKey("ansAutoBuilderMeKey");
       } else {
          return false;
       }
    }
 
    public static long getPersistedMeKey(EntityPlayerMP var0) {
-      return var0.getEntityData().func_74775_l("PlayerPersisted").func_74763_f("ansAutoBuilderMeKey");
+      return var0.getEntityData().getCompoundTag("PlayerPersisted").getLong("ansAutoBuilderMeKey");
    }
 
    public static void syncStatusToPlayer(EntityPlayerMP var0) {
@@ -215,7 +215,7 @@ public class ServerAutoBuilder {
          boolean var1 = hasPersistedMeKey(var0);
          long var2 = var1 ? getPersistedMeKey(var0) : 0L;
          boolean var4 = DeluxeHelper.hasDeluxe(var0);
-         ServerAutoBuilder.BuildJob var5 = ACTIVE_JOBS.get(var0.func_110124_au());
+         ServerAutoBuilder.BuildJob var5 = ACTIVE_JOBS.get(var0.getUniqueID());
          if (var5 != null) {
             var5.isDeluxe = var4;
          }
@@ -228,7 +228,7 @@ public class ServerAutoBuilder {
 
    public static void syncTasksToPlayer(EntityPlayerMP var0) {
       if (var0 != null) {
-         UUID var1 = var0.func_110124_au();
+         UUID var1 = var0.getUniqueID();
          ArrayList var2 = new ArrayList();
          ServerAutoBuilder.BuildJob var3 = ACTIVE_JOBS.get(var1);
          if (var3 != null) {
@@ -274,9 +274,9 @@ public class ServerAutoBuilder {
       if (var1.player instanceof EntityPlayerMP) {
          EntityPlayerMP var2 = (EntityPlayerMP)var1.player;
          syncStatusToPlayer(var2);
-         ServerAutoBuilder.BuildJob var3 = ACTIVE_JOBS.get(var2.func_110124_au());
+         ServerAutoBuilder.BuildJob var3 = ACTIVE_JOBS.get(var2.getUniqueID());
          if (var3 != null && !var3.paused) {
-            var2.func_145747_a(
+            var2.addChatMessage(
                new ChatComponentText(
                   "§a[ANS AutoBuilder]§f Продовжено збережений проєкт «§e" + var3.projectName + "§f» (залишилось §6" + var3.remainingCount + "§f бл.)."
                )
@@ -288,7 +288,7 @@ public class ServerAutoBuilder {
    @SubscribeEvent
    public void onPlayerLogout(PlayerLoggedOutEvent var1) {
       if (var1.player != null) {
-         UUID var2 = var1.player.func_110124_au();
+         UUID var2 = var1.player.getUniqueID();
          STAGING_BUFFERS.remove(var2);
          PublicSchematicManager.forget(var2);
          LiveCollaboration.forget(var2);
@@ -300,12 +300,12 @@ public class ServerAutoBuilder {
    public void onPlayerDeath(LivingDeathEvent var1) {
       if (var1.entityLiving instanceof EntityPlayerMP) {
          EntityPlayerMP var2 = (EntityPlayerMP)var1.entityLiving;
-         UUID var3 = var2.func_110124_au();
+         UUID var3 = var2.getUniqueID();
          ServerAutoBuilder.BuildJob var4 = ACTIVE_JOBS.get(var3);
          if (var4 != null && !var4.paused) {
             var4.retryAtMs = System.currentTimeMillis() + 5000L;
             dirty = true;
-            var2.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Завдання «§e" + var4.projectName + "§f» очікує повернення гравця."));
+            var2.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Завдання «§e" + var4.projectName + "§f» очікує повернення гравця."));
             syncProgressToPlayer(var2, var4, false, "");
             syncTasksToPlayer(var2);
          }
@@ -316,12 +316,12 @@ public class ServerAutoBuilder {
    public void onDimensionChange(PlayerChangedDimensionEvent var1) {
       if (var1.player instanceof EntityPlayerMP) {
          EntityPlayerMP var2 = (EntityPlayerMP)var1.player;
-         UUID var3 = var2.func_110124_au();
+         UUID var3 = var2.getUniqueID();
          ServerAutoBuilder.BuildJob var4 = ACTIVE_JOBS.get(var3);
          if (var4 != null && !var4.paused) {
             var4.retryAtMs = System.currentTimeMillis() + 5000L;
             dirty = true;
-            var2.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Завдання «§e" + var4.projectName + "§f» очікує повернення у вимір."));
+            var2.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Завдання «§e" + var4.projectName + "§f» очікує повернення у вимір."));
             syncProgressToPlayer(var2, var4, false, "");
             syncTasksToPlayer(var2);
          }
@@ -344,7 +344,7 @@ public class ServerAutoBuilder {
       List<ServerAutoBuilder.BuildBlock> var13
    ) {
       if (var0 != null && !emergencyLocked) {
-         UUID var14 = var0.func_110124_au();
+         UUID var14 = var0.getUniqueID();
          if (var4) {
             STAGING_BUFFERS.put(var14, new ArrayList<>());
          }
@@ -365,7 +365,7 @@ public class ServerAutoBuilder {
                }
             } else {
                STAGING_BUFFERS.remove(var14);
-               var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder] Ліміт завдання · " + var16 + " блоків"));
+               var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Ліміт завдання · " + var16 + " блоків"));
             }
          }
       }
@@ -386,20 +386,20 @@ public class ServerAutoBuilder {
    ) {
       if (var0 != null && var11 != null && !var11.isEmpty()) {
          if (emergencyLocked) {
-            var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder] Серверний аварійний стоп активний."));
+            var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Серверний аварійний стоп активний."));
          } else {
             var9 = Math.max(0, Math.min(2, var9));
-            if (ModConfig.isDimensionBlocked(var0.field_71093_bK)) {
-               var0.func_145747_a(
-                  new ChatComponentText("§c[ANS AutoBuilder]§f Автобудування в цьому вимірі (" + var0.field_71093_bK + ") заборонено лімітом конфігу.")
+            if (ModConfig.isDimensionBlocked(var0.dimension)) {
+               var0.addChatMessage(
+                  new ChatComponentText("§c[ANS AutoBuilder]§f Автобудування в цьому вимірі (" + var0.dimension + ") заборонено лімітом конфігу.")
                );
-            } else if (var0.field_71093_bK != 0 && !ModConfig.allowOtherDimensions) {
-               var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Автобудування дозволено лише в основному світі (Overworld)."));
-            } else if (var0.field_71093_bK == 0 && !ModConfig.allowOverworldAnywhere) {
-               var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Автобудування в Overworld вимкнено в конфігу."));
+            } else if (var0.dimension != 0 && !ModConfig.allowOtherDimensions) {
+               var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Автобудування дозволено лише в основному світі (Overworld)."));
+            } else if (var0.dimension == 0 && !ModConfig.allowOverworldAnywhere) {
+               var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Автобудування в Overworld вимкнено в конфігу."));
             } else if (var11.size() <= 10000000 && (!ModConfig.enablePlayerLimits || var11.size() <= ModConfig.maxBlocksPerTask)) {
-               if (ModConfig.enableDailyQuotas && getDailyUsed(var0.func_110124_au()) >= ModConfig.dailyBlockQuota) {
-                  var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Денну квоту блоків (§e" + ModConfig.dailyBlockQuota + "§f) вичерпано."));
+               if (ModConfig.enableDailyQuotas && getDailyUsed(var0.getUniqueID()) >= ModConfig.dailyBlockQuota) {
+                  var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Денну квоту блоків (§e" + ModConfig.dailyBlockQuota + "§f) вичерпано."));
                } else {
                   ArrayList var12 = new ArrayList(var11.size());
                   int var13 = 0;
@@ -412,8 +412,8 @@ public class ServerAutoBuilder {
                         && var16.meta >= 0
                         && var16.meta <= 65535
                         && var14.add(positionKey(var16.x, var16.y, var16.z))) {
-                        Block var17 = Block.func_149729_e(var16.blockId);
-                        if (var17 != null && var17 != Blocks.field_150350_a && !ModTileCompat.isLiquidBlock(var17)) {
+                        Block var17 = Block.getBlockById(var16.blockId);
+                        if (var17 != null && var17 != Blocks.air && !ModTileCompat.isLiquidBlock(var17)) {
                            if (ModConfig.isBlockBlacklisted(var17, var16.meta)) {
                               var13++;
                            } else {
@@ -426,25 +426,25 @@ public class ServerAutoBuilder {
                   }
 
                   if (var13 > 0) {
-                     var0.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Пропущено §c" + var13 + "§f блоків із чорного списку конфігу."));
+                     var0.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Пропущено §c" + var13 + "§f блоків із чорного списку конфігу."));
                   }
 
                   if (var12.isEmpty()) {
-                     var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Немає дозволених блоків для побудови."));
+                     var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Немає дозволених блоків для побудови."));
                   } else {
-                     applyBuildOrder(var12, var4, var5, var6, var0.field_70165_t, var0.field_70163_u, var0.field_70161_v);
+                     applyBuildOrder(var12, var4, var5, var6, var0.posX, var0.posY, var0.posZ);
                      boolean var20 = DeluxeHelper.hasDeluxe(var0);
-                     UUID var21 = var0.func_110124_au();
+                     UUID var21 = var0.getUniqueID();
                      if (var8 && ACTIVE_JOBS.containsKey(var21)) {
-                        Object var23 = QUEUED_JOBS.get(var21);
+                        List<ServerAutoBuilder.BuildJob> var23 = QUEUED_JOBS.get(var21);
                         if (var23 == null) {
                            var23 = new ArrayList();
-                           QUEUED_JOBS.put(var21, (List<ServerAutoBuilder.BuildJob>)var23);
+                           QUEUED_JOBS.put(var21, var23);
                         }
 
                         if (var23.size() < 100 && (!ModConfig.enablePlayerLimits || var23.size() + 1 < ModConfig.maxQueuedTasksPerPlayer)) {
                            ServerAutoBuilder.BuildJob var24 = new ServerAutoBuilder.BuildJob(
-                              null, var21, var0.func_70005_c_(), var7, var0.field_71093_bK, var1, var2, var4, var5, var6, var12, var20
+                              null, var21, var0.getCommandSenderName(), var7, var0.dimension, var1, var2, var4, var5, var6, var12, var20
                            );
                            if (var20 && ModConfig.enableScheduler) {
                               var24.scheduleMode = var9;
@@ -453,7 +453,7 @@ public class ServerAutoBuilder {
 
                            var23.add(var24);
                            dirty = true;
-                           var0.func_145747_a(
+                           var0.addChatMessage(
                               new ChatComponentText(
                                  "§d[ANS AutoBuilder]§f Проєкт «§e"
                                     + var24.projectName
@@ -466,13 +466,13 @@ public class ServerAutoBuilder {
                            );
                            syncTasksToPlayer(var0);
                         } else {
-                           var0.func_145747_a(
+                           var0.addChatMessage(
                               new ChatComponentText("§c[ANS AutoBuilder]§f Досягнуто ліміт черги завдань (§e" + ModConfig.maxQueuedTasksPerPlayer + "§f).")
                            );
                         }
                      } else {
                         ServerAutoBuilder.BuildJob var22 = new ServerAutoBuilder.BuildJob(
-                           null, var21, var0.func_70005_c_(), var7, var0.field_71093_bK, var1, var2, var4, var5, var6, var12, var20
+                           null, var21, var0.getCommandSenderName(), var7, var0.dimension, var1, var2, var4, var5, var6, var12, var20
                         );
                         if (var20 && ModConfig.enableScheduler) {
                            var22.scheduleMode = var9;
@@ -483,7 +483,7 @@ public class ServerAutoBuilder {
                         dirty = true;
                         syncStatusToPlayer(var0);
                         String var18 = var20 ? "§dРежим: Deluxe" : "§eРежим: Звичайний (" + ModConfig.normalBuildRadius + " бл.)";
-                        var0.func_145747_a(
+                        var0.addChatMessage(
                            new ChatComponentText(
                               "§a[ANS AutoBuilder]§f Розпочато «§e"
                                  + var22.projectName
@@ -499,7 +499,7 @@ public class ServerAutoBuilder {
                   }
                }
             } else {
-               var0.func_145747_a(
+               var0.addChatMessage(
                   new ChatComponentText(
                      "§c[ANS AutoBuilder]§f Перевищено ліміт блоків на завдання (§e" + var11.size() + "§f > §c" + ModConfig.maxBlocksPerTask + "§f)."
                   )
@@ -526,8 +526,8 @@ public class ServerAutoBuilder {
                   }
 
                   if (var1 == BuildOrder.SUPPORTS_FIRST || var1 == BuildOrder.MATERIAL_FIRST) {
-                     boolean var8x = ModTileCompat.isSupportDependent(Block.func_149729_e(var1x.blockId));
-                     boolean var10 = ModTileCompat.isSupportDependent(Block.func_149729_e(var2x.blockId));
+                     boolean var8x = ModTileCompat.isSupportDependent(Block.getBlockById(var1x.blockId));
+                     boolean var10 = ModTileCompat.isSupportDependent(Block.getBlockById(var2x.blockId));
                      if (var8x != var10) {
                         return var8x ? 1 : -1;
                      }
@@ -559,11 +559,11 @@ public class ServerAutoBuilder {
 
    public static void stopJob(EntityPlayerMP var0) {
       if (var0 != null) {
-         UUID var1 = var0.func_110124_au();
+         UUID var1 = var0.getUniqueID();
          STAGING_BUFFERS.remove(var1);
          if (ACTIVE_JOBS.remove(var1) != null) {
             dirty = true;
-            var0.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Автобудування зупинено."));
+            var0.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Автобудування зупинено."));
             promoteNextQueuedJob(var1, var0);
          }
 
@@ -586,14 +586,14 @@ public class ServerAutoBuilder {
 
          ACTIVE_JOBS.put(var0, var3);
          if (var1 != null) {
-            var1.func_145747_a(new ChatComponentText("§a[ANS AutoBuilder]§f Запуск наступного завдання з черги: «§e" + var3.projectName + "§f»."));
+            var1.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Запуск наступного завдання з черги: «§e" + var3.projectName + "§f»."));
          }
       }
    }
 
    public static void handleTaskAction(EntityPlayerMP var0, int var1, String var2) {
       if (var0 != null) {
-         UUID var3 = var0.func_110124_au();
+         UUID var3 = var0.getUniqueID();
          if (var1 == 3) {
             syncTasksToPlayer(var0);
          } else {
@@ -607,7 +607,7 @@ public class ServerAutoBuilder {
                         if (var1 == 1) {
                            dirty = true;
                            ServerAutoBuilder.BuildJob var8 = (ServerAutoBuilder.BuildJob)var9.remove(var7);
-                           var0.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Видалено з черги: «" + var8.projectName + "»."));
+                           var0.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Видалено з черги: «" + var8.projectName + "»."));
                            if (var9.isEmpty()) {
                               QUEUED_JOBS.remove(var3);
                            }
@@ -632,7 +632,7 @@ public class ServerAutoBuilder {
                   }
 
                   if (!var6 && emergencyLocked) {
-                     var0.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder] Серверний аварійний стоп активний."));
+                     var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Серверний аварійний стоп активний."));
                      syncStatusToPlayer(var0);
                      return;
                   }
@@ -650,7 +650,7 @@ public class ServerAutoBuilder {
                      var4.lastDeferredSupportBlock = null;
                   }
 
-                  var0.func_145747_a(
+                  var0.addChatMessage(
                      new ChatComponentText(
                         var4.paused
                            ? "§e[ANS AutoBuilder]§f Завдання «§f" + var4.projectName + "§e» поставлено на паузу."
@@ -660,7 +660,7 @@ public class ServerAutoBuilder {
                } else if (var1 == 1) {
                   dirty = true;
                   ACTIVE_JOBS.remove(var3);
-                  var0.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Завдання «§f" + var4.projectName + "§e» скасовано."));
+                  var0.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Завдання «§f" + var4.projectName + "§e» скасовано."));
                   promoteNextQueuedJob(var3, var0);
                }
 
@@ -687,7 +687,7 @@ public class ServerAutoBuilder {
                String[] var14 = var13.split(":");
                int var15 = Integer.parseInt(var14[0]);
                int var16 = var14.length > 1 ? Integer.parseInt(var14[1]) : 0;
-               Item var17 = Item.func_150899_d(var15);
+               Item var17 = Item.getItemById(var15);
                if (var17 != null) {
                   ItemStack var18 = new ItemStack(var17, 1, var16);
                   int var19 = var15 << 16 ^ var16;
@@ -726,10 +726,10 @@ public class ServerAutoBuilder {
                var3.pendingCraftFuture = null;
             }
 
-            MinecraftServer var4 = MinecraftServer.func_71276_C();
+            MinecraftServer var4 = MinecraftServer.getServer();
             if (var4 != null) {
-               EntityPlayerMP var5 = var4.func_71203_ab().func_152612_a(var3.playerName);
-               if (var5 != null && var5.func_110124_au().equals(var3.playerUuid)) {
+               EntityPlayerMP var5 = var4.getConfigurationManager().func_152612_a(var3.playerName);
+               if (var5 != null && var5.getUniqueID().equals(var3.playerUuid)) {
                   syncStatusToPlayer(var5);
                }
             }
@@ -798,7 +798,7 @@ public class ServerAutoBuilder {
 
    public static List<String> getPlayerDiagnostics(EntityPlayerMP var0) {
       ArrayList var1 = new ArrayList();
-      UUID var2 = var0.func_110124_au();
+      UUID var2 = var0.getUniqueID();
       ServerAutoBuilder.BuildJob var3 = ACTIVE_JOBS.get(var2);
       List var4 = QUEUED_JOBS.get(var2);
       var1.add("§d[ANS AutoBuilder] §fСтан сервера: " + (emergencyLocked ? "§cАварійний стоп" : "§aДоступно"));
@@ -854,25 +854,25 @@ public class ServerAutoBuilder {
    public static boolean forceStopPlayerTasks(String var0, String var1) {
       if (var0 != null && !var0.isEmpty()) {
          boolean var2 = false;
-         MinecraftServer var3 = MinecraftServer.func_71276_C();
-         EntityPlayerMP var4 = var3 != null ? var3.func_71203_ab().func_152612_a(var0) : null;
+         MinecraftServer var3 = MinecraftServer.getServer();
+         EntityPlayerMP var4 = var3 != null ? var3.getConfigurationManager().func_152612_a(var0) : null;
 
          for (UUID var6 : new ArrayList<>(ACTIVE_JOBS.keySet())) {
             ServerAutoBuilder.BuildJob var7 = ACTIVE_JOBS.get(var6);
-            if (var7 != null && (var7.playerName.equalsIgnoreCase(var0) || var4 != null && var4.func_110124_au().equals(var6))) {
+            if (var7 != null && (var7.playerName.equalsIgnoreCase(var0) || var4 != null && var4.getUniqueID().equals(var6))) {
                dirty = true;
                ACTIVE_JOBS.remove(var6);
                QUEUED_JOBS.remove(var6);
                STAGING_BUFFERS.remove(var6);
                var2 = true;
                if (var4 != null) {
-                  var4.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Ваше будівництво примусово зупинено адміністратором §e" + var1 + "§f."));
+                  var4.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Ваше будівництво примусово зупинено адміністратором §e" + var1 + "§f."));
                   syncStatusToPlayer(var4);
                }
             }
          }
 
-         if (!var2 && var4 != null && QUEUED_JOBS.remove(var4.func_110124_au()) != null) {
+         if (!var2 && var4 != null && QUEUED_JOBS.remove(var4.getUniqueID()) != null) {
             var2 = true;
             syncTasksToPlayer(var4);
          }
@@ -912,7 +912,7 @@ public class ServerAutoBuilder {
 
          if (!ACTIVE_JOBS.isEmpty()) {
             if (this.tickCounter % Math.max(1, ModConfig.tickInterval) == 0) {
-               MinecraftServer var47 = MinecraftServer.func_71276_C();
+               MinecraftServer var47 = MinecraftServer.getServer();
                if (var47 != null && !LicenseGuard.verifyServer(var47)) {
                   LicenseGuard.notifyPlayersOnce(var47);
                } else if (var47 != null) {
@@ -927,13 +927,13 @@ public class ServerAutoBuilder {
                      ServerAutoBuilder.BuildJob var11 = ACTIVE_JOBS.get(var10);
                      if (var11 != null) {
                         EntityPlayerMP var12 = this.findPlayer(var47, var11.playerUuid);
-                        if (var12 != null && !var12.field_70128_L && var12.field_71093_bK == var11.dimensionId) {
+                        if (var12 != null && !var12.isDead && var12.dimension == var11.dimensionId) {
                            var11.isDeluxe = DeluxeHelper.hasDeluxe(var12);
                            if (!emergencyLocked && !var11.paused && System.currentTimeMillis() >= var11.retryAtMs) {
                               if (!ModConfig.isDimensionBlocked(var11.dimensionId)
                                  && (var11.dimensionId == 0 || ModConfig.allowOtherDimensions)
                                  && (var11.dimensionId != 0 || ModConfig.allowOverworldAnywhere)) {
-                                 WorldServer var13 = var47.func_71218_a(var11.dimensionId);
+                                 WorldServer var13 = var47.worldServerForDimension(var11.dimensionId);
                                  if (var13 != null) {
                                     if (var11.isDeluxe && ModConfig.enableScheduler && !isScheduleWindowOpen(var13, var11)) {
                                        var11.waitReason = "Очікування розкладу";
@@ -1029,8 +1029,8 @@ public class ServerAutoBuilder {
                                           } else {
                                              int var17 = Math.max(1, ModConfig.normalBuildRadius);
                                              double var18 = (double)var17 * var17;
-                                             int var20 = (int)Math.floor(var12.field_70165_t) >> 4;
-                                             int var21 = (int)Math.floor(var12.field_70161_v) >> 4;
+                                             int var20 = (int)Math.floor(var12.posX) >> 4;
+                                             int var21 = (int)Math.floor(var12.posZ) >> 4;
                                              int var22 = (var17 >> 4) + 1;
                                              boolean var23 = false;
                                              ServerAutoBuilder.BuildBlock var24 = null;
@@ -1056,9 +1056,9 @@ public class ServerAutoBuilder {
                                                       if (var37.done) {
                                                          var34.remove(var36);
                                                       } else {
-                                                         double var38 = var37.x + 0.5 - var12.field_70165_t;
-                                                         double var40 = var37.y + 0.5 - var12.field_70163_u;
-                                                         double var42 = var37.z + 0.5 - var12.field_70161_v;
+                                                         double var38 = var37.x + 0.5 - var12.posX;
+                                                         double var40 = var37.y + 0.5 - var12.posY;
+                                                         double var42 = var37.z + 0.5 - var12.posZ;
                                                          if (var38 * var38 + var40 * var40 + var42 * var42 > var18) {
                                                             var36++;
                                                             var35++;
@@ -1111,7 +1111,7 @@ public class ServerAutoBuilder {
                                                 if (var56 - var11.lastWaitNotifyMs > 10000L) {
                                                    var11.lastWaitNotifyMs = var56;
                                                    var11.waitReason = "Поза радіусом";
-                                                   var12.func_145747_a(
+                                                   var12.addChatMessage(
                                                       new ChatComponentText(
                                                          "§e[ANS AutoBuilder]§f Поблизу (в радіусі §e"
                                                             + var17
@@ -1131,7 +1131,7 @@ public class ServerAutoBuilder {
                                                 + var11.skippedCount
                                                 + " пропущено)";
                                              if (var12 != null) {
-                                                var12.func_145747_a(new ChatComponentText("§a[ANS AutoBuilder]§f " + var53));
+                                                var12.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f " + var53));
                                              }
 
                                              dirty = true;
@@ -1178,19 +1178,19 @@ public class ServerAutoBuilder {
       var2.lastDeferredSupportBlock = null;
       if (System.currentTimeMillis() - var2.lastWaitNotifyMs >= 10000L) {
          var2.lastWaitNotifyMs = System.currentTimeMillis();
-         var1.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Очікування опори, чанку або матеріалу. Повтор автоматично."));
+         var1.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Очікування опори, чанку або матеріалу. Повтор автоматично."));
          ChatComponentText var4 = new ChatComponentText(
             "§c§n[Натисніть сюди, щоб підсвітити місце зупинки (" + var3.x + ", " + var3.y + ", " + var3.z + ") червоним]"
          );
          ChatStyle var5 = new ChatStyle();
-         var5.func_150241_a(new ClickEvent(Action.RUN_COMMAND, "/ansab highlight " + var3.x + " " + var3.y + " " + var3.z + " " + var2.dimensionId));
-         var5.func_150209_a(
+         var5.setChatClickEvent(new ClickEvent(Action.RUN_COMMAND, "/ansab highlight " + var3.x + " " + var3.y + " " + var3.z + " " + var2.dimensionId));
+         var5.setChatHoverEvent(
             new HoverEvent(
                net.minecraft.event.HoverEvent.Action.SHOW_TEXT, new ChatComponentText("§eКлікніть, щоб підсвітити координати червоним миганням у світі")
             )
          );
-         var4.func_150255_a(var5);
-         var1.func_145747_a(var4);
+         var4.setChatStyle(var5);
+         var1.addChatMessage(var4);
          syncProgressToPlayer(var1, var2, false, "");
          syncTasksToPlayer(var1);
       }
@@ -1203,21 +1203,21 @@ public class ServerAutoBuilder {
          var3.paused = true;
          dirty = true;
          FMLLog.warning("[ANS] Job %s paused at %s,%s,%s: %s", new Object[]{var3.taskId, var4.x, var4.y, var4.z, var6.getClass().getSimpleName()});
-         var2.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder] Помилка модифікованого блока. Завдання на паузі."));
+         var2.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Помилка модифікованого блока. Завдання на паузі."));
          syncStatusToPlayer(var2);
          return -1;
       }
    }
 
    private int processSingleBlock(WorldServer var1, EntityPlayerMP var2, ServerAutoBuilder.BuildJob var3, ServerAutoBuilder.BuildBlock var4) {
-      if (validPosition(var4.x, var4.y, var4.z) && var2 != null && var1.func_72899_e(var4.x, var4.y, var4.z)) {
-         Block var5 = Block.func_149729_e(var4.blockId);
-         if (var5 == null || var5 == Blocks.field_150350_a || ModTileCompat.isLiquidBlock(var5)) {
+      if (validPosition(var4.x, var4.y, var4.z) && var2 != null && var1.blockExists(var4.x, var4.y, var4.z)) {
+         Block var5 = Block.getBlockById(var4.blockId);
+         if (var5 == null || var5 == Blocks.air || ModTileCompat.isLiquidBlock(var5)) {
             return 0;
          } else if (ModConfig.isBlockBlacklisted(var5, var4.meta)) {
             return 0;
-         } else if (ModConfig.enableDailyQuotas && getDailyUsed(var2.func_110124_au()) >= ModConfig.dailyBlockQuota) {
-            var2.func_145747_a(
+         } else if (ModConfig.enableDailyQuotas && getDailyUsed(var2.getUniqueID()) >= ModConfig.dailyBlockQuota) {
+            var2.addChatMessage(
                new ChatComponentText("§c[ANS AutoBuilder]§f Досягнуто денної квоти блоків (§e" + ModConfig.dailyBlockQuota + "§f). Завдання призупинено.")
             );
             var3.retryAtMs = System.currentTimeMillis() + 60000L;
@@ -1225,16 +1225,16 @@ public class ServerAutoBuilder {
             syncTasksToPlayer(var2);
             return -2;
          } else {
-            Block var6 = var1.func_147439_a(var4.x, var4.y, var4.z);
-            int var7 = var1.func_72805_g(var4.x, var4.y, var4.z);
+            Block var6 = var1.getBlock(var4.x, var4.y, var4.z);
+            int var7 = var1.getBlockMetadata(var4.x, var4.y, var4.z);
             if (var6 == var5 && var7 == var4.meta && var4.tileNbt == null) {
                return 0;
-            } else if (var6 == Blocks.field_150350_a || ModConfig.replaceSoftBlocks && var6.isReplaceable(var1, var4.x, var4.y, var4.z)) {
+            } else if (var6 == Blocks.air || ModConfig.replaceSoftBlocks && var6.isReplaceable(var1, var4.x, var4.y, var4.z)) {
                if (ModTileCompat.isSupportDependent(var5)) {
                   boolean var8 = false;
 
                   try {
-                     var8 = var5.func_149742_c(var1, var4.x, var4.y, var4.z);
+                     var8 = var5.canPlaceBlockAt(var1, var4.x, var4.y, var4.z);
                   } catch (Throwable var22) {
                      var8 = false;
                   }
@@ -1248,20 +1248,20 @@ public class ServerAutoBuilder {
                   long var26 = System.currentTimeMillis();
                   if (var26 - var3.lastClaimNotifyMs > 8000L) {
                      var3.lastClaimNotifyMs = var26;
-                     var2.func_145747_a(
+                     var2.addChatMessage(
                         new ChatComponentText("§c[ANS AutoBuilder]§f Пропущено блок у чужому приваті (" + var4.x + ", " + var4.y + ", " + var4.z + ").")
                      );
                   }
 
                   return 0;
                } else {
-                  boolean var25 = var2 != null && var2.field_71075_bZ.field_75098_d;
+                  boolean var25 = var2 != null && var2.capabilities.isCreativeMode;
                   NBTTagCompound var9 = var4.tileNbt == null ? null : ModTileCompat.validatedBuildTile(var5, var4.tileNbt);
                   if (var4.tileNbt != null && var9 == null) {
                      long var10 = System.currentTimeMillis();
                      if (var10 - var3.lastClaimNotifyMs > 8000L) {
                         var3.lastClaimNotifyMs = var10;
-                        var2.func_145747_a(
+                        var2.addChatMessage(
                            new ChatComponentText(
                               "§e[ANS AutoBuilder] Непідтримуваний NBT блока: ручне встановлення (" + var4.x + ", " + var4.y + ", " + var4.z + ")"
                            )
@@ -1285,7 +1285,7 @@ public class ServerAutoBuilder {
                         long var12 = System.currentTimeMillis();
 
                         for (ItemStack var15 : var27) {
-                           int var16 = Item.func_150891_b(var15.func_77973_b()) << 16 ^ var15.func_77960_j();
+                           int var16 = Item.getIdFromItem(var15.getItem()) << 16 ^ var15.getItemDamage();
                            Long var17 = var3.unavailableMaterials.get(var16);
                            if (var17 != null && var17 > var12) {
                               var3.waitReason = "Очікування матеріалу";
@@ -1295,14 +1295,14 @@ public class ServerAutoBuilder {
 
                         ItemStack var30 = this.firstMissingForBlock(var3, var2, var27);
                         if (var30 != null) {
-                           int var35 = Item.func_150891_b(var30.func_77973_b()) << 16 ^ var30.func_77960_j();
+                           int var35 = Item.getIdFromItem(var30.getItem()) << 16 ^ var30.getItemDamage();
                            return this.deferMissingMaterial(var3, var1, var2, var4, var30, var35, null, var27.size());
                         }
 
                         for (int var33 = 0; var33 < var27.size(); var33++) {
                            ItemStack var36 = (ItemStack)var27.get(var33);
-                           int var38 = Item.func_150891_b(var36.func_77973_b()) << 16 ^ var36.func_77960_j();
-                           boolean var18 = var2 != null && this.consumeFromInventory(var2.field_71071_by, var36);
+                           int var38 = Item.getIdFromItem(var36.getItem()) << 16 ^ var36.getItemDamage();
+                           boolean var18 = var2 != null && this.consumeFromInventory(var2.inventory, var36);
                            String var19 = null;
                            if (!var18) {
                               AE2Helper.ExtractResult var20 = AE2Helper.extractOneFromME(var3.hasMeKey, var3.meSecurityKey, var2, var36, var38, var3.meHandle);
@@ -1312,10 +1312,10 @@ public class ServerAutoBuilder {
 
                            if (!var18) {
                               for (int var39 = 0; var39 < var11.size(); var39++) {
-                                 ItemStack var21 = ((ItemStack)var11.get(var39)).func_77946_l();
-                                 var2.field_71071_by.func_70441_a(var21);
-                                 if (var21.field_77994_a > 0) {
-                                    var2.func_70099_a(var21, 0.0F);
+                                 ItemStack var21 = ((ItemStack)var11.get(var39)).copy();
+                                 var2.inventory.addItemStackToInventory(var21);
+                                 if (var21.stackSize > 0) {
+                                    var2.entityDropItem(var21, 0.0F);
                                  }
                               }
 
@@ -1331,12 +1331,12 @@ public class ServerAutoBuilder {
 
                      try {
                         if (var9 != null) {
-                           var1.func_147465_d(var4.x, var4.y, var4.z, var5, var4.meta & 15, 2);
+                           var1.setBlock(var4.x, var4.y, var4.z, var5, var4.meta & 15, 2);
                            var28 = ModTileCompat.applyValidatedBuildTile(var1, var4.x, var4.y, var4.z, var5, var9);
                         } else if (!ModTileCompat.isGregTechFrameBlock(var5) && !var5.hasTileEntity(var4.meta)) {
-                           var1.func_147465_d(var4.x, var4.y, var4.z, var5, var4.meta & 15, 2);
+                           var1.setBlock(var4.x, var4.y, var4.z, var5, var4.meta & 15, 2);
                         } else {
-                           Item var13 = Item.func_150898_a(var5);
+                           Item var13 = Item.getItemFromBlock(var5);
                            ItemStack var31 = !var27.isEmpty()
                               ? (ItemStack)var27.get(0)
                               : (var13 != null ? new ItemStack(var13, 1, ModTileCompat.isGregTechFrameBlock(var5) ? 305 : var4.meta & 15) : null);
@@ -1350,16 +1350,16 @@ public class ServerAutoBuilder {
                         FMLLog.warning("[ANS] Placement failed: %s", new Object[]{var23.getClass().getSimpleName()});
                      }
 
-                     Block var29 = var1.func_147439_a(var4.x, var4.y, var4.z);
+                     Block var29 = var1.getBlock(var4.x, var4.y, var4.z);
                      if (var29 == var5) {
                         if (!var28) {
                            if (ModConfig.enableDailyQuotas) {
-                              addDailyUsed(var2.func_110124_au(), 1);
+                              addDailyUsed(var2.getUniqueID(), 1);
                            }
 
                            var3.paused = true;
                            dirty = true;
-                           var2.func_145747_a(
+                           var2.addChatMessage(
                               new ChatComponentText("§c[ANS AutoBuilder] Блок встановлено, але NBT не відновлено. Перевірте блок перед продовженням.")
                            );
                            syncStatusToPlayer(var2);
@@ -1367,25 +1367,25 @@ public class ServerAutoBuilder {
                         } else {
                            var3.placedCount++;
                            if (ModConfig.enableDailyQuotas) {
-                              addDailyUsed(var2.func_110124_au(), 1);
+                              addDailyUsed(var2.getUniqueID(), 1);
                            }
 
                            return 1;
                         }
                      } else {
-                        if (var29 == var6 && var1.func_72805_g(var4.x, var4.y, var4.z) == var7) {
+                        if (var29 == var6 && var1.getBlockMetadata(var4.x, var4.y, var4.z) == var7) {
                            for (ItemStack var34 : var11) {
-                              ItemStack var37 = var34.func_77946_l();
-                              var2.field_71071_by.func_70441_a(var37);
-                              if (var37.field_77994_a > 0) {
-                                 var2.func_70099_a(var37, 0.0F);
+                              ItemStack var37 = var34.copy();
+                              var2.inventory.addItemStackToInventory(var37);
+                              if (var37.stackSize > 0) {
+                                 var2.entityDropItem(var37, 0.0F);
                               }
                            }
                         }
 
                         var3.paused = true;
                         dirty = true;
-                        var2.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder] Встановлення не вдалося: завдання на паузі. Перевірте блок."));
+                        var2.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Встановлення не вдалося: завдання на паузі. Перевірте блок."));
                         syncStatusToPlayer(var2);
                         return -1;
                      }
@@ -1401,7 +1401,7 @@ public class ServerAutoBuilder {
    }
 
    static long demandKey(ServerAutoBuilder.BuildBlock var0) {
-      int var1 = var0.tileNbt != null && var0.tileNbt.func_74764_b("mID") ? var0.tileNbt.func_74762_e("mID") & 65535 : 0;
+      int var1 = var0.tileNbt != null && var0.tileNbt.hasKey("mID") ? var0.tileNbt.getInteger("mID") & 65535 : 0;
       return (long)var0.blockId << 32 | (long)(var0.meta & 65535) << 16 | var1;
    }
 
@@ -1412,7 +1412,7 @@ public class ServerAutoBuilder {
          ArrayList<ItemStack> var4 = new ArrayList<>();
 
          for (ItemStack var6 : var3) {
-            if (var6 == null || var6.func_77973_b() == null) {
+            if (var6 == null || var6.getItem() == null) {
                return var6;
             }
 
@@ -1430,12 +1430,12 @@ public class ServerAutoBuilder {
                }
 
                if (var7 == null) {
-                  var7 = var6.func_77946_l();
-                  var7.field_77994_a = 0;
+                  var7 = var6.copy();
+                  var7.stackSize = 0;
                   var4.add(var7);
                }
 
-               var7.field_77994_a++;
+               var7.stackSize++;
                break;
             }
          }
@@ -1443,14 +1443,14 @@ public class ServerAutoBuilder {
          for (ItemStack var13 : var4) {
             int var14 = 0;
 
-            for (ItemStack var11 : var2.field_71071_by.field_70462_a) {
+            for (ItemStack var11 : var2.inventory.mainInventory) {
                if (var11 != null && sameItem(var13, var11)) {
-                  var14 += var11.field_77994_a;
+                  var14 += var11.stackSize;
                }
             }
 
-            int var16 = Math.max(0, var13.field_77994_a - var14);
-            int var18 = Item.func_150891_b(var13.func_77973_b()) << 16 ^ var13.func_77960_j();
+            int var16 = Math.max(0, var13.stackSize - var14);
+            int var18 = Item.getIdFromItem(var13.getItem()) << 16 ^ var13.getItemDamage();
             if (var16 > 0 && AE2Helper.simulateExtract(var1.hasMeKey, var1.meSecurityKey, var2, var13, var18, var16, var1.meHandle) < var16) {
                return var13;
             }
@@ -1463,9 +1463,9 @@ public class ServerAutoBuilder {
    static boolean sameItem(ItemStack var0, ItemStack var1) {
       return var0 != null
          && var1 != null
-         && var0.func_77973_b() == var1.func_77973_b()
-         && var0.func_77960_j() == var1.func_77960_j()
-         && ItemStack.func_77970_a(var0, var1);
+         && var0.getItem() == var1.getItem()
+         && var0.getItemDamage() == var1.getItemDamage()
+         && ItemStack.areItemStackTagsEqual(var0, var1);
    }
 
    private int deferMissingMaterial(
@@ -1488,9 +1488,9 @@ public class ServerAutoBuilder {
          if (var12 != null) {
             var1.pendingCraftFuture = var12;
             var1.craftWaitItemKey = var6;
-            var1.craftWaitItemName = var5.func_82833_r();
+            var1.craftWaitItemName = var5.getDisplayName();
             var1.craftWaitStartedMs = System.currentTimeMillis();
-            var3.func_145747_a(new ChatComponentText("§b[ANS AutoBuilder] §fАвтокрафт AE2: " + var5.func_82833_r() + " x" + var11));
+            var3.addChatMessage(new ChatComponentText("§b[ANS AutoBuilder] §fАвтокрафт AE2: " + var5.getDisplayName() + " x" + var11));
             syncProgressToPlayer(var3, var1, false, "");
             return -2;
          }
@@ -1505,12 +1505,12 @@ public class ServerAutoBuilder {
       if (System.currentTimeMillis() - var1.lastWaitNotifyMs >= 10000L) {
          var1.lastWaitNotifyMs = System.currentTimeMillis();
          if (var7 != null) {
-            var3.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder] " + var7));
+            var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] " + var7));
          }
 
-         var3.func_145747_a(
+         var3.addChatMessage(
             new ChatComponentText(
-               "§e[ANS AutoBuilder] §fОчікування " + var5.func_82833_r() + " (залишилось " + var10 + "). Інші доступні блоки продовжують будуватись."
+               "§e[ANS AutoBuilder] §fОчікування " + var5.getDisplayName() + " (залишилось " + var10 + "). Інші доступні блоки продовжують будуватись."
             )
          );
          syncProgressToPlayer(var3, var1, false, "");
@@ -1520,14 +1520,14 @@ public class ServerAutoBuilder {
    }
 
    private boolean consumeFromInventory(InventoryPlayer var1, ItemStack var2) {
-      Item var3 = var2.func_77973_b();
-      int var4 = var2.func_77960_j();
+      Item var3 = var2.getItem();
+      int var4 = var2.getItemDamage();
 
-      for (int var5 = 0; var5 < var1.field_70462_a.length; var5++) {
-         ItemStack var6 = var1.field_70462_a[var5];
-         if (var6 != null && var6.func_77973_b() == var3 && var6.func_77960_j() == var4 && ItemStack.func_77970_a(var6, var2)) {
-            var1.func_70298_a(var5, 1);
-            var1.func_70296_d();
+      for (int var5 = 0; var5 < var1.mainInventory.length; var5++) {
+         ItemStack var6 = var1.mainInventory[var5];
+         if (var6 != null && var6.getItem() == var3 && var6.getItemDamage() == var4 && ItemStack.areItemStackTagsEqual(var6, var2)) {
+            var1.decrStackSize(var5, 1);
+            var1.markDirty();
             return true;
          }
       }
@@ -1536,11 +1536,11 @@ public class ServerAutoBuilder {
    }
 
    private EntityPlayerMP findPlayer(MinecraftServer var1, UUID var2) {
-      List var3 = var1.func_71203_ab().field_72404_b;
+      List var3 = var1.getConfigurationManager().playerEntityList;
 
       for (int var4 = 0; var4 < var3.size(); var4++) {
          EntityPlayerMP var5 = (EntityPlayerMP)var3.get(var4);
-         if (var5.func_110124_au().equals(var2)) {
+         if (var5.getUniqueID().equals(var2)) {
             return var5;
          }
       }
@@ -1550,7 +1550,7 @@ public class ServerAutoBuilder {
 
    private static boolean isScheduleWindowOpen(WorldServer var0, ServerAutoBuilder.BuildJob var1) {
       if (ModConfig.schedulerForceNightOnly || var1.scheduleMode == 1) {
-         long var5 = var0.func_72820_D() % 24000L;
+         long var5 = var0.getWorldTime() % 24000L;
          return var5 >= 13000L && var5 <= 23000L;
       } else if (var1.scheduleMode == 2) {
          int var2 = Calendar.getInstance().get(11);
@@ -1589,30 +1589,30 @@ public class ServerAutoBuilder {
             NBTTagList var1 = new NBTTagList();
 
             for (ServerAutoBuilder.BuildJob var3 : ACTIVE_JOBS.values()) {
-               var1.func_74742_a(writeJobNbt(var3, false));
+               var1.appendTag(writeJobNbt(var3, false));
             }
 
-            for (List var15 : QUEUED_JOBS.values()) {
+            for (List<ServerAutoBuilder.BuildJob> var15 : QUEUED_JOBS.values()) {
                for (ServerAutoBuilder.BuildJob var5 : var15) {
-                  var1.func_74742_a(writeJobNbt(var5, true));
+                  var1.appendTag(writeJobNbt(var5, true));
                }
             }
 
-            var0.func_74782_a("Jobs", var1);
-            var0.func_74757_a("EmergencyLocked", emergencyLocked);
-            var0.func_74778_a("QuotaDay", currentQuotaDay);
+            var0.setTag("Jobs", var1);
+            var0.setBoolean("EmergencyLocked", emergencyLocked);
+            var0.setString("QuotaDay", currentQuotaDay);
             NBTTagCompound var14 = new NBTTagCompound();
 
             for (Entry var18 : DAILY_QUOTA_USED.entrySet()) {
-               var14.func_74768_a(((UUID)var18.getKey()).toString(), (Integer)var18.getValue());
+               var14.setInteger(((UUID)var18.getKey()).toString(), (Integer)var18.getValue());
             }
 
-            var0.func_74782_a("Quota", var14);
+            var0.setTag("Quota", var14);
             File var17 = new File(persistenceFile.getPath() + ".tmp");
             FileOutputStream var19 = new FileOutputStream(var17);
 
             try {
-               CompressedStreamTools.func_74799_a(var0, var19);
+               CompressedStreamTools.writeCompressed(var0, var19);
             } finally {
                var19.close();
             }
@@ -1632,49 +1632,49 @@ public class ServerAutoBuilder {
 
    private static NBTTagCompound writeJobNbt(ServerAutoBuilder.BuildJob var0, boolean var1) {
       NBTTagCompound var2 = new NBTTagCompound();
-      var2.func_74778_a("taskId", var0.taskId);
-      var2.func_74778_a("uuid", var0.playerUuid.toString());
-      var2.func_74778_a("playerName", var0.playerName);
-      var2.func_74778_a("projectName", var0.projectName);
-      var2.func_74768_a("dim", var0.dimensionId);
-      var2.func_74757_a("hasMe", var0.hasMeKey);
-      var2.func_74772_a("meKey", var0.meSecurityKey);
-      var2.func_74768_a("order", var0.buildOrder.ordinal());
-      var2.func_74768_a("prioId", var0.priorityBlockId);
-      var2.func_74768_a("prioMeta", var0.priorityMeta);
-      var2.func_74757_a("deluxe", var0.isDeluxe);
-      var2.func_74757_a("paused", var0.paused);
-      var2.func_74757_a("queued", var1);
-      var2.func_74768_a("schedMode", var0.scheduleMode);
-      var2.func_74757_a("allowOffline", var0.allowOffline);
-      var2.func_74768_a("placedCount", var0.placedCount);
-      var2.func_74768_a("skippedCount", var0.skippedCount);
-      var2.func_74768_a("totalCount", var0.totalCount);
+      var2.setString("taskId", var0.taskId);
+      var2.setString("uuid", var0.playerUuid.toString());
+      var2.setString("playerName", var0.playerName);
+      var2.setString("projectName", var0.projectName);
+      var2.setInteger("dim", var0.dimensionId);
+      var2.setBoolean("hasMe", var0.hasMeKey);
+      var2.setLong("meKey", var0.meSecurityKey);
+      var2.setInteger("order", var0.buildOrder.ordinal());
+      var2.setInteger("prioId", var0.priorityBlockId);
+      var2.setInteger("prioMeta", var0.priorityMeta);
+      var2.setBoolean("deluxe", var0.isDeluxe);
+      var2.setBoolean("paused", var0.paused);
+      var2.setBoolean("queued", var1);
+      var2.setInteger("schedMode", var0.scheduleMode);
+      var2.setBoolean("allowOffline", var0.allowOffline);
+      var2.setInteger("placedCount", var0.placedCount);
+      var2.setInteger("skippedCount", var0.skippedCount);
+      var2.setInteger("totalCount", var0.totalCount);
       NBTTagList var3 = new NBTTagList();
 
       for (int var4 = 0; var4 < var0.queue.size(); var4++) {
          ServerAutoBuilder.BuildBlock var5 = var0.queue.get(var4);
          if (!var5.done) {
             NBTTagCompound var6 = new NBTTagCompound();
-            var6.func_74768_a("x", var5.x);
-            var6.func_74768_a("y", var5.y);
-            var6.func_74768_a("z", var5.z);
-            var6.func_74768_a("id", var5.blockId);
-            String var7 = Block.field_149771_c.func_148750_c(Block.func_149729_e(var5.blockId));
+            var6.setInteger("x", var5.x);
+            var6.setInteger("y", var5.y);
+            var6.setInteger("z", var5.z);
+            var6.setInteger("id", var5.blockId);
+            String var7 = Block.blockRegistry.getNameForObject(Block.getBlockById(var5.blockId));
             if (var7 != null) {
-               var6.func_74778_a("blockName", var7.toString());
+               var6.setString("blockName", var7.toString());
             }
 
-            var6.func_74774_a("m", (byte)(var5.meta & 0xFF));
+            var6.setByte("m", (byte)(var5.meta & 0xFF));
             if (var5.tileNbt != null) {
-               var6.func_74782_a("nbt", var5.tileNbt);
+               var6.setTag("nbt", var5.tileNbt);
             }
 
-            var3.func_74742_a(var6);
+            var3.appendTag(var6);
          }
       }
 
-      var2.func_74782_a("Blocks", var3);
+      var2.setTag("Blocks", var3);
       return var2;
    }
 
@@ -1685,74 +1685,74 @@ public class ServerAutoBuilder {
 
             NBTTagCompound var0;
             try {
-               var0 = CompressedStreamTools.func_74796_a(var1);
+               var0 = CompressedStreamTools.readCompressed(var1);
             } finally {
                var1.close();
             }
 
-            emergencyLocked = var0.func_74767_n("EmergencyLocked");
-            currentQuotaDay = var0.func_74779_i("QuotaDay");
+            emergencyLocked = var0.getBoolean("EmergencyLocked");
+            currentQuotaDay = var0.getString("QuotaDay");
             if (todayStr().equals(currentQuotaDay)) {
-               NBTTagCompound var2 = var0.func_74775_l("Quota");
+               NBTTagCompound var2 = var0.getCompoundTag("Quota");
 
                for (Object var4 : var2.func_150296_c()) {
                   try {
-                     DAILY_QUOTA_USED.put(UUID.fromString(var4.toString()), Math.max(0, var2.func_74762_e(var4.toString())));
+                     DAILY_QUOTA_USED.put(UUID.fromString(var4.toString()), Math.max(0, var2.getInteger(var4.toString())));
                   } catch (IllegalArgumentException var18) {
                   }
                }
             }
 
-            NBTTagList var21 = var0.func_150295_c("Jobs", 10);
+            NBTTagList var21 = var0.getTagList("Jobs", 10);
 
-            for (int var22 = 0; var22 < var21.func_74745_c(); var22++) {
-               NBTTagCompound var23 = var21.func_150305_b(var22);
-               UUID var5 = UUID.fromString(var23.func_74779_i("uuid"));
-               NBTTagList var6 = var23.func_150295_c("Blocks", 10);
-               ArrayList var7 = new ArrayList(var6.func_74745_c());
+            for (int var22 = 0; var22 < var21.tagCount(); var22++) {
+               NBTTagCompound var23 = var21.getCompoundTagAt(var22);
+               UUID var5 = UUID.fromString(var23.getString("uuid"));
+               NBTTagList var6 = var23.getTagList("Blocks", 10);
+               ArrayList var7 = new ArrayList(var6.tagCount());
 
-               for (int var8 = 0; var8 < var6.func_74745_c(); var8++) {
-                  NBTTagCompound var9 = var6.func_150305_b(var8);
-                  NBTTagCompound var10 = var9.func_150297_b("nbt", 10) ? var9.func_74775_l("nbt") : null;
-                  int var11 = var9.func_74762_e("x");
-                  int var12 = var9.func_74762_e("y");
-                  int var13 = var9.func_74762_e("z");
-                  Block var14 = var9.func_74764_b("blockName")
-                     ? (Block)Block.field_149771_c.func_82594_a(var9.func_74779_i("blockName"))
-                     : Block.func_149729_e(var9.func_74762_e("id"));
-                  if (var14 != null && var14 != Blocks.field_150350_a && validPosition(var11, var12, var13)) {
-                     var7.add(new ServerAutoBuilder.BuildBlock(var11, var12, var13, Block.func_149682_b(var14), var9.func_74771_c("m") & 255, var10));
+               for (int var8 = 0; var8 < var6.tagCount(); var8++) {
+                  NBTTagCompound var9 = var6.getCompoundTagAt(var8);
+                  NBTTagCompound var10 = var9.hasKey("nbt", 10) ? var9.getCompoundTag("nbt") : null;
+                  int var11 = var9.getInteger("x");
+                  int var12 = var9.getInteger("y");
+                  int var13 = var9.getInteger("z");
+                  Block var14 = var9.hasKey("blockName")
+                     ? (Block)Block.blockRegistry.getObject(var9.getString("blockName"))
+                     : Block.getBlockById(var9.getInteger("id"));
+                  if (var14 != null && var14 != Blocks.air && validPosition(var11, var12, var13)) {
+                     var7.add(new ServerAutoBuilder.BuildBlock(var11, var12, var13, Block.getIdFromBlock(var14), var9.getByte("m") & 255, var10));
                   }
                }
 
                if (!var7.isEmpty()) {
                   ServerAutoBuilder.BuildJob var24 = new ServerAutoBuilder.BuildJob(
-                     var23.func_74779_i("taskId"),
+                     var23.getString("taskId"),
                      var5,
-                     var23.func_74779_i("playerName"),
-                     var23.func_74779_i("projectName"),
-                     var23.func_74762_e("dim"),
-                     var23.func_74767_n("hasMe"),
-                     var23.func_74763_f("meKey"),
-                     BuildOrder.fromOrdinal(var23.func_74762_e("order")),
-                     var23.func_74762_e("prioId"),
-                     var23.func_74762_e("prioMeta"),
+                     var23.getString("playerName"),
+                     var23.getString("projectName"),
+                     var23.getInteger("dim"),
+                     var23.getBoolean("hasMe"),
+                     var23.getLong("meKey"),
+                     BuildOrder.fromOrdinal(var23.getInteger("order")),
+                     var23.getInteger("prioId"),
+                     var23.getInteger("prioMeta"),
                      var7,
-                     var23.func_74767_n("deluxe")
+                     var23.getBoolean("deluxe")
                   );
-                  var24.paused = emergencyLocked || var23.func_74767_n("paused");
-                  var24.scheduleMode = var23.func_74762_e("schedMode");
-                  var24.allowOffline = var23.func_74767_n("allowOffline");
-                  var24.placedCount = var23.func_74762_e("placedCount");
-                  var24.skippedCount = var23.func_74762_e("skippedCount");
+                  var24.paused = emergencyLocked || var23.getBoolean("paused");
+                  var24.scheduleMode = var23.getInteger("schedMode");
+                  var24.allowOffline = var23.getBoolean("allowOffline");
+                  var24.placedCount = var23.getInteger("placedCount");
+                  var24.skippedCount = var23.getInteger("skippedCount");
                   var24.totalCount = var24.placedCount + var24.skippedCount + var7.size();
-                  if (!var23.func_74767_n("queued") && !ACTIVE_JOBS.containsKey(var5)) {
+                  if (!var23.getBoolean("queued") && !ACTIVE_JOBS.containsKey(var5)) {
                      ACTIVE_JOBS.put(var5, var24);
                   } else {
-                     Object var25 = QUEUED_JOBS.get(var5);
+                     List<ServerAutoBuilder.BuildJob> var25 = QUEUED_JOBS.get(var5);
                      if (var25 == null) {
                         var25 = new ArrayList();
-                        QUEUED_JOBS.put(var5, (List<ServerAutoBuilder.BuildJob>)var25);
+                        QUEUED_JOBS.put(var5, var25);
                      }
 
                      var25.add(var24);
@@ -1881,10 +1881,10 @@ public class ServerAutoBuilder {
             ServerAutoBuilder.BuildBlock var2 = this.queue.get(var1);
             if (!var2.done) {
                long var3 = ServerAutoBuilder.chunkKey(var2.x >> 4, var2.z >> 4);
-               Object var5 = this.chunkBuckets.get(var3);
+               List<ServerAutoBuilder.BuildBlock> var5 = this.chunkBuckets.get(var3);
                if (var5 == null) {
                   var5 = new ArrayList(16);
-                  this.chunkBuckets.put(var3, (List<ServerAutoBuilder.BuildBlock>)var5);
+                  this.chunkBuckets.put(var3, var5);
                }
 
                var5.add(var2);

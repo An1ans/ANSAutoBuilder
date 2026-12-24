@@ -28,7 +28,7 @@ public final class StudioPersistence {
    }
 
    private static File getDir() {
-      File var0 = new File(Minecraft.func_71410_x().field_71412_D, "config/ans_ai_studio");
+      File var0 = new File(Minecraft.getMinecraft().mcDataDir, "config/ans_ai_studio");
       if (!var0.exists()) {
          var0.mkdirs();
       }

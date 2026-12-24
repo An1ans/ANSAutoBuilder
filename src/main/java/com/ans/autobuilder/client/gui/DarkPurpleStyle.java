@@ -190,11 +190,11 @@ public class DarkPurpleStyle {
    }
 
    public static void drawOrnatePanel(int var0, int var1, int var2, int var3, int var4, int var5) {
-      Gui.func_73734_a(var0, var1, var0 + var2, var1 + var3, var4);
-      if(amethyst()) frame(var0,var1,var2,var3); else Gui.func_73734_a(var0, var1, var0 + var2, var1 + 1, var5);
+      Gui.drawRect(var0, var1, var0 + var2, var1 + var3, var4);
+      if(amethyst()) frame(var0,var1,var2,var3); else Gui.drawRect(var0, var1, var0 + var2, var1 + 1, var5);
    }
 
-   static void box(int x,int y,int w,int h,int c){Gui.func_73734_a(x,y,x+w,y+h,c);}
+   static void box(int x,int y,int w,int h,int c){Gui.drawRect(x,y,x+w,y+h,c);}
    public static void frame(int x,int y,int w,int h){
       if(w<24||h<20)return;
       for(int i=0;i<3;i++){
@@ -231,15 +231,15 @@ public class DarkPurpleStyle {
          this.primary = var7;
       }
 
-      public void func_146112_a(Minecraft var1, int var2, int var3) {
-         if (this.field_146125_m) {
-            FontRenderer var4 = var1.field_71466_p;
-            this.field_146123_n = var2 >= this.field_146128_h
-               && var3 >= this.field_146129_i
-               && var2 < this.field_146128_h + this.field_146120_f
-               && var3 < this.field_146129_i + this.field_146121_g;
+      public void drawButton(Minecraft var1, int var2, int var3) {
+         if (this.visible) {
+            FontRenderer var4 = var1.fontRenderer;
+            this.field_146123_n = var2 >= this.xPosition
+               && var3 >= this.yPosition
+               && var2 < this.xPosition + this.width
+               && var3 < this.yPosition + this.height;
             int var5;
-            if (!this.field_146124_l) {
+            if (!this.enabled) {
                var5 = DarkPurpleStyle.translucent(DarkPurpleStyle.PANEL_BG, 145);
                int var6 = -14208960;
             } else if (this.primary) {
@@ -250,39 +250,39 @@ public class DarkPurpleStyle {
                int var12 = this.field_146123_n ? DarkPurpleStyle.BORDER_PURPLE : DarkPurpleStyle.BORDER_MUTED;
             }
 
-            boolean var7 = var1.field_71462_r instanceof GuiStyledControl;
+            boolean var7 = var1.currentScreen instanceof GuiStyledControl;
             if (var7 && !this.field_146123_n) {
                var5 = DarkPurpleStyle.translucent(var5, this.primary ? Math.min(240, DarkPurpleStyle.opacity + 40) : Math.max(35, DarkPurpleStyle.opacity - 17));
             }
 
-            if(amethyst())keycap(field_146128_h,field_146129_i,field_146120_f,field_146121_g,var5,primary&&field_146124_l); else Gui.func_73734_a(
-               this.field_146128_h, this.field_146129_i, this.field_146128_h + this.field_146120_f, this.field_146129_i + this.field_146121_g, var5
+            if(amethyst())keycap(xPosition,yPosition,width,height,var5,primary&&enabled); else Gui.drawRect(
+               this.xPosition, this.yPosition, this.xPosition + this.width, this.yPosition + this.height, var5
             );
-            if (this.field_146123_n && this.field_146124_l) {
-               Gui.func_73734_a(
-                  this.field_146128_h,
-                  this.field_146129_i + this.field_146121_g - 2,
-                  this.field_146128_h + this.field_146120_f,
-                  this.field_146129_i + this.field_146121_g,
+            if (this.field_146123_n && this.enabled) {
+               Gui.drawRect(
+                  this.xPosition,
+                  this.yPosition + this.height - 2,
+                  this.xPosition + this.width,
+                  this.yPosition + this.height,
                   DarkPurpleStyle.ACCENT_GLOW
                );
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var8 = !this.field_146124_l ? -9075046 : -1906448;
-            String var9 = this.field_146126_j == null ? "" : this.field_146126_j;
-            if (var4.func_78256_a(var9) > this.field_146120_f - 4) {
-               var9 = var4.func_78269_a(var9, Math.max(1, this.field_146120_f - 8)) + "…";
+            int var8 = !this.enabled ? -9075046 : -1906448;
+            String var9 = this.displayString == null ? "" : this.displayString;
+            if (var4.getStringWidth(var9) > this.width - 4) {
+               var9 = var4.trimStringToWidth(var9, Math.max(1, this.width - 8)) + "…";
             }
 
-            int var10 = this.field_146128_h + (this.field_146120_f - var4.func_78256_a(var9)) / 2;
+            int var10 = this.xPosition + (this.width - var4.getStringWidth(var9)) / 2;
             if (var7) {
-               var4.func_78261_a(var9, var10, this.field_146129_i + (this.field_146121_g - 8) / 2, var8);
+               var4.drawStringWithShadow(var9, var10, this.yPosition + (this.height - 8) / 2, var8);
             } else {
-               var4.func_78276_b(var9, var10, this.field_146129_i + (this.field_146121_g - 8) / 2, var8);
+               var4.drawString(var9, var10, this.yPosition + (this.height - 8) / 2, var8);
             }
 
-            StudioButtonHighlight.draw(this, this.field_146120_f, this.field_146121_g);
+            StudioButtonHighlight.draw(this, this.width, this.height);
          }
       }
    }

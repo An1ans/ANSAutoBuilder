@@ -83,8 +83,8 @@ public final class LicensedPresets {
                               }
 
                               var11.set(var74);
-                              Block var19 = Block.func_149729_e(var16);
-                              if (var19 != null && Block.func_149682_b(var19) == var16 && var16 != 0) {
+                              Block var19 = Block.getBlockById(var16);
+                              if (var19 != null && Block.getIdFromBlock(var19) == var16 && var16 != 0) {
                                  var10.setBlockRaw(var13, var14, var15, new BlockEntry(var19, var17));
                                  var12++;
                                  continue;

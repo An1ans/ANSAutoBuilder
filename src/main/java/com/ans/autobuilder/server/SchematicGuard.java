@@ -233,10 +233,10 @@ public final class SchematicGuard {
             String var6 = var1.substring(var4 + 1);
             if ((var5.isEmpty() || var5.equals("/Schematic")) && ("Width".equals(var6) || "Height".equals(var6) || "Length".equals(var6))
                || var5.startsWith("/Regions/") && var5.endsWith("/Size") && ("x".equals(var6) || "y".equals(var6) || "z".equals(var6))) {
-               Object var7 = this.dims.get(var5);
+               Map<String, Long> var7 = this.dims.get(var5);
                if (var7 == null) {
                   var7 = new HashMap();
-                  this.dims.put(var5, (Map<String, Long>)var7);
+                  this.dims.put(var5, var7);
                }
 
                var7.put(var6, var2);

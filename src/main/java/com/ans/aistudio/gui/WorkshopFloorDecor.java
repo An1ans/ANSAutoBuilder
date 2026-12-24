@@ -68,7 +68,7 @@ final class WorkshopFloorDecor {
    }
 
    private static int id(BlockEntry var0) {
-      return Block.func_149682_b(var0.block);
+      return Block.getIdFromBlock(var0.block);
    }
 
    private static boolean permitted(BlockEntry var0) {
@@ -81,8 +81,8 @@ final class WorkshopFloorDecor {
    }
 
    private static BlockEntry block(int var0, int var1) {
-      Block var2 = Block.func_149729_e(var0);
-      if (var2 != null && Block.func_149682_b(var2) == var0) {
+      Block var2 = Block.getBlockById(var0);
+      if (var2 != null && Block.getIdFromBlock(var2) == var0) {
          return new BlockEntry(var2, var1);
       } else {
          throw new IllegalArgumentException("Missing vanilla floor block " + var0);

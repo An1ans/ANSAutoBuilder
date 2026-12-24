@@ -52,30 +52,30 @@ public final class LiveSchematic {
          }
 
          var6.close();
-         NBTTagCompound var30 = CompressedStreamTools.func_74796_a(new ByteArrayInputStream(var1));
-         var7 = var30.func_74765_d("Width") & '\uffff';
-         int var8 = var30.func_74765_d("Height") & '\uffff';
-         int var9 = var30.func_74765_d("Length") & '\uffff';
+         NBTTagCompound var30 = CompressedStreamTools.readCompressed(new ByteArrayInputStream(var1));
+         var7 = var30.getShort("Width") & '\uffff';
+         int var8 = var30.getShort("Height") & '\uffff';
+         int var9 = var30.getShort("Length") & '\uffff';
          long var10 = (long)var7 * var8 * var9;
          if (var7 >= 1 && var8 >= 1 && var9 >= 1 && var10 <= Math.min(var2, 250000)) {
             int var12 = (int)var10;
-            byte[] var13 = var30.func_74770_j("Blocks");
-            byte[] var14 = var30.func_74770_j("Data");
-            byte[] var15 = var30.func_74770_j("AddBlocks");
-            byte[] var16 = var30.func_74770_j("Add");
+            byte[] var13 = var30.getByteArray("Blocks");
+            byte[] var14 = var30.getByteArray("Data");
+            byte[] var15 = var30.getByteArray("AddBlocks");
+            byte[] var16 = var30.getByteArray("Add");
             if (var13.length == var12
                && var14.length == var12
                && (var15.length == 0 || var15.length == (var12 + 1) / 2)
                && (var16.length == 0 || var16.length == var12)) {
                HashMap var17 = new HashMap();
-               NBTTagCompound var18 = var30.func_74775_l("SchematicaMapping");
+               NBTTagCompound var18 = var30.getCompoundTag("SchematicaMapping");
 
                for (Object var20 : var18.func_150296_c()) {
                   String var21 = String.valueOf(var20);
-                  int var22 = var18.func_74765_d(var21) & '\uffff';
-                  Object var23 = Block.field_149771_c.func_82594_a(var21);
-                  if (var23 instanceof Block && (var23 != Blocks.field_150350_a || var22 == 0)) {
-                     int var24 = Block.func_149682_b((Block)var23);
+                  int var22 = var18.getShort(var21) & '\uffff';
+                  Object var23 = Block.blockRegistry.getObject(var21);
+                  if (var23 instanceof Block && (var23 != Blocks.air || var22 == 0)) {
+                     int var24 = Block.getIdFromBlock((Block)var23);
                      if (var24 >= 0 && var24 <= 65535 && var17.put(var22, var24) == null) {
                         continue;
                      }
@@ -103,8 +103,8 @@ public final class LiveSchematic {
 
                   int var40 = var17.containsKey(var38) ? (Integer)var17.get(var38) : var38;
                   int var41 = var14[var35] & 15;
-                  Block var42 = Block.func_149729_e(var40);
-                  if (var40 != 0 && (var42 == null || var42 == Blocks.field_150350_a || Block.func_149682_b(var42) != var40)) {
+                  Block var42 = Block.getBlockById(var40);
+                  if (var40 != 0 && (var42 == null || var42 == Blocks.air || Block.getIdFromBlock(var42) != var40)) {
                      throw new IOException("Невідомий ID блоку " + var40);
                   }
 
@@ -114,13 +114,13 @@ public final class LiveSchematic {
                   }
                }
 
-               NBTTagList var36 = var30.func_150295_c("TileEntities", 10);
+               NBTTagList var36 = var30.getTagList("TileEntities", 10);
 
-               for (int var37 = 0; var37 < var36.func_74745_c(); var37++) {
-                  NBTTagCompound var39 = var36.func_150305_b(var37);
-                  int var25 = var39.func_74762_e("x");
-                  int var26 = var39.func_74762_e("y");
-                  int var27 = var39.func_74762_e("z");
+               for (int var37 = 0; var37 < var36.tagCount(); var37++) {
+                  NBTTagCompound var39 = var36.getCompoundTagAt(var37);
+                  int var25 = var39.getInteger("x");
+                  int var26 = var39.getInteger("y");
+                  int var27 = var39.getInteger("z");
                   if (var25 < 0 || var25 >= var7 || var26 < 0 || var26 >= var8 || var27 < 0 || var27 >= var9) {
                      throw new IOException("TileEntity поза схемою");
                   }
@@ -152,17 +152,17 @@ public final class LiveSchematic {
 
       for (int var9 = 0; var9 < var1.length; var9++) {
          int var10 = var1[var9] >>> 4;
-         Block var11 = Block.func_149729_e(var10);
-         if (var11 == null || Block.func_149682_b(var11) != var10) {
+         Block var11 = Block.getBlockById(var10);
+         if (var11 == null || Block.getIdFromBlock(var11) != var10) {
             throw new IOException("Блок недоступний");
          }
 
-         String var12 = Block.field_149771_c.func_148750_c(var11);
+         String var12 = Block.blockRegistry.getNameForObject(var11);
          if (var12 == null) {
             throw new IOException("Блок без registry ID");
          }
 
-         var6.func_74777_a(var12, (short)var10);
+         var6.setShort(var12, (short)var10);
          var2[var9] = (byte)var10;
          var3[var9] = (byte)(var1[var9] & 15);
          var4[var9 / 2] = (byte)(var4[var9 / 2] | (byte)((var10 >>> 8 & 15) << (var9 & 1) * 4));
@@ -171,23 +171,23 @@ public final class LiveSchematic {
          var8 |= var10 > 4095;
       }
 
-      this.root.func_74773_a("Blocks", var2);
-      this.root.func_74773_a("Data", var3);
-      this.root.func_74782_a("SchematicaMapping", var6);
-      this.root.func_82580_o("AddBlocks");
-      this.root.func_82580_o("Add");
-      this.root.func_82580_o("SchematicaBlockIdEncoding");
+      this.root.setByteArray("Blocks", var2);
+      this.root.setByteArray("Data", var3);
+      this.root.setTag("SchematicaMapping", var6);
+      this.root.removeTag("AddBlocks");
+      this.root.removeTag("Add");
+      this.root.removeTag("SchematicaBlockIdEncoding");
       if (var7) {
-         this.root.func_74773_a("AddBlocks", var4);
+         this.root.setByteArray("AddBlocks", var4);
       }
 
       if (var8) {
-         this.root.func_74773_a("Add", var5);
-         this.root.func_74778_a("SchematicaBlockIdEncoding", "unsigned16");
+         this.root.setByteArray("Add", var5);
+         this.root.setString("SchematicaBlockIdEncoding", "unsigned16");
       }
 
       ByteArrayOutputStream var13 = new ByteArrayOutputStream();
-      CompressedStreamTools.func_74799_a(this.root, var13);
+      CompressedStreamTools.writeCompressed(this.root, var13);
       return var13.toByteArray();
    }
 }

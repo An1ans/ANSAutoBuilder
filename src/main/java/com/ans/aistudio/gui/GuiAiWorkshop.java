@@ -85,39 +85,39 @@ public final class GuiAiWorkshop extends GuiScreen {
 
    private void button(int var1, int var2, int var3, int var4, String var5, boolean var6) {
       UiTheme.FlatButton var7 = new UiTheme.FlatButton(
-         var1, this.x + var2, this.y + var3, var4, 17, this.field_146289_q.func_78269_a(var5, var4 - 8), UiTheme.ACCENT_CYAN
+         var1, this.x + var2, this.y + var3, var4, 17, this.fontRendererObj.trimStringToWidth(var5, var4 - 8), UiTheme.ACCENT_CYAN
       );
       var7.active = var6;
-      var7.field_146124_l = !this.busy || var1 == 0;
-      this.field_146292_n.add(var7);
+      var7.enabled = !this.busy || var1 == 0;
+      this.buttonList.add(var7);
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       this.closed = false;
       Keyboard.enableRepeatEvents(true);
-      this.w = Math.min(485, this.field_146294_l - 12);
-      this.h = Math.min(234, this.field_146295_m - 10);
-      this.x = (this.field_146294_l - this.w) / 2;
-      this.y = (this.field_146295_m - this.h) / 2;
+      this.w = Math.min(485, this.width - 12);
+      this.h = Math.min(234, this.height - 10);
+      this.x = (this.width - this.w) / 2;
+      this.y = (this.height - this.h) / 2;
       this.rebuild();
    }
 
    private void remember() {
       if (this.field != null) {
          if (this.tab == 1) {
-            this.draft = this.field.func_146179_b();
+            this.draft = this.field.getText();
          }
 
          if (this.tab == 3) {
-            this.notes = this.field.func_146179_b();
+            this.notes = this.field.getText();
          }
       }
    }
 
    private void createField(String var1, int var2, int var3) {
-      this.field = new GuiTextField(this.field_146289_q, this.x + 9, this.y + var2, this.w - 18, 17);
-      this.field.func_146203_f(var3);
-      this.field.func_146180_a(var1);
+      this.field = new GuiTextField(this.fontRendererObj, this.x + 9, this.y + var2, this.w - 18, 17);
+      this.field.setMaxStringLength(var3);
+      this.field.setText(var1);
    }
 
    private String[] choices() {
@@ -158,7 +158,7 @@ public final class GuiAiWorkshop extends GuiScreen {
    }
 
    private void rebuild() {
-      this.field_146292_n.clear();
+      this.buttonList.clear();
       this.field = null;
       this.button(0, this.w - 65, 5, 57, "Назад", false);
       String[] var2 = new String[]{"Без AI", "Запит до AI", "Стан схеми", "Нотатки"};
@@ -200,11 +200,11 @@ public final class GuiAiWorkshop extends GuiScreen {
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         int var2 = var1.field_146127_k;
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.enabled) {
+         int var2 = var1.id;
          if (var2 == 0) {
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
          } else if (!this.busy) {
             this.remember();
             if (var2 >= 30 && var2 < 34) {
@@ -298,12 +298,12 @@ public final class GuiAiWorkshop extends GuiScreen {
    }
 
    private void done(AiResult var1) {
-      this.field_146297_k.func_152344_a(() -> {
+      this.mc.func_152344_a(() -> {
          this.busy = false;
-         if (!this.closed && this.field_146297_k.field_71462_r == this) {
+         if (!this.closed && this.mc.currentScreen == this) {
             String var2 = this.status = var1 == null ? "Порожня відповідь." : var1.message;
             if (var1 != null && var1.document != null) {
-               this.field_146297_k.func_147108_a(this.parent);
+               this.mc.displayGuiScreen(this.parent);
                if (this.callback != null) {
                   this.callback.onComplete(var1);
                }
@@ -315,22 +315,22 @@ public final class GuiAiWorkshop extends GuiScreen {
    }
 
    private void line(String var1, int var2, int var3) {
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, this.w - 17), this.x + 8, this.y + var2, var3);
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, this.w - 17), this.x + 8, this.y + var2, var3);
    }
 
    private void line(String var1, int var2, int var3, int var4) {
-      this.func_73731_b(this.field_146289_q, var1, this.x + var4, this.y + var2, var3);
+      this.drawString(this.fontRendererObj, var1, this.x + var4, this.y + var2, var3);
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (this.picker != 0 && var1 != 0 && !this.busy) {
          this.flipList(var1 > 0 ? -1 : 1);
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       UiTheme.drawPanel(this.x, this.y, this.w, this.h, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       this.line("Помічник схем", 10, UiTheme.TEXT_PRIMARY);
       if (this.tab == 0) {
@@ -356,7 +356,7 @@ public final class GuiAiWorkshop extends GuiScreen {
                break;
             }
 
-            for (Object var10 : this.field_146289_q.func_78271_c(var8, this.w - 17)) {
+            for (Object var10 : this.fontRendererObj.listFormattedStringToWidth(var8, this.w - 17)) {
                if (var4 > this.h - 26) {
                   break;
                }
@@ -372,52 +372,52 @@ public final class GuiAiWorkshop extends GuiScreen {
       }
 
       if (this.field != null) {
-         this.field.func_146194_f();
+         this.field.drawTextBox();
       }
 
       if (this.status != null && !this.status.isEmpty()) {
          this.line(this.status, this.h - 16, UiTheme.ACCENT_CYAN);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
          if (this.picker != 0) {
             this.picker = 0;
             this.rebuild();
          } else {
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
          }
       } else if (this.picker == 0 || var2 != 201 && var2 != 209) {
          if (!this.busy && this.field != null) {
-            this.field.func_146201_a(var1, var2);
+            this.field.textboxKeyTyped(var1, var2);
          }
       } else {
          this.flipList(var2 == 201 ? -1 : 1);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (!this.busy && this.field != null) {
-         this.field.func_146192_a(var1, var2, var3);
+         this.field.mouseClicked(var1, var2, var3);
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (this.field != null) {
-         this.field.func_146178_a();
+         this.field.updateCursorCounter();
       }
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       this.closed = true;
       Keyboard.enableRepeatEvents(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

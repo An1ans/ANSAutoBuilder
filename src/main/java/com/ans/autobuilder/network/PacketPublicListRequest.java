@@ -51,10 +51,10 @@ public class PacketPublicListRequest implements IMessage {
       private static final java.util.Map<java.util.UUID, Long> LAST_ACTION_MS = new java.util.concurrent.ConcurrentHashMap<>();
 
       public IMessage onMessage(PacketPublicListRequest var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null) {
+         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
             return null;
          }
-         EntityPlayerMP player = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP player = var2.getServerHandler().playerEntity;
          ServerAutoBuilder.submit(player, () -> this.process(var1, var2));
          return null;
       }
@@ -63,14 +63,14 @@ public class PacketPublicListRequest implements IMessage {
          if (var2 == null || var2.getServerHandler() == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
+         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
          if (var3 != null && var1 != null) {
             if (var1.action != 0) {
                long now = System.currentTimeMillis();
                if (LAST_ACTION_MS.size() > 512) {
                   LAST_ACTION_MS.entrySet().removeIf(e -> now - e.getValue() > 60000L);
                }
-               Long prev = LAST_ACTION_MS.put(var3.func_110124_au(), now);
+               Long prev = LAST_ACTION_MS.put(var3.getUniqueID(), now);
                if (prev != null && now - prev < 300L) {
                   return null;
                }
@@ -87,7 +87,7 @@ public class PacketPublicListRequest implements IMessage {
             } else {
                if (var1.action != 3) {
                   if (var1.action == 4) {
-                     var3.func_145747_a(new ChatComponentText("§d[ANS] " + PublicSchematicManager.diagnostics(var3)));
+                     var3.addChatMessage(new ChatComponentText("§d[ANS] " + PublicSchematicManager.diagnostics(var3)));
                      return null;
                   }
 
@@ -98,7 +98,7 @@ public class PacketPublicListRequest implements IMessage {
             }
 
             if (var1.action != 0) {
-               var3.func_145747_a(new ChatComponentText(var4 == null ? "§a[ANS] Зміни збережено." : "§c[ANS] " + var4));
+               var3.addChatMessage(new ChatComponentText(var4 == null ? "§a[ANS] Зміни збережено." : "§c[ANS] " + var4));
             }
 
             PacketHandler.INSTANCE.sendTo(new PacketPublicListResponse(PublicSchematicManager.isAdmin(var3), PublicSchematicManager.listEntries(var3)), var3);

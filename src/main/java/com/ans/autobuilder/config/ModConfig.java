@@ -282,7 +282,7 @@ public class ModConfig {
                }
             }
 
-            String var6 = Block.field_149771_c.func_148750_c(var0);
+            String var6 = Block.blockRegistry.getNameForObject(var0);
             if (var6 != null) {
                String var4 = var6.toLowerCase();
                if (BLACKLIST_SET.contains(var4)) {

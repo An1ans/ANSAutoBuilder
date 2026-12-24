@@ -33,11 +33,11 @@ public final class GuiSafetyCenter extends GuiScreen {
       this.view = var3;
    }
 
-   public void func_73866_w_() {
-      this.w = Math.min(this.field_146294_l - 12, 460);
-      this.x = (this.field_146294_l - this.w) / 2;
-      this.y = Math.max(4, (this.field_146295_m - 214) / 2);
-      this.field_146292_n.clear();
+   public void initGui() {
+      this.w = Math.min(this.width - 12, 460);
+      this.x = (this.width - this.w) / 2;
+      this.y = Math.max(4, (this.height - 214) / 2);
+      this.buttonList.clear();
       int var1 = (this.w - 18) / 2;
       this.add(1, this.x + 6, this.y + 128, var1, "Перевірити схему", true);
       this.add(2, this.x + 12 + var1, this.y + 128, var1, "Діагностичний звіт", false);
@@ -53,11 +53,11 @@ public final class GuiSafetyCenter extends GuiScreen {
    }
 
    private void add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(var1, var2, var3, var4, 17, var5, var6));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(var1, var2, var3, var4, 17, var5, var6));
    }
 
    private Path backups() {
-      return this.field_146297_k.field_71412_D.toPath().resolve("config/ans_ai_studio/recovery");
+      return this.mc.mcDataDir.toPath().resolve("config/ans_ai_studio/recovery");
    }
 
    private String summary() {
@@ -76,15 +76,15 @@ public final class GuiSafetyCenter extends GuiScreen {
       );
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k != 7) {
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.id != 7) {
          this.confirm = false;
       }
 
       try {
-         switch (var1.field_146127_k) {
+         switch (var1.id) {
             case 0:
-               this.field_146297_k.func_147108_a(this.parent);
+               this.mc.displayGuiScreen(this.parent);
                return;
             case 1:
                this.audit = StudioSafety.inspect(this.doc);
@@ -92,7 +92,7 @@ public final class GuiSafetyCenter extends GuiScreen {
                break;
             case 2:
                this.audit = StudioSafety.inspect(this.doc);
-               Path var2 = this.field_146297_k.field_71412_D.toPath().resolve("config/ans_ai_studio/diagnostics");
+               Path var2 = this.mc.mcDataDir.toPath().resolve("config/ans_ai_studio/diagnostics");
                Files.createDirectories(var2);
                Path var3 = Files.createTempFile(var2, "audit-", ".txt");
                String var4 = this.audit.report() + this.summary() + "\n" + this.geometry() + "\nHeap headroom MiB: " + (StudioSafety.headroom() >> 20) + "\n";
@@ -126,7 +126,7 @@ public final class GuiSafetyCenter extends GuiScreen {
                if (!this.confirm) {
                   this.confirm = true;
                   this.status = "Стоп скасує поточну задачу (не відкат)";
-               } else if (this.field_146297_k.field_71439_g != null) {
+               } else if (this.mc.thePlayer != null) {
                   PacketHandler.INSTANCE.sendToServer(new PacketStopAutoBuild());
                   this.confirm = false;
                   this.status = "Команду зупинки надіслано";
@@ -139,11 +139,11 @@ public final class GuiSafetyCenter extends GuiScreen {
          this.status = "Помилка: " + var5.getClass().getSimpleName();
       }
 
-      this.func_73866_w_();
+      this.initGui();
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
+   public void drawScreen(int var1, int var2, float var3) {
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, 211);
       this.line("ANS · Safety & Performance", 8, UiTheme.TEXT_PRIMARY);
       this.line("Обсяг: " + this.audit.volume + " · блоків " + this.audit.solid + " · типів " + this.audit.variants, 24, UiTheme.TEXT_MUTED);
@@ -166,22 +166,22 @@ public final class GuiSafetyCenter extends GuiScreen {
       );
       this.line("Перевіряється клієнт, не приват/права на сервері", 96, UiTheme.TEXT_DIM);
       this.line(this.status, 111, UiTheme.ACCENT_CYAN);
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
    }
 
    private void line(String var1, int var2, int var3) {
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, this.w - 12), this.x + 6, this.y + var2, var3);
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, this.w - 12), this.x + 6, this.y + var2, var3);
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
+         this.mc.displayGuiScreen(this.parent);
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

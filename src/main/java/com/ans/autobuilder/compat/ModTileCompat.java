@@ -140,7 +140,7 @@ public class ModTileCompat {
       } else {
          try {
             NBTTagCompound var1 = new NBTTagCompound();
-            var0.func_145841_b(var1);
+            var0.writeToNBT(var1);
             return sanitizeTileNbt(var1, true);
          } catch (Throwable var2) {
             return null;
@@ -154,30 +154,30 @@ public class ModTileCompat {
       } else {
          NBTTagCompound var2 = new NBTTagCompound();
 
-         for (String var5 : var0.func_150296_c()) {
+         for (String var5 : (Set<String>)var0.func_150296_c()) {
             if (!STRIP_ALWAYS.contains(var5)
                && (!var5.startsWith("mFluid") || var5.length() > 8)
                && (var1 || !STRIP_SURVIVAL_ONLY.contains(var5) && !var5.startsWith("facade:"))) {
-               NBTBase var6 = var0.func_74781_a(var5);
+               NBTBase var6 = var0.getTag(var5);
                if (var6 != null) {
                   if ((var5.startsWith("def:") || var5.startsWith("extra:")) && var6 instanceof NBTTagCompound) {
-                     var2.func_74782_a(var5, sanitizeCompoundExcluding((NBTTagCompound)var6, AE2_PART_STRIP));
+                     var2.setTag(var5, sanitizeCompoundExcluding((NBTTagCompound)var6, AE2_PART_STRIP));
                   } else if ("subTileCmp".equals(var5) && var6 instanceof NBTTagCompound) {
-                     var2.func_74782_a(var5, sanitizeCompoundExcluding((NBTTagCompound)var6, STRIP_ALWAYS));
+                     var2.setTag(var5, sanitizeCompoundExcluding((NBTTagCompound)var6, STRIP_ALWAYS));
                   } else if ("conduits".equals(var5) && var6 instanceof NBTTagList) {
                      NBTTagList var7 = (NBTTagList)var6;
                      NBTTagList var8 = new NBTTagList();
 
-                     for (int var9 = 0; var9 < var7.func_74745_c(); var9++) {
-                        NBTTagCompound var10 = var7.func_150305_b(var9);
-                        var8.func_74742_a(sanitizeCompoundExcluding(var10, STRIP_ALWAYS));
+                     for (int var9 = 0; var9 < var7.tagCount(); var9++) {
+                        NBTTagCompound var10 = var7.getCompoundTagAt(var9);
+                        var8.appendTag(sanitizeCompoundExcluding(var10, STRIP_ALWAYS));
                      }
 
-                     var2.func_74782_a(var5, var8);
-                  } else if ("isRunning".equals(var5) && var0.func_74764_b("currentEssence")) {
-                     var2.func_74757_a("isRunning", false);
+                     var2.setTag(var5, var8);
+                  } else if ("isRunning".equals(var5) && var0.hasKey("currentEssence")) {
+                     var2.setBoolean("isRunning", false);
                   } else {
-                     var2.func_74782_a(var5, var6.func_74737_b());
+                     var2.setTag(var5, var6.copy());
                   }
                }
             }
@@ -190,11 +190,11 @@ public class ModTileCompat {
    private static NBTTagCompound sanitizeCompoundExcluding(NBTTagCompound var0, Set<String> var1) {
       NBTTagCompound var2 = new NBTTagCompound();
 
-      for (String var5 : var0.func_150296_c()) {
+      for (String var5 : (Set<String>)var0.func_150296_c()) {
          if (!var1.contains(var5)) {
-            NBTBase var6 = var0.func_74781_a(var5);
+            NBTBase var6 = var0.getTag(var5);
             if (var6 != null) {
-               var2.func_74782_a(var5, var6.func_74737_b());
+               var2.setTag(var5, var6.copy());
             }
          }
       }
@@ -203,12 +203,12 @@ public class ModTileCompat {
    }
 
    public static List<ItemStack> resolveItemStacks(Block var0, int var1, NBTTagCompound var2) {
-      if (var0 != null && var0 != Blocks.field_150350_a) {
+      if (var0 != null && var0 != Blocks.air) {
          if (var2 != null && isGregTechMachineBlock(var0)) {
-            Item var3 = Item.func_150898_a(var0);
+            Item var3 = Item.getItemFromBlock(var0);
             if (var3 != null) {
-               if (var2.func_74764_b("mID")) {
-                  int var4 = var2.func_74762_e("mID");
+               if (var2.hasKey("mID")) {
+                  int var4 = var2.getInteger("mID");
                   if (var4 > 0) {
                      return Collections.singletonList(new ItemStack(var3, 1, var4));
                   }
@@ -223,11 +223,11 @@ public class ModTileCompat {
 
             for (int var19 = 0; var19 <= 6; var19++) {
                String var5 = "def:" + var19;
-               if (var2.func_150297_b(var5, 10)) {
-                  NBTTagCompound var6 = var2.func_74775_l(var5);
-                  ItemStack var7 = ItemStack.func_77949_a(var6);
-                  if (var7 != null && var7.func_77973_b() != null) {
-                     var13.add(new ItemStack(var7.func_77973_b(), 1, var7.func_77960_j()));
+               if (var2.hasKey(var5, 10)) {
+                  NBTTagCompound var6 = var2.getCompoundTag(var5);
+                  ItemStack var7 = ItemStack.loadItemStackFromNBT(var6);
+                  if (var7 != null && var7.getItem() != null) {
+                     var13.add(new ItemStack(var7.getItem(), 1, var7.getItemDamage()));
                   }
                }
             }
@@ -241,7 +241,7 @@ public class ModTileCompat {
                }
             }
 
-            Item var11 = Item.func_150898_a(var0);
+            Item var11 = Item.getItemFromBlock(var0);
             if (isGregTechFrameBlock(var0)) {
                if (var11 == null) {
                   return Collections.emptyList();
@@ -254,15 +254,15 @@ public class ModTileCompat {
                   return Collections.emptyList();
                } else {
                   int var17 = var1 & 15;
-                  if (var2 != null && var2.func_74764_b("variation")) {
-                     var17 = var2.func_74762_e("variation") & 15;
+                  if (var2 != null && var2.hasKey("variation")) {
+                     var17 = var2.getInteger("variation") & 15;
                   }
 
                   return Collections.singletonList(new ItemStack(var11, 1, var17));
                }
             } else if (var11 == null) {
                try {
-                  var11 = var0.func_149650_a(var1, SAFE_RAND, 0);
+                  var11 = var0.getItemDropped(var1, SAFE_RAND, 0);
                } catch (Throwable var9) {
                   var11 = null;
                }
@@ -273,14 +273,14 @@ public class ModTileCompat {
                   int var16 = 0;
 
                   try {
-                     var16 = var0.func_149692_a(var1);
+                     var16 = var0.damageDropped(var1);
                   } catch (Throwable var8) {
                   }
 
                   return Collections.singletonList(new ItemStack(var11, 1, var16));
                }
             } else {
-               int var15 = isGregTechGroupBlock(var0) ? var1 & 15 : var0.func_149692_a(var1);
+               int var15 = isGregTechGroupBlock(var0) ? var1 & 15 : var0.damageDropped(var1);
                return Collections.singletonList(new ItemStack(var11, 1, var15));
             }
          }
@@ -294,7 +294,7 @@ public class ModTileCompat {
          return false;
       } else if (!(var0 instanceof BlockLiquid) && !(var0 instanceof IFluidBlock)) {
          try {
-            return var0.func_149688_o() != null && var0.func_149688_o().func_76224_d();
+            return var0.getMaterial() != null && var0.getMaterial().isLiquid();
          } catch (Throwable var2) {
             return false;
          }
@@ -352,7 +352,7 @@ public class ModTileCompat {
       if (var0 == null) {
          return false;
       } else {
-         String var1 = Block.field_149771_c.func_148750_c(var0);
+         String var1 = Block.blockRegistry.getNameForObject(var0);
          if ("gregtech:gt.blockframes".equals(var1)) {
             return true;
          } else {
@@ -364,16 +364,16 @@ public class ModTileCompat {
 
    public static void placeItemBlock(World var0, EntityPlayer var1, int var2, int var3, int var4, Block var5, int var6, ItemStack var7) {
       if (var0 != null && var5 != null) {
-         if (var7 != null && var7.func_77973_b() instanceof ItemBlock) {
+         if (var7 != null && var7.getItem() instanceof ItemBlock) {
             try {
-               ItemBlock var8 = (ItemBlock)var7.func_77973_b();
-               if (var8.placeBlockAt(var7, var1, var0, var2, var3, var4, 1, 0.5F, 0.5F, 0.5F, var7.func_77960_j())) {
+               ItemBlock var8 = (ItemBlock)var7.getItem();
+               if (var8.placeBlockAt(var7, var1, var0, var2, var3, var4, 1, 0.5F, 0.5F, 0.5F, var7.getItemDamage())) {
                   return;
                }
             } catch (Throwable var9) {
             }
          } else {
-            var0.func_147465_d(var2, var3, var4, var5, var6 & 15, 2);
+            var0.setBlock(var2, var3, var4, var5, var6 & 15, 2);
          }
       }
    }
@@ -428,14 +428,14 @@ public class ModTileCompat {
    private static boolean isForgeMultipart(Block var0, NBTTagCompound var1) {
       return var0 != null && var0.getClass().getName().startsWith("codechicken.multipart.")
          ? true
-         : var1 != null && "savedMultipart".equals(var1.func_74779_i("id")) && var1.func_74764_b("parts");
+         : var1 != null && "savedMultipart".equals(var1.getString("id")) && var1.hasKey("parts");
    }
 
    private static List<ItemStack> resolveMultipartStacks(NBTTagCompound var0) {
       ArrayList var1 = new ArrayList();
 
       try {
-         TileEntity var2 = TileEntity.func_145827_c(var0);
+         TileEntity var2 = TileEntity.createAndLoadEntity(var0);
          if (var2 == null) {
             return var1;
          }
@@ -447,11 +447,11 @@ public class ModTileCompat {
                if (var6 != null) {
                   try {
                      Method var7 = var6.getClass().getMethod("pickItem", MovingObjectPosition.class);
-                     Object var8 = var7.invoke(var6, null);
+                     Object var8 = var7.invoke(var6, (Object[])null);
                      if (var8 instanceof ItemStack) {
                         ItemStack var9 = (ItemStack)var8;
-                        if (var9.func_77973_b() != null) {
-                           var1.add(var9.func_77946_l());
+                        if (var9.getItem() != null) {
+                           var1.add(var9.copy());
                         }
                      }
                   } catch (Throwable var10) {
@@ -467,20 +467,20 @@ public class ModTileCompat {
 
    private static boolean isAE2CableBus(Block var0, NBTTagCompound var1) {
       String var2 = var0.getClass().getName();
-      return var2.contains("BlockCableBus") ? true : var1.func_74764_b("def:6") || var1.func_74764_b("def:0") || var1.func_74764_b("def:1");
+      return var2.contains("BlockCableBus") ? true : var1.hasKey("def:6") || var1.hasKey("def:0") || var1.hasKey("def:1");
    }
 
    public static void placeBlockSilent(World var0, int var1, int var2, int var3, Block var4, int var5) {
       if (var0 != null && var4 != null) {
          if (var2 >= 0 && var2 < 256) {
             try {
-               Chunk var6 = var0.func_72964_e(var1 >> 4, var3 >> 4);
+               Chunk var6 = var0.getChunkFromChunkCoords(var1 >> 4, var3 >> 4);
                if (var6 != null) {
-                  ExtendedBlockStorage[] var7 = var6.func_76587_i();
+                  ExtendedBlockStorage[] var7 = var6.getBlockStorageArray();
                   int var8 = var2 >> 4;
                   ExtendedBlockStorage var9 = var7[var8];
-                  if (var9 == null && var4 != Blocks.field_150350_a) {
-                     var9 = new ExtendedBlockStorage(var8 << 4, !var0.field_73011_w.field_76576_e);
+                  if (var9 == null && var4 != Blocks.air) {
+                     var9 = new ExtendedBlockStorage(var8 << 4, !var0.provider.hasNoSky);
                      var7[var8] = var9;
                   }
 
@@ -488,19 +488,19 @@ public class ModTileCompat {
                      int var10 = var1 & 15;
                      int var11 = var2 & 15;
                      int var12 = var3 & 15;
-                     var0.func_147475_p(var1, var2, var3);
+                     var0.removeTileEntity(var1, var2, var3);
                      var9.func_150818_a(var10, var11, var12, var4);
-                     var9.func_76654_b(var10, var11, var12, var5 & 15);
-                     var6.func_76630_e();
+                     var9.setExtBlockMetadata(var10, var11, var12, var5 & 15);
+                     var6.setChunkModified();
                      var0.func_147451_t(var1, var2, var3);
-                     var0.func_147471_g(var1, var2, var3);
+                     var0.markBlockForUpdate(var1, var2, var3);
                      return;
                   }
                }
             } catch (Throwable var13) {
             }
 
-            var0.func_147465_d(var1, var2, var3, var4, var5 & 15, 2);
+            var0.setBlock(var1, var2, var3, var4, var5 & 15, 2);
          }
       }
    }
@@ -508,7 +508,7 @@ public class ModTileCompat {
    public static void initClientSchematicWorld(World var0) {
       if (var0 != null) {
          try {
-            List var1 = var0.field_147482_g;
+            List var1 = var0.loadedTileEntityList;
             if (var1 == null) {
                return;
             }
@@ -517,9 +517,9 @@ public class ModTileCompat {
                TileEntity var3 = (TileEntity)var1.get(var2);
                if (var3 != null) {
                   try {
-                     var3.func_145834_a(var0);
-                     var3.func_145829_t();
-                     invokePostRestoreHooks(var0, var3.field_145851_c, var3.field_145848_d, var3.field_145849_e, var3, new NBTTagCompound());
+                     var3.setWorldObj(var0);
+                     var3.validate();
+                     invokePostRestoreHooks(var0, var3.xCoord, var3.yCoord, var3.zCoord, var3, new NBTTagCompound());
                   } catch (Throwable var5) {
                   }
                }
@@ -553,36 +553,36 @@ public class ModTileCompat {
          if (var3.contains("BlockCableBus") && var3.startsWith("appeng.")) {
             for (int var8 = 0; var8 <= 6; var8++) {
                String var10 = "def:" + var8;
-               if (var1.func_150297_b(var10, 10)) {
-                  ItemStack var11 = ItemStack.func_77949_a(var1.func_74775_l(var10));
-                  if (var11 == null || !isAllowedAE2CablePart(var11.func_77973_b())) {
+               if (var1.hasKey(var10, 10)) {
+                  ItemStack var11 = ItemStack.loadItemStackFromNBT(var1.getCompoundTag(var10));
+                  if (var11 == null || !isAllowedAE2CablePart(var11.getItem())) {
                      return null;
                   }
 
-                  var11 = new ItemStack(var11.func_77973_b(), 1, var11.func_77960_j());
+                  var11 = new ItemStack(var11.getItem(), 1, var11.getItemDamage());
                   NBTTagCompound var13 = new NBTTagCompound();
-                  var11.func_77955_b(var13);
-                  var2.func_74782_a(var10, var13);
+                  var11.writeToNBT(var13);
+                  var2.setTag(var10, var13);
                }
             }
 
-            return var2.func_82582_d() ? null : var2;
+            return var2.hasNoTags() ? null : var2;
          } else {
-            String var4 = Block.field_149771_c.func_148750_c(var0);
-            if ("gregtech:gt.blockmachines".equals(String.valueOf(var4)) && var1.func_74764_b("mID")) {
-               int var9 = var1.func_74762_e("mID");
+            String var4 = Block.blockRegistry.getNameForObject(var0);
+            if ("gregtech:gt.blockmachines".equals(String.valueOf(var4)) && var1.hasKey("mID")) {
+               int var9 = var1.getInteger("mID");
                if (var9 > 0 && var9 <= 32767) {
-                  var2.func_74777_a("mID", (short)var9);
-                  if (var1.func_74764_b("mFacing")) {
-                     var2.func_74774_a("mFacing", (byte)Math.max(0, Math.min(5, var1.func_74762_e("mFacing"))));
+                  var2.setShort("mID", (short)var9);
+                  if (var1.hasKey("mFacing")) {
+                     var2.setByte("mFacing", (byte)Math.max(0, Math.min(5, var1.getInteger("mFacing"))));
                   }
 
-                  if (var1.func_74764_b("mColor")) {
-                     var2.func_74774_a("mColor", (byte)Math.max(0, Math.min(16, var1.func_74762_e("mColor"))));
+                  if (var1.hasKey("mColor")) {
+                     var2.setByte("mColor", (byte)Math.max(0, Math.min(16, var1.getInteger("mColor"))));
                   }
 
-                  if (var1.func_74764_b("mConnections")) {
-                     var2.func_74774_a("mConnections", (byte)(var1.func_74762_e("mConnections") & 63));
+                  if (var1.hasKey("mConnections")) {
+                     var2.setByte("mConnections", (byte)(var1.getInteger("mConnections") & 63));
                   }
 
                   return var2;
@@ -594,8 +594,8 @@ public class ModTileCompat {
             } else {
                for (int var5 = 1; var5 <= 4; var5++) {
                   String var6 = "Text" + var5;
-                  String var7 = var1.func_74779_i(var6);
-                  var2.func_74778_a(var6, var7.substring(0, Math.min(var7.length(), 15)));
+                  String var7 = var1.getString(var6);
+                  var2.setString(var6, var7.substring(0, Math.min(var7.length(), 15)));
                }
 
                return var2;
@@ -607,22 +607,22 @@ public class ModTileCompat {
    }
 
    public static boolean applyValidatedBuildTile(World var0, int var1, int var2, int var3, Block var4, NBTTagCompound var5) {
-      if (var0 != null && var5 != null && var0.func_147439_a(var1, var2, var3) == var4) {
+      if (var0 != null && var5 != null && var0.getBlock(var1, var2, var3) == var4) {
          try {
-            TileEntity var6 = var0.func_147438_o(var1, var2, var3);
+            TileEntity var6 = var0.getTileEntity(var1, var2, var3);
             if (var6 == null) {
                return false;
             } else {
                NBTTagCompound var7 = new NBTTagCompound();
-               var6.func_145841_b(var7);
-               var5.func_74778_a("id", var7.func_74779_i("id"));
-               var5.func_74768_a("x", var1);
-               var5.func_74768_a("y", var2);
-               var5.func_74768_a("z", var3);
-               var6.func_145839_a(var5);
-               var6.func_70296_d();
+               var6.writeToNBT(var7);
+               var5.setString("id", var7.getString("id"));
+               var5.setInteger("x", var1);
+               var5.setInteger("y", var2);
+               var5.setInteger("z", var3);
+               var6.readFromNBT(var5);
+               var6.markDirty();
                invokePostRestoreHooks(var0, var1, var2, var3, var6, var5);
-               var0.func_147471_g(var1, var2, var3);
+               var0.markBlockForUpdate(var1, var2, var3);
                return true;
             }
          } catch (Throwable var8) {
@@ -639,12 +639,12 @@ public class ModTileCompat {
          return;
       }
       try {
-         TileEntity te = world.func_147438_o(x, y, z);
+         TileEntity te = world.getTileEntity(x, y, z);
          if (te == null) {
             return;
          }
-         java.util.UUID uuid = player.func_110124_au();
-         String name = player.func_70005_c_();
+         java.util.UUID uuid = player.getUniqueID();
+         String name = player.getCommandSenderName();
          boolean updated = false;
          try {
             java.lang.reflect.Method mUuid = te.getClass().getMethod("setOwnerUuid", java.util.UUID.class);
@@ -659,8 +659,8 @@ public class ModTileCompat {
          } catch (NoSuchMethodException ignored) {
          }
          if (updated) {
-            te.func_70296_d();
-            world.func_147471_g(x, y, z);
+            te.markDirty();
+            world.markBlockForUpdate(x, y, z);
          }
       } catch (Throwable err) {
          FMLLog.warning("[ANS] Failed to assign GregTech owner at (%d,%d,%d): %s", x, y, z, err.getClass().getSimpleName());
@@ -670,14 +670,14 @@ public class ModTileCompat {
    public static void applyTileEntity(World var0, int var1, int var2, int var3, Block var4, int var5, NBTTagCompound var6, boolean var7) {
       if (var0 != null && var6 != null) {
          NBTTagCompound var8 = sanitizeTileNbt(var6, var7);
-         var8.func_74768_a("x", var1);
-         var8.func_74768_a("y", var2);
-         var8.func_74768_a("z", var3);
+         var8.setInteger("x", var1);
+         var8.setInteger("y", var2);
+         var8.setInteger("z", var3);
          TileEntity var9 = null;
 
          try {
-            if (var8.func_74764_b("id")) {
-               var9 = TileEntity.func_145827_c(var8);
+            if (var8.hasKey("id")) {
+               var9 = TileEntity.createAndLoadEntity(var8);
             }
          } catch (Throwable var13) {
             var9 = null;
@@ -688,7 +688,7 @@ public class ModTileCompat {
                if (var4.hasTileEntity(var5)) {
                   var9 = var4.createTileEntity(var0, var5);
                   if (var9 != null) {
-                     var9.func_145839_a(var8);
+                     var9.readFromNBT(var8);
                   }
                }
             } catch (Throwable var12) {
@@ -697,25 +697,25 @@ public class ModTileCompat {
          }
 
          if (var9 == null) {
-            var9 = var0.func_147438_o(var1, var2, var3);
+            var9 = var0.getTileEntity(var1, var2, var3);
             if (var9 != null) {
                try {
-                  var9.func_145839_a(var8);
+                  var9.readFromNBT(var8);
                } catch (Throwable var11) {
                }
             }
          }
 
          if (var9 != null) {
-            var9.field_145851_c = var1;
-            var9.field_145848_d = var2;
-            var9.field_145849_e = var3;
-            var9.func_145834_a(var0);
-            var9.func_145829_t();
-            var0.func_147455_a(var1, var2, var3, var9);
-            var9.func_70296_d();
+            var9.xCoord = var1;
+            var9.yCoord = var2;
+            var9.zCoord = var3;
+            var9.setWorldObj(var0);
+            var9.validate();
+            var0.setTileEntity(var1, var2, var3, var9);
+            var9.markDirty();
             invokePostRestoreHooks(var0, var1, var2, var3, var9, var8);
-            var0.func_147471_g(var1, var2, var3);
+            var0.markBlockForUpdate(var1, var2, var3);
          }
       }
    }
@@ -744,12 +744,12 @@ public class ModTileCompat {
          } catch (Throwable var14) {
          }
 
-         var0.func_147459_d(var1, var2, var3, var0.func_147439_a(var1, var2, var3));
+         var0.notifyBlocksOfNeighborChange(var1, var2, var3, var0.getBlock(var1, var2, var3));
 
          try {
             Field var17 = findFieldInHierarchy(var6, "mConnections");
-            if (var17 != null && var5.func_74764_b("mConnections")) {
-               byte var19 = var5.func_74771_c("mConnections");
+            if (var17 != null && var5.hasKey("mConnections")) {
+               byte var19 = var5.getByte("mConnections");
                if (var17.getType() == byte.class) {
                   var17.setByte(var4, var19);
                } else if (var17.getType() == int.class) {
@@ -796,7 +796,7 @@ public class ModTileCompat {
                }
             }
          } else {
-            var0.func_147471_g(var1, var2, var3);
+            var0.markBlockForUpdate(var1, var2, var3);
          }
       } else {
          invokeNoArg(var4, findMethod(var6, "afterStateUpdated", METHOD_AFTER_STATE));

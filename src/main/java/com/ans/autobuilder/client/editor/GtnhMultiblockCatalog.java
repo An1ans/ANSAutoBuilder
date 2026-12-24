@@ -166,14 +166,14 @@ public class GtnhMultiblockCatalog {
          Block var1 = null;
 
          try {
-            Object var2 = Block.field_149771_c.func_82594_a("gregtech:gt.blockmachines");
+            Object var2 = Block.blockRegistry.getObject("gregtech:gt.blockmachines");
             if (var2 instanceof Block) {
                var1 = (Block)var2;
             }
          } catch (Throwable var12) {
          }
 
-         Item var13 = var1 != null ? Item.func_150898_a(var1) : null;
+         Item var13 = var1 != null ? Item.getItemFromBlock(var1) : null;
          Object[] var3 = fetchMetaTileEntitiesArray();
          if (var3 != null) {
             for (int var4 = 0; var4 < var3.length; var4++) {
@@ -184,7 +184,7 @@ public class GtnhMultiblockCatalog {
                      String var7 = var6.getName();
                      String var8 = var7.toLowerCase();
                      if (!var8.contains("hatch") && !var8.contains("bus") && !var8.contains("cable") && !var8.contains("pipe") && !var8.contains("wire")) {
-                        ItemStack var9 = var13 != null ? new ItemStack(var13, 1, var4) : new ItemStack(Blocks.field_150339_S);
+                        ItemStack var9 = var13 != null ? new ItemStack(var13, 1, var4) : new ItemStack(Blocks.iron_block);
                         String var10 = resolveName(var5, var9, var6.getSimpleName());
                         if (var10 != null && !var10.isEmpty() && !var10.startsWith("tile.null")) {
                            String var11 = detectSourceMod(var7);
@@ -254,7 +254,7 @@ public class GtnhMultiblockCatalog {
 
    private static String resolveName(Object var0, ItemStack var1, String var2) {
       try {
-         String var3 = var1.func_82833_r();
+         String var3 = var1.getDisplayName();
          if (var3 != null && !var3.isEmpty() && !var3.startsWith("tile.") && !var3.startsWith("gt.blockmachines")) {
             return var3;
          }
@@ -326,7 +326,7 @@ public class GtnhMultiblockCatalog {
          HashSet var1 = new HashSet();
 
          for (SchematicEditorState.BlockCell var3 : var0.cells.values()) {
-            if (var1.add(var3.blockId << 8 | var3.meta) && GuiRegistryBlockPicker.isCoil(Block.func_149729_e(var3.blockId), var3.meta)) {
+            if (var1.add(var3.blockId << 8 | var3.meta) && GuiRegistryBlockPicker.isCoil(Block.getBlockById(var3.blockId), var3.meta)) {
                return true;
             }
          }
@@ -394,8 +394,8 @@ public class GtnhMultiblockCatalog {
 
          for (long var9 : new ArrayList<>(var0.cells.keySet())) {
             SchematicEditorState.BlockCell var11 = var0.cells.get(var9);
-            Block var12 = Block.func_149729_e(var11.blockId);
-            int var13 = var11.tileNbt != null && var11.tileNbt.func_74764_b("mID") ? var11.tileNbt.func_74765_d("mID") & '\uffff' : -1;
+            Block var12 = Block.getBlockById(var11.blockId);
+            int var13 = var11.tileNbt != null && var11.tileNbt.hasKey("mID") ? var11.tileNbt.getShort("mID") & '\uffff' : -1;
             if (var12 != null && var13 != var2) {
                long var14 = (long)var11.blockId << 32 | var13 + 1L << 8 | var11.meta;
                Integer var16 = (Integer)var24.get(var14);
@@ -403,12 +403,12 @@ public class GtnhMultiblockCatalog {
                   var16 = -1;
                   if (GuiRegistryBlockPicker.isCoil(var12, var11.meta)) {
                      var16 = 0;
-                  } else if (Item.func_150898_a(var12) != null) {
+                  } else if (Item.getItemFromBlock(var12) != null) {
                      try {
                         ItemStack var17 = new ItemStack(var12, 1, var13 >= 0 ? var13 : var11.meta);
-                        String var18 = Block.field_149771_c.func_148750_c(var12);
+                        String var18 = Block.blockRegistry.getNameForObject(var12);
                         GuiRegistryBlockPicker.PickResult var19 = new GuiRegistryBlockPicker.PickResult(
-                           var12, var11.meta, var13, var17.func_82833_r(), var18 + " " + var17.func_77977_a(), var18.split(":")[0], var17
+                           var12, var11.meta, var13, var17.getDisplayName(), var18 + " " + var17.getUnlocalizedName(), var18.split(":")[0], var17
                         );
 
                         for (int var20 = 1; var20 < var22.length; var20++) {
@@ -430,9 +430,9 @@ public class GtnhMultiblockCatalog {
                   int var28 = (int)(var9 >> 20 & 1048575L);
                   int var29 = (int)(var9 & 1048575L);
                   if (var3[var16] == GtnhPresets.SKIP_SLOT) {
-                     var0.set(var27, var28, var29, Blocks.field_150350_a, 0, null);
+                     var0.set(var27, var28, var29, Blocks.air, 0, null);
                   } else {
-                     placePickedIfPresent(var0, var27, var28, var29, var3[var16], var11.tileNbt == null ? 2 : var11.tileNbt.func_74771_c("mFacing"));
+                     placePickedIfPresent(var0, var27, var28, var29, var3[var16], var11.tileNbt == null ? 2 : var11.tileNbt.getByte("mFacing"));
                   }
                }
             }
@@ -450,13 +450,13 @@ public class GtnhMultiblockCatalog {
       if (var4 != null && var4 != GtnhPresets.SKIP_SLOT && var4.block != null) {
          if (var4.gtMid >= 0) {
             NBTTagCompound var6 = new NBTTagCompound();
-            var6.func_74778_a("id", "BaseMetaTileEntity");
-            var6.func_74768_a("x", var1);
-            var6.func_74768_a("y", var2);
-            var6.func_74768_a("z", var3);
-            var6.func_74777_a("mID", (short)var4.gtMid);
-            var6.func_74774_a("mFacing", var5);
-            var6.func_74774_a("mColor", (byte)0);
+            var6.setString("id", "BaseMetaTileEntity");
+            var6.setInteger("x", var1);
+            var6.setInteger("y", var2);
+            var6.setInteger("z", var3);
+            var6.setShort("mID", (short)var4.gtMid);
+            var6.setByte("mFacing", var5);
+            var6.setByte("mColor", (byte)0);
             var0.set(var1, var2, var3, var4.block, var4.meta, var6);
          } else {
             var0.set(var1, var2, var3, var4.block, var4.meta, null);

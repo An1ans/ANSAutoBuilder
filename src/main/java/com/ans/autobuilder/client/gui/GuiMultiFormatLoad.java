@@ -128,7 +128,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    private void scanSchematicsDir() {
       this.allFiles.clear();
-      File var1 = new File(Minecraft.func_71410_x().field_71412_D, "schematics");
+      File var1 = new File(Minecraft.getMinecraft().mcDataDir, "schematics");
       if (!var1.exists()) {
          var1.mkdirs();
       }
@@ -215,19 +215,19 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.cachedScaleFactor = new ScaledResolution(this.field_146297_k, this.field_146297_k.field_71443_c, this.field_146297_k.field_71440_d).func_78325_e();
-      this.panelW = Math.min(this.field_146294_l - 16, 600);
-      this.panelH = Math.min(this.field_146295_m - 16, 344);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(7, this.panelX + 16, this.panelY + 35, 116, 18, "Відкрити папку", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(9, this.panelX + 138, this.panelY + 35, 130, 18, "Публічні схеми", true));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 216, this.panelY + 35, 200, 18, "Знайти в Завантаженнях", false));
-      this.tfSearch = new GuiTextField(this.field_146289_q, this.panelX + 16, this.panelY + 58, 252, 16);
-      this.tfSearch.func_146203_f(64);
-      this.tfSearch.func_146180_a(this.searchQuery);
+   public void initGui() {
+      this.buttonList.clear();
+      this.cachedScaleFactor = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight).getScaleFactor();
+      this.panelW = Math.min(this.width - 16, 600);
+      this.panelH = Math.min(this.height - 16, 344);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, this.panelX + 16, this.panelY + 35, 116, 18, "Відкрити папку", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(9, this.panelX + 138, this.panelY + 35, 130, 18, "Публічні схеми", true));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 216, this.panelY + 35, 200, 18, "Знайти в Завантаженнях", false));
+      this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 16, this.panelY + 58, 252, 16);
+      this.tfSearch.setMaxStringLength(64);
+      this.tfSearch.setText(this.searchQuery);
       this.listX = this.panelX + 16;
       this.listY = this.panelY + 90;
       this.listW = this.panelW - 32;
@@ -238,36 +238,36 @@ public class GuiMultiFormatLoad extends GuiScreen {
       this.btnPublish = new DarkPurpleStyle.StyledButton(10, this.panelX + 156, var1, 110, 22, "Опублікувати", false);
       this.btnRename = new DarkPurpleStyle.StyledButton(2, this.panelX + 272, var1, 106, 22, "Перейменувати", false);
       this.btnDelete = new DarkPurpleStyle.StyledButton(3, this.panelX + 384, var1, 96, 22, "Видалити", false);
-      this.field_146292_n.add(this.btnLoad);
-      this.field_146292_n.add(this.btnPublish);
-      this.field_146292_n.add(this.btnRename);
-      this.field_146292_n.add(this.btnDelete);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(4, this.panelX + this.panelW - 108, var1, 92, 22, "Назад", false));
+      this.buttonList.add(this.btnLoad);
+      this.buttonList.add(this.btnPublish);
+      this.buttonList.add(this.btnRename);
+      this.buttonList.add(this.btnDelete);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + this.panelW - 108, var1, 92, 22, "Назад", false));
       short var2 = 280;
       int var3 = this.panelX + (this.panelW - var2) / 2;
       int var4 = this.panelY + (this.panelH - 86) / 2;
-      this.tfRename = new GuiTextField(this.field_146289_q, var3 + 14, var4 + 30, var2 - 28, 18);
-      this.tfRename.func_146203_f(80);
+      this.tfRename = new GuiTextField(this.fontRendererObj, var3 + 14, var4 + 30, var2 - 28, 18);
+      this.tfRename.setMaxStringLength(80);
       this.btnConfirmRename = new DarkPurpleStyle.StyledButton(5, var3 + 14, var4 + 56, 120, 20, "Зберегти", true);
       this.btnCancelRename = new DarkPurpleStyle.StyledButton(6, var3 + var2 - 134, var4 + 56, 120, 20, "Скасувати", false);
-      this.field_146292_n.add(this.btnConfirmRename);
-      this.field_146292_n.add(this.btnCancelRename);
+      this.buttonList.add(this.btnConfirmRename);
+      this.buttonList.add(this.btnCancelRename);
       this.updateButtonsState();
    }
 
    private void updateButtonsState() {
       boolean var1 = this.selectedIndex >= 0 && this.selectedIndex < this.files.size();
-      this.btnLoad.field_146124_l = !this.renameMode && var1;
-      this.btnPublish.field_146124_l = !this.renameMode && var1;
-      this.btnRename.field_146124_l = !this.renameMode && var1;
-      this.btnDelete.field_146124_l = !this.renameMode && var1;
-      this.btnDelete.field_146126_j = this.confirmDelete ? "§cПідтвердити?" : "Видалити";
-      this.btnConfirmRename.field_146125_m = this.renameMode;
-      this.btnCancelRename.field_146125_m = this.renameMode;
-      this.btnLoad.field_146125_m = !this.renameMode;
-      this.btnPublish.field_146125_m = !this.renameMode;
-      this.btnRename.field_146125_m = !this.renameMode;
-      this.btnDelete.field_146125_m = !this.renameMode;
+      this.btnLoad.enabled = !this.renameMode && var1;
+      this.btnPublish.enabled = !this.renameMode && var1;
+      this.btnRename.enabled = !this.renameMode && var1;
+      this.btnDelete.enabled = !this.renameMode && var1;
+      this.btnDelete.displayString = this.confirmDelete ? "§cПідтвердити?" : "Видалити";
+      this.btnConfirmRename.visible = this.renameMode;
+      this.btnCancelRename.visible = this.renameMode;
+      this.btnLoad.visible = !this.renameMode;
+      this.btnPublish.visible = !this.renameMode;
+      this.btnRename.visible = !this.renameMode;
+      this.btnDelete.visible = !this.renameMode;
    }
 
    private void toggleSort(GuiMultiFormatLoad.SortMode var1) {
@@ -281,12 +281,12 @@ public class GuiMultiFormatLoad extends GuiScreen {
       this.applyFilterAndSort();
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int var1, int var2, int var3) {
+      super.mouseClicked(var1, var2, var3);
       if (this.renameMode) {
-         this.tfRename.func_146192_a(var1, var2, var3);
+         this.tfRename.mouseClicked(var1, var2, var3);
       } else {
-         this.tfSearch.func_146192_a(var1, var2, var3);
+         this.tfSearch.mouseClicked(var1, var2, var3);
          if (var3 == 0 && var2 >= this.listY - 14 && var2 <= this.listY - 1) {
             if (var1 >= this.listX + 4 && var1 <= this.listX + 76) {
                this.toggleSort(GuiMultiFormatLoad.SortMode.TYPE);
@@ -325,7 +325,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (this.renameMode) {
          if (var2 == 28) {
             this.performRename();
@@ -333,32 +333,32 @@ public class GuiMultiFormatLoad extends GuiScreen {
             this.renameMode = false;
             this.updateButtonsState();
          } else {
-            this.tfRename.func_146201_a(var1, var2);
+            this.tfRename.textboxKeyTyped(var1, var2);
          }
-      } else if (this.tfSearch.func_146206_l()) {
+      } else if (this.tfSearch.isFocused()) {
          if (var2 == 1) {
-            if (!this.tfSearch.func_146179_b().isEmpty()) {
-               this.tfSearch.func_146180_a("");
+            if (!this.tfSearch.getText().isEmpty()) {
+               this.tfSearch.setText("");
                this.searchQuery = "";
                this.applyFilterAndSort();
             } else {
-               this.tfSearch.func_146195_b(false);
+               this.tfSearch.setFocused(false);
             }
          } else {
-            this.tfSearch.func_146201_a(var1, var2);
-            String var3 = this.tfSearch.func_146179_b();
+            this.tfSearch.textboxKeyTyped(var1, var2);
+            String var3 = this.tfSearch.getText();
             if (!var3.equals(this.searchQuery)) {
                this.searchQuery = var3;
                this.applyFilterAndSort();
             }
          }
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       if (!this.renameMode) {
          int var1 = Mouse.getEventDWheel();
          if (var1 != 0) {
@@ -384,7 +384,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
             var3.isRendering = true;
             SchematicEditorState.clearScene();
             ClientProxy.schematic = var3;
-            if (net.minecraft.client.gui.GuiScreen.func_146272_n() && ModConfig.getSavedSchematicCoords(var1.getName()) != null) {
+            if (net.minecraft.client.gui.GuiScreen.isShiftKeyDown() && ModConfig.getSavedSchematicCoords(var1.getName()) != null) {
             int[] var4 = ModConfig.getSavedSchematicCoords(var1.getName());
             String var5 = ModConfig.getSavedSchematicTransforms(var1.getName());
             if (var5 != null && !var5.isEmpty()) {
@@ -417,8 +417,8 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
             
             } else {
-            net.minecraft.client.entity.EntityClientPlayerMP player = this.field_146297_k.field_71439_g;
-            int facing = Math.floorMod((int)Math.floor(player.field_70177_z / 90.0 + 0.5), 4);
+            net.minecraft.client.entity.EntityClientPlayerMP player = this.mc.thePlayer;
+            int facing = Math.floorMod((int)Math.floor(player.rotationYaw / 90.0 + 0.5), 4);
             StringBuilder transforms = new StringBuilder();
             for (int turn = 0; turn < facing; turn++) {
                var3.rotate(ForgeDirection.UP);
@@ -427,30 +427,30 @@ public class GuiMultiFormatLoad extends GuiScreen {
             }
             GuiStyledControl.setActiveTransforms(var3, transforms.toString());
             int w = var3.getWidth(), l = var3.getLength();
-            int x = (int)Math.round(player.field_70165_t - w * 0.5);
-            int z = (int)Math.round(player.field_70161_v - l * 0.5);
-            int px = (int)Math.floor(player.field_70165_t), pz = (int)Math.floor(player.field_70161_v);
+            int x = (int)Math.round(player.posX - w * 0.5);
+            int z = (int)Math.round(player.posZ - l * 0.5);
+            int px = (int)Math.floor(player.posX), pz = (int)Math.floor(player.posZ);
             if (facing == 0) z = pz + 1;
             if (facing == 1) x = px - w;
             if (facing == 2) z = pz - l;
             if (facing == 3) x = px + 1;
-            var3.position.set(x, (int)Math.floor(player.field_70121_D.field_72338_b), z);
+            var3.position.set(x, (int)Math.floor(player.boundingBox.minY), z);
             }
             ModTileCompat.initClientSchematicWorld(var3);
             com.ans.autobuilder.network.ClientStatusCache.gizmoEnabled = true;
             RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var3);
             SchematicPrinter.INSTANCE.setSchematic(var3);
             SchematicPrinter.INSTANCE.refresh();
-            if (this.field_146297_k.field_71439_g != null) {
+            if (this.mc.thePlayer != null) {
                String var10 = "§a[ANS AutoBuilder]§f Завантажено §e" + var1.getName() + "§f.";
                if (var2.approximatedCount > 0) {
                   var10 = var10 + " §7(Замінено нових блоків 1.13+ на аналоги 1.7.10: " + var2.approximatedCount + ")";
                }
 
-               this.field_146297_k.field_71439_g.func_145747_a(new ChatComponentText(var10));
+               this.mc.thePlayer.addChatMessage(new ChatComponentText(var10));
             }
 
-            this.field_146297_k.func_147108_a(BuilderHub.open());
+            this.mc.displayGuiScreen(BuilderHub.open());
          } catch (Throwable var9) {
             this.errorMessage = "Помилка: " + var9.getMessage();
          }
@@ -460,7 +460,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
    private void performRename() {
       if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
          GuiMultiFormatLoad.FileEntry var1 = this.files.get(this.selectedIndex);
-         String var2 = this.tfRename.func_146179_b().trim();
+         String var2 = this.tfRename.getText().trim();
          if (var2.isEmpty()) {
             this.errorMessage = "Введіть нову назву файлу.";
          } else {
@@ -524,8 +524,8 @@ public class GuiMultiFormatLoad extends GuiScreen {
                PREVIEW_CACHE.clear();
                this.confirmDelete = false;
                this.errorMessage = null;
-               if (this.field_146297_k.field_71439_g != null) {
-                  this.field_146297_k.field_71439_g.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Схему §c" + var1.name + "§f видалено з папки."));
+               if (this.mc.thePlayer != null) {
+                  this.mc.thePlayer.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Схему §c" + var1.name + "§f видалено з папки."));
                }
 
                this.scanSchematicsDir();
@@ -539,8 +539,8 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      switch (var1.field_146127_k) {
+   protected void actionPerformed(GuiButton var1) {
+      switch (var1.id) {
          case 1:
             this.loadSelectedSchematic();
             break;
@@ -552,8 +552,8 @@ public class GuiMultiFormatLoad extends GuiScreen {
                   var3 = var3.substring(0, var3.length() - var2.ext.length());
                }
 
-               this.tfRename.func_146180_a(var3);
-               this.tfRename.func_146195_b(true);
+               this.tfRename.setText(var3);
+               this.tfRename.setFocused(true);
                this.renameMode = true;
                this.confirmDelete = false;
                this.errorMessage = null;
@@ -564,7 +564,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
             this.performDelete();
             break;
          case 4:
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
             break;
          case 5:
             this.performRename();
@@ -578,14 +578,14 @@ public class GuiMultiFormatLoad extends GuiScreen {
             this.openSchematicsFolder();
             break;
          case 8:
-            this.field_146297_k.func_147108_a(new GuiDownloadsImport(this));
+            this.mc.displayGuiScreen(new GuiDownloadsImport(this));
             break;
          case 9:
-            this.field_146297_k.func_147108_a(new GuiPublicSchematics(this));
+            this.mc.displayGuiScreen(new GuiPublicSchematics(this));
             break;
          case 10:
             if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
-               this.field_146297_k.func_147108_a(new GuiPublishSchematic(this, this.files.get(this.selectedIndex).file));
+               this.mc.displayGuiScreen(new GuiPublishSchematic(this, this.files.get(this.selectedIndex).file));
             }
       }
    }
@@ -593,7 +593,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
    private static boolean isOpaqueAt(ISchematic var0, int var1, int var2, int var3, int var4, int var5, int var6) {
       if (var1 >= 0 && var2 >= 0 && var3 >= 0 && var1 < var4 && var2 < var5 && var3 < var6) {
          Block var7 = var0.getBlock(var1, var2, var3);
-         return var7 != null && var7 != Blocks.field_150350_a && var7.func_149662_c();
+         return var7 != null && var7 != Blocks.air && var7.isOpaqueCube();
       } else {
          return false;
       }
@@ -601,7 +601,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    private void openSchematicsFolder() {
       try {
-         File var1 = new File(this.field_146297_k.field_71412_D, "schematics");
+         File var1 = new File(this.mc.mcDataDir, "schematics");
          if (!var1.exists()) {
             var1.mkdirs();
          }
@@ -711,7 +711,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
                int var20 = var16;
                if (var6 == 1) {
                   var17 = var2.getBlock(var15, var14, var16);
-                  if (var17 == null || var17 == Blocks.field_150350_a) {
+                  if (var17 == null || var17 == Blocks.air) {
                      continue;
                   }
 
@@ -730,7 +730,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
                      for (int var22 = 0; var22 < var6 && var15 + var22 < var3; var22++) {
                         for (int var23 = 0; var23 < var6 && var16 + var23 < var5; var23++) {
                            Block var24 = var2.getBlock(var15 + var22, var14 + var21, var16 + var23);
-                           if (var24 != null && var24 != Blocks.field_150350_a) {
+                           if (var24 != null && var24 != Blocks.air) {
                               var8++;
                               if (var17 == null) {
                                  var17 = var24;
@@ -754,7 +754,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
                for (int var33 = 0; var33 < 6; var33++) {
                   try {
-                     IIcon var25 = var17.func_149691_a(var33, var30);
+                     IIcon var25 = var17.getIcon(var33, var30);
                      if (var25 != null) {
                         var31[var33] = var25;
                         var32 = true;
@@ -766,9 +766,9 @@ public class GuiMultiFormatLoad extends GuiScreen {
                int var34 = 16777215;
 
                try {
-                  var34 = var17.func_149741_i(var30);
+                  var34 = var17.getRenderColor(var30);
                   if (!var32) {
-                     var34 = var17.func_149728_f(var30).field_76291_p;
+                     var34 = var17.getMapColor(var30).colorValue;
                   }
                } catch (Throwable var28) {
                }
@@ -796,62 +796,62 @@ public class GuiMultiFormatLoad extends GuiScreen {
       float var15 = (var6 & 0xFF) / 255.0F;
       IIcon var16 = var5[1] != null ? var5[1] : var5[0];
       if (var16 != null) {
-         var0.func_78386_a(var13, var14, var15);
-         var0.func_78375_b(0.0F, 1.0F, 0.0F);
-         var0.func_78374_a(var7, var10, var12, var16.func_94209_e(), var16.func_94210_h());
-         var0.func_78374_a(var8, var10, var12, var16.func_94212_f(), var16.func_94210_h());
-         var0.func_78374_a(var8, var10, var11, var16.func_94212_f(), var16.func_94206_g());
-         var0.func_78374_a(var7, var10, var11, var16.func_94209_e(), var16.func_94206_g());
+         var0.setColorOpaque_F(var13, var14, var15);
+         var0.setNormal(0.0F, 1.0F, 0.0F);
+         var0.addVertexWithUV(var7, var10, var12, var16.getMinU(), var16.getMaxV());
+         var0.addVertexWithUV(var8, var10, var12, var16.getMaxU(), var16.getMaxV());
+         var0.addVertexWithUV(var8, var10, var11, var16.getMaxU(), var16.getMinV());
+         var0.addVertexWithUV(var7, var10, var11, var16.getMinU(), var16.getMinV());
       }
 
       var16 = var5[0] != null ? var5[0] : var5[1];
       if (var16 != null) {
-         var0.func_78386_a(var13 * 0.65F, var14 * 0.65F, var15 * 0.65F);
-         var0.func_78375_b(0.0F, -1.0F, 0.0F);
-         var0.func_78374_a(var7, var9, var11, var16.func_94209_e(), var16.func_94206_g());
-         var0.func_78374_a(var8, var9, var11, var16.func_94212_f(), var16.func_94206_g());
-         var0.func_78374_a(var8, var9, var12, var16.func_94212_f(), var16.func_94210_h());
-         var0.func_78374_a(var7, var9, var12, var16.func_94209_e(), var16.func_94210_h());
+         var0.setColorOpaque_F(var13 * 0.65F, var14 * 0.65F, var15 * 0.65F);
+         var0.setNormal(0.0F, -1.0F, 0.0F);
+         var0.addVertexWithUV(var7, var9, var11, var16.getMinU(), var16.getMinV());
+         var0.addVertexWithUV(var8, var9, var11, var16.getMaxU(), var16.getMinV());
+         var0.addVertexWithUV(var8, var9, var12, var16.getMaxU(), var16.getMaxV());
+         var0.addVertexWithUV(var7, var9, var12, var16.getMinU(), var16.getMaxV());
       }
 
       var16 = var5[2] != null ? var5[2] : var5[1];
       if (var16 != null) {
-         var0.func_78386_a(var13 * 0.82F, var14 * 0.82F, var15 * 0.82F);
-         var0.func_78375_b(0.0F, 0.0F, -1.0F);
-         var0.func_78374_a(var8, var10, var11, var16.func_94209_e(), var16.func_94206_g());
-         var0.func_78374_a(var8, var9, var11, var16.func_94209_e(), var16.func_94210_h());
-         var0.func_78374_a(var7, var9, var11, var16.func_94212_f(), var16.func_94210_h());
-         var0.func_78374_a(var7, var10, var11, var16.func_94212_f(), var16.func_94206_g());
+         var0.setColorOpaque_F(var13 * 0.82F, var14 * 0.82F, var15 * 0.82F);
+         var0.setNormal(0.0F, 0.0F, -1.0F);
+         var0.addVertexWithUV(var8, var10, var11, var16.getMinU(), var16.getMinV());
+         var0.addVertexWithUV(var8, var9, var11, var16.getMinU(), var16.getMaxV());
+         var0.addVertexWithUV(var7, var9, var11, var16.getMaxU(), var16.getMaxV());
+         var0.addVertexWithUV(var7, var10, var11, var16.getMaxU(), var16.getMinV());
       }
 
       var16 = var5[3] != null ? var5[3] : var5[2];
       if (var16 != null) {
-         var0.func_78386_a(var13 * 0.9F, var14 * 0.9F, var15 * 0.9F);
-         var0.func_78375_b(0.0F, 0.0F, 1.0F);
-         var0.func_78374_a(var7, var10, var12, var16.func_94209_e(), var16.func_94206_g());
-         var0.func_78374_a(var7, var9, var12, var16.func_94209_e(), var16.func_94210_h());
-         var0.func_78374_a(var8, var9, var12, var16.func_94212_f(), var16.func_94210_h());
-         var0.func_78374_a(var8, var10, var12, var16.func_94212_f(), var16.func_94206_g());
+         var0.setColorOpaque_F(var13 * 0.9F, var14 * 0.9F, var15 * 0.9F);
+         var0.setNormal(0.0F, 0.0F, 1.0F);
+         var0.addVertexWithUV(var7, var10, var12, var16.getMinU(), var16.getMinV());
+         var0.addVertexWithUV(var7, var9, var12, var16.getMinU(), var16.getMaxV());
+         var0.addVertexWithUV(var8, var9, var12, var16.getMaxU(), var16.getMaxV());
+         var0.addVertexWithUV(var8, var10, var12, var16.getMaxU(), var16.getMinV());
       }
 
       var16 = var5[4] != null ? var5[4] : var5[2];
       if (var16 != null) {
-         var0.func_78386_a(var13 * 0.75F, var14 * 0.75F, var15 * 0.75F);
-         var0.func_78375_b(-1.0F, 0.0F, 0.0F);
-         var0.func_78374_a(var7, var10, var11, var16.func_94209_e(), var16.func_94206_g());
-         var0.func_78374_a(var7, var9, var11, var16.func_94209_e(), var16.func_94210_h());
-         var0.func_78374_a(var7, var9, var12, var16.func_94212_f(), var16.func_94210_h());
-         var0.func_78374_a(var7, var10, var12, var16.func_94212_f(), var16.func_94206_g());
+         var0.setColorOpaque_F(var13 * 0.75F, var14 * 0.75F, var15 * 0.75F);
+         var0.setNormal(-1.0F, 0.0F, 0.0F);
+         var0.addVertexWithUV(var7, var10, var11, var16.getMinU(), var16.getMinV());
+         var0.addVertexWithUV(var7, var9, var11, var16.getMinU(), var16.getMaxV());
+         var0.addVertexWithUV(var7, var9, var12, var16.getMaxU(), var16.getMaxV());
+         var0.addVertexWithUV(var7, var10, var12, var16.getMaxU(), var16.getMinV());
       }
 
       var16 = var5[5] != null ? var5[5] : var5[2];
       if (var16 != null) {
-         var0.func_78386_a(var13 * 0.86F, var14 * 0.86F, var15 * 0.86F);
-         var0.func_78375_b(1.0F, 0.0F, 0.0F);
-         var0.func_78374_a(var8, var10, var12, var16.func_94209_e(), var16.func_94206_g());
-         var0.func_78374_a(var8, var9, var12, var16.func_94209_e(), var16.func_94210_h());
-         var0.func_78374_a(var8, var9, var11, var16.func_94212_f(), var16.func_94210_h());
-         var0.func_78374_a(var8, var10, var11, var16.func_94212_f(), var16.func_94206_g());
+         var0.setColorOpaque_F(var13 * 0.86F, var14 * 0.86F, var15 * 0.86F);
+         var0.setNormal(1.0F, 0.0F, 0.0F);
+         var0.addVertexWithUV(var8, var10, var12, var16.getMinU(), var16.getMinV());
+         var0.addVertexWithUV(var8, var9, var12, var16.getMinU(), var16.getMaxV());
+         var0.addVertexWithUV(var8, var9, var11, var16.getMaxU(), var16.getMaxV());
+         var0.addVertexWithUV(var8, var10, var11, var16.getMaxU(), var16.getMinV());
       }
    }
 
@@ -865,36 +865,36 @@ public class GuiMultiFormatLoad extends GuiScreen {
       float var12 = (var5 >> 16 & 0xFF) / 255.0F;
       float var13 = (var5 >> 8 & 0xFF) / 255.0F;
       float var14 = (var5 & 0xFF) / 255.0F;
-      var0.func_78386_a(var12, var13, var14);
-      var0.func_78377_a(var6, var9, var11);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var7, var9, var10);
-      var0.func_78377_a(var6, var9, var10);
-      var0.func_78386_a(var12 * 0.65F, var13 * 0.65F, var14 * 0.65F);
-      var0.func_78377_a(var6, var8, var10);
-      var0.func_78377_a(var7, var8, var10);
-      var0.func_78377_a(var7, var8, var11);
-      var0.func_78377_a(var6, var8, var11);
-      var0.func_78386_a(var12 * 0.82F, var13 * 0.82F, var14 * 0.82F);
-      var0.func_78377_a(var7, var9, var10);
-      var0.func_78377_a(var7, var8, var10);
-      var0.func_78377_a(var6, var8, var10);
-      var0.func_78377_a(var6, var9, var10);
-      var0.func_78386_a(var12 * 0.9F, var13 * 0.9F, var14 * 0.9F);
-      var0.func_78377_a(var6, var9, var11);
-      var0.func_78377_a(var6, var8, var11);
-      var0.func_78377_a(var7, var8, var11);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78386_a(var12 * 0.75F, var13 * 0.75F, var14 * 0.75F);
-      var0.func_78377_a(var6, var9, var10);
-      var0.func_78377_a(var6, var8, var10);
-      var0.func_78377_a(var6, var8, var11);
-      var0.func_78377_a(var6, var9, var11);
-      var0.func_78386_a(var12 * 0.86F, var13 * 0.86F, var14 * 0.86F);
-      var0.func_78377_a(var7, var9, var11);
-      var0.func_78377_a(var7, var8, var11);
-      var0.func_78377_a(var7, var8, var10);
-      var0.func_78377_a(var7, var9, var10);
+      var0.setColorOpaque_F(var12, var13, var14);
+      var0.addVertex(var6, var9, var11);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var7, var9, var10);
+      var0.addVertex(var6, var9, var10);
+      var0.setColorOpaque_F(var12 * 0.65F, var13 * 0.65F, var14 * 0.65F);
+      var0.addVertex(var6, var8, var10);
+      var0.addVertex(var7, var8, var10);
+      var0.addVertex(var7, var8, var11);
+      var0.addVertex(var6, var8, var11);
+      var0.setColorOpaque_F(var12 * 0.82F, var13 * 0.82F, var14 * 0.82F);
+      var0.addVertex(var7, var9, var10);
+      var0.addVertex(var7, var8, var10);
+      var0.addVertex(var6, var8, var10);
+      var0.addVertex(var6, var9, var10);
+      var0.setColorOpaque_F(var12 * 0.9F, var13 * 0.9F, var14 * 0.9F);
+      var0.addVertex(var6, var9, var11);
+      var0.addVertex(var6, var8, var11);
+      var0.addVertex(var7, var8, var11);
+      var0.addVertex(var7, var9, var11);
+      var0.setColorOpaque_F(var12 * 0.75F, var13 * 0.75F, var14 * 0.75F);
+      var0.addVertex(var6, var9, var10);
+      var0.addVertex(var6, var8, var10);
+      var0.addVertex(var6, var8, var11);
+      var0.addVertex(var6, var9, var11);
+      var0.setColorOpaque_F(var12 * 0.86F, var13 * 0.86F, var14 * 0.86F);
+      var0.addVertex(var7, var9, var11);
+      var0.addVertex(var7, var8, var11);
+      var0.addVertex(var7, var8, var10);
+      var0.addVertex(var7, var9, var10);
    }
 
    private void drawSchematicPreview(GuiMultiFormatLoad.FileEntry var1, int var2, int var3) {
@@ -902,28 +902,28 @@ public class GuiMultiFormatLoad extends GuiScreen {
    }
 
    public static void renderPreviewPopup(GuiMultiFormatLoad.PreviewData var0, GuiScreen var1, int var2, int var3, int var4) {
-      Minecraft var5 = Minecraft.func_71410_x();
-      FontRenderer var6 = var5.field_71466_p;
+      Minecraft var5 = Minecraft.getMinecraft();
+      FontRenderer var6 = var5.fontRenderer;
       short var7 = 192;
       short var8 = 192;
-      int var9 = Math.min(var2 + 14, var1.field_146294_l - var7 - 6);
-      int var10 = Math.max(6, Math.min(var3 - 24, var1.field_146295_m - var8 - 6));
+      int var9 = Math.min(var2 + 14, var1.width - var7 - 6);
+      int var10 = Math.max(6, Math.min(var3 - 24, var1.height - var8 - 6));
       DarkPurpleStyle.drawOrnatePanel(var9, var10, var7, var8, -300872167, DarkPurpleStyle.BORDER_PURPLE);
-      var1.func_73732_a(var6, "§dПрев'ю схеми", var9 + var7 / 2, var10 + 6, -1906448);
+      var1.drawCenteredString(var6, "§dПрев'ю схеми", var9 + var7 / 2, var10 + 6, -1906448);
       if (var0 == LOADING_SENTINEL) {
-         var1.func_73732_a(var6, "§7Завантаження прев'ю...", var9 + var7 / 2, var10 + var8 / 2, -7035976);
+         var1.drawCenteredString(var6, "§7Завантаження прев'ю...", var9 + var7 / 2, var10 + var8 / 2, -7035976);
       } else if (var0.error != null) {
-         var1.func_73732_a(var6, "§c" + var0.error, var9 + var7 / 2, var10 + var8 / 2, -43691);
+         var1.drawCenteredString(var6, "§c" + var0.error, var9 + var7 / 2, var10 + var8 / 2, -43691);
       } else {
          String var11 = "§7" + var0.w + "x" + var0.h + "x" + var0.l + "  |  " + var0.totalBlocks + " бл.";
-         var1.func_73732_a(var6, var11, var9 + var7 / 2, var10 + 18, -7035976);
+         var1.drawCenteredString(var6, var11, var9 + var7 / 2, var10 + 18, -7035976);
          float var12 = (var0.w + var0.l) * 0.72F;
          float var13 = var0.h * 0.92F + (var0.w + var0.l) * 0.25F;
          float var14 = Math.min(138.0F / Math.max(1.0F, var12), 124.0F / Math.max(1.0F, var13));
          float var15 = (float)(System.currentTimeMillis() % 10000L / 10000.0 * 360.0);
          int var16 = Math.max(1, var4);
          int var17 = (var9 + 2) * var16;
-         int var18 = var5.field_71440_d - (var10 + var8 - 2) * var16;
+         int var18 = var5.displayHeight - (var10 + var8 - 2) * var16;
          int var19 = (var7 - 4) * var16;
          int var20 = (var8 - 30) * var16;
          GL11.glPushMatrix();
@@ -941,10 +941,10 @@ public class GuiMultiFormatLoad extends GuiScreen {
             GL11.glScalef(var14, -var14, var14);
             GL11.glRotatef(26.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(var15, 0.0F, 1.0F, 0.0F);
-            var5.func_110434_K().func_110577_a(TextureMap.field_110575_b);
+            var5.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
             GL11.glEnable(3553);
-            Tessellator var21 = Tessellator.field_78398_a;
-            var21.func_78382_b();
+            Tessellator var21 = Tessellator.instance;
+            var21.startDrawingQuads();
             boolean var22 = false;
 
             for (int var23 = 0; var23 < var0.blocks.length; var23++) {
@@ -956,10 +956,10 @@ public class GuiMultiFormatLoad extends GuiScreen {
                }
             }
 
-            var21.func_78381_a();
+            var21.draw();
             if (var22) {
                GL11.glDisable(3553);
-               var21.func_78382_b();
+               var21.startDrawingQuads();
 
                for (int var28 = 0; var28 < var0.blocks.length; var28++) {
                   GuiMultiFormatLoad.BlockVoxel var29 = var0.blocks[var28];
@@ -968,11 +968,11 @@ public class GuiMultiFormatLoad extends GuiScreen {
                   }
                }
 
-               var21.func_78381_a();
+               var21.draw();
                GL11.glEnable(3553);
             }
          } finally {
-            RenderHelper.func_74518_a();
+            RenderHelper.disableStandardItemLighting();
             GL11.glDisable(3089);
             GL11.glPopAttrib();
             GL11.glPopMatrix();
@@ -989,39 +989,39 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(
-         this.field_146289_q, "§lВибір схеми (.schematic / .litematic / .schem / .bp / .nbt)", this.panelX + this.panelW / 2, this.panelY + 10, -1906448
+      this.drawCenteredString(
+         this.fontRendererObj, "§lВибір схеми (.schematic / .litematic / .schem / .bp / .nbt)", this.panelX + this.panelW / 2, this.panelY + 10, -1906448
       );
-      this.func_73732_a(
-         this.field_146289_q,
+      this.drawCenteredString(
+         this.fontRendererObj,
          "§7Папка: minecraft/schematics/  |  Показано: " + this.files.size() + " з " + this.allFiles.size(),
          this.panelX + this.panelW / 2,
          this.panelY + 23,
          -7035976
       );
-      this.tfSearch.func_146194_f();
-      if (this.searchQuery.isEmpty() && !this.tfSearch.func_146206_l()) {
-         this.field_146289_q.func_78276_b("§8Пошук за назвою або автором...", this.panelX + 21, this.panelY + 62, -7035976);
+      this.tfSearch.drawTextBox();
+      if (this.searchQuery.isEmpty() && !this.tfSearch.isFocused()) {
+         this.fontRendererObj.drawString("§8Пошук за назвою або автором...", this.panelX + 21, this.panelY + 62, -7035976);
       }
 
       String var4 = "§7Сорт: "
          + (this.sortMode == GuiMultiFormatLoad.SortMode.NAME ? "Назва" : (this.sortMode == GuiMultiFormatLoad.SortMode.DATE ? "Дата" : "Тип"))
          + (this.sortAsc ? " ▲" : " ▼");
-      this.field_146289_q.func_78276_b(var4, this.panelX + 278, this.panelY + 62, -7035976);
-      this.field_146289_q.func_78276_b("§7Тип" + this.sortArrow(GuiMultiFormatLoad.SortMode.TYPE), this.listX + 8, this.listY - 12, -7035976);
-      this.field_146289_q.func_78276_b("§7Назва схеми" + this.sortArrow(GuiMultiFormatLoad.SortMode.NAME), this.listX + 88, this.listY - 12, -7035976);
-      this.field_146289_q.func_78276_b("§7Взято у (Автор)", this.listX + 320, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString(var4, this.panelX + 278, this.panelY + 62, -7035976);
+      this.fontRendererObj.drawString("§7Тип" + this.sortArrow(GuiMultiFormatLoad.SortMode.TYPE), this.listX + 8, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString("§7Назва схеми" + this.sortArrow(GuiMultiFormatLoad.SortMode.NAME), this.listX + 88, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString("§7Взято у (Автор)", this.listX + 320, this.listY - 12, -7035976);
       String var5 = "§7Дата створення" + this.sortArrow(GuiMultiFormatLoad.SortMode.DATE);
-      this.field_146289_q.func_78276_b(var5, this.listX + this.listW - this.field_146289_q.func_78256_a(var5) - 8, this.listY - 12, -7035976);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      this.fontRendererObj.drawString(var5, this.listX + this.listW - this.fontRendererObj.getStringWidth(var5) - 8, this.listY - 12, -7035976);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       int var6 = -1;
       if (this.files.isEmpty()) {
          String var7 = this.allFiles.isEmpty() ? "Файлів не знайдено в папці schematics/" : "За вашим запитом схем не знайдено";
-         this.func_73732_a(this.field_146289_q, var7, this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
+         this.drawCenteredString(this.fontRendererObj, var7, this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
       } else {
          for (int var16 = 0; var16 < this.visibleRows; var16++) {
             int var8 = this.scrollOffset + var16;
@@ -1037,28 +1037,28 @@ public class GuiMultiFormatLoad extends GuiScreen {
             }
 
             if (var8 == this.selectedIndex) {
-               Gui.func_73734_a(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, -1435686695);
+               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, -1435686695);
             } else if (var11) {
-               Gui.func_73734_a(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, 1144730455);
+               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, 1144730455);
             }
 
-            this.field_146289_q.func_78276_b(var9.badge, this.listX + 6, var10 + 4, -1906448);
-            int var12 = this.field_146289_q.func_78256_a(var9.dateStr);
+            this.fontRendererObj.drawString(var9.badge, this.listX + 6, var10 + 4, -1906448);
+            int var12 = this.fontRendererObj.getStringWidth(var9.dateStr);
             short var13 = 224;
             String var14 = var9.name;
-            if (this.field_146289_q.func_78256_a(var14) > var13) {
-               var14 = this.field_146289_q.func_78269_a(var14, var13 - 8) + "...";
+            if (this.fontRendererObj.getStringWidth(var14) > var13) {
+               var14 = this.fontRendererObj.trimStringToWidth(var14, var13 - 8) + "...";
             }
 
-            this.field_146289_q.func_78276_b(var9.nameColor + var14, this.listX + 88, var10 + 4, -1906448);
+            this.fontRendererObj.drawString(var9.nameColor + var14, this.listX + 88, var10 + 4, -1906448);
             String var15 = var9.takenAuthor != null ? "§d" + var9.takenAuthor : "§8—";
-            this.field_146289_q.func_78276_b(var15, this.listX + 320, var10 + 4, -7035976);
-            this.field_146289_q.func_78276_b("§7" + var9.dateStr, this.listX + this.listW - var12 - 8, var10 + 4, -7035976);
+            this.fontRendererObj.drawString(var15, this.listX + 320, var10 + 4, -7035976);
+            this.fontRendererObj.drawString("§7" + var9.dateStr, this.listX + this.listW - var12 - 8, var10 + 4, -7035976);
          }
       }
 
       if (this.errorMessage != null) {
-         this.func_73732_a(this.field_146289_q, "§c" + this.errorMessage, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -43691);
+         this.drawCenteredString(this.fontRendererObj, "§c" + this.errorMessage, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -43691);
       }
 
       if (this.renameMode) {
@@ -1066,19 +1066,19 @@ public class GuiMultiFormatLoad extends GuiScreen {
          byte var18 = 86;
          int var19 = this.panelX + (this.panelW - var17) / 2;
          int var20 = this.panelY + (this.panelH - var18) / 2;
-         Gui.func_73734_a(this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + this.panelH, -2013265920);
+         Gui.drawRect(this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + this.panelH, -2013265920);
          DarkPurpleStyle.drawOrnatePanel(var19, var20, var17, var18, -300411868, DarkPurpleStyle.BORDER_PURPLE);
-         this.func_73732_a(this.field_146289_q, "§lПерейменувати схему", var19 + var17 / 2, var20 + 10, -1906448);
-         this.tfRename.func_146194_f();
+         this.drawCenteredString(this.fontRendererObj, "§lПерейменувати схему", var19 + var17 / 2, var20 + 10, -1906448);
+         this.tfRename.drawTextBox();
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(var1, var2, var3);
       if (!this.renameMode && var6 >= 0 && var6 < this.files.size()) {
          this.drawSchematicPreview(this.files.get(var6), var1, var2);
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 

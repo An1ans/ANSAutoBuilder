@@ -144,16 +144,16 @@ public class GuiPublicSchematics extends GuiScreen {
       }
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.cachedScaleFactor = new ScaledResolution(this.field_146297_k, this.field_146297_k.field_71443_c, this.field_146297_k.field_71440_d).func_78325_e();
-      this.panelW = Math.min(this.field_146294_l - 16, 600);
-      this.panelH = Math.min(this.field_146295_m - 16, 340);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
-      this.tfSearch = new GuiTextField(this.field_146289_q, this.panelX + 16, this.panelY + 38, (this.panelW - 40) * 4 / 10, 18);
-      this.tfSearch.func_146203_f(64);
-      this.tfSearch.func_146180_a(this.lastQuery);
+   public void initGui() {
+      this.buttonList.clear();
+      this.cachedScaleFactor = new ScaledResolution(this.mc, this.mc.displayWidth, this.mc.displayHeight).getScaleFactor();
+      this.panelW = Math.min(this.width - 16, 600);
+      this.panelH = Math.min(this.height - 16, 340);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
+      this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 16, this.panelY + 38, (this.panelW - 40) * 4 / 10, 18);
+      this.tfSearch.setMaxStringLength(64);
+      this.tfSearch.setText(this.lastQuery);
       this.btnCategory = new DarkPurpleStyle.StyledButton(
          1,
          this.panelX + 20 + (this.panelW - 40) * 4 / 10,
@@ -163,9 +163,9 @@ public class GuiPublicSchematics extends GuiScreen {
          "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + (this.categoryDropdownOpen ? " ▲" : " ▼"),
          false
       );
-      this.field_146292_n.add(this.btnCategory);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(7, this.panelX + this.panelW - 68, this.panelY + 6, 52, 17, "Квоти", false));
-      this.field_146292_n
+      this.buttonList.add(this.btnCategory);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, this.panelX + this.panelW - 68, this.panelY + 6, 52, 17, "Квоти", false));
+      this.buttonList
          .add(
             new DarkPurpleStyle.StyledButton(
                2, this.panelX + this.panelW - 16 - (this.panelW - 40) * 2 / 10, this.panelY + 38, (this.panelW - 40) * 2 / 10, 18, "Оновити", false
@@ -181,10 +181,10 @@ public class GuiPublicSchematics extends GuiScreen {
       this.btnTake = new DarkPurpleStyle.StyledButton(3, this.panelX + 16, var1, var2, 22, "Завантажити", true);
       this.btnDelete = new DarkPurpleStyle.StyledButton(4, this.panelX + 20 + 2 * var2, var1, var2, 22, "Видалити", false);
       this.btnDetail = new DarkPurpleStyle.StyledButton(6, this.panelX + 20 + var2, var1, var2, 22, "Доступ / чат", false);
-      this.field_146292_n.add(this.btnDetail);
-      this.field_146292_n.add(this.btnTake);
-      this.field_146292_n.add(this.btnDelete);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(5, this.panelX + 24 + 3 * var2, var1, var2, 22, "Назад", false));
+      this.buttonList.add(this.btnDetail);
+      this.buttonList.add(this.btnTake);
+      this.buttonList.add(this.btnDelete);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(5, this.panelX + 24 + 3 * var2, var1, var2, 22, "Назад", false));
       this.updateButtons();
    }
 
@@ -195,10 +195,10 @@ public class GuiPublicSchematics extends GuiScreen {
          return true;
       } else {
          ClientPublicCache.PublicItem var1 = this.filtered.get(this.selectedIndex);
-         if (this.field_146297_k.field_71439_g == null) {
+         if (this.mc.thePlayer == null) {
             return false;
          } else {
-            String var2 = this.field_146297_k.field_71439_g.func_110124_au().toString();
+            String var2 = this.mc.thePlayer.getUniqueID().toString();
             return var2.equals(var1.authorUuid);
          }
       }
@@ -206,17 +206,17 @@ public class GuiPublicSchematics extends GuiScreen {
 
    private void updateButtons() {
       boolean var1 = this.selectedIndex >= 0 && this.selectedIndex < this.filtered.size();
-      this.btnTake.field_146124_l = var1;
-      this.btnDetail.field_146124_l = var1;
-      this.btnDelete.field_146124_l = this.canDeleteSelected();
-      this.btnDelete.field_146126_j = this.confirmDelete ? "§cТочно?" : "Видалити";
+      this.btnTake.enabled = var1;
+      this.btnDetail.enabled = var1;
+      this.btnDelete.enabled = this.canDeleteSelected();
+      this.btnDelete.displayString = this.confirmDelete ? "§cТочно?" : "Видалити";
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      switch (var1.field_146127_k) {
+   protected void actionPerformed(GuiButton var1) {
+      switch (var1.id) {
          case 1:
             this.categoryDropdownOpen = !this.categoryDropdownOpen;
-            this.btnCategory.field_146126_j = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + (this.categoryDropdownOpen ? " ▲" : " ▼");
+            this.btnCategory.displayString = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + (this.categoryDropdownOpen ? " ▲" : " ▼");
             break;
          case 2:
             PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest());
@@ -245,11 +245,11 @@ public class GuiPublicSchematics extends GuiScreen {
             break;
          case 5:
             this.parentScreen.refreshFiles();
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
             break;
          case 6:
             if (this.selectedIndex >= 0 && this.selectedIndex < this.filtered.size()) {
-               this.field_146297_k.func_147108_a(new GuiSharedProject(this, this.filtered.get(this.selectedIndex).id));
+               this.mc.displayGuiScreen(new GuiSharedProject(this, this.filtered.get(this.selectedIndex).id));
             }
             break;
          case 7:
@@ -258,27 +258,27 @@ public class GuiPublicSchematics extends GuiScreen {
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
+   protected void keyTyped(char var1, int var2) {
       if (var2 == 1 && this.categoryDropdownOpen) {
          this.categoryDropdownOpen = false;
-         this.btnCategory.field_146126_j = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + " ▼";
-      } else if (this.tfSearch.func_146206_l()) {
-         this.tfSearch.func_146201_a(var1, var2);
-         String var3 = this.tfSearch.func_146179_b();
+         this.btnCategory.displayString = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + " ▼";
+      } else if (this.tfSearch.isFocused()) {
+         this.tfSearch.textboxKeyTyped(var1, var2);
+         String var3 = this.tfSearch.getText();
          if (!var3.equals(this.lastQuery)) {
             this.lastQuery = var3;
             this.rebuildFiltered();
          }
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(var1, var2);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
+   protected void mouseClicked(int var1, int var2, int var3) {
       if (this.categoryDropdownOpen && var3 == 0) {
-         int var4 = this.btnCategory.field_146128_h;
-         int var5 = this.btnCategory.field_146129_i + this.btnCategory.field_146121_g + 2;
-         int var6 = this.btnCategory.field_146120_f;
+         int var4 = this.btnCategory.xPosition;
+         int var5 = this.btnCategory.yPosition + this.btnCategory.height + 2;
+         int var6 = this.btnCategory.width;
          byte var7 = 15;
          int var8 = this.filterCategories.size() * var7 + 6;
          if (var1 >= var4 && var1 <= var4 + var6 && var2 >= var5 && var2 <= var5 + var8) {
@@ -286,7 +286,7 @@ public class GuiPublicSchematics extends GuiScreen {
             if (var9 >= 0 && var9 < this.filterCategories.size()) {
                this.categoryFilterIndex = var9;
                this.categoryDropdownOpen = false;
-               this.btnCategory.field_146126_j = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + " ▼";
+               this.btnCategory.displayString = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + " ▼";
                this.confirmDelete = false;
                this.rebuildFiltered();
             }
@@ -294,17 +294,17 @@ public class GuiPublicSchematics extends GuiScreen {
             return;
          }
 
-         if (var1 < this.btnCategory.field_146128_h
-            || var1 > this.btnCategory.field_146128_h + this.btnCategory.field_146120_f
-            || var2 < this.btnCategory.field_146129_i
-            || var2 > this.btnCategory.field_146129_i + this.btnCategory.field_146121_g) {
+         if (var1 < this.btnCategory.xPosition
+            || var1 > this.btnCategory.xPosition + this.btnCategory.width
+            || var2 < this.btnCategory.yPosition
+            || var2 > this.btnCategory.yPosition + this.btnCategory.height) {
             this.categoryDropdownOpen = false;
-            this.btnCategory.field_146126_j = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + " ▼";
+            this.btnCategory.displayString = "Категорія: " + this.filterCategories.get(this.categoryFilterIndex) + " ▼";
          }
       }
 
-      super.func_73864_a(var1, var2, var3);
-      this.tfSearch.func_146192_a(var1, var2, var3);
+      super.mouseClicked(var1, var2, var3);
+      this.tfSearch.mouseClicked(var1, var2, var3);
       if (var3 == 0 && var2 >= this.listY - 14 && var2 <= this.listY - 1) {
          if (var1 >= this.listX + 4 && var1 <= this.listX + this.listW * 4 / 10) {
             if (this.sortMode == GuiPublicSchematics.SortMode.NAME) {
@@ -355,8 +355,8 @@ public class GuiPublicSchematics extends GuiScreen {
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
+   public void handleMouseInput() {
+      super.handleMouseInput();
       int var1 = Mouse.getEventDWheel();
       if (var1 != 0) {
          int var2 = Math.max(0, this.filtered.size() - this.visibleRows);
@@ -385,7 +385,7 @@ public class GuiPublicSchematics extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int var1, int var2, float var3) {
       if (ClientPublicCache.lastUpdatedMs != this.lastSeenUpdate) {
          this.lastSeenUpdate = ClientPublicCache.lastUpdatedMs;
          this.PUBLIC_PREVIEW_CACHE.clear();
@@ -398,10 +398,10 @@ public class GuiPublicSchematics extends GuiScreen {
 
       if (ClientPublicCache.lastDownloadCompletedMs > this.lastSeenDownload) {
          this.lastSeenDownload = ClientPublicCache.lastDownloadCompletedMs;
-         if (this.field_146297_k.field_71439_g != null) {
-            this.field_146297_k
-               .field_71439_g
-               .func_145747_a(
+         if (this.mc.thePlayer != null) {
+            this.mc
+               .thePlayer
+               .addChatMessage(
                   new ChatComponentText(
                      "§a[ANS AutoBuilder]§f Схему §e"
                         + ClientPublicCache.lastDownloadedFile
@@ -413,33 +413,33 @@ public class GuiPublicSchematics extends GuiScreen {
          }
 
          this.parentScreen.refreshFiles();
-         this.field_146297_k.func_147108_a(this.parentScreen);
+         this.mc.displayGuiScreen(this.parentScreen);
       } else {
          DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-         this.func_73732_a(
-            this.field_146289_q,
+         this.drawCenteredString(
+            this.fontRendererObj,
             "§lСпільна бібліотека / Версії" + (ClientPublicCache.isAdmin ? " §c[Адмін]" : ""),
             this.panelX + (this.panelW - 52) / 2,
             this.panelY + 10,
             -1906448
          );
-         this.func_73732_a(this.field_146289_q, "§7Пошук за назвою або ніком автора:", this.panelX + 126, this.panelY + 25, -7035976);
-         this.tfSearch.func_146194_f();
+         this.drawCenteredString(this.fontRendererObj, "§7Пошук за назвою або ніком автора:", this.panelX + 126, this.panelY + 25, -7035976);
+         this.tfSearch.drawTextBox();
          String var4 = this.sortMode == GuiPublicSchematics.SortMode.NAME ? (this.sortAsc ? " §d▲" : " §d▼") : "";
          String var5 = this.sortMode == GuiPublicSchematics.SortMode.AUTHOR ? (this.sortAsc ? " §d▲" : " §d▼") : "";
          String var6 = this.sortMode == GuiPublicSchematics.SortMode.DATE ? (this.sortAsc ? " §d▲" : " §d▼") : "";
-         this.field_146289_q.func_78276_b("§7Назва схеми" + var4, this.listX + 8, this.listY - 12, -7035976);
-         this.field_146289_q.func_78276_b("§7Доступ", this.listX + this.listW * 4 / 10, this.listY - 12, -7035976);
-         this.field_146289_q.func_78276_b("§7Автор" + var5, this.listX + this.listW * 6 / 10, this.listY - 12, -7035976);
+         this.fontRendererObj.drawString("§7Назва схеми" + var4, this.listX + 8, this.listY - 12, -7035976);
+         this.fontRendererObj.drawString("§7Доступ", this.listX + this.listW * 4 / 10, this.listY - 12, -7035976);
+         this.fontRendererObj.drawString("§7Автор" + var5, this.listX + this.listW * 6 / 10, this.listY - 12, -7035976);
          String var7 = "§7Дата" + var6;
-         this.field_146289_q.func_78276_b(var7, this.listX + this.listW - this.field_146289_q.func_78256_a(var7) - 8, this.listY - 12, -7035976);
-         Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-         Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-         Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+         this.fontRendererObj.drawString(var7, this.listX + this.listW - this.fontRendererObj.getStringWidth(var7) - 8, this.listY - 12, -7035976);
+         Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+         Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+         Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
          ClientPublicCache.PublicItem var8 = null;
          if (this.filtered.isEmpty()) {
-            this.func_73732_a(
-               this.field_146289_q, "Публічних схем за цим фільтром не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+            this.drawCenteredString(
+               this.fontRendererObj, "Публічних схем за цим фільтром не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
             );
          } else {
             for (int var9 = 0; var9 < this.visibleRows; var9++) {
@@ -460,27 +460,27 @@ public class GuiPublicSchematics extends GuiScreen {
                }
 
                if (var10 == this.selectedIndex) {
-                  Gui.func_73734_a(this.listX + 2, var12 - 1, this.listX + this.listW - 2, var12 + 20 - 3, -1435686695);
+                  Gui.drawRect(this.listX + 2, var12 - 1, this.listX + this.listW - 2, var12 + 20 - 3, -1435686695);
                } else if (var13) {
-                  Gui.func_73734_a(this.listX + 2, var12 - 1, this.listX + this.listW - 2, var12 + 20 - 3, 1144730455);
+                  Gui.drawRect(this.listX + 2, var12 - 1, this.listX + this.listW - 2, var12 + 20 - 3, 1144730455);
                }
 
                String var14 = " v" + var11.revision + (var11.head ? "*" : "");
-               String var15 = this.field_146289_q.func_78269_a(var11.name, Math.max(8, this.listW * 4 / 10 - 14 - this.field_146289_q.func_78256_a(var14)))
+               String var15 = this.fontRendererObj.trimStringToWidth(var11.name, Math.max(8, this.listW * 4 / 10 - 14 - this.fontRendererObj.getStringWidth(var14)))
                   + var14;
-               this.field_146289_q.func_78276_b(this.formatColor(var11.name) + var15, this.listX + 8, var12 + 4, -1906448);
-               String var16 = this.field_146289_q.func_78269_a(PublicSchematicManager.visibilityName(var11.visibility), Math.max(5, this.listW / 5 - 6));
-               this.field_146289_q.func_78276_b("§7" + var16, this.listX + this.listW * 4 / 10, var12 + 4, -7035976);
-               this.field_146289_q
-                  .func_78276_b(
-                     "§d" + this.field_146289_q.func_78269_a(var11.authorName, Math.max(8, this.listW / 5 - 8)),
+               this.fontRendererObj.drawString(this.formatColor(var11.name) + var15, this.listX + 8, var12 + 4, -1906448);
+               String var16 = this.fontRendererObj.trimStringToWidth(PublicSchematicManager.visibilityName(var11.visibility), Math.max(5, this.listW / 5 - 6));
+               this.fontRendererObj.drawString("§7" + var16, this.listX + this.listW * 4 / 10, var12 + 4, -7035976);
+               this.fontRendererObj
+                  .drawString(
+                     "§d" + this.fontRendererObj.trimStringToWidth(var11.authorName, Math.max(8, this.listW / 5 - 8)),
                      this.listX + this.listW * 6 / 10,
                      var12 + 4,
                      -1906448
                   );
                String var17 = new SimpleDateFormat(this.listW < 480 ? "dd.MM.yy" : "dd.MM.yy HH:mm").format(new Date(var11.publishedAt));
-               int var18 = this.field_146289_q.func_78256_a(var17);
-               this.field_146289_q.func_78276_b("§7" + var17, this.listX + this.listW - var18 - 8, var12 + 4, -7035976);
+               int var18 = this.fontRendererObj.getStringWidth(var17);
+               this.fontRendererObj.drawString("§7" + var17, this.listX + this.listW - var18 - 8, var12 + 4, -7035976);
             }
          }
 
@@ -489,14 +489,14 @@ public class GuiPublicSchematics extends GuiScreen {
          }
 
          if (this.statusMessage != null) {
-            this.func_73732_a(this.field_146289_q, this.statusMessage, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
+            this.drawCenteredString(this.fontRendererObj, this.statusMessage, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
          }
 
-         super.func_73863_a(var1, var2, var3);
+         super.drawScreen(var1, var2, var3);
          if (this.categoryDropdownOpen) {
-            int var19 = this.btnCategory.field_146128_h;
-            int var21 = this.btnCategory.field_146129_i + this.btnCategory.field_146121_g + 2;
-            int var22 = this.btnCategory.field_146120_f;
+            int var19 = this.btnCategory.xPosition;
+            int var21 = this.btnCategory.yPosition + this.btnCategory.height + 2;
+            int var22 = this.btnCategory.width;
             byte var23 = 15;
             int var24 = this.filterCategories.size() * var23 + 6;
             DarkPurpleStyle.drawOrnatePanel(var19, var21, var22, var24, -183234526, DarkPurpleStyle.BORDER_PURPLE);
@@ -505,12 +505,12 @@ public class GuiPublicSchematics extends GuiScreen {
                int var26 = var21 + 3 + var25 * var23;
                boolean var27 = var1 >= var19 + 2 && var1 <= var19 + var22 - 2 && var2 >= var26 && var2 < var26 + var23;
                if (var25 == this.categoryFilterIndex) {
-                  Gui.func_73734_a(var19 + 3, var26, var19 + var22 - 3, var26 + var23, -1435686695);
+                  Gui.drawRect(var19 + 3, var26, var19 + var22 - 3, var26 + var23, -1435686695);
                } else if (var27) {
-                  Gui.func_73734_a(var19 + 3, var26, var19 + var22 - 3, var26 + var23, 1715155799);
+                  Gui.drawRect(var19 + 3, var26, var19 + var22 - 3, var26 + var23, 1715155799);
                }
 
-               this.field_146289_q.func_78276_b(this.filterCategories.get(var25), var19 + 8, var26 + 3, -1906448);
+               this.fontRendererObj.drawString(this.filterCategories.get(var25), var19 + 8, var26 + 3, -1906448);
             }
          }
 
@@ -567,7 +567,7 @@ public class GuiPublicSchematics extends GuiScreen {
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 

@@ -93,9 +93,9 @@ public final class PublicSchematicManager {
 
    public static synchronized String liveSave(EntityPlayerMP var0, String var1, byte[] var2) throws IOException {
       PublicSchematicManager.PublicEntry var3 = liveHead(var1);
-      if (var0 != null && var3 != null && canEdit(var3, var0.func_110124_au(), isAdmin(var0))) {
+      if (var0 != null && var3 != null && canEdit(var3, var0.getUniqueID(), isAdmin(var0))) {
          PublicSchematicManager.PublicEntry var4 = new PublicSchematicManager.Store(getStorageDir())
-            .publish(var0.func_110124_au(), isAdmin(var0), var0.func_70005_c_(), var3.name, var3.category, var3.visibility, var3.members, var2, var1);
+            .publish(var0.getUniqueID(), isAdmin(var0), var0.getCommandSenderName(), var3.name, var3.category, var3.visibility, var3.members, var2, var1);
          changes++;
          return var4.id;
       } else {
@@ -104,13 +104,13 @@ public final class PublicSchematicManager {
    }
 
    private static File getStorageDir() {
-      MinecraftServer var0 = MinecraftServer.func_71276_C();
-      return var0 != null ? var0.func_71209_f("ansautobuilder_public") : new File("ansautobuilder_public");
+      MinecraftServer var0 = MinecraftServer.getServer();
+      return var0 != null ? var0.getFile("ansautobuilder_public") : new File("ansautobuilder_public");
    }
 
    public static boolean isAdmin(EntityPlayerMP var0) {
-      MinecraftServer var1 = MinecraftServer.func_71276_C();
-      return var0 != null && var1 != null && var1.func_71203_ab() != null && var1.func_71203_ab().func_152596_g(var0.func_146103_bH());
+      MinecraftServer var1 = MinecraftServer.getServer();
+      return var0 != null && var1 != null && var1.getConfigurationManager() != null && var1.getConfigurationManager().func_152596_g(var0.getGameProfile());
    }
 
    public static boolean validId(String var0) {
@@ -194,8 +194,8 @@ public final class PublicSchematicManager {
          if (var0.length() > 700) {
             throw new IOException("Забагато учасників");
          } else {
-            LinkedHashSet var1 = new LinkedHashSet();
-            MinecraftServer var2 = MinecraftServer.func_71276_C();
+            LinkedHashSet<String> var1 = new LinkedHashSet<>();
+            MinecraftServer var2 = MinecraftServer.getServer();
 
             for (String var6 : var0.split("[,;\\s]+")) {
                if (!var6.isEmpty()) {
@@ -203,11 +203,11 @@ public final class PublicSchematicManager {
                      var1.add(UUID.fromString(var6).toString());
                   } catch (IllegalArgumentException var12) {
                      EntityPlayerMP var8 = null;
-                     if (var2 != null && var2.func_71203_ab() != null) {
-                        for (Object var10 : var2.func_71203_ab().field_72404_b) {
+                     if (var2 != null && var2.getConfigurationManager() != null) {
+                        for (Object var10 : var2.getConfigurationManager().playerEntityList) {
                            if (var10 instanceof EntityPlayerMP) {
                               EntityPlayerMP var11 = (EntityPlayerMP)var10;
-                              if (var11.func_70005_c_().equalsIgnoreCase(var6)) {
+                              if (var11.getCommandSenderName().equalsIgnoreCase(var6)) {
                                  var8 = var11;
                                  break;
                               }
@@ -219,7 +219,7 @@ public final class PublicSchematicManager {
                         throw new IOException("Гравець " + plain(var6, 32) + " не в мережі. Використайте UUID");
                      }
 
-                     var1.add(var8.func_110124_au().toString());
+                     var1.add(var8.getUniqueID().toString());
                   }
 
                   if (var1.size() > 16) {
@@ -256,11 +256,11 @@ public final class PublicSchematicManager {
    }
 
    public static synchronized boolean allowList(EntityPlayerMP var0) {
-      return var0 != null && rate(lastList, var0.func_110124_au(), 500L);
+      return var0 != null && rate(lastList, var0.getUniqueID(), 500L);
    }
 
    public static synchronized boolean allowDownload(EntityPlayerMP var0, boolean var1) {
-      return var0 != null && rate(var1 ? lastPreview : lastDownload, var0.func_110124_au(), var1 ? 750L : 2000L);
+      return var0 != null && rate(var1 ? lastPreview : lastDownload, var0.getUniqueID(), var1 ? 750L : 2000L);
    }
 
    public static synchronized void forget(UUID var0) {
@@ -289,7 +289,7 @@ public final class PublicSchematicManager {
          return Collections.emptyList();
       } else {
          try {
-            UUID var1 = var0.func_110124_au();
+            UUID var1 = var0.getUniqueID();
             boolean var2 = isAdmin(var0);
             List<PublicSchematicManager.PublicEntry> var3 = new PublicSchematicManager.Store(getStorageDir()).visible(var1, var2);
 
@@ -314,7 +314,7 @@ public final class PublicSchematicManager {
       if (var0 == null) {
          return "Помилка гравця";
       } else {
-         UUID var9 = var0.func_110124_au();
+         UUID var9 = var0.getUniqueID();
          long var10 = System.currentTimeMillis();
          prune(var10);
 
@@ -366,7 +366,7 @@ public final class PublicSchematicManager {
                         .publish(
                            var9,
                            isAdmin(var0),
-                           var0.func_70005_c_(),
+                           var0.getCommandSenderName(),
                            var15.name,
                            var15.category,
                            var15.visibility,
@@ -393,7 +393,7 @@ public final class PublicSchematicManager {
       if (var0 != null && validId(var1)) {
          try {
             PublicSchematicManager.PublicEntry var2 = new PublicSchematicManager.Store(getStorageDir()).find(var1);
-            return canRead(var2, var0.func_110124_au(), isAdmin(var0)) ? var2 : null;
+            return canRead(var2, var0.getUniqueID(), isAdmin(var0)) ? var2 : null;
          } catch (IOException var3) {
             warning(var3);
             return null;
@@ -405,7 +405,7 @@ public final class PublicSchematicManager {
 
    public static synchronized byte[] readFileBytes(EntityPlayerMP var0, String var1) {
       try {
-         return var0 == null ? null : new PublicSchematicManager.Store(getStorageDir()).read(var0.func_110124_au(), isAdmin(var0), var1);
+         return var0 == null ? null : new PublicSchematicManager.Store(getStorageDir()).read(var0.getUniqueID(), isAdmin(var0), var1);
       } catch (IOException var3) {
          warning(var3);
          return null;
@@ -414,7 +414,7 @@ public final class PublicSchematicManager {
 
    public static synchronized boolean deleteEntry(EntityPlayerMP var0, String var1) {
       try {
-         boolean var2 = var0 != null && new PublicSchematicManager.Store(getStorageDir()).delete(var0.func_110124_au(), isAdmin(var0), var1);
+         boolean var2 = var0 != null && new PublicSchematicManager.Store(getStorageDir()).delete(var0.getUniqueID(), isAdmin(var0), var1);
          if (var2) {
             changes++;
          }
@@ -429,11 +429,11 @@ public final class PublicSchematicManager {
    public static synchronized String comment(EntityPlayerMP var0, String var1, String var2) {
       if (var0 == null) {
          return "Помилка гравця";
-      } else if (!rate(lastPost, var0.func_110124_au(), 1500L)) {
+      } else if (!rate(lastPost, var0.getUniqueID(), 1500L)) {
          return "Зачекайте перед коментарем";
       } else {
          try {
-            new PublicSchematicManager.Store(getStorageDir()).comment(var0.func_110124_au(), isAdmin(var0), var0.func_70005_c_(), var1, var2);
+            new PublicSchematicManager.Store(getStorageDir()).comment(var0.getUniqueID(), isAdmin(var0), var0.getCommandSenderName(), var1, var2);
             return null;
          } catch (IOException var4) {
             return plain(var4.getMessage(), 160);
@@ -444,12 +444,12 @@ public final class PublicSchematicManager {
    public static synchronized String setAccess(EntityPlayerMP var0, String var1, int var2, String var3) {
       if (var0 == null) {
          return "Помилка гравця";
-      } else if (!rate(lastPost, var0.func_110124_au(), 1500L)) {
+      } else if (!rate(lastPost, var0.getUniqueID(), 1500L)) {
          return "Зачекайте перед зміною доступу";
       } else {
          try {
             new PublicSchematicManager.Store(getStorageDir())
-               .access(var0.func_110124_au(), isAdmin(var0), var1, var2, var2 == 2 ? normalizeMembers(var3) : new String[0]);
+               .access(var0.getUniqueID(), isAdmin(var0), var1, var2, var2 == 2 ? normalizeMembers(var3) : new String[0]);
             changes++;
             return null;
          } catch (IOException var5) {
@@ -461,11 +461,11 @@ public final class PublicSchematicManager {
    public static synchronized String setEditors(EntityPlayerMP var0, String var1, String var2) {
       if (var0 == null) {
          return "Помилка гравця";
-      } else if (!rate(lastPost, var0.func_110124_au(), 1500L)) {
+      } else if (!rate(lastPost, var0.getUniqueID(), 1500L)) {
          return "Зачекайте перед зміною доступу";
       } else {
          try {
-            new PublicSchematicManager.Store(getStorageDir()).editors(var0.func_110124_au(), isAdmin(var0), var1, normalizeMembers(var2));
+            new PublicSchematicManager.Store(getStorageDir()).editors(var0.getUniqueID(), isAdmin(var0), var1, normalizeMembers(var2));
             changes++;
             return null;
          } catch (IOException var4) {
@@ -477,11 +477,11 @@ public final class PublicSchematicManager {
    public static synchronized String diagnostics(EntityPlayerMP var0) {
       if (var0 == null) {
          return "Помилка гравця";
-      } else if (!rate(lastList, var0.func_110124_au(), 1500L)) {
+      } else if (!rate(lastList, var0.getUniqueID(), 1500L)) {
          return "Зачекайте";
       } else {
          try {
-            return new PublicSchematicManager.Store(getStorageDir()).usage(var0.func_110124_au(), isAdmin(var0));
+            return new PublicSchematicManager.Store(getStorageDir()).usage(var0.getUniqueID(), isAdmin(var0));
          } catch (IOException var2) {
             return "Індекс бібліотеки недоступний";
          }
@@ -545,7 +545,7 @@ public final class PublicSchematicManager {
       }
 
       private List<PublicSchematicManager.PublicEntry> entries() throws IOException {
-         ArrayList var1 = new ArrayList();
+         ArrayList<PublicSchematicManager.PublicEntry> var1 = new ArrayList<>();
          if (!this.idx().exists()) {
             return var1;
          } else if (this.idx().length() > 8388608L) {
@@ -555,7 +555,7 @@ public final class PublicSchematicManager {
 
             NBTTagCompound var2;
             try {
-               var2 = CompressedStreamTools.func_74796_a(var3);
+               var2 = CompressedStreamTools.readCompressed(var3);
             } catch (Throwable var17) {
                try {
                   var3.close();
@@ -567,78 +567,78 @@ public final class PublicSchematicManager {
             }
 
             var3.close();
-            NBTTagList var18 = var2.func_150295_c("entries", 10);
-            if (var18.func_74745_c() > 8192) {
+            NBTTagList var18 = var2.getTagList("entries", 10);
+            if (var18.tagCount() > 8192) {
                throw new IOException("Занадто багато записів");
             } else {
                HashSet var4 = new HashSet();
 
-               for (int var5 = 0; var5 < var18.func_74745_c(); var5++) {
-                  NBTTagCompound var6 = var18.func_150305_b(var5);
+               for (int var5 = 0; var5 < var18.tagCount(); var5++) {
+                  NBTTagCompound var6 = var18.getCompoundTagAt(var5);
                   PublicSchematicManager.PublicEntry var7 = new PublicSchematicManager.PublicEntry();
-                  var7.id = var6.func_74779_i("id");
+                  var7.id = var6.getString("id");
                   if (!PublicSchematicManager.validId(var7.id) || !var4.add(var7.id)) {
                      throw new IOException("Недійсний індекс");
                   }
 
-                  var7.name = PublicSchematicManager.plain(var6.func_74779_i("name"), 100);
-                  var7.category = PublicSchematicManager.category(var6.func_74779_i("category"));
-                  var7.authorName = PublicSchematicManager.plain(var6.func_74779_i("authorName"), 32);
-                  var7.authorUuid = var6.func_74779_i("authorUuid");
-                  var7.publishedAt = var6.func_74763_f("publishedAt");
-                  var7.sizeBytes = var6.func_74762_e("sizeBytes");
-                  var7.revision = Math.max(1, var6.func_74762_e("revision"));
-                  var7.visibility = var6.func_74764_b("visibility") ? var6.func_74762_e("visibility") : 0;
+                  var7.name = PublicSchematicManager.plain(var6.getString("name"), 100);
+                  var7.category = PublicSchematicManager.category(var6.getString("category"));
+                  var7.authorName = PublicSchematicManager.plain(var6.getString("authorName"), 32);
+                  var7.authorUuid = var6.getString("authorUuid");
+                  var7.publishedAt = var6.getLong("publishedAt");
+                  var7.sizeBytes = var6.getInteger("sizeBytes");
+                  var7.revision = Math.max(1, var6.getInteger("revision"));
+                  var7.visibility = var6.hasKey("visibility") ? var6.getInteger("visibility") : 0;
                   if (!PublicSchematicManager.validVisibility(var7.visibility)) {
                      var7.visibility = 1;
                   }
 
-                  NBTTagList var8 = var6.func_150295_c("members", 8);
-                  ArrayList var9 = new ArrayList();
+                  NBTTagList var8 = var6.getTagList("members", 8);
+                  ArrayList<String> var9 = new ArrayList<>();
 
-                  for (int var10 = 0; var10 < Math.min(16, var8.func_74745_c()); var10++) {
+                  for (int var10 = 0; var10 < Math.min(16, var8.tagCount()); var10++) {
                      try {
-                        var9.add(UUID.fromString(var8.func_150307_f(var10)).toString());
+                        var9.add(UUID.fromString(var8.getStringTagAt(var10)).toString());
                      } catch (IllegalArgumentException var16) {
                      }
                   }
 
                   var7.members = var9.toArray(new String[0]);
-                  var7.projectId = var6.func_74779_i("projectId");
+                  var7.projectId = var6.getString("projectId");
                   if (!PublicSchematicManager.validId(var7.projectId)) {
                      var7.projectId = PublicSchematicManager.project(var7.authorUuid, var7.name);
                   }
 
-                  var7.previousId = var6.func_74779_i("previousId");
+                  var7.previousId = var6.getString("previousId");
                   if (!PublicSchematicManager.validId(var7.previousId)) {
                      var7.previousId = "";
                   }
 
-                  var7.updatedBy = PublicSchematicManager.plain(var6.func_74779_i("updatedBy"), 32);
+                  var7.updatedBy = PublicSchematicManager.plain(var6.getString("updatedBy"), 32);
                   if (var7.updatedBy.isEmpty()) {
                      var7.updatedBy = var7.authorName;
                   }
 
-                  NBTTagList var19 = var6.func_150295_c("editors", 8);
-                  ArrayList var11 = new ArrayList();
+                  NBTTagList var19 = var6.getTagList("editors", 8);
+                  ArrayList<String> var11 = new ArrayList<>();
 
-                  for (int var12 = 0; var12 < Math.min(16, var19.func_74745_c()); var12++) {
-                     if (var7.visibility == 2 && var9.contains(var19.func_150307_f(var12))) {
-                        var11.add(var19.func_150307_f(var12));
+                  for (int var12 = 0; var12 < Math.min(16, var19.tagCount()); var12++) {
+                     if (var7.visibility == 2 && var9.contains(var19.getStringTagAt(var12))) {
+                        var11.add(var19.getStringTagAt(var12));
                      }
                   }
 
                   var7.editors = var11.toArray(new String[0]);
-                  NBTTagList var20 = var6.func_150295_c("comments", 10);
+                  NBTTagList var20 = var6.getTagList("comments", 10);
 
-                  for (int var13 = 0; var13 < Math.min(8, var20.func_74745_c()); var13++) {
-                     NBTTagCompound var14 = var20.func_150305_b(var13);
+                  for (int var13 = 0; var13 < Math.min(8, var20.tagCount()); var13++) {
+                     NBTTagCompound var14 = var20.getCompoundTagAt(var13);
                      var7.comments
                         .add(
                            new PublicSchematicManager.Comment(
-                              PublicSchematicManager.plain(var14.func_74779_i("author"), 32),
-                              PublicSchematicManager.plain(var14.func_74779_i("text"), 180),
-                              var14.func_74763_f("time")
+                              PublicSchematicManager.plain(var14.getString("author"), 32),
+                              PublicSchematicManager.plain(var14.getString("text"), 180),
+                              var14.getLong("time")
                            )
                         );
                   }
@@ -670,54 +670,54 @@ public final class PublicSchematicManager {
 
          for (PublicSchematicManager.PublicEntry var5 : var1) {
             NBTTagCompound var6 = new NBTTagCompound();
-            var6.func_74778_a("id", var5.id);
-            var6.func_74778_a("name", var5.name);
-            var6.func_74778_a("category", var5.category);
-            var6.func_74778_a("authorName", var5.authorName);
-            var6.func_74778_a("authorUuid", var5.authorUuid);
-            var6.func_74772_a("publishedAt", var5.publishedAt);
-            var6.func_74768_a("sizeBytes", var5.sizeBytes);
-            var6.func_74768_a("revision", var5.revision);
-            var6.func_74768_a("visibility", var5.visibility);
+            var6.setString("id", var5.id);
+            var6.setString("name", var5.name);
+            var6.setString("category", var5.category);
+            var6.setString("authorName", var5.authorName);
+            var6.setString("authorUuid", var5.authorUuid);
+            var6.setLong("publishedAt", var5.publishedAt);
+            var6.setInteger("sizeBytes", var5.sizeBytes);
+            var6.setInteger("revision", var5.revision);
+            var6.setInteger("visibility", var5.visibility);
             NBTTagList var7 = new NBTTagList();
 
             for (String var11 : var5.members) {
-               var7.func_74742_a(new NBTTagString(var11));
+               var7.appendTag(new NBTTagString(var11));
             }
 
-            var6.func_74782_a("members", var7);
-            var6.func_74778_a("projectId", var5.projectId);
-            var6.func_74778_a("previousId", var5.previousId);
-            var6.func_74778_a("updatedBy", var5.updatedBy);
+            var6.setTag("members", var7);
+            var6.setString("projectId", var5.projectId);
+            var6.setString("previousId", var5.previousId);
+            var6.setString("updatedBy", var5.updatedBy);
             NBTTagList var22 = new NBTTagList();
 
             for (String var12 : var5.editors) {
-               var22.func_74742_a(new NBTTagString(var12));
+               var22.appendTag(new NBTTagString(var12));
             }
 
-            var6.func_74782_a("editors", var22);
+            var6.setTag("editors", var22);
             NBTTagList var24 = new NBTTagList();
 
             for (PublicSchematicManager.Comment var28 : var5.comments) {
                NBTTagCompound var29 = new NBTTagCompound();
-               var29.func_74778_a("author", var28.author);
-               var29.func_74778_a("text", var28.text);
-               var29.func_74772_a("time", var28.time);
-               var24.func_74742_a(var29);
+               var29.setString("author", var28.author);
+               var29.setString("text", var28.text);
+               var29.setLong("time", var28.time);
+               var24.appendTag(var29);
             }
 
-            var6.func_74782_a("comments", var24);
-            var3.func_74742_a(var6);
+            var6.setTag("comments", var24);
+            var3.appendTag(var6);
          }
 
-         var2.func_74782_a("entries", var3);
+         var2.setTag("entries", var3);
          Path var20 = Files.createTempFile(this.dir.toPath(), "index", ".tmp");
 
          try {
             OutputStream var21 = Files.newOutputStream(var20);
 
             try {
-               CompressedStreamTools.func_74799_a(var2, var21);
+               CompressedStreamTools.writeCompressed(var2, var21);
             } catch (Throwable var18) {
                if (var21 != null) {
                   try {
@@ -774,7 +774,7 @@ public final class PublicSchematicManager {
          UUID var1, boolean var2, String var3, String var4, String var5, int var6, String[] var7, byte[] var8, String var9
       ) throws IOException {
          if (var1 != null && var9 != null && (var9.isEmpty() || PublicSchematicManager.validId(var9))) {
-            List var10 = this.entries();
+            List<PublicSchematicManager.PublicEntry> var10 = this.entries();
             PublicSchematicManager.PublicEntry var11 = null;
             String var12 = PublicSchematicManager.project(var1.toString(), var4 == null ? "" : var4);
             if (var9.isEmpty()) {
@@ -1032,7 +1032,7 @@ public final class PublicSchematicManager {
                if (var14.id.equals(var3) && PublicSchematicManager.owner(var14, var1, var2)) {
                   var14.visibility = var4;
                   var14.members = var4 == 2 ? (String[])var5.clone() : new String[0];
-                  ArrayList var15 = new ArrayList<>(Arrays.asList(var14.editors));
+                  ArrayList<String> var15 = new ArrayList<>(Arrays.asList(var14.editors));
                   var15.retainAll(Arrays.asList(var14.members));
                   var14.editors = var15.toArray(new String[0]);
                   this.save(var12);

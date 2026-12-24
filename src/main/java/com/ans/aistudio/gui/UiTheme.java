@@ -60,15 +60,15 @@ public final class UiTheme {
    }
 
    public static void drawPanel(int var0, int var1, int var2, int var3, int var4, int var5) {
-      Gui.func_73734_a(var0, var1, var0 + var2, var1 + var3, var4);
+      Gui.drawRect(var0, var1, var0 + var2, var1 + var3, var4);
       if(DarkPurpleStyle.amethyst() && var2>=90 && var3>=55)DarkPurpleStyle.frame(var0,var1,var2,var3); else drawBorder(var0, var1, var2, var3, var5);
    }
 
    public static void drawBorder(int var0, int var1, int var2, int var3, int var4) {
-      Gui.func_73734_a(var0, var1, var0 + var2, var1 + 1, var4);
-      Gui.func_73734_a(var0, var1 + var3 - 1, var0 + var2, var1 + var3, var4);
-      Gui.func_73734_a(var0, var1, var0 + 1, var1 + var3, var4);
-      Gui.func_73734_a(var0 + var2 - 1, var1, var0 + var2, var1 + var3, var4);
+      Gui.drawRect(var0, var1, var0 + var2, var1 + 1, var4);
+      Gui.drawRect(var0, var1 + var3 - 1, var0 + var2, var1 + var3, var4);
+      Gui.drawRect(var0, var1, var0 + 1, var1 + var3, var4);
+      Gui.drawRect(var0 + var2 - 1, var1, var0 + var2, var1 + var3, var4);
    }
 
    public static void icon(int var0, int var1, int var2, int var3) {
@@ -143,18 +143,18 @@ public final class UiTheme {
       }
 
       public boolean over() {
-         return this.field_146125_m && this.field_146123_n;
+         return this.visible && this.field_146123_n;
       }
 
-      public void func_146112_a(Minecraft var1, int var2, int var3) {
-         if (this.field_146125_m) {
-            int var4 = this.field_146128_h;
-            int var5 = this.field_146129_i;
-            this.field_146123_n = var2 >= var4 && var3 >= var5 && var2 < var4 + this.field_146120_f && var3 < var5 + this.field_146121_g;
+      public void drawButton(Minecraft var1, int var2, int var3) {
+         if (this.visible) {
+            int var4 = this.xPosition;
+            int var5 = this.yPosition;
+            this.field_146123_n = var2 >= var4 && var3 >= var5 && var2 < var4 + this.width && var3 < var5 + this.height;
             boolean var6 = this.kind == 3;
             boolean var7 = this.kind == 1;
             boolean var8 = this.kind == 2;
-            int var9 = !this.field_146124_l
+            int var9 = !this.enabled
                ? UiTheme.TEXT_DIM
                : (
                   var6
@@ -173,35 +173,35 @@ public final class UiTheme {
                      : (this.active ? UiTheme.mix(UiTheme.BG_PANEL, UiTheme.ACCENT_CYAN, 0.24F) : (this.kind == 4 ? -13031372 : UiTheme.BG_CARD))
                );
             if(DarkPurpleStyle.amethyst()){
-               boolean on=field_146124_l&&(var6||active);
-               DarkPurpleStyle.keycap(var4,var5,field_146120_f,field_146121_g,var10,on);
+               boolean on=enabled&&(var6||active);
+               DarkPurpleStyle.keycap(var4,var5,width,height,var10,on);
                if(on)var9=UiTheme.TEXT_PRIMARY;
             } else if (this.active || this.field_146123_n || !var7 && !var8) {
-               Gui.func_73734_a(var4 + 1, var5, var4 + this.field_146120_f - 1, var5 + this.field_146121_g, var10);
-               Gui.func_73734_a(var4, var5 + 1, var4 + this.field_146120_f, var5 + this.field_146121_g - 1, var10);
+               Gui.drawRect(var4 + 1, var5, var4 + this.width - 1, var5 + this.height, var10);
+               Gui.drawRect(var4, var5 + 1, var4 + this.width, var5 + this.height - 1, var10);
             }
 
             if (this.active && var7) {
-               Gui.func_73734_a(var4 + 3, var5 + this.field_146121_g - 2, var4 + this.field_146120_f - 3, var5 + this.field_146121_g, UiTheme.ACCENT_CYAN);
+               Gui.drawRect(var4 + 3, var5 + this.height - 2, var4 + this.width - 3, var5 + this.height, UiTheme.ACCENT_CYAN);
             }
 
             if (this.active && var8) {
-               Gui.func_73734_a(var4, var5 + 2, var4 + 2, var5 + this.field_146121_g - 2, UiTheme.ACCENT_CYAN);
+               Gui.drawRect(var4, var5 + 2, var4 + 2, var5 + this.height - 2, UiTheme.ACCENT_CYAN);
             }
 
-            boolean var11 = var8 || this.field_146126_j.isEmpty();
+            boolean var11 = var8 || this.displayString.isEmpty();
             if (var11) {
                UiTheme.icon(
-                  this.field_146127_k, var4 + (this.field_146126_j.isEmpty() ? (this.field_146120_f - 12) / 2 : 6), var5 + (this.field_146121_g - 12) / 2, var9
+                  this.id, var4 + (this.displayString.isEmpty() ? (this.width - 12) / 2 : 6), var5 + (this.height - 12) / 2, var9
                );
             }
 
-            if (!this.field_146126_j.isEmpty()) {
-               FontRenderer var12 = var1.field_71466_p;
-               int var13 = Math.max(1, this.field_146120_f - (var8 ? 26 : 5));
-               String var14 = var12.func_78269_a(this.field_146126_j, var13);
-               var12.func_85187_a(
-                  var14, var8 ? var4 + 22 : var4 + (this.field_146120_f - var12.func_78256_a(var14)) / 2, var5 + (this.field_146121_g - 8) / 2, var9, false
+            if (!this.displayString.isEmpty()) {
+               FontRenderer var12 = var1.fontRenderer;
+               int var13 = Math.max(1, this.width - (var8 ? 26 : 5));
+               String var14 = var12.trimStringToWidth(this.displayString, var13);
+               var12.drawString(
+                  var14, var8 ? var4 + 22 : var4 + (this.width - var12.getStringWidth(var14)) / 2, var5 + (this.height - 8) / 2, var9, false
                );
             }
          }
