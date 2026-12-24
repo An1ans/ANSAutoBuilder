@@ -79,5 +79,9 @@ public final class Walk {
       x += (amount3-x)*speed;
       z += (amount4-z)*speed;
       y += (amount5-y)*speed;
+      // Never drift out of sight of the build.
+      x = Math.max(-32.0, Math.min(studioDocument.getWidth() + 32.0, x));
+      y = Math.max(-8.0, Math.min(studioDocument.getHeight() + 32.0, y));
+      z = Math.max(-32.0, Math.min(studioDocument.getLength() + 32.0, z));
    }
 }

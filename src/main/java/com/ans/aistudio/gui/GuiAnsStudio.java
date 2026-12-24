@@ -163,6 +163,10 @@ public class GuiAnsStudio extends GuiScreen {
          Keyboard.enableRepeatEvents(true);recalc();
       }
       public void onGuiClosed(){Keyboard.enableRepeatEvents(false);}
+      public void updateScreen(){
+         super.updateScreen();
+         if(inDanger()){inBag=false;mc.displayGuiScreen(null);GuiAnsStudio.this.onGuiClosed();}
+      }
       public boolean doesGuiPauseGame(){return false;}
       void recalc(){
          output=null;if(mode==2)return;
@@ -219,7 +223,7 @@ public class GuiAnsStudio extends GuiScreen {
          }
          ItemStack hand=kit[activeHotbarSlot];
          if(!toolChosen||!wand(hand))material(hand);else validHand=false;
-         inBag=false;mc.displayGuiScreen(GuiAnsStudio.this);startWalk();
+         inBag=false;mc.displayGuiScreen(GuiAnsStudio.this);if(walker!=null)startWalk();
       }
       int[] rightRect(){
          int rx=guiLeft+176+8;
@@ -2726,6 +2730,8 @@ public class GuiAnsStudio extends GuiScreen {
                         return;
                      }
 
+                     if (index == 48 && !isCtrlKeyDown()) { openKit(0, ""); return; }
+
                      if (index == 16) {
                         this.viewport3D.zoom = Math.max(0.25F, this.viewport3D.zoom * 0.9F);
                         return;
@@ -4360,9 +4366,15 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
+   // The world keeps running behind the studio, so a hit must hand control back to the player.
+   private boolean inDanger() {
+      return walker != null && mc.thePlayer != null && (mc.thePlayer.hurtTime > 0 || mc.thePlayer.getHealth() <= 0);
+   }
+
    public void updateScreen() {
       super.updateScreen();
       GuiPresetCatalog.tick(this);
+      if (inDanger()) { inBag = false; finishStroke(); mc.displayGuiScreen(null); }
    }
 
    private boolean ansShapeMouse(int index, int index2, int index3) {
