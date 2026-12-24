@@ -6,7 +6,7 @@ import java.util.zip.*;
 
 final class BundledSchematics {
     static void install(Path dir) throws IOException {
-        Path marker = dir.resolve(".ans-ui16-installed");
+        Path marker = dir.resolve(".ans-ui17-installed");
         if (Files.isRegularFile(marker)) return;
         Files.createDirectories(dir);
         try (InputStream resource = BundledSchematics.class.getResourceAsStream("/ans-library.zip")) {
@@ -25,7 +25,7 @@ final class BundledSchematics {
                         Files.move(temp,target);
                     } finally { Files.deleteIfExists(temp); }
                 }
-                if (count != 210) throw new IOException("Неповний архів схем");
+                if (count != 247) throw new IOException("Неповний архів схем");
             }
         }
         Files.createFile(marker);
