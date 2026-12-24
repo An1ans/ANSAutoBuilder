@@ -20,80 +20,80 @@ final class AiRequestCache {
    private int retained;
    long epoch;
 
-   static String key(AiProvider var0, List<Model> var1, String var2, StudioDocument var3, boolean var4, boolean var5) {
-      MessageDigest var6 = AiQuota.digest();
-      AiQuota.putString(var6, var0.name());
-      AiQuota.putString(var6, var2);
+   static String key(AiProvider aiProvider3, List<Model> list2, String string4, StudioDocument studioDocument, boolean flag2, boolean flag3) {
+      MessageDigest messageDigest2 = AiQuota.digest();
+      AiQuota.putString(messageDigest2, aiProvider3.name());
+      AiQuota.putString(messageDigest2, string4);
       AiQuota.putString(
-         var6,
+         messageDigest2,
          "You are a Minecraft 1.7.10 / GTNH schematic architect. Respond ONLY with a valid JSON object matching this schema:\n{\"name\":\"BuildName\",\"width\":20,\"height\":12,\"length\":16,\"palette\":{\"wall\":\"minecraft:stonebrick\",\"trim\":\"minecraft:iron_block\",\"glass\":\"minecraft:glass\",\"light\":\"minecraft:glowstone\"},\"ops\":[{\"op\":\"floor\",\"y\":0,\"x1\":0,\"z1\":0,\"x2\":19,\"z2\":15,\"block\":\"wall\"},{\"op\":\"hollow_box\",\"x1\":0,\"y1\":1,\"z1\":0,\"x2\":19,\"y2\":10,\"z2\":15,\"block\":\"wall\"},{\"op\":\"pillars\",\"x1\":0,\"z1\":0,\"x2\":19,\"z2\":15,\"y1\":1,\"y2\":10,\"step\":5,\"block\":\"trim\"},{\"op\":\"roof_gable\",\"y\":10,\"x1\":0,\"z1\":0,\"x2\":19,\"z2\":15,\"block\":\"trim\"},{\"op\":\"cylinder\",\"cx\":10,\"cz\":8,\"y1\":0,\"h\":8,\"r\":4,\"block\":\"wall\"},{\"op\":\"hollow_cylinder\",\"cx\":10,\"cz\":8,\"y1\":1,\"h\":8,\"r\":4,\"block\":\"wall\"},{\"op\":\"dome\",\"cx\":10,\"cy\":1,\"cz\":8,\"r\":6,\"block\":\"glass\"},{\"op\":\"clear\",\"x1\":9,\"y1\":1,\"z1\":0,\"x2\":11,\"y2\":3,\"z2\":0},{\"op\":\"set\",\"x\":10,\"y\":1,\"z\":8,\"block\":\"light\"}]}\nUse only valid Minecraft 1.7.10 block IDs (stonebrick, iron_block, obsidian, quartz_block, glass, glowstone, planks, log, cobblestone, brick_block, wool, fence). Use box for solid volumes. replace uses target and block. For edits return only changed ops, in the existing coordinate system. Do not rebuild unchanged areas. No markdown."
       );
-      var6.update((byte)(var4 ? 1 : 0));
-      var6.update((byte)(var5 ? 1 : 0));
-      AiQuota.putInt(var6, var1.size());
+      messageDigest2.update((byte)(flag2 ? 1 : 0));
+      messageDigest2.update((byte)(flag3 ? 1 : 0));
+      AiQuota.putInt(messageDigest2, list2.size());
 
-      for (Model var8 : var1) {
-         AiQuota.putString(var6, var8.cacheIdentity());
+      for (Model model2 : list2) {
+         AiQuota.putString(messageDigest2, model2.cacheIdentity());
       }
 
-      if (var3 == null) {
-         var6.update((byte)0);
+      if (studioDocument == null) {
+         messageDigest2.update((byte)0);
       } else {
-         var6.update((byte)1);
-         AiQuota.putString(var6, var3.getName());
-         StudioDocument.Snapshot var14 = var3.createSnapshot();
-         AiQuota.putInt(var6, var14.width);
-         AiQuota.putInt(var6, var14.height);
-         AiQuota.putInt(var6, var14.length);
-         HashMap var15 = new HashMap();
+         messageDigest2.update((byte)1);
+         AiQuota.putString(messageDigest2, studioDocument.getName());
+         StudioDocument.Snapshot snapshot2 = studioDocument.createSnapshot();
+         AiQuota.putInt(messageDigest2, snapshot2.width);
+         AiQuota.putInt(messageDigest2, snapshot2.height);
+         AiQuota.putInt(messageDigest2, snapshot2.length);
+         HashMap hashMap = new HashMap();
 
-         for (BlockEntry var12 : var14.voxels) {
-            Integer var13 = (Integer)var15.get(var12);
-            if (var13 == null) {
-               var13 = var15.size();
-               var15.put(var12, var13);
-               var6.update((byte)1);
-               AiQuota.putString(var6, var12.getSpec());
+         for (BlockEntry blockEntry : snapshot2.voxels) {
+            Integer integer2 = (Integer)hashMap.get(blockEntry);
+            if (integer2 == null) {
+               integer2 = hashMap.size();
+               hashMap.put(blockEntry, integer2);
+               messageDigest2.update((byte)1);
+               AiQuota.putString(messageDigest2, blockEntry.getSpec());
             } else {
-               var6.update((byte)0);
+               messageDigest2.update((byte)0);
             }
 
-            AiQuota.putInt(var6, var13);
+            AiQuota.putInt(messageDigest2, integer2);
          }
       }
 
-      return AiQuota.hex(var6.digest());
+      return AiQuota.hex(messageDigest2.digest());
    }
 
-   AiResult get(String var1) {
-      AiRequestCache.Entry var2 = this.entries.get(var1);
-      if (var2 == null) {
+   AiResult get(String string4) {
+      AiRequestCache.Entry entry2 = this.entries.get(string4);
+      if (entry2 == null) {
          return null;
-      } else if (System.currentTimeMillis() - var2.created > 900000L) {
-         this.entries.remove(var1);
-         this.retained = this.retained - var2.size();
+      } else if (System.currentTimeMillis() - entry2.created > 900000L) {
+         this.entries.remove(string4);
+         this.retained = this.retained - entry2.size();
          return null;
       } else {
-         return var2.copy();
+         return entry2.copy();
       }
    }
 
-   void put(String var1, AiResult var2) {
-      if (var2.document != null && !"Offline".equals(var2.source) && !var2.message.contains("пропущено") && var2.rawJson != null && !var2.rawJson.isEmpty()) {
-         AiRequestCache.Entry var3 = new AiRequestCache.Entry(var2);
-         AiRequestCache.Entry var4 = this.entries.remove(var1);
-         if (var4 != null) {
-            this.retained = this.retained - var4.size();
+   void put(String string4, AiResult aiResult) {
+      if (aiResult.document != null && !"Offline".equals(aiResult.source) && !aiResult.message.contains("пропущено") && aiResult.rawJson != null && !aiResult.rawJson.isEmpty()) {
+         AiRequestCache.Entry entry2 = new AiRequestCache.Entry(aiResult);
+         AiRequestCache.Entry entry3 = this.entries.remove(string4);
+         if (entry3 != null) {
+            this.retained = this.retained - entry3.size();
          }
 
-         if (var3.size() <= 2097152) {
-            this.entries.put(var1, var3);
-            this.retained = this.retained + var3.size();
+         if (entry2.size() <= 2097152) {
+            this.entries.put(string4, entry2);
+            this.retained = this.retained + entry2.size();
 
             while (this.retained > 2097152 || this.entries.size() > 12) {
-               Iterator var5 = this.entries.values().iterator();
-               this.retained = this.retained - ((AiRequestCache.Entry)var5.next()).size();
-               var5.remove();
+               Iterator iterator2 = this.entries.values().iterator();
+               this.retained = this.retained - ((AiRequestCache.Entry)iterator2.next()).size();
+               iterator2.remove();
             }
          }
       }
@@ -105,8 +105,8 @@ final class AiRequestCache {
       this.epoch++;
    }
 
-   static AiResult defensiveCopy(AiResult var0) {
-      return new AiResult(var0.document == null ? null : AiWorkshop.copy(var0.document), var0.source, var0.message, var0.rawJson);
+   static AiResult defensiveCopy(AiResult aiResult) {
+      return new AiResult(aiResult.document == null ? null : AiWorkshop.copy(aiResult.document), aiResult.source, aiResult.message, aiResult.rawJson);
    }
 
    private static class Entry {
@@ -117,12 +117,12 @@ final class AiRequestCache {
       final StudioDocument.Snapshot snapshot;
       final long created = System.currentTimeMillis();
 
-      Entry(AiResult var1) {
-         this.name = var1.document.getName();
-         this.source = var1.source;
-         this.message = var1.message;
-         this.rawJson = var1.rawJson;
-         this.snapshot = var1.document.createSnapshot();
+      Entry(AiResult aiResult) {
+         this.name = aiResult.document.getName();
+         this.source = aiResult.source;
+         this.message = aiResult.message;
+         this.rawJson = aiResult.rawJson;
+         this.snapshot = aiResult.document.createSnapshot();
       }
 
       int size() {
@@ -130,9 +130,9 @@ final class AiRequestCache {
       }
 
       AiResult copy() {
-         StudioDocument var1 = new StudioDocument(this.name, 1, 1, 1);
-         var1.restoreSnapshot(this.snapshot);
-         return new AiResult(var1, this.source, this.message + " · Точний кеш (без нового запиту)", this.rawJson);
+         StudioDocument studioDocument = new StudioDocument(this.name, 1, 1, 1);
+         studioDocument.restoreSnapshot(this.snapshot);
+         return new AiResult(studioDocument, this.source, this.message + " · Точний кеш (без нового запиту)", this.rawJson);
       }
    }
 }

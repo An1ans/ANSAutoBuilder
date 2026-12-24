@@ -25,456 +25,456 @@ public final class OfflinePresetLibrary {
       return Collections.unmodifiableList(PRESETS);
    }
 
-   public static List<OfflinePresetLibrary.PresetInfo> getFiltered(String var0, String var1) {
-      ArrayList var2 = new ArrayList();
-      String var3 = var1 == null ? "" : var1.trim().toLowerCase();
+   public static List<OfflinePresetLibrary.PresetInfo> getFiltered(String string51, String string52) {
+      ArrayList arrayList4 = new ArrayList();
+      String string53 = string52 == null ? "" : string52.trim().toLowerCase();
 
-      for (OfflinePresetLibrary.PresetInfo var5 : PRESETS) {
-         boolean var6 = "Всі".equals(var0) || var5.category.equals(var0);
-         boolean var7 = var3.isEmpty()
-            || var5.name.toLowerCase().contains(var3)
-            || var5.archetype.toLowerCase().contains(var3)
-            || var5.category.toLowerCase().contains(var3);
-         if (var6 && var7) {
-            var2.add(var5);
+      for (OfflinePresetLibrary.PresetInfo presetInfo2 : PRESETS) {
+         boolean flag31 = "Всі".equals(string51) || presetInfo2.category.equals(string51);
+         boolean flag32 = string53.isEmpty()
+            || presetInfo2.name.toLowerCase().contains(string53)
+            || presetInfo2.archetype.toLowerCase().contains(string53)
+            || presetInfo2.category.toLowerCase().contains(string53);
+         if (flag31 && flag32) {
+            arrayList4.add(presetInfo2);
          }
       }
 
-      return var2;
+      return arrayList4;
    }
 
-   private static StudioDocument market(StudioDocument var0, BlockEntry var1, BlockEntry var2, BlockEntry var3, BlockEntry var4, BlockEntry var5) {
-      BlockEntry var6 = BlockEntry.parse("minecraft:stained_hardened_clay:11");
-      fillRect(var0, 0, 0, 0, 47, 0, 31, var3);
-      hollowBox(var0, 1, 1, 4, 46, 8, 30, var1);
-      fillRect(var0, 1, 8, 4, 46, 8, 30, var1);
-      fillRect(var0, 2, 1, 5, 45, 1, 29, BlockEntry.AIR);
-      fillRect(var0, 2, 1, 4, 45, 5, 4, var4);
+   private static StudioDocument market(StudioDocument studioDocument20, BlockEntry blockEntry48, BlockEntry blockEntry49, BlockEntry blockEntry50, BlockEntry blockEntry51, BlockEntry blockEntry52) {
+      BlockEntry blockEntry53 = BlockEntry.parse("minecraft:stained_hardened_clay:11");
+      fillRect(studioDocument20, 0, 0, 0, 47, 0, 31, blockEntry50);
+      hollowBox(studioDocument20, 1, 1, 4, 46, 8, 30, blockEntry48);
+      fillRect(studioDocument20, 1, 8, 4, 46, 8, 30, blockEntry48);
+      fillRect(studioDocument20, 2, 1, 5, 45, 1, 29, BlockEntry.AIR);
+      fillRect(studioDocument20, 2, 1, 4, 45, 5, 4, blockEntry51);
 
-      for (int var10 : new int[]{1, 9, 17, 21, 26, 30, 38, 46}) {
-         fillRect(var0, var10, 1, 3, var10, 7, 4, var1);
+      for (int index247 : new int[]{1, 9, 17, 21, 26, 30, 38, 46}) {
+         fillRect(studioDocument20, index247, 1, 3, index247, 7, 4, blockEntry48);
       }
 
-      fillRect(var0, 22, 1, 4, 25, 4, 4, BlockEntry.AIR);
-      fillRect(var0, 0, 6, 1, 47, 6, 5, var6);
-      fillRect(var0, 0, 7, 1, 47, 7, 4, var2);
-      fillRect(var0, 14, 7, 2, 32, 13, 3, var6);
-      String[] var16 = new String[]{"01110011111011111", "10001000100010000", "11111000100011110", "10001000100010001", "10001000100011110"};
+      fillRect(studioDocument20, 22, 1, 4, 25, 4, 4, BlockEntry.AIR);
+      fillRect(studioDocument20, 0, 6, 1, 47, 6, 5, blockEntry53);
+      fillRect(studioDocument20, 0, 7, 1, 47, 7, 4, blockEntry49);
+      fillRect(studioDocument20, 14, 7, 2, 32, 13, 3, blockEntry53);
+      String[] stringArray9 = new String[]{"01110011111011111", "10001000100010000", "11111000100011110", "10001000100010001", "10001000100011110"};
 
-      for (int var17 = 0; var17 < 5; var17++) {
-         for (int var21 = 0; var21 < 17; var21++) {
-            if (var16[var17].charAt(var21) == '1') {
-               var0.setBlockRaw(31 - var21, 12 - var17, 1, var1);
+      for (int index248 = 0; index248 < 5; index248++) {
+         for (int index249 = 0; index249 < 17; index249++) {
+            if (stringArray9[index248].charAt(index249) == '1') {
+               studioDocument20.setBlockRaw(31 - index249, 12 - index248, 1, blockEntry48);
             }
          }
       }
 
-      for (int var18 = 4; var18 <= 44; var18 += 5) {
-         var0.setBlockRaw(var18, 6, 2, var5);
+      for (int index250 = 4; index250 <= 44; index250 += 5) {
+         studioDocument20.setBlockRaw(index250, 6, 2, blockEntry52);
 
-         for (int var22 = 7; var22 <= 28; var22 += 5) {
-            var0.setBlockRaw(var18, 8, var22, var5);
+         for (int index251 = 7; index251 <= 28; index251 += 5) {
+            studioDocument20.setBlockRaw(index250, 8, index251, blockEntry52);
          }
       }
 
-      for (int var11 : new int[]{1, 46}) {
-         for (int var12 = 7; var12 < 28; var12 += 6) {
-            fillRect(var0, var11, 2, var12, var11, 5, var12 + 3, var4);
+      for (int index252 : new int[]{1, 46}) {
+         for (int index253 = 7; index253 < 28; index253 += 6) {
+            fillRect(studioDocument20, index252, 2, index253, index252, 5, index253 + 3, blockEntry51);
          }
       }
 
-      for (int var27 : new int[]{6, 12, 18, 29, 35, 41}) {
-         fillRect(var0, var27, 0, 12, var27, 0, 23, var6);
+      for (int index254 : new int[]{6, 12, 18, 29, 35, 41}) {
+         fillRect(studioDocument20, index254, 0, 12, index254, 0, 23, blockEntry53);
 
-         for (int var15 : new int[]{11, 24}) {
-            fillRect(var0, var27, 1, var15, var27, 3, var15, var2);
-            var0.setBlockRaw(var27, 4, var15, var5);
+         for (int index255 : new int[]{11, 24}) {
+            fillRect(studioDocument20, index254, 1, index255, index254, 3, index255, blockEntry49);
+            studioDocument20.setBlockRaw(index254, 4, index255, blockEntry52);
          }
 
-         fillRect(var0, var27, 5, 11, var27, 5, 24, var1);
+         fillRect(studioDocument20, index254, 5, 11, index254, 5, 24, blockEntry48);
       }
 
-      return var0;
+      return studioDocument20;
    }
 
-   public static StudioDocument buildPreset(OfflinePresetLibrary.PresetInfo var0) {
-      StudioDocument var10000 = CatalogExtensions.buildIfVariant(var0);
-      if (var10000 != null) {
-         return var10000;
-      } else if (var0.archetype.startsWith("atlas")) {
-         return AtlasBlueprints.build(Integer.parseInt(var0.archetype.substring(5)), var0.id);
-      } else if (var0.archetype.startsWith("design")) {
-         return Blueprints.preset(Integer.parseInt(var0.archetype.substring(6)), var0.id);
+   public static StudioDocument buildPreset(OfflinePresetLibrary.PresetInfo presetInfo2) {
+      StudioDocument studioDocument20 = CatalogExtensions.buildIfVariant(presetInfo2);
+      if (studioDocument20 != null) {
+         return studioDocument20;
+      } else if (presetInfo2.archetype.startsWith("atlas")) {
+         return AtlasBlueprints.build(Integer.parseInt(presetInfo2.archetype.substring(5)), presetInfo2.id);
+      } else if (presetInfo2.archetype.startsWith("design")) {
+         return Blueprints.preset(Integer.parseInt(presetInfo2.archetype.substring(6)), presetInfo2.id);
       } else {
-         StudioDocument var1 = new StudioDocument(var0.id, var0.w, var0.h, var0.l);
-         BlockEntry var2 = BlockEntry.parse(var0.wall);
-         BlockEntry var3 = BlockEntry.parse(var0.trim);
-         BlockEntry var4 = BlockEntry.parse(var0.floor);
-         BlockEntry var5 = BlockEntry.parse(var0.glass);
-         BlockEntry var6 = BlockEntry.parse(var0.light);
-         int var7 = var0.w;
-         int var8 = var0.h;
-         int var9 = var0.l;
-         int var10 = var7 / 2;
-         int var11 = var9 / 2;
-         if ("atb".equals(var0.archetype)) {
-            return market(var1, var2, var3, var4, var5, var6);
+         StudioDocument studioDocument21 = new StudioDocument(presetInfo2.id, presetInfo2.w, presetInfo2.h, presetInfo2.l);
+         BlockEntry blockEntry48 = BlockEntry.parse(presetInfo2.wall);
+         BlockEntry blockEntry49 = BlockEntry.parse(presetInfo2.trim);
+         BlockEntry blockEntry50 = BlockEntry.parse(presetInfo2.floor);
+         BlockEntry blockEntry51 = BlockEntry.parse(presetInfo2.glass);
+         BlockEntry blockEntry52 = BlockEntry.parse(presetInfo2.light);
+         int value169 = presetInfo2.w;
+         int value170 = presetInfo2.h;
+         int value171 = presetInfo2.l;
+         int value172 = value169 / 2;
+         int value173 = value171 / 2;
+         if ("atb".equals(presetInfo2.archetype)) {
+            return market(studioDocument21, blockEntry48, blockEntry49, blockEntry50, blockEntry51, blockEntry52);
          } else {
-            if ("castle".equals(var0.archetype)) {
-               fillRect(var1, 0, 0, 0, var7 - 1, 0, var9 - 1, var4);
-               hollowBox(var1, 4, 1, 4, var7 - 5, 9, var9 - 5, var2);
+            if ("castle".equals(presetInfo2.archetype)) {
+               fillRect(studioDocument21, 0, 0, 0, value169 - 1, 0, value171 - 1, blockEntry50);
+               hollowBox(studioDocument21, 4, 1, 4, value169 - 5, 9, value171 - 5, blockEntry48);
 
-               for (int var12 = 4; var12 <= var7 - 5; var12 += 2) {
-                  var1.setBlockRaw(var12, 10, 4, var3);
-                  var1.setBlockRaw(var12, 10, var9 - 5, var3);
+               for (int index247 = 4; index247 <= value169 - 5; index247 += 2) {
+                  studioDocument21.setBlockRaw(index247, 10, 4, blockEntry49);
+                  studioDocument21.setBlockRaw(index247, 10, value171 - 5, blockEntry49);
                }
 
-               for (int var21 = 4; var21 <= var9 - 5; var21 += 2) {
-                  var1.setBlockRaw(4, 10, var21, var3);
-                  var1.setBlockRaw(var7 - 5, 10, var21, var3);
+               for (int index248 = 4; index248 <= value171 - 5; index248 += 2) {
+                  studioDocument21.setBlockRaw(4, 10, index248, blockEntry49);
+                  studioDocument21.setBlockRaw(value169 - 5, 10, index248, blockEntry49);
                }
 
-               int[][] var22 = new int[][]{{4, 4}, {var7 - 5, 4}, {4, var9 - 5}, {var7 - 5, var9 - 5}};
+               int[][] intArray13 = new int[][]{{4, 4}, {value169 - 5, 4}, {4, value171 - 5}, {value169 - 5, value171 - 5}};
 
-               for (int[] var16 : var22) {
-                  cylinder(var1, var16[0], 1, var16[1], 3, 14, var2, true);
-                  cone(var1, var16[0], 15, var16[1], 4, 8, var3);
-                  var1.setBlockRaw(var16[0], 23, var16[1], BlockEntry.parse("minecraft:gold_block"));
+               for (int[] intArray14 : intArray13) {
+                  cylinder(studioDocument21, intArray14[0], 1, intArray14[1], 3, 14, blockEntry48, true);
+                  cone(studioDocument21, intArray14[0], 15, intArray14[1], 4, 8, blockEntry49);
+                  studioDocument21.setBlockRaw(intArray14[0], 23, intArray14[1], BlockEntry.parse("minecraft:gold_block"));
                }
 
-               hollowBox(var1, var10 - 5, 1, var11 - 5, var10 + 5, 17, var11 + 5, var2);
-               cone(var1, var10, 18, var11, 6, 9, var3);
-               var1.setBlockRaw(var10, 27, var11, BlockEntry.parse("minecraft:gold_block"));
-               clearBox(var1, var10 - 2, 1, 4, var10 + 2, 5, 5);
-               var1.setBlockRaw(var10 - 2, 5, 3, var6);
-               var1.setBlockRaw(var10 + 2, 5, 3, var6);
-            } else if ("pagoda".equals(var0.archetype)) {
-               fillRect(var1, 0, 0, 0, var7 - 1, 0, var9 - 1, var4);
-               byte var23 = 1;
-               int var39 = 7;
+               hollowBox(studioDocument21, value172 - 5, 1, value173 - 5, value172 + 5, 17, value173 + 5, blockEntry48);
+               cone(studioDocument21, value172, 18, value173, 6, 9, blockEntry49);
+               studioDocument21.setBlockRaw(value172, 27, value173, BlockEntry.parse("minecraft:gold_block"));
+               clearBox(studioDocument21, value172 - 2, 1, 4, value172 + 2, 5, 5);
+               studioDocument21.setBlockRaw(value172 - 2, 5, 3, blockEntry52);
+               studioDocument21.setBlockRaw(value172 + 2, 5, 3, blockEntry52);
+            } else if ("pagoda".equals(presetInfo2.archetype)) {
+               fillRect(studioDocument21, 0, 0, 0, value169 - 1, 0, value171 - 1, blockEntry50);
+               byte value174 = 1;
+               int value175 = 7;
 
-               for (int var53 = 0; var53 < 4 && var23 + 5 < var8; var53++) {
-                  hollowBox(var1, var10 - var39 + 2, var23, var11 - var39 + 2, var10 + var39 - 2, var23 + 3, var11 + var39 - 2, var2);
-                  var1.setBlockRaw(var10, var23 + 2, var11 - var39 + 2, var6);
-                  var1.setBlockRaw(var10, var23 + 2, var11 + var39 - 2, var6);
+               for (int index249 = 0; index249 < 4 && value174 + 5 < value170; index249++) {
+                  hollowBox(studioDocument21, value172 - value175 + 2, value174, value173 - value175 + 2, value172 + value175 - 2, value174 + 3, value173 + value175 - 2, blockEntry48);
+                  studioDocument21.setBlockRaw(value172, value174 + 2, value173 - value175 + 2, blockEntry52);
+                  studioDocument21.setBlockRaw(value172, value174 + 2, value173 + value175 - 2, blockEntry52);
 
-                  for (int var64 = -var39; var64 <= var39; var64++) {
-                     for (int var72 = -var39; var72 <= var39; var72++) {
-                        int var17 = Math.max(Math.abs(var64), Math.abs(var72));
-                        if (var17 >= var39 - 2 && var17 <= var39) {
-                           var1.setBlockRaw(var10 + var64, var23 + 4 + (var17 == var39 ? 1 : 0), var11 + var72, var3);
+                  for (int index250 = -value175; index250 <= value175; index250++) {
+                     for (int index251 = -value175; index251 <= value175; index251++) {
+                        int value176 = Math.max(Math.abs(index250), Math.abs(index251));
+                        if (value176 >= value175 - 2 && value176 <= value175) {
+                           studioDocument21.setBlockRaw(value172 + index250, value174 + 4 + (value176 == value175 ? 1 : 0), value173 + index251, blockEntry49);
                         }
                      }
                   }
 
-                  var23 += 5;
-                  var39 = Math.max(3, var39 - 1);
+                  value174 += 5;
+                  value175 = Math.max(3, value175 - 1);
                }
 
-               for (int var54 = var23; var54 < var8; var54++) {
-                  var1.setBlockRaw(var10, var54, var11, BlockEntry.parse("minecraft:gold_block"));
+               for (int index252 = value174; index252 < value170; index252++) {
+                  studioDocument21.setBlockRaw(value172, index252, value173, BlockEntry.parse("minecraft:gold_block"));
                }
-            } else if ("bio_dome".equals(var0.archetype)) {
-               fillRect(var1, 0, 0, 0, var7 - 1, 0, var9 - 1, var4);
-               AdvancedGenerators.Params var24 = new AdvancedGenerators.Params();
-               var24.type = AdvancedGenerators.GenType.DOME;
-               var24.variant = 0;
-               var24.width = var7;
-               var24.height = var8;
-               var24.length = var9;
-               var24.hollow = true;
-               var24.primary = var2;
-               var24.secondary = var3;
-               StudioDocument var40 = AdvancedGenerators.generate(var24);
-               blit(var1, var40, 0, 0, 0);
+            } else if ("bio_dome".equals(presetInfo2.archetype)) {
+               fillRect(studioDocument21, 0, 0, 0, value169 - 1, 0, value171 - 1, blockEntry50);
+               AdvancedGenerators.Params params2 = new AdvancedGenerators.Params();
+               params2.type = AdvancedGenerators.GenType.DOME;
+               params2.variant = 0;
+               params2.width = value169;
+               params2.height = value170;
+               params2.length = value171;
+               params2.hollow = true;
+               params2.primary = blockEntry48;
+               params2.secondary = blockEntry49;
+               StudioDocument studioDocument22 = AdvancedGenerators.generate(params2);
+               blit(studioDocument21, studioDocument22, 0, 0, 0);
 
-               for (int var55 = 0; var55 < var7; var55++) {
-                  for (int var65 = 0; var65 < var8; var65++) {
-                     if (!var40.getBlock(var55, var65, var11).isAir()) {
-                        var1.setBlockRaw(var55, var65, var11, var3);
+               for (int index253 = 0; index253 < value169; index253++) {
+                  for (int index254 = 0; index254 < value170; index254++) {
+                     if (!studioDocument22.getBlock(index253, index254, value173).isAir()) {
+                        studioDocument21.setBlockRaw(index253, index254, value173, blockEntry49);
                      }
                   }
                }
 
-               for (int var56 = 0; var56 < var9; var56++) {
-                  for (int var66 = 0; var66 < var8; var66++) {
-                     if (!var40.getBlock(var10, var66, var56).isAir()) {
-                        var1.setBlockRaw(var10, var66, var56, var3);
+               for (int index255 = 0; index255 < value171; index255++) {
+                  for (int index256 = 0; index256 < value170; index256++) {
+                     if (!studioDocument22.getBlock(value172, index256, index255).isAir()) {
+                        studioDocument21.setBlockRaw(value172, index256, index255, blockEntry49);
                      }
                   }
                }
 
-               AdvancedGenerators.Params var57 = new AdvancedGenerators.Params();
-               var57.type = AdvancedGenerators.GenType.TREE;
-               var57.variant = 0;
-               var57.width = 9;
-               var57.height = 10;
-               blit(var1, AdvancedGenerators.generate(var57), var10 - 4, 1, var11 - 4);
-            } else if ("fusion_ring".equals(var0.archetype)) {
-               int var25 = Math.min(var7, var9) / 2 - 2;
+               AdvancedGenerators.Params params3 = new AdvancedGenerators.Params();
+               params3.type = AdvancedGenerators.GenType.TREE;
+               params3.variant = 0;
+               params3.width = 9;
+               params3.height = 10;
+               blit(studioDocument21, AdvancedGenerators.generate(params3), value172 - 4, 1, value173 - 4);
+            } else if ("fusion_ring".equals(presetInfo2.archetype)) {
+               int value177 = Math.min(value169, value171) / 2 - 2;
 
-               for (int var41 = 0; var41 < var7; var41++) {
-                  for (int var58 = 0; var58 < var9; var58++) {
-                     double var67 = Math.hypot(var41 - var10, var58 - var11);
-                     if (Math.abs(var67 - var25) <= 2.2) {
-                        for (int var78 = 2; var78 <= 6; var78++) {
-                           boolean var18 = Math.abs(var67 - var25) >= 1.2 || var78 == 2 || var78 == 6;
-                           var1.setBlockRaw(var41, var78, var58, var18 ? ((var41 + var58) % 3 == 0 ? var3 : var2) : var6);
+               for (int index257 = 0; index257 < value169; index257++) {
+                  for (int index258 = 0; index258 < value171; index258++) {
+                     double value178 = Math.hypot(index257 - value172, index258 - value173);
+                     if (Math.abs(value178 - value177) <= 2.2) {
+                        for (int index259 = 2; index259 <= 6; index259++) {
+                           boolean flag31 = Math.abs(value178 - value177) >= 1.2 || index259 == 2 || index259 == 6;
+                           studioDocument21.setBlockRaw(index257, index259, index258, flag31 ? ((index257 + index258) % 3 == 0 ? blockEntry49 : blockEntry48) : blockEntry52);
                         }
                      }
 
-                     if (var67 <= 4.0) {
-                        var1.setBlockRaw(var41, 0, var58, var4);
+                     if (value178 <= 4.0) {
+                        studioDocument21.setBlockRaw(index257, 0, index258, blockEntry50);
                      }
                   }
                }
 
-               for (int var42 = 0; var42 < 4; var42++) {
-                  double var59 = var42 * Math.PI / 2.0;
-                  int var73 = var10 + (int)Math.round(Math.cos(var59) * var25);
-                  int var79 = var11 + (int)Math.round(Math.sin(var59) * var25);
-                  cylinder(var1, var73, 0, var79, 1, 2, var3, false);
+               for (int index260 = 0; index260 < 4; index260++) {
+                  double value179 = index260 * Math.PI / 2.0;
+                  int value180 = value172 + (int)Math.round(Math.cos(value179) * value177);
+                  int value181 = value173 + (int)Math.round(Math.sin(value179) * value177);
+                  cylinder(studioDocument21, value180, 0, value181, 1, 2, blockEntry49, false);
                }
-            } else if ("onion_dome".equals(var0.archetype)) {
-               cylinder(var1, var10, 0, var11, 6, 8, BlockEntry.parse("minecraft:quartz_block"), true);
-               AdvancedGenerators.Params var26 = new AdvancedGenerators.Params();
-               var26.type = AdvancedGenerators.GenType.DOME;
-               var26.variant = 1;
-               var26.width = var7 - 2;
-               var26.height = var8 - 7;
-               var26.length = var9 - 2;
-               var26.hollow = true;
-               var26.primary = var2;
-               var26.secondary = var3;
-               blit(var1, AdvancedGenerators.generate(var26), 1, 7, 1);
-               var1.setBlockRaw(var10, var8 - 1, var11, var3);
-            } else if ("sky_island".equals(var0.archetype)) {
-               Random var27 = new Random(42L);
+            } else if ("onion_dome".equals(presetInfo2.archetype)) {
+               cylinder(studioDocument21, value172, 0, value173, 6, 8, BlockEntry.parse("minecraft:quartz_block"), true);
+               AdvancedGenerators.Params params4 = new AdvancedGenerators.Params();
+               params4.type = AdvancedGenerators.GenType.DOME;
+               params4.variant = 1;
+               params4.width = value169 - 2;
+               params4.height = value170 - 7;
+               params4.length = value171 - 2;
+               params4.hollow = true;
+               params4.primary = blockEntry48;
+               params4.secondary = blockEntry49;
+               blit(studioDocument21, AdvancedGenerators.generate(params4), 1, 7, 1);
+               studioDocument21.setBlockRaw(value172, value170 - 1, value173, blockEntry49);
+            } else if ("sky_island".equals(presetInfo2.archetype)) {
+               Random random2 = new Random(42L);
 
-               for (int var43 = 0; var43 < 12; var43++) {
-                  double var60 = 1.0 - var43 / 11.0;
-                  double var74 = var7 / 2.2 * Math.pow(1.0 - var60 * 0.85, 0.7);
+               for (int index261 = 0; index261 < 12; index261++) {
+                  double value182 = 1.0 - index261 / 11.0;
+                  double value183 = value169 / 2.2 * Math.pow(1.0 - value182 * 0.85, 0.7);
 
-                  for (int var83 = 0; var83 < var7; var83++) {
-                     for (int var19 = 0; var19 < var9; var19++) {
-                        if (Math.hypot(var83 - var10, var19 - var11) <= var74 + (var27.nextDouble() - 0.5) * 1.4) {
-                           var1.setBlockRaw(var83, var43, var19, var43 == 11 ? var3 : (var43 >= 9 ? var2 : var4));
-                        }
-                     }
-                  }
-               }
-
-               AdvancedGenerators.Params var44 = new AdvancedGenerators.Params();
-               var44.type = AdvancedGenerators.GenType.TREE;
-               var44.variant = 2;
-               var44.width = 13;
-               var44.height = 13;
-               blit(var1, AdvancedGenerators.generate(var44), var10 - 6, 12, var11 - 6);
-            } else if ("mushroom_hut".equals(var0.archetype)) {
-               cylinder(var1, var10, 0, var11, 4, 8, var4, true);
-               clearBox(var1, var10 - 1, 1, var11 - 4, var10 + 1, 3, var11 - 3);
-               AdvancedGenerators.Params var28 = new AdvancedGenerators.Params();
-               var28.type = AdvancedGenerators.GenType.MUSHROOM;
-               var28.variant = 0;
-               var28.width = var7 - 2;
-               var28.height = var8 - 4;
-               blit(var1, AdvancedGenerators.generate(var28), 1, 4, 1);
-               var1.setBlockRaw(var10, 1, var11, var6);
-            } else if ("arch_bridge".equals(var0.archetype) || "susp_bridge".equals(var0.archetype)) {
-               for (int var37 = 0; var37 < var7; var37++) {
-                  for (int var50 = 1; var50 < var9 - 1; var50++) {
-                     var1.setBlockRaw(var37, 6, var50, var4);
-                     if (var50 == 1 || var50 == var9 - 2) {
-                        var1.setBlockRaw(var37, 7, var50, var5);
-                        if (var37 % 4 == 0) {
-                           var1.setBlockRaw(var37, 8, var50, var6);
-                        }
-                     }
-                  }
-
-                  double var51 = (double)(var37 - var10) / var10;
-                  int var70 = (int)Math.round(5.0 * Math.sqrt(Math.max(0.0, 1.0 - var51 * var51)));
-
-                  for (int var76 = 0; var76 <= var70; var76++) {
-                     if (var76 == var70 || var37 < 3 || var37 > var7 - 4) {
-                        var1.setBlockRaw(var37, var76, 1, var2);
-                        var1.setBlockRaw(var37, var76, var9 - 2, var2);
-                     }
-                  }
-               }
-
-               if ("susp_bridge".equals(var0.archetype)) {
-                  int[] var38 = new int[]{var7 / 4, var7 * 3 / 4};
-
-                  for (int var77 : var38) {
-                     for (int var81 = 0; var81 < var8; var81++) {
-                        var1.setBlockRaw(var77, var81, 1, var3);
-                        var1.setBlockRaw(var77, var81, var9 - 2, var3);
-                     }
-
-                     for (int var82 = 1; var82 <= var9 - 2; var82++) {
-                        var1.setBlockRaw(var77, var8 - 3, var82, var3);
-                     }
-                  }
-               }
-            } else if ("rocket".equals(var0.archetype)) {
-               cylinder(var1, var10, 4, var11, 3, 20, var2, true);
-               cone(var1, var10, 24, var11, 3, 9, var3);
-
-               for (int var29 = 0; var29 < 4; var29++) {
-                  int var45 = var29 == 0 ? 1 : (var29 == 1 ? -1 : 0);
-                  int var61 = var29 == 2 ? 1 : (var29 == 3 ? -1 : 0);
-
-                  for (int var68 = 3; var68 <= 6; var68++) {
-                     for (int var75 = 0; var75 < 8 - var68; var75++) {
-                        var1.setBlockRaw(var10 + var45 * var68, var75, var11 + var61 * var68, var3);
-                     }
-                  }
-               }
-
-               var1.setBlockRaw(var10, 18, var11 - 3, var5);
-               var1.setBlockRaw(var10, 19, var11 - 3, var5);
-               var1.setBlockRaw(var10, 3, var11, var6);
-            } else if ("arena".equals(var0.archetype)) {
-               fillRect(var1, 0, 0, 0, var7 - 1, 0, var9 - 1, var4);
-
-               for (int var30 = 1; var30 < var8; var30++) {
-                  double var46 = var10 - 1 - (var30 < 5 ? 0 : 1);
-                  double var69 = var11 - 1 - (var30 < 5 ? 0 : 1);
-
-                  for (int var80 = 0; var80 < var7; var80++) {
-                     for (int var84 = 0; var84 < var9; var84++) {
-                        double var85 = Math.hypot((var80 - var10) / var46, (var84 - var11) / var69);
-                        if (var85 >= 0.88 && var85 <= 1.0 && (var30 % 4 != 2 || (var80 + var84) % 3 == 0)) {
-                           var1.setBlockRaw(var80, var30, var84, var30 == var8 - 1 ? var3 : var2);
+                  for (int index262 = 0; index262 < value169; index262++) {
+                     for (int index263 = 0; index263 < value171; index263++) {
+                        if (Math.hypot(index262 - value172, index263 - value173) <= value183 + (random2.nextDouble() - 0.5) * 1.4) {
+                           studioDocument21.setBlockRaw(index262, index261, index263, index261 == 11 ? blockEntry49 : (index261 >= 9 ? blockEntry48 : blockEntry50));
                         }
                      }
                   }
                }
-            } else if ("sawtooth_hall".equals(var0.archetype) || "arch_hangar".equals(var0.archetype)) {
-               fillRect(var1, 0, 0, 0, var7 - 1, 0, var9 - 1, var4);
-               hollowBox(var1, 0, 1, 0, var7 - 1, 8, var9 - 1, var2);
 
-               for (int var35 = 2; var35 < var7 - 2; var35 += 4) {
-                  for (int var49 = 2; var49 <= 6; var49++) {
-                     var1.setBlockRaw(var35, var49, 0, var5);
-                     var1.setBlockRaw(var35 + 1, var49, 0, var5);
-                     var1.setBlockRaw(var35, var49, var9 - 1, var5);
-                     var1.setBlockRaw(var35 + 1, var49, var9 - 1, var5);
+               AdvancedGenerators.Params params5 = new AdvancedGenerators.Params();
+               params5.type = AdvancedGenerators.GenType.TREE;
+               params5.variant = 2;
+               params5.width = 13;
+               params5.height = 13;
+               blit(studioDocument21, AdvancedGenerators.generate(params5), value172 - 6, 12, value173 - 6);
+            } else if ("mushroom_hut".equals(presetInfo2.archetype)) {
+               cylinder(studioDocument21, value172, 0, value173, 4, 8, blockEntry50, true);
+               clearBox(studioDocument21, value172 - 1, 1, value173 - 4, value172 + 1, 3, value173 - 3);
+               AdvancedGenerators.Params params6 = new AdvancedGenerators.Params();
+               params6.type = AdvancedGenerators.GenType.MUSHROOM;
+               params6.variant = 0;
+               params6.width = value169 - 2;
+               params6.height = value170 - 4;
+               blit(studioDocument21, AdvancedGenerators.generate(params6), 1, 4, 1);
+               studioDocument21.setBlockRaw(value172, 1, value173, blockEntry52);
+            } else if ("arch_bridge".equals(presetInfo2.archetype) || "susp_bridge".equals(presetInfo2.archetype)) {
+               for (int index264 = 0; index264 < value169; index264++) {
+                  for (int index265 = 1; index265 < value171 - 1; index265++) {
+                     studioDocument21.setBlockRaw(index264, 6, index265, blockEntry50);
+                     if (index265 == 1 || index265 == value171 - 2) {
+                        studioDocument21.setBlockRaw(index264, 7, index265, blockEntry51);
+                        if (index264 % 4 == 0) {
+                           studioDocument21.setBlockRaw(index264, 8, index265, blockEntry52);
+                        }
+                     }
+                  }
+
+                  double value184 = (double)(index264 - value172) / value172;
+                  int value185 = (int)Math.round(5.0 * Math.sqrt(Math.max(0.0, 1.0 - value184 * value184)));
+
+                  for (int index266 = 0; index266 <= value185; index266++) {
+                     if (index266 == value185 || index264 < 3 || index264 > value169 - 4) {
+                        studioDocument21.setBlockRaw(index264, index266, 1, blockEntry48);
+                        studioDocument21.setBlockRaw(index264, index266, value171 - 2, blockEntry48);
+                     }
                   }
                }
 
-               AdvancedGenerators.Params var36 = new AdvancedGenerators.Params();
-               var36.type = AdvancedGenerators.GenType.ROOF;
-               var36.variant = "sawtooth_hall".equals(var0.archetype) ? 5 : 3;
-               var36.width = var7;
-               var36.height = var8 - 8;
-               var36.length = var9;
-               var36.primary = var3;
-               var36.secondary = var2;
-               blit(var1, AdvancedGenerators.generate(var36), 0, 8, 0);
-               clearBox(var1, var10 - 2, 1, 0, var10 + 2, 4, 0);
-            } else if (!"wizard_tower".equals(var0.archetype) && !"lighthouse".equals(var0.archetype) && !"ebf_tower".equals(var0.archetype)) {
-               fillRect(var1, 0, 0, 0, var7 - 1, 0, var9 - 1, var4);
-               hollowBox(var1, 1, 1, 1, var7 - 2, var8 - 5, var9 - 2, var2);
+               if ("susp_bridge".equals(presetInfo2.archetype)) {
+                  int[] intArray15 = new int[]{value169 / 4, value169 * 3 / 4};
 
-               for (int var32 = 3; var32 < var7 - 3; var32 += 3) {
-                  for (int var48 = 2; var48 < var8 - 6; var48++) {
-                     var1.setBlockRaw(var32, var48, 1, var5);
-                     var1.setBlockRaw(var32, var48, var9 - 2, var5);
+                  for (int index267 : intArray15) {
+                     for (int index268 = 0; index268 < value170; index268++) {
+                        studioDocument21.setBlockRaw(index267, index268, 1, blockEntry49);
+                        studioDocument21.setBlockRaw(index267, index268, value171 - 2, blockEntry49);
+                     }
+
+                     for (int index269 = 1; index269 <= value171 - 2; index269++) {
+                        studioDocument21.setBlockRaw(index267, value170 - 3, index269, blockEntry49);
+                     }
+                  }
+               }
+            } else if ("rocket".equals(presetInfo2.archetype)) {
+               cylinder(studioDocument21, value172, 4, value173, 3, 20, blockEntry48, true);
+               cone(studioDocument21, value172, 24, value173, 3, 9, blockEntry49);
+
+               for (int index270 = 0; index270 < 4; index270++) {
+                  int value186 = index270 == 0 ? 1 : (index270 == 1 ? -1 : 0);
+                  int value187 = index270 == 2 ? 1 : (index270 == 3 ? -1 : 0);
+
+                  for (int index271 = 3; index271 <= 6; index271++) {
+                     for (int index272 = 0; index272 < 8 - index271; index272++) {
+                        studioDocument21.setBlockRaw(value172 + value186 * index271, index272, value173 + value187 * index271, blockEntry49);
+                     }
                   }
                }
 
-               for (int var33 = 1; var33 < var8 - 4; var33++) {
-                  var1.setBlockRaw(1, var33, 1, var3);
-                  var1.setBlockRaw(var7 - 2, var33, 1, var3);
-                  var1.setBlockRaw(1, var33, var9 - 2, var3);
-                  var1.setBlockRaw(var7 - 2, var33, var9 - 2, var3);
+               studioDocument21.setBlockRaw(value172, 18, value173 - 3, blockEntry51);
+               studioDocument21.setBlockRaw(value172, 19, value173 - 3, blockEntry51);
+               studioDocument21.setBlockRaw(value172, 3, value173, blockEntry52);
+            } else if ("arena".equals(presetInfo2.archetype)) {
+               fillRect(studioDocument21, 0, 0, 0, value169 - 1, 0, value171 - 1, blockEntry50);
+
+               for (int index273 = 1; index273 < value170; index273++) {
+                  double value188 = value172 - 1 - (index273 < 5 ? 0 : 1);
+                  double value189 = value173 - 1 - (index273 < 5 ? 0 : 1);
+
+                  for (int index274 = 0; index274 < value169; index274++) {
+                     for (int index275 = 0; index275 < value171; index275++) {
+                        double value190 = Math.hypot((index274 - value172) / value188, (index275 - value173) / value189);
+                        if (value190 >= 0.88 && value190 <= 1.0 && (index273 % 4 != 2 || (index274 + index275) % 3 == 0)) {
+                           studioDocument21.setBlockRaw(index274, index273, index275, index273 == value170 - 1 ? blockEntry49 : blockEntry48);
+                        }
+                     }
+                  }
+               }
+            } else if ("sawtooth_hall".equals(presetInfo2.archetype) || "arch_hangar".equals(presetInfo2.archetype)) {
+               fillRect(studioDocument21, 0, 0, 0, value169 - 1, 0, value171 - 1, blockEntry50);
+               hollowBox(studioDocument21, 0, 1, 0, value169 - 1, 8, value171 - 1, blockEntry48);
+
+               for (int index276 = 2; index276 < value169 - 2; index276 += 4) {
+                  for (int index277 = 2; index277 <= 6; index277++) {
+                     studioDocument21.setBlockRaw(index276, index277, 0, blockEntry51);
+                     studioDocument21.setBlockRaw(index276 + 1, index277, 0, blockEntry51);
+                     studioDocument21.setBlockRaw(index276, index277, value171 - 1, blockEntry51);
+                     studioDocument21.setBlockRaw(index276 + 1, index277, value171 - 1, blockEntry51);
+                  }
                }
 
-               clearBox(var1, var10 - 1, 1, 1, var10 + 1, 4, 1);
-               AdvancedGenerators.Params var34 = new AdvancedGenerators.Params();
-               var34.type = "observatory".equals(var0.archetype) ? AdvancedGenerators.GenType.DOME : AdvancedGenerators.GenType.ROOF;
-               var34.variant = "cathedral".equals(var0.archetype) ? 0 : ("sakura_gazebo".equals(var0.archetype) ? 4 : 1);
-               var34.width = var7;
-               var34.height = 5;
-               var34.length = var9;
-               var34.primary = var3;
-               var34.secondary = var2;
-               blit(var1, AdvancedGenerators.generate(var34), 0, var8 - 5, 0);
-               var1.setBlockRaw(var10, var8 - 6, var11, var6);
+               AdvancedGenerators.Params params7 = new AdvancedGenerators.Params();
+               params7.type = AdvancedGenerators.GenType.ROOF;
+               params7.variant = "sawtooth_hall".equals(presetInfo2.archetype) ? 5 : 3;
+               params7.width = value169;
+               params7.height = value170 - 8;
+               params7.length = value171;
+               params7.primary = blockEntry49;
+               params7.secondary = blockEntry48;
+               blit(studioDocument21, AdvancedGenerators.generate(params7), 0, 8, 0);
+               clearBox(studioDocument21, value172 - 2, 1, 0, value172 + 2, 4, 0);
+            } else if (!"wizard_tower".equals(presetInfo2.archetype) && !"lighthouse".equals(presetInfo2.archetype) && !"ebf_tower".equals(presetInfo2.archetype)) {
+               fillRect(studioDocument21, 0, 0, 0, value169 - 1, 0, value171 - 1, blockEntry50);
+               hollowBox(studioDocument21, 1, 1, 1, value169 - 2, value170 - 5, value171 - 2, blockEntry48);
+
+               for (int index278 = 3; index278 < value169 - 3; index278 += 3) {
+                  for (int index279 = 2; index279 < value170 - 6; index279++) {
+                     studioDocument21.setBlockRaw(index278, index279, 1, blockEntry51);
+                     studioDocument21.setBlockRaw(index278, index279, value171 - 2, blockEntry51);
+                  }
+               }
+
+               for (int index280 = 1; index280 < value170 - 4; index280++) {
+                  studioDocument21.setBlockRaw(1, index280, 1, blockEntry49);
+                  studioDocument21.setBlockRaw(value169 - 2, index280, 1, blockEntry49);
+                  studioDocument21.setBlockRaw(1, index280, value171 - 2, blockEntry49);
+                  studioDocument21.setBlockRaw(value169 - 2, index280, value171 - 2, blockEntry49);
+               }
+
+               clearBox(studioDocument21, value172 - 1, 1, 1, value172 + 1, 4, 1);
+               AdvancedGenerators.Params params8 = new AdvancedGenerators.Params();
+               params8.type = "observatory".equals(presetInfo2.archetype) ? AdvancedGenerators.GenType.DOME : AdvancedGenerators.GenType.ROOF;
+               params8.variant = "cathedral".equals(presetInfo2.archetype) ? 0 : ("sakura_gazebo".equals(presetInfo2.archetype) ? 4 : 1);
+               params8.width = value169;
+               params8.height = 5;
+               params8.length = value171;
+               params8.primary = blockEntry49;
+               params8.secondary = blockEntry48;
+               blit(studioDocument21, AdvancedGenerators.generate(params8), 0, value170 - 5, 0);
+               studioDocument21.setBlockRaw(value172, value170 - 6, value173, blockEntry52);
             } else {
-               int var31 = Math.max(3, Math.min(var7, var9) / 2 - 2);
+               int value191 = Math.max(3, Math.min(value169, value171) / 2 - 2);
 
-               for (int var47 = 0; var47 < var8 - 9; var47++) {
-                  BlockEntry var62 = "lighthouse".equals(var0.archetype) && var47 / 3 % 2 == 1 ? var3 : var2;
-                  cylinder(var1, var10, var47, var11, var31, 1, var62, true);
+               for (int index281 = 0; index281 < value170 - 9; index281++) {
+                  BlockEntry blockEntry53 = "lighthouse".equals(presetInfo2.archetype) && index281 / 3 % 2 == 1 ? blockEntry49 : blockEntry48;
+                  cylinder(studioDocument21, value172, index281, value173, value191, 1, blockEntry53, true);
                }
 
-               if ("lighthouse".equals(var0.archetype)) {
-                  cylinder(var1, var10, var8 - 9, var11, var31, 3, var5, true);
-                  var1.setBlockRaw(var10, var8 - 8, var11, var6);
-                  cone(var1, var10, var8 - 6, var11, var31 + 1, 5, var3);
+               if ("lighthouse".equals(presetInfo2.archetype)) {
+                  cylinder(studioDocument21, value172, value170 - 9, value173, value191, 3, blockEntry51, true);
+                  studioDocument21.setBlockRaw(value172, value170 - 8, value173, blockEntry52);
+                  cone(studioDocument21, value172, value170 - 6, value173, value191 + 1, 5, blockEntry49);
                } else {
-                  cylinder(var1, var10, var8 - 10, var11, var31 + 1, 2, var3, true);
-                  cone(var1, var10, var8 - 8, var11, var31 + 2, 8, var3);
+                  cylinder(studioDocument21, value172, value170 - 10, value173, value191 + 1, 2, blockEntry49, true);
+                  cone(studioDocument21, value172, value170 - 8, value173, value191 + 2, 8, blockEntry49);
                }
             }
 
-            return var1;
+            return studioDocument21;
          }
       }
    }
 
-   public static StudioDocument generateByPrompt(String var0) {
-      String var1 = var0 == null ? "" : var0.toLowerCase();
-      if (!var1.contains("атб") && !var1.contains("atb") && !var1.contains("супермаркет")) {
-         for (OfflinePresetLibrary.PresetInfo var3 : PRESETS) {
-            if (var1.contains(var3.name.toLowerCase(Locale.ROOT))) {
-               return buildPreset(var3);
+   public static StudioDocument generateByPrompt(String string51) {
+      String string52 = string51 == null ? "" : string51.toLowerCase();
+      if (!string52.contains("атб") && !string52.contains("atb") && !string52.contains("супермаркет")) {
+         for (OfflinePresetLibrary.PresetInfo presetInfo2 : PRESETS) {
+            if (string52.contains(presetInfo2.name.toLowerCase(Locale.ROOT))) {
+               return buildPreset(presetInfo2);
             }
          }
 
-         int[] var8 = parseDimensions(var1);
-         String var9 = "bio_dome";
-         if (var1.contains("замок") || var1.contains("castle") || var1.contains("фортец")) {
-            var9 = "castle";
-         } else if (var1.contains("пагод") || var1.contains("pagoda") || var1.contains("япон")) {
-            var9 = "pagoda";
-         } else if (var1.contains("міст") || var1.contains("bridge")) {
-            var9 = "arch_bridge";
-         } else if (var1.contains("ракет") || var1.contains("rocket")) {
-            var9 = "rocket";
-         } else if (var1.contains("гриб") || var1.contains("mushroom")) {
-            var9 = "mushroom_hut";
-         } else if (var1.contains("острів") || var1.contains("island")) {
-            var9 = "sky_island";
-         } else if (var1.contains("вежа") || var1.contains("маяк") || var1.contains("tower")) {
-            var9 = "wizard_tower";
-         } else if (var1.contains("цех") || var1.contains("завод") || var1.contains("factory")) {
-            var9 = "sawtooth_hall";
-         } else if (var1.contains("купол") || var1.contains("dome")) {
-            var9 = "bio_dome";
+         int[] intArray13 = parseDimensions(string52);
+         String string53 = "bio_dome";
+         if (string52.contains("замок") || string52.contains("castle") || string52.contains("фортец")) {
+            string53 = "castle";
+         } else if (string52.contains("пагод") || string52.contains("pagoda") || string52.contains("япон")) {
+            string53 = "pagoda";
+         } else if (string52.contains("міст") || string52.contains("bridge")) {
+            string53 = "arch_bridge";
+         } else if (string52.contains("ракет") || string52.contains("rocket")) {
+            string53 = "rocket";
+         } else if (string52.contains("гриб") || string52.contains("mushroom")) {
+            string53 = "mushroom_hut";
+         } else if (string52.contains("острів") || string52.contains("island")) {
+            string53 = "sky_island";
+         } else if (string52.contains("вежа") || string52.contains("маяк") || string52.contains("tower")) {
+            string53 = "wizard_tower";
+         } else if (string52.contains("цех") || string52.contains("завод") || string52.contains("factory")) {
+            string53 = "sawtooth_hall";
+         } else if (string52.contains("купол") || string52.contains("dome")) {
+            string53 = "bio_dome";
          }
 
-         int var4 = var8 != null ? var8[0] : 23;
-         int var5 = var8 != null ? var8[1] : 16;
-         int var6 = var8 != null ? var8[2] : 23;
-         OfflinePresetLibrary.PresetInfo var7 = new OfflinePresetLibrary.PresetInfo(
+         int value169 = intArray13 != null ? intArray13[0] : 23;
+         int value170 = intArray13 != null ? intArray13[1] : 16;
+         int value171 = intArray13 != null ? intArray13[2] : 23;
+         OfflinePresetLibrary.PresetInfo presetInfo3 = new OfflinePresetLibrary.PresetInfo(
             "ai_build",
             "AI Build",
             "AI",
-            var9,
-            var4,
-            var5,
-            var6,
+            string53,
+            value169,
+            value170,
+            value171,
             "minecraft:quartz_block",
             "minecraft:stained_hardened_clay:11",
             "minecraft:stonebrick",
             "minecraft:stained_glass:3",
             "minecraft:glowstone"
          );
-         return buildPreset(var7);
+         return buildPreset(presetInfo3);
       } else {
          return buildPreset(
             new OfflinePresetLibrary.PresetInfo(
@@ -495,83 +495,83 @@ public final class OfflinePresetLibrary {
       }
    }
 
-   private static int[] parseDimensions(String var0) {
-      Matcher var1 = DIM_PATTERN.matcher(var0);
-      return var1.find()
+   private static int[] parseDimensions(String string51) {
+      Matcher matcher2 = DIM_PATTERN.matcher(string51);
+      return matcher2.find()
          ? new int[]{
-            Math.max(9, Math.min(96, Integer.parseInt(var1.group(1)))),
-            Math.max(6, Math.min(64, Integer.parseInt(var1.group(2)))),
-            Math.max(9, Math.min(96, Integer.parseInt(var1.group(3))))
+            Math.max(9, Math.min(96, Integer.parseInt(matcher2.group(1)))),
+            Math.max(6, Math.min(64, Integer.parseInt(matcher2.group(2)))),
+            Math.max(9, Math.min(96, Integer.parseInt(matcher2.group(3))))
          }
          : null;
    }
 
-   private static void fillRect(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      for (int var8 = var1; var8 <= var4; var8++) {
-         for (int var9 = var2; var9 <= var5; var9++) {
-            for (int var10 = var3; var10 <= var6; var10++) {
-               var0.setBlockRaw(var8, var9, var10, var7);
+   private static void fillRect(StudioDocument studioDocument20, int value169, int value170, int value171, int value172, int value173, int value174, BlockEntry blockEntry48) {
+      for (int index247 = value169; index247 <= value172; index247++) {
+         for (int index248 = value170; index248 <= value173; index248++) {
+            for (int index249 = value171; index249 <= value174; index249++) {
+               studioDocument20.setBlockRaw(index247, index248, index249, blockEntry48);
             }
          }
       }
    }
 
-   private static void clearBox(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      for (int var7 = var1; var7 <= var4; var7++) {
-         for (int var8 = var2; var8 <= var5; var8++) {
-            for (int var9 = var3; var9 <= var6; var9++) {
-               var0.setBlockRaw(var7, var8, var9, BlockEntry.AIR);
+   private static void clearBox(StudioDocument studioDocument20, int value169, int value170, int value171, int value172, int value173, int value174) {
+      for (int index247 = value169; index247 <= value172; index247++) {
+         for (int index248 = value170; index248 <= value173; index248++) {
+            for (int index249 = value171; index249 <= value174; index249++) {
+               studioDocument20.setBlockRaw(index247, index248, index249, BlockEntry.AIR);
             }
          }
       }
    }
 
-   private static void hollowBox(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      for (int var8 = var1; var8 <= var4; var8++) {
-         for (int var9 = var2; var9 <= var5; var9++) {
-            for (int var10 = var3; var10 <= var6; var10++) {
-               if (var8 == var1 || var8 == var4 || var10 == var3 || var10 == var6) {
-                  var0.setBlockRaw(var8, var9, var10, var7);
+   private static void hollowBox(StudioDocument studioDocument20, int value169, int value170, int value171, int value172, int value173, int value174, BlockEntry blockEntry48) {
+      for (int index247 = value169; index247 <= value172; index247++) {
+         for (int index248 = value170; index248 <= value173; index248++) {
+            for (int index249 = value171; index249 <= value174; index249++) {
+               if (index247 == value169 || index247 == value172 || index249 == value171 || index249 == value174) {
+                  studioDocument20.setBlockRaw(index247, index248, index249, blockEntry48);
                }
             }
          }
       }
    }
 
-   private static void cylinder(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, BlockEntry var6, boolean var7) {
-      for (int var8 = var2; var8 < var2 + var5; var8++) {
-         for (int var9 = -var4; var9 <= var4; var9++) {
-            for (int var10 = -var4; var10 <= var4; var10++) {
-               double var11 = Math.hypot(var9, var10);
-               if (var11 <= var4 + 0.2 && (!var7 || var11 >= var4 - 0.9)) {
-                  var0.setBlockRaw(var1 + var9, var8, var3 + var10, var6);
+   private static void cylinder(StudioDocument studioDocument20, int value169, int value170, int value171, int value172, int value173, BlockEntry blockEntry48, boolean flag31) {
+      for (int index247 = value170; index247 < value170 + value173; index247++) {
+         for (int index248 = -value172; index248 <= value172; index248++) {
+            for (int index249 = -value172; index249 <= value172; index249++) {
+               double value174 = Math.hypot(index248, index249);
+               if (value174 <= value172 + 0.2 && (!flag31 || value174 >= value172 - 0.9)) {
+                  studioDocument20.setBlockRaw(value169 + index248, index247, value171 + index249, blockEntry48);
                }
             }
          }
       }
    }
 
-   private static void cone(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, BlockEntry var6) {
-      for (int var7 = 0; var7 < var5; var7++) {
-         double var8 = var4 * (1.0 - (double)var7 / Math.max(1, var5));
+   private static void cone(StudioDocument studioDocument20, int value169, int value170, int value171, int value172, int value173, BlockEntry blockEntry48) {
+      for (int index247 = 0; index247 < value173; index247++) {
+         double value174 = value172 * (1.0 - (double)index247 / Math.max(1, value173));
 
-         for (int var10 = -var4; var10 <= var4; var10++) {
-            for (int var11 = -var4; var11 <= var4; var11++) {
-               if (Math.hypot(var10, var11) <= var8 + 0.2) {
-                  var0.setBlockRaw(var1 + var10, var2 + var7, var3 + var11, var6);
+         for (int index248 = -value172; index248 <= value172; index248++) {
+            for (int index249 = -value172; index249 <= value172; index249++) {
+               if (Math.hypot(index248, index249) <= value174 + 0.2) {
+                  studioDocument20.setBlockRaw(value169 + index248, value170 + index247, value171 + index249, blockEntry48);
                }
             }
          }
       }
    }
 
-   private static void blit(StudioDocument var0, StudioDocument var1, int var2, int var3, int var4) {
-      for (int var5 = 0; var5 < var1.getHeight(); var5++) {
-         for (int var6 = 0; var6 < var1.getWidth(); var6++) {
-            for (int var7 = 0; var7 < var1.getLength(); var7++) {
-               BlockEntry var8 = var1.getBlock(var6, var5, var7);
-               if (var8 != null && !var8.isAir()) {
-                  var0.setBlockRaw(var2 + var6, var3 + var5, var4 + var7, var8);
+   private static void blit(StudioDocument studioDocument20, StudioDocument studioDocument21, int value169, int value170, int value171) {
+      for (int index247 = 0; index247 < studioDocument21.getHeight(); index247++) {
+         for (int index248 = 0; index248 < studioDocument21.getWidth(); index248++) {
+            for (int index249 = 0; index249 < studioDocument21.getLength(); index249++) {
+               BlockEntry block8 = studioDocument21.getBlock(index248, index247, index249);
+               if (block8 != null && !block8.isAir()) {
+                  studioDocument20.setBlockRaw(value169 + index248, value170 + index247, value171 + index249, block8);
                }
             }
          }
@@ -579,7 +579,7 @@ public final class OfflinePresetLibrary {
    }
 
    static {
-      String[] var0 = new String[]{
+      String[] stringArray9 = new String[]{
          "Шале біля схилу",
          "Дім із патіо",
          "Пентхаус",
@@ -612,9 +612,9 @@ public final class OfflinePresetLibrary {
          "Ворота пустоти"
       };
 
-      for (int var1 = 0; var1 < var0.length; var1++) {
-         String var2 = "Design_" + (var1 + 1);
-         PRESETS.add(new OfflinePresetLibrary.PresetInfo(var2, var0[var1], CATEGORIES[1 + var1 / 6], "design" + var1, 53, 31, 49, "", "", "", "", ""));
+      for (int index247 = 0; index247 < stringArray9.length; index247++) {
+         String string51 = "Design_" + (index247 + 1);
+         PRESETS.add(new OfflinePresetLibrary.PresetInfo(string51, stringArray9[index247], CATEGORIES[1 + index247 / 6], "design" + index247, 53, 31, 49, "", "", "", "", ""));
       }
 
       AtlasBlueprints.register(PRESETS);
@@ -636,20 +636,20 @@ public final class OfflinePresetLibrary {
       public final String light;
 
       public PresetInfo(
-         String var1, String var2, String var3, String var4, int var5, int var6, int var7, String var8, String var9, String var10, String var11, String var12
+         String string51, String string52, String string53, String string54, int value169, int value170, int value171, String string55, String string56, String string57, String string58, String string59
       ) {
-         this.id = var1;
-         this.name = var2;
-         this.category = var3;
-         this.archetype = var4;
-         this.w = var5;
-         this.h = var6;
-         this.l = var7;
-         this.wall = var8;
-         this.trim = var9;
-         this.floor = var10;
-         this.glass = var11;
-         this.light = var12;
+         this.id = string51;
+         this.name = string52;
+         this.category = string53;
+         this.archetype = string54;
+         this.w = value169;
+         this.h = value170;
+         this.l = value171;
+         this.wall = string55;
+         this.trim = string56;
+         this.floor = string57;
+         this.glass = string58;
+         this.light = string59;
       }
    }
 }

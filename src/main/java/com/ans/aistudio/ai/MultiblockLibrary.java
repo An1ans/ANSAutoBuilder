@@ -7,105 +7,105 @@ public final class MultiblockLibrary {
    private MultiblockLibrary() {
    }
 
-   public static int stampModule(StudioDocument var0, MultiblockLibrary.ModuleType var1, int var2, int var3, int var4) {
-      BlockEntry var5 = BlockEntry.parse("minecraft:iron_block");
-      BlockEntry var6 = BlockEntry.parse("minecraft:gold_block");
-      BlockEntry var7 = BlockEntry.parse("minecraft:glass");
-      BlockEntry var8 = BlockEntry.parse("minecraft:obsidian");
-      BlockEntry var9 = BlockEntry.parse("minecraft:glowstone");
-      var0.beginAction("Snap: " + var1.label);
-      int var10 = 0;
-      switch (var1) {
+   public static int stampModule(StudioDocument studioDocument19, MultiblockLibrary.ModuleType moduleType, int value161, int value162, int value163) {
+      BlockEntry blockEntry42 = BlockEntry.parse("minecraft:iron_block");
+      BlockEntry blockEntry43 = BlockEntry.parse("minecraft:gold_block");
+      BlockEntry blockEntry44 = BlockEntry.parse("minecraft:glass");
+      BlockEntry blockEntry45 = BlockEntry.parse("minecraft:obsidian");
+      BlockEntry blockEntry46 = BlockEntry.parse("minecraft:glowstone");
+      studioDocument19.beginAction("Snap: " + moduleType.label);
+      int value164 = 0;
+      switch (moduleType) {
          case EBF:
-            for (int var21 = 0; var21 < 4; var21++) {
-               for (int var25 = 0; var25 < 3; var25++) {
-                  for (int var28 = 0; var28 < 3; var28++) {
-                     if (var21 == 0 || var21 == 3) {
-                        var0.setBlockWithHistory(var2 + var28, var3 + var21, var4 + var25, var5);
-                        var10++;
-                     } else if (var28 != 1 || var25 != 1) {
-                        var0.setBlockWithHistory(var2 + var28, var3 + var21, var4 + var25, var6);
-                        var10++;
+            for (int index234 = 0; index234 < 4; index234++) {
+               for (int index235 = 0; index235 < 3; index235++) {
+                  for (int index236 = 0; index236 < 3; index236++) {
+                     if (index234 == 0 || index234 == 3) {
+                        studioDocument19.setBlockWithHistory(value161 + index236, value162 + index234, value163 + index235, blockEntry42);
+                        value164++;
+                     } else if (index236 != 1 || index235 != 1) {
+                        studioDocument19.setBlockWithHistory(value161 + index236, value162 + index234, value163 + index235, blockEntry43);
+                        value164++;
                      }
                   }
                }
             }
             break;
          case CLEANROOM:
-            for (int var20 = 0; var20 < 7; var20++) {
-               for (int var24 = 0; var24 < 9; var24++) {
-                  for (int var27 = 0; var27 < 9; var27++) {
-                     boolean var29 = var27 == 0 || var27 == 8 || var20 == 0 || var20 == 6 || var24 == 0 || var24 == 8;
-                     if (var29) {
-                        BlockEntry var30 = var20 == 6 && var27 > 0 && var27 < 8 && var24 > 0 && var24 < 8
-                           ? var9
-                           : (var20 < 2 || var20 > 4 || var27 != 0 && var27 != 8 && var24 != 0 && var24 != 8 || var27 == 0 && var24 == 0 ? var5 : var7);
-                        var0.setBlockWithHistory(var2 + var27, var3 + var20, var4 + var24, var30);
-                        var10++;
+            for (int index237 = 0; index237 < 7; index237++) {
+               for (int index238 = 0; index238 < 9; index238++) {
+                  for (int index239 = 0; index239 < 9; index239++) {
+                     boolean flag30 = index239 == 0 || index239 == 8 || index237 == 0 || index237 == 6 || index238 == 0 || index238 == 8;
+                     if (flag30) {
+                        BlockEntry blockEntry47 = index237 == 6 && index239 > 0 && index239 < 8 && index238 > 0 && index238 < 8
+                           ? blockEntry46
+                           : (index237 < 2 || index237 > 4 || index239 != 0 && index239 != 8 && index238 != 0 && index238 != 8 || index239 == 0 && index238 == 0 ? blockEntry42 : blockEntry44);
+                        studioDocument19.setBlockWithHistory(value161 + index239, value162 + index237, value163 + index238, blockEntry47);
+                        value164++;
                      }
                   }
                }
             }
             break;
          case ASSLINE:
-            for (int var19 = 0; var19 < 16; var19++) {
-               for (int var23 = 0; var23 < 3; var23++) {
-                  var0.setBlockWithHistory(var2 + var19, var3, var4 + var23, var5);
-                  var0.setBlockWithHistory(var2 + var19, var3 + 3, var4 + var23, var8);
-                  var10 += 2;
+            for (int index240 = 0; index240 < 16; index240++) {
+               for (int index241 = 0; index241 < 3; index241++) {
+                  studioDocument19.setBlockWithHistory(value161 + index240, value162, value163 + index241, blockEntry42);
+                  studioDocument19.setBlockWithHistory(value161 + index240, value162 + 3, value163 + index241, blockEntry45);
+                  value164 += 2;
                }
 
-               var0.setBlockWithHistory(var2 + var19, var3 + 1, var4, var7);
-               var0.setBlockWithHistory(var2 + var19, var3 + 2, var4, var7);
-               var0.setBlockWithHistory(var2 + var19, var3 + 1, var4 + 2, var7);
-               var0.setBlockWithHistory(var2 + var19, var3 + 2, var4 + 2, var7);
-               var10 += 4;
+               studioDocument19.setBlockWithHistory(value161 + index240, value162 + 1, value163, blockEntry44);
+               studioDocument19.setBlockWithHistory(value161 + index240, value162 + 2, value163, blockEntry44);
+               studioDocument19.setBlockWithHistory(value161 + index240, value162 + 1, value163 + 2, blockEntry44);
+               studioDocument19.setBlockWithHistory(value161 + index240, value162 + 2, value163 + 2, blockEntry44);
+               value164 += 4;
             }
             break;
          case FUSION_RING:
-            byte var18 = 6;
-            int var22 = var2 + 7;
-            int var26 = var4 + 7;
+            byte value165 = 6;
+            int value166 = value161 + 7;
+            int value167 = value163 + 7;
 
-            for (int var14 = -var18; var14 <= var18; var14++) {
-               for (int var15 = -var18; var15 <= var18; var15++) {
-                  double var16 = Math.sqrt(var15 * var15 + var14 * var14);
-                  if (var16 >= var18 - 1.2 && var16 <= var18 + 0.6) {
-                     var0.setBlockWithHistory(var22 + var15, var3, var26 + var14, var5);
-                     var0.setBlockWithHistory(var22 + var15, var3 + 1, var26 + var14, var6);
-                     var0.setBlockWithHistory(var22 + var15, var3 + 2, var26 + var14, var5);
-                     var10 += 3;
+            for (int index242 = -value165; index242 <= value165; index242++) {
+               for (int index243 = -value165; index243 <= value165; index243++) {
+                  double value168 = Math.sqrt(index243 * index243 + index242 * index242);
+                  if (value168 >= value165 - 1.2 && value168 <= value165 + 0.6) {
+                     studioDocument19.setBlockWithHistory(value166 + index243, value162, value167 + index242, blockEntry42);
+                     studioDocument19.setBlockWithHistory(value166 + index243, value162 + 1, value167 + index242, blockEntry43);
+                     studioDocument19.setBlockWithHistory(value166 + index243, value162 + 2, value167 + index242, blockEntry42);
+                     value164 += 3;
                   }
                }
             }
             break;
          case LCR:
-            for (int var11 = 0; var11 < 3; var11++) {
-               for (int var12 = 0; var12 < 3; var12++) {
-                  for (int var13 = 0; var13 < 3; var13++) {
-                     if (var13 == 1 && var11 == 1 && var12 == 1) {
-                        var0.setBlockWithHistory(var2 + var13, var3 + var11, var4 + var12, var6);
+            for (int index244 = 0; index244 < 3; index244++) {
+               for (int index245 = 0; index245 < 3; index245++) {
+                  for (int index246 = 0; index246 < 3; index246++) {
+                     if (index246 == 1 && index244 == 1 && index245 == 1) {
+                        studioDocument19.setBlockWithHistory(value161 + index246, value162 + index244, value163 + index245, blockEntry43);
                      } else {
-                        var0.setBlockWithHistory(var2 + var13, var3 + var11, var4 + var12, var8);
+                        studioDocument19.setBlockWithHistory(value161 + index246, value162 + index244, value163 + index245, blockEntry45);
                      }
 
-                     var10++;
+                     value164++;
                   }
                }
             }
       }
 
-      var0.commitAction();
-      return var10;
+      studioDocument19.commitAction();
+      return value164;
    }
 
-   public static int tierSwap(StudioDocument var0, int var1, int var2) {
-      String[] var3 = new String[]{
+   public static int tierSwap(StudioDocument studioDocument19, int value161, int value162) {
+      String[] stringArray8 = new String[]{
          "minecraft:cobblestone", "minecraft:stonebrick", "minecraft:iron_block", "minecraft:gold_block", "minecraft:obsidian", "minecraft:quartz_block"
       };
-      int var4 = Math.max(0, Math.min(var3.length - 1, var1));
-      int var5 = Math.max(0, Math.min(var3.length - 1, var2));
-      return var4 == var5 ? 0 : var0.replaceBlock(BlockEntry.parse(var3[var4]), BlockEntry.parse(var3[var5]));
+      int value163 = Math.max(0, Math.min(stringArray8.length - 1, value161));
+      int value164 = Math.max(0, Math.min(stringArray8.length - 1, value162));
+      return value163 == value164 ? 0 : studioDocument19.replaceBlock(BlockEntry.parse(stringArray8[value163]), BlockEntry.parse(stringArray8[value164]));
    }
 
    public static enum ModuleType {
@@ -122,8 +122,8 @@ public final class MultiblockLibrary {
       }
 
       public MultiblockLibrary.ModuleType next() {
-         MultiblockLibrary.ModuleType[] var1 = values();
-         return var1[(this.ordinal() + 1) % var1.length];
+         MultiblockLibrary.ModuleType[] moduleTypeArray = values();
+         return moduleTypeArray[(this.ordinal() + 1) % moduleTypeArray.length];
       }
    }
 }

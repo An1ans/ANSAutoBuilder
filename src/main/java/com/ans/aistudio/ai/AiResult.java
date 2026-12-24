@@ -8,10 +8,10 @@ public class AiResult {
    public final String message;
    public final String rawJson;
 
-   public AiResult(StudioDocument var1, String var2, String var3, String var4) {
-      this.document = var1;
-      this.source = var2;
-      this.message = var3;
-      this.rawJson = var4;
+   public AiResult(StudioDocument studioDocument2, String string5, String string6, String string7) {
+      this.document = studioDocument2;
+      this.source = string5;
+      this.message = string6;
+      this.rawJson = string7;
    }
 }

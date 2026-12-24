@@ -43,445 +43,445 @@ public final class StudioProjects {
    private static final String PROJECT_ID = "[0-9a-f]{32}";
    private static final String VERSION_ID = "[0-9]{13}-[0-9a-f]{8}";
 
-   public StudioProjects(Path var1) {
-      this.root = var1;
+   public StudioProjects(Path path9) {
+      this.root = path9;
    }
 
-   private Path projectDir(String var1) throws IOException {
-      if (var1 != null && var1.matches("[0-9a-f]{32}")) {
-         Path var2 = this.root.resolve(var1);
-         if (Files.isSymbolicLink(var2)) {
+   private Path projectDir(String string98) throws IOException {
+      if (string98 != null && string98.matches("[0-9a-f]{32}")) {
+         Path path9 = this.root.resolve(string98);
+         if (Files.isSymbolicLink(path9)) {
             throw new IOException("Зовнішня папка проєкту не дозволена");
          } else {
-            return var2;
+            return path9;
          }
       } else {
          throw new IOException("Некоректний ID проєкту");
       }
    }
 
-   private Path versionPath(String var1, String var2) throws IOException {
-      if (var2 != null && var2.matches("[0-9]{13}-[0-9a-f]{8}")) {
-         Path var3 = this.projectDir(var1).resolve(var2 + ".ansproj");
-         if (Files.isSymbolicLink(var3)) {
+   private Path versionPath(String string98, String string99) throws IOException {
+      if (string99 != null && string99.matches("[0-9]{13}-[0-9a-f]{8}")) {
+         Path path9 = this.projectDir(string98).resolve(string99 + ".ansproj");
+         if (Files.isSymbolicLink(path9)) {
             throw new IOException("Зовнішня версія не дозволена");
          } else {
-            return var3;
+            return path9;
          }
       } else {
          throw new IOException("Некоректна версія");
       }
    }
 
-   private static String clean(String var0, int var1, String var2) {
-      if (var0 == null) {
-         return var2;
+   private static String clean(String string98, int value241, String string99) {
+      if (string98 == null) {
+         return string99;
       } else {
-         var0 = var0.trim().replaceAll("[\\p{Cntrl}]", " ");
-         if (var0.length() > var1) {
-            var0 = var0.substring(0, var1);
+         string98 = string98.trim().replaceAll("[\\p{Cntrl}]", " ");
+         if (string98.length() > value241) {
+            string98 = string98.substring(0, value241);
          }
 
-         return var0.isEmpty() ? var2 : var0;
+         return string98.isEmpty() ? string99 : string98;
       }
    }
 
-   public synchronized StudioProjects.Project create(String var1, String var2, String var3, String var4, int var5) throws IOException {
+   public synchronized StudioProjects.Project create(String string98, String string99, String string100, String string101, int value241) throws IOException {
       Files.createDirectories(this.root);
       if (this.list().size() >= 128) {
          throw new IOException("Ліміт 128 проєктів");
       } else {
-         String var6 = UUID.randomUUID().toString().replace("-", "");
-         Files.createDirectory(this.projectDir(var6));
-         StudioProjects.Project var7 = new StudioProjects.Project(var6, var1, var2, var3, var4, var5);
+         String string102 = UUID.randomUUID().toString().replace("-", "");
+         Files.createDirectory(this.projectDir(string102));
+         StudioProjects.Project project2 = new StudioProjects.Project(string102, string98, string99, string100, string101, value241);
 
          try {
-            this.saveMeta(var7);
-            return var7;
-         } catch (IOException var9) {
-            Files.deleteIfExists(this.projectDir(var6));
-            throw var9;
+            this.saveMeta(project2);
+            return project2;
+         } catch (IOException iOException4) {
+            Files.deleteIfExists(this.projectDir(string102));
+            throw iOException4;
          }
       }
    }
 
-   public synchronized void saveMeta(StudioProjects.Project var1) throws IOException {
-      var1.name = clean(var1.name, 80, "Без назви");
-      var1.folder = clean(var1.folder, 100, "Основні");
-      var1.tags = clean(var1.tags, 160, "");
-      var1.notes = clean(var1.notes, 1000, "");
-      var1.budget = Math.max(0, Math.min(2097152, var1.budget));
-      Path var2 = this.projectDir(var1.id);
-      if (!Files.isDirectory(var2, LinkOption.NOFOLLOW_LINKS)) {
+   public synchronized void saveMeta(StudioProjects.Project project2) throws IOException {
+      project2.name = clean(project2.name, 80, "Без назви");
+      project2.folder = clean(project2.folder, 100, "Основні");
+      project2.tags = clean(project2.tags, 160, "");
+      project2.notes = clean(project2.notes, 1000, "");
+      project2.budget = Math.max(0, Math.min(2097152, project2.budget));
+      Path path9 = this.projectDir(project2.id);
+      if (!Files.isDirectory(path9, LinkOption.NOFOLLOW_LINKS)) {
          throw new IOException("Проєкт відсутній");
       } else {
-         Path var3 = var2.resolve("project.properties");
-         Properties var4 = new Properties();
-         var4.setProperty("name", var1.name);
-         var4.setProperty("folder", var1.folder);
-         var4.setProperty("tags", var1.tags);
-         var4.setProperty("notes", var1.notes);
-         var4.setProperty("budget", Integer.toString(var1.budget));
-         Path var5 = Files.createTempFile(var2, "meta-", ".tmp");
+         Path path10 = path9.resolve("project.properties");
+         Properties properties = new Properties();
+         properties.setProperty("name", project2.name);
+         properties.setProperty("folder", project2.folder);
+         properties.setProperty("tags", project2.tags);
+         properties.setProperty("notes", project2.notes);
+         properties.setProperty("budget", Integer.toString(project2.budget));
+         Path path11 = Files.createTempFile(path9, "meta-", ".tmp");
 
          try {
-            BufferedWriter var6 = Files.newBufferedWriter(var5, StandardCharsets.UTF_8);
+            BufferedWriter bufferedWriter2 = Files.newBufferedWriter(path11, StandardCharsets.UTF_8);
 
             try {
-               var4.store(var6, "ANS Studio Project");
-            } catch (Throwable var14) {
-               if (var6 != null) {
+               properties.store(bufferedWriter2, "ANS Studio Project");
+            } catch (Throwable throwable26) {
+               if (bufferedWriter2 != null) {
                   try {
-                     var6.close();
-                  } catch (Throwable var13) {
-                     var14.addSuppressed(var13);
+                     bufferedWriter2.close();
+                  } catch (Throwable throwable27) {
+                     throwable26.addSuppressed(throwable27);
                   }
                }
 
-               throw var14;
+               throw throwable26;
             }
 
-            if (var6 != null) {
-               var6.close();
+            if (bufferedWriter2 != null) {
+               bufferedWriter2.close();
             }
 
-            move(var5, var3, true);
+            move(path11, path10, true);
          } finally {
-            Files.deleteIfExists(var5);
+            Files.deleteIfExists(path11);
          }
       }
    }
 
-   private static void move(Path var0, Path var1, boolean var2) throws IOException {
+   private static void move(Path path9, Path path10, boolean flag38) throws IOException {
       try {
-         if (var2) {
-            Files.move(var0, var1, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+         if (flag38) {
+            Files.move(path9, path10, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
          } else {
-            Files.move(var0, var1, StandardCopyOption.ATOMIC_MOVE);
+            Files.move(path9, path10, StandardCopyOption.ATOMIC_MOVE);
          }
-      } catch (AtomicMoveNotSupportedException var4) {
-         if (var2) {
-            Files.move(var0, var1, StandardCopyOption.REPLACE_EXISTING);
+      } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException5) {
+         if (flag38) {
+            Files.move(path9, path10, StandardCopyOption.REPLACE_EXISTING);
          } else {
-            Files.move(var0, var1);
+            Files.move(path9, path10);
          }
       }
    }
 
    public List<StudioProjects.Project> list() throws IOException {
-      ArrayList<StudioProjects.Project> var1 = new ArrayList<>();
+      ArrayList<StudioProjects.Project> arrayList9 = new ArrayList<>();
       if (!Files.isDirectory(this.root)) {
-         return var1;
+         return arrayList9;
       } else {
-         DirectoryStream<Path> var2 = Files.newDirectoryStream(this.root);
+         DirectoryStream<Path> directoryStream = Files.newDirectoryStream(this.root);
 
          try {
-            for (Path var4 : var2) {
-               String var5 = var4.getFileName().toString();
-               if (var5.matches("[0-9a-f]{32}") && Files.isDirectory(var4, LinkOption.NOFOLLOW_LINKS)) {
-                  Path var6 = var4.resolve("project.properties");
-                  if (Files.isRegularFile(var6, LinkOption.NOFOLLOW_LINKS) && Files.size(var6) <= 16384L) {
+            for (Path path9 : directoryStream) {
+               String fileName3 = path9.getFileName().toString();
+               if (fileName3.matches("[0-9a-f]{32}") && Files.isDirectory(path9, LinkOption.NOFOLLOW_LINKS)) {
+                  Path path10 = path9.resolve("project.properties");
+                  if (Files.isRegularFile(path10, LinkOption.NOFOLLOW_LINKS) && Files.size(path10) <= 16384L) {
                      try {
-                        BufferedReader var7 = Files.newBufferedReader(var6, StandardCharsets.UTF_8);
+                        BufferedReader bufferedReader = Files.newBufferedReader(path10, StandardCharsets.UTF_8);
 
                         try {
-                           Properties var8 = new Properties();
-                           var8.load(var7);
-                           int var9 = Integer.parseInt(var8.getProperty("budget", "0"));
-                           var1.add(
+                           Properties properties = new Properties();
+                           properties.load(bufferedReader);
+                           int property = Integer.parseInt(properties.getProperty("budget", "0"));
+                           arrayList9.add(
                               new StudioProjects.Project(
-                                 var5,
-                                 clean(var8.getProperty("name"), 80, "Без назви"),
-                                 clean(var8.getProperty("folder"), 100, "Основні"),
-                                 clean(var8.getProperty("tags"), 160, ""),
-                                 clean(var8.getProperty("notes"), 1000, ""),
-                                 Math.max(0, Math.min(2097152, var9))
+                                 fileName3,
+                                 clean(properties.getProperty("name"), 80, "Без назви"),
+                                 clean(properties.getProperty("folder"), 100, "Основні"),
+                                 clean(properties.getProperty("tags"), 160, ""),
+                                 clean(properties.getProperty("notes"), 1000, ""),
+                                 Math.max(0, Math.min(2097152, property))
                               )
                            );
-                        } catch (Throwable var12) {
-                           if (var7 != null) {
+                        } catch (Throwable throwable26) {
+                           if (bufferedReader != null) {
                               try {
-                                 var7.close();
-                              } catch (Throwable var11) {
-                                 var12.addSuppressed(var11);
+                                 bufferedReader.close();
+                              } catch (Throwable throwable27) {
+                                 throwable26.addSuppressed(throwable27);
                               }
                            }
 
-                           throw var12;
+                           throw throwable26;
                         }
 
-                        if (var7 != null) {
-                           var7.close();
+                        if (bufferedReader != null) {
+                           bufferedReader.close();
                         }
-                     } catch (IllegalArgumentException var13) {
+                     } catch (IllegalArgumentException illegalArgumentException3) {
                      }
 
-                     if (var1.size() >= 128) {
+                     if (arrayList9.size() >= 128) {
                         break;
                      }
                   }
                }
             }
-         } catch (Throwable var14) {
-            if (var2 != null) {
+         } catch (Throwable throwable28) {
+            if (directoryStream != null) {
                try {
-                  var2.close();
-               } catch (Throwable var10) {
-                  var14.addSuppressed(var10);
+                  directoryStream.close();
+               } catch (Throwable throwable29) {
+                  throwable28.addSuppressed(throwable29);
                }
             }
 
-            throw var14;
+            throw throwable28;
          }
 
-         if (var2 != null) {
-            var2.close();
+         if (directoryStream != null) {
+            directoryStream.close();
          }
 
-         Collections.sort(var1, (var0, var1x) -> {
-            int var2x = var0.folder.compareToIgnoreCase(var1x.folder);
-            return var2x == 0 ? var0.name.compareToIgnoreCase(var1x.name) : var2x;
+         Collections.sort(arrayList9, (item7, item8) -> {
+            int value241 = item7.folder.compareToIgnoreCase(item8.folder);
+            return value241 == 0 ? item7.name.compareToIgnoreCase(item8.name) : value241;
          });
-         return var1;
+         return arrayList9;
       }
    }
 
-   public List<String> versions(String var1) throws IOException {
-      ArrayList var2 = new ArrayList();
-      Path var3 = this.projectDir(var1);
-      DirectoryStream<Path> var4 = Files.newDirectoryStream(var3, "*.ansproj");
+   public List<String> versions(String string98) throws IOException {
+      ArrayList arrayList9 = new ArrayList();
+      Path path9 = this.projectDir(string98);
+      DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path9, "*.ansproj");
 
       try {
-         for (Path var6 : var4) {
-            String var7 = var6.getFileName().toString().replaceFirst("[.]ansproj$", "");
-            if (var7.matches("[0-9]{13}-[0-9a-f]{8}") && Files.isRegularFile(var6, LinkOption.NOFOLLOW_LINKS)) {
-               var2.add(var7);
+         for (Path path10 : directoryStream) {
+            String fileName3 = path10.getFileName().toString().replaceFirst("[.]ansproj$", "");
+            if (fileName3.matches("[0-9]{13}-[0-9a-f]{8}") && Files.isRegularFile(path10, LinkOption.NOFOLLOW_LINKS)) {
+               arrayList9.add(fileName3);
             }
          }
-      } catch (Throwable var9) {
-         if (var4 != null) {
+      } catch (Throwable throwable26) {
+         if (directoryStream != null) {
             try {
-               var4.close();
-            } catch (Throwable var8) {
-               var9.addSuppressed(var8);
+               directoryStream.close();
+            } catch (Throwable throwable27) {
+               throwable26.addSuppressed(throwable27);
             }
          }
 
-         throw var9;
+         throw throwable26;
       }
 
-      if (var4 != null) {
-         var4.close();
+      if (directoryStream != null) {
+         directoryStream.close();
       }
 
-      Collections.sort(var2, Collections.reverseOrder());
-      return var2;
+      Collections.sort(arrayList9, Collections.reverseOrder());
+      return arrayList9;
    }
 
    private long usage() throws IOException {
-      long var1 = 0L;
+      long value241 = 0L;
 
-      for (StudioProjects.Project var4 : this.list()) {
-         for (String var6 : this.versions(var4.id)) {
-            var1 += Files.size(this.versionPath(var4.id, var6));
-            if (var1 > 536870912L) {
-               return var1;
+      for (StudioProjects.Project project2 : this.list()) {
+         for (String string98 : this.versions(project2.id)) {
+            value241 += Files.size(this.versionPath(project2.id, string98));
+            if (value241 > 536870912L) {
+               return value241;
             }
          }
       }
 
-      return var1;
+      return value241;
    }
 
-   private static String spec(BlockEntry var0) {
-      String var1 = var0.registryName;
-      if (var1 == null || "minecraft:air".equals(var1) && !var0.isAir()) {
-         String var2 = Block.blockRegistry.getNameForObject(var0.block);
-         var1 = var2 == null ? var1 : var2.toString();
+   private static String spec(BlockEntry blockEntry60) {
+      String string98 = blockEntry60.registryName;
+      if (string98 == null || "minecraft:air".equals(string98) && !blockEntry60.isAir()) {
+         String nameForObject2 = Block.blockRegistry.getNameForObject(blockEntry60.block);
+         string98 = nameForObject2 == null ? string98 : nameForObject2.toString();
       }
 
-      if (var1 != null && var1.contains(":")) {
-         return var0.meta == 0 ? var1 : var1 + ":" + var0.meta;
+      if (string98 != null && string98.contains(":")) {
+         return blockEntry60.meta == 0 ? string98 : string98 + ":" + blockEntry60.meta;
       } else {
          throw new IllegalArgumentException("Не зареєстрований блок");
       }
    }
 
-   private static BlockEntry resolve(String var0) {
-      if ("minecraft:air".equals(var0)) {
+   private static BlockEntry resolve(String string98) {
+      if ("minecraft:air".equals(string98)) {
          return BlockEntry.AIR;
       } else {
-         int var1 = var0.lastIndexOf(58);
-         int var2 = 0;
-         String var3 = var0;
+         int value241 = string98.lastIndexOf(58);
+         int value242 = 0;
+         String string99 = string98;
 
          try {
-            if (var1 != var0.indexOf(58)) {
-               var2 = Integer.parseInt(var0.substring(var1 + 1));
-               var3 = var0.substring(0, var1);
+            if (value241 != string98.indexOf(58)) {
+               value242 = Integer.parseInt(string98.substring(value241 + 1));
+               string99 = string98.substring(0, value241);
             }
-         } catch (NumberFormatException var5) {
+         } catch (NumberFormatException numberFormatException2) {
             return null;
          }
 
-         if (var2 >= 0 && var2 <= 15 && var3.matches("[A-Za-z0-9_.-]+:[A-Za-z0-9_./-]+")) {
-            Block var4 = (Block)GameData.getBlockRegistry().getObject(var3);
-            if (var4 == null || var4 == Blocks.air) {
-               var4 = Block.getBlockFromName(var3);
+         if (value242 >= 0 && value242 <= 15 && string99.matches("[A-Za-z0-9_.-]+:[A-Za-z0-9_./-]+")) {
+            Block object7 = (Block)GameData.getBlockRegistry().getObject(string99);
+            if (object7 == null || object7 == Blocks.air) {
+               object7 = Block.getBlockFromName(string99);
             }
 
-            return var4 != null && var4 != Blocks.air ? new BlockEntry(var4, var2) : null;
+            return object7 != null && object7 != Blocks.air ? new BlockEntry(object7, value242) : null;
          } else {
             return null;
          }
       }
    }
 
-   public synchronized String saveVersion(StudioProjects.Project var1, String var2, StudioDocument.Snapshot var3) throws IOException {
-      Path var4 = this.projectDir(var1.id);
-      if (!Files.isDirectory(var4)) {
+   public synchronized String saveVersion(StudioProjects.Project project2, String string98, StudioDocument.Snapshot snapshot5) throws IOException {
+      Path path9 = this.projectDir(project2.id);
+      if (!Files.isDirectory(path9)) {
          throw new IOException("Проєкт відсутній");
-      } else if (this.versions(var1.id).size() >= 64) {
+      } else if (this.versions(project2.id).size() >= 64) {
          throw new IOException("Ліміт 64 версії. Створіть інший проєкт.");
       } else {
-         long var5 = this.usage();
-         if (var5 >= 536870912L) {
+         long value241 = this.usage();
+         if (value241 >= 536870912L) {
             throw new IOException("Ліміт сховища 512 МіБ");
          } else {
-            var2 = clean(var2, 120, var1.name);
-            LinkedHashMap var7 = new LinkedHashMap();
-            HashMap var8 = new HashMap();
-            int[] var9 = new int[65536];
-            int[] var10 = new int[var3.voxels.length];
+            string98 = clean(string98, 120, project2.name);
+            LinkedHashMap linkedHashMap2 = new LinkedHashMap();
+            HashMap hashMap8 = new HashMap();
+            int[] intArray26 = new int[65536];
+            int[] intArray27 = new int[snapshot5.voxels.length];
 
-            for (int var11 = 0; var11 < var10.length; var11++) {
-               BlockEntry var12 = var3.voxels[var11];
-               Integer var13 = (Integer)var8.get(var12);
-               if (var13 == null) {
-                  String var14 = spec(var12);
-                  var13 = (Integer)var7.get(var14);
-                  if (var13 == null) {
-                     var13 = var7.size();
-                     if (var13 >= 65536 || var14.length() > 512) {
+            for (int index307 = 0; index307 < intArray27.length; index307++) {
+               BlockEntry blockEntry60 = snapshot5.voxels[index307];
+               Integer integer5 = (Integer)hashMap8.get(blockEntry60);
+               if (integer5 == null) {
+                  String string99 = spec(blockEntry60);
+                  integer5 = (Integer)linkedHashMap2.get(string99);
+                  if (integer5 == null) {
+                     integer5 = linkedHashMap2.size();
+                     if (integer5 >= 65536 || string99.length() > 512) {
                         throw new IOException("Завелика палітра");
                      }
 
-                     var7.put(var14, var13);
+                     linkedHashMap2.put(string99, integer5);
                   }
 
-                  var8.put(var12, var13);
+                  hashMap8.put(blockEntry60, integer5);
                }
 
-               var9[var13]++;
-               var10[var11] = var13;
+               intArray26[integer5]++;
+               intArray27[index307] = integer5;
             }
 
-            String var25 = Long.toString(System.currentTimeMillis()) + "-" + UUID.randomUUID().toString().substring(0, 8);
-            Path var26 = Files.createTempFile(var4, "version-", ".tmp");
-            Path var27 = this.versionPath(var1.id, var25);
+            String string100 = Long.toString(System.currentTimeMillis()) + "-" + UUID.randomUUID().toString().substring(0, 8);
+            Path path10 = Files.createTempFile(path9, "version-", ".tmp");
+            Path path11 = this.versionPath(project2.id, string100);
 
-            String var29;
+            String string101;
             try {
-               DataOutputStream var28 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(var26))));
+               DataOutputStream dataOutputStream3 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(path10))));
 
                try {
-                  var28.writeInt(1095652176);
-                  var28.writeInt(1);
-                  var28.writeUTF(var2);
-                  var28.writeInt(var3.width);
-                  var28.writeInt(var3.height);
-                  var28.writeInt(var3.length);
-                  var28.writeInt(var7.size());
+                  dataOutputStream3.writeInt(1095652176);
+                  dataOutputStream3.writeInt(1);
+                  dataOutputStream3.writeUTF(string98);
+                  dataOutputStream3.writeInt(snapshot5.width);
+                  dataOutputStream3.writeInt(snapshot5.height);
+                  dataOutputStream3.writeInt(snapshot5.length);
+                  dataOutputStream3.writeInt(linkedHashMap2.size());
 
-                  for (Entry<String, Integer> var16 : (java.util.Set<Entry<String, Integer>>)(java.util.Set)var7.entrySet()) {
-                     var28.writeUTF((String)var16.getKey());
-                     var28.writeInt(var9[var16.getValue()]);
+                  for (Entry<String, Integer> entry6 : (java.util.Set<Entry<String, Integer>>)(java.util.Set)linkedHashMap2.entrySet()) {
+                     dataOutputStream3.writeUTF((String)entry6.getKey());
+                     dataOutputStream3.writeInt(intArray26[entry6.getValue()]);
                   }
 
-                  int var30 = 0;
+                  int value242 = 0;
 
-                  while (var30 < var10.length) {
-                     int var31 = var30 + 1;
+                  while (value242 < intArray27.length) {
+                     int value243 = value242 + 1;
 
-                     while (var31 < var10.length && var10[var30] == var10[var31]) {
-                        var31++;
+                     while (value243 < intArray27.length && intArray27[value242] == intArray27[value243]) {
+                        value243++;
                      }
 
-                     var28.writeInt(var31 - var30);
-                     var28.writeInt(var10[var30]);
-                     var30 = var31;
+                     dataOutputStream3.writeInt(value243 - value242);
+                     dataOutputStream3.writeInt(intArray27[value242]);
+                     value242 = value243;
                   }
-               } catch (Throwable var22) {
+               } catch (Throwable throwable26) {
                   try {
-                     var28.close();
-                  } catch (Throwable var21) {
-                     var22.addSuppressed(var21);
+                     dataOutputStream3.close();
+                  } catch (Throwable throwable27) {
+                     throwable26.addSuppressed(throwable27);
                   }
 
-                  throw var22;
+                  throw throwable26;
                }
 
-               var28.close();
-               if (Files.size(var26) + var5 > 536870912L) {
+               dataOutputStream3.close();
+               if (Files.size(path10) + value241 > 536870912L) {
                   throw new IOException("Ліміт сховища 512 МіБ");
                }
 
-               move(var26, var27, false);
-               var29 = var25;
+               move(path10, path11, false);
+               string101 = string100;
             } finally {
-               Files.deleteIfExists(var26);
+               Files.deleteIfExists(path10);
             }
 
-            return var29;
+            return string101;
          }
       }
    }
 
-   private static DataInputStream open(Path var0) throws IOException {
-      if (Files.isRegularFile(var0, LinkOption.NOFOLLOW_LINKS) && Files.size(var0) <= 33554432L) {
-         return new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(var0))));
+   private static DataInputStream open(Path path9) throws IOException {
+      if (Files.isRegularFile(path9, LinkOption.NOFOLLOW_LINKS) && Files.size(path9) <= 33554432L) {
+         return new DataInputStream(new BufferedInputStream(new GZIPInputStream(Files.newInputStream(path9))));
       } else {
          throw new IOException("Пошкоджена версія");
       }
    }
 
-   private static StudioProjects.Version header(DataInputStream var0, String var1) throws IOException {
-      if (var0.readInt() == 1095652176 && var0.readInt() == 1) {
-         String var2 = var0.readUTF();
-         if (var2.length() > 120) {
+   private static StudioProjects.Version header(DataInputStream dataInputStream4, String string98) throws IOException {
+      if (dataInputStream4.readInt() == 1095652176 && dataInputStream4.readInt() == 1) {
+         String string99 = dataInputStream4.readUTF();
+         if (string99.length() > 120) {
             throw new IOException("Некоректна назва");
          } else {
-            int var3 = var0.readInt();
-            int var4 = var0.readInt();
-            int var5 = var0.readInt();
-            if (var3 >= 1 && var4 >= 1 && var5 >= 1 && var3 <= 512 && var4 <= 512 && var5 <= 512 && (long)var3 * var4 * var5 <= 2097152L) {
-               int var6 = var0.readInt();
-               if (var6 >= 1 && var6 <= 65536 && var6 <= var3 * var4 * var5) {
-                  int[] var7 = new int[var6];
-                  LinkedHashMap var8 = new LinkedHashMap();
-                  long var9 = 0L;
+            int value241 = dataInputStream4.readInt();
+            int value242 = dataInputStream4.readInt();
+            int value243 = dataInputStream4.readInt();
+            if (value241 >= 1 && value242 >= 1 && value243 >= 1 && value241 <= 512 && value242 <= 512 && value243 <= 512 && (long)value241 * value242 * value243 <= 2097152L) {
+               int value244 = dataInputStream4.readInt();
+               if (value244 >= 1 && value244 <= 65536 && value244 <= value241 * value242 * value243) {
+                  int[] intArray26 = new int[value244];
+                  LinkedHashMap linkedHashMap2 = new LinkedHashMap();
+                  long value245 = 0L;
 
-                  for (int var11 = 0; var11 < var6; var11++) {
-                     String var12 = var0.readUTF();
-                     int var13 = var0.readInt();
-                     if (var12.length() > 512
-                        || !var12.matches("[A-Za-z0-9_.-]+:[A-Za-z0-9_./-]+(:[0-9]{1,2})?")
-                        || var13 < 1
-                        || var8.put(var12, var13) != null) {
+                  for (int index307 = 0; index307 < value244; index307++) {
+                     String string100 = dataInputStream4.readUTF();
+                     int value246 = dataInputStream4.readInt();
+                     if (string100.length() > 512
+                        || !string100.matches("[A-Za-z0-9_.-]+:[A-Za-z0-9_./-]+(:[0-9]{1,2})?")
+                        || value246 < 1
+                        || linkedHashMap2.put(string100, value246) != null) {
                         throw new IOException("Некоректний матеріал");
                      }
 
-                     var7[var11] = var13;
-                     var9 += var13;
-                     if (var9 > var3 * var4 * var5) {
+                     intArray26[index307] = value246;
+                     value245 += value246;
+                     if (value245 > value241 * value242 * value243) {
                         throw new IOException("Некоректні кількості");
                      }
                   }
 
-                  if (var9 != var3 * var4 * var5) {
+                  if (value245 != value241 * value242 * value243) {
                      throw new IOException("Неповна версія");
                   } else {
-                     return new StudioProjects.Version(var1, var2, var3, var4, var5, var8, var7);
+                     return new StudioProjects.Version(string98, string99, value241, value242, value243, linkedHashMap2, intArray26);
                   }
                } else {
                   throw new IOException("Некоректна палітра");
@@ -495,89 +495,89 @@ public final class StudioProjects {
       }
    }
 
-   public StudioProjects.Version info(String var1, String var2) throws IOException {
-      DataInputStream var3 = open(this.versionPath(var1, var2));
+   public StudioProjects.Version info(String string98, String string99) throws IOException {
+      DataInputStream dataInputStream4 = open(this.versionPath(string98, string99));
 
-      StudioProjects.Version var4;
+      StudioProjects.Version version2;
       try {
-         var4 = header(var3, var2);
-      } catch (Throwable var7) {
-         if (var3 != null) {
+         version2 = header(dataInputStream4, string99);
+      } catch (Throwable throwable26) {
+         if (dataInputStream4 != null) {
             try {
-               var3.close();
-            } catch (Throwable var6) {
-               var7.addSuppressed(var6);
+               dataInputStream4.close();
+            } catch (Throwable throwable27) {
+               throwable26.addSuppressed(throwable27);
             }
          }
 
-         throw var7;
+         throw throwable26;
       }
 
-      if (var3 != null) {
-         var3.close();
+      if (dataInputStream4 != null) {
+         dataInputStream4.close();
       }
 
-      return var4;
+      return version2;
    }
 
-   public StudioDocument read(String var1, String var2) throws IOException {
-      DataInputStream var3 = open(this.versionPath(var1, var2));
+   public StudioDocument read(String string98, String string99) throws IOException {
+      DataInputStream dataInputStream4 = open(this.versionPath(string98, string99));
 
-      StudioDocument var18;
+      StudioDocument studioDocument31;
       try {
-         StudioProjects.Version var4 = header(var3, var2);
-         BlockEntry[] var5 = new BlockEntry[var4.materials.size()];
-         int var6 = 0;
+         StudioProjects.Version version2 = header(dataInputStream4, string99);
+         BlockEntry[] blockEntryArray3 = new BlockEntry[version2.materials.size()];
+         int value241 = 0;
 
-         for (String var8 : var4.materials.keySet()) {
-            BlockEntry var9 = resolve(var8);
-            if (var9 == null) {
-               throw new IOException("Відсутній блок: " + var8 + " (встановіть потрібний мод)");
+         for (String string100 : version2.materials.keySet()) {
+            BlockEntry blockEntry60 = resolve(string100);
+            if (blockEntry60 == null) {
+               throw new IOException("Відсутній блок: " + string100 + " (встановіть потрібний мод)");
             }
 
-            var5[var6++] = var9;
+            blockEntryArray3[value241++] = blockEntry60;
          }
 
-         StudioDocument var15 = new StudioDocument(var4.name, var4.w, var4.h, var4.l);
-         BlockEntry[] var16 = new BlockEntry[var4.w * var4.h * var4.l];
-         int[] var17 = (int[])var4.counts.clone();
-         int var10 = 0;
+         StudioDocument studioDocument32 = new StudioDocument(version2.name, version2.w, version2.h, version2.l);
+         BlockEntry[] blockEntryArray4 = new BlockEntry[version2.w * version2.h * version2.l];
+         int[] intArray26 = (int[])version2.counts.clone();
+         int value242 = 0;
 
-         while (var10 < var16.length) {
-            int var11 = var3.readInt();
-            int var12 = var3.readInt();
-            if (var11 < 1 || var11 > var16.length - var10 || var12 < 0 || var12 >= var5.length || var11 > var17[var12]) {
+         while (value242 < blockEntryArray4.length) {
+            int value243 = dataInputStream4.readInt();
+            int value244 = dataInputStream4.readInt();
+            if (value243 < 1 || value243 > blockEntryArray4.length - value242 || value244 < 0 || value244 >= blockEntryArray3.length || value243 > intArray26[value244]) {
                throw new IOException("Пошкоджені дані версії");
             }
 
-            Arrays.fill(var16, var10, var10 + var11, var5[var12]);
-            var17[var12] -= var11;
-            var10 += var11;
+            Arrays.fill(blockEntryArray4, value242, value242 + value243, blockEntryArray3[value244]);
+            intArray26[value244] -= value243;
+            value242 += value243;
          }
 
-         if (var3.read() != -1) {
+         if (dataInputStream4.read() != -1) {
             throw new IOException("Зайві дані");
          }
 
-         var15.restoreSnapshot(new StudioDocument.Snapshot(var4.w, var4.h, var4.l, var16));
-         var18 = var15;
-      } catch (Throwable var14) {
-         if (var3 != null) {
+         studioDocument32.restoreSnapshot(new StudioDocument.Snapshot(version2.w, version2.h, version2.l, blockEntryArray4));
+         studioDocument31 = studioDocument32;
+      } catch (Throwable throwable26) {
+         if (dataInputStream4 != null) {
             try {
-               var3.close();
-            } catch (Throwable var13) {
-               var14.addSuppressed(var13);
+               dataInputStream4.close();
+            } catch (Throwable throwable27) {
+               throwable26.addSuppressed(throwable27);
             }
          }
 
-         throw var14;
+         throw throwable26;
       }
 
-      if (var3 != null) {
-         var3.close();
+      if (dataInputStream4 != null) {
+         dataInputStream4.close();
       }
 
-      return var18;
+      return studioDocument31;
    }
 
    public static final class Project {
@@ -588,13 +588,13 @@ public final class StudioProjects {
       public String notes;
       public int budget;
 
-      Project(String var1, String var2, String var3, String var4, String var5, int var6) {
-         this.id = var1;
-         this.name = var2;
-         this.folder = var3;
-         this.tags = var4;
-         this.notes = var5;
-         this.budget = var6;
+      Project(String string98, String string99, String string100, String string101, String string102, int value241) {
+         this.id = string98;
+         this.name = string99;
+         this.folder = string100;
+         this.tags = string101;
+         this.notes = string102;
+         this.budget = value241;
       }
    }
 
@@ -609,40 +609,40 @@ public final class StudioProjects {
       public final Set<String> dependencies;
       private int[] counts;
 
-      private Version(String var1, String var2, int var3, int var4, int var5, Map<String, Integer> var6, int[] var7) {
-         this.id = var1;
-         this.name = var2;
-         this.w = var3;
-         this.h = var4;
-         this.l = var5;
-         this.materials = Collections.unmodifiableMap(var6);
-         this.counts = var7;
-         TreeSet var8 = new TreeSet();
-         int var9 = 0;
+      private Version(String string98, String string99, int value241, int value242, int value243, Map<String, Integer> map10, int[] intArray26) {
+         this.id = string98;
+         this.name = string99;
+         this.w = value241;
+         this.h = value242;
+         this.l = value243;
+         this.materials = Collections.unmodifiableMap(map10);
+         this.counts = intArray26;
+         TreeSet treeSet = new TreeSet();
+         int value244 = 0;
 
-         for (Entry<String, Integer> var11 : (java.util.Set<Entry<String, Integer>>)(java.util.Set)var6.entrySet()) {
-            String var12 = (String)var11.getKey();
-            if (!"minecraft:air".equals(var12)) {
-               var9 += var11.getValue();
-               var8.add(var12.substring(0, var12.indexOf(58)));
+         for (Entry<String, Integer> entry6 : (java.util.Set<Entry<String, Integer>>)(java.util.Set)map10.entrySet()) {
+            String key2 = (String)entry6.getKey();
+            if (!"minecraft:air".equals(key2)) {
+               value244 += entry6.getValue();
+               treeSet.add(key2.substring(0, key2.indexOf(58)));
             }
          }
 
-         this.solid = var9;
-         var8.remove("minecraft");
-         this.dependencies = Collections.unmodifiableSet(var8);
+         this.solid = value244;
+         treeSet.remove("minecraft");
+         this.dependencies = Collections.unmodifiableSet(treeSet);
       }
 
       public Set<String> missingBlocks() {
-         TreeSet var1 = new TreeSet();
+         TreeSet treeSet = new TreeSet();
 
-         for (String var3 : this.materials.keySet()) {
-            if (StudioProjects.resolve(var3) == null) {
-               var1.add(var3);
+         for (String string98 : this.materials.keySet()) {
+            if (StudioProjects.resolve(string98) == null) {
+               treeSet.add(string98);
             }
          }
 
-         return var1;
+         return treeSet;
       }
    }
 }

@@ -64,45 +64,45 @@ public class StudioDocument {
       return this.revision;
    }
 
-   private static void validateSize(int var0, int var1, int var2) {
-      if (var0 < 1 || var1 < 1 || var2 < 1 || var0 > 512 || var1 > 512 || var2 > 512 || (long)var0 * var1 * var2 > 2097152L) {
+   private static void validateSize(int value226, int value227, int value228) {
+      if (value226 < 1 || value227 < 1 || value228 < 1 || value226 > 512 || value227 > 512 || value228 > 512 || (long)value226 * value227 * value228 > 2097152L) {
          throw new IllegalArgumentException("Допустимо до 512 на вісь і 2 097 152 блоків загалом");
       }
    }
 
-   public StudioDocument(String var1, int var2, int var3, int var4) {
-      this.name = var1 != null && !var1.isEmpty() ? var1 : "Untitled";
-      validateSize(var2, var3, var4);
-      this.width = var2;
-      this.height = clampDim(var3);
-      this.length = clampDim(var4);
+   public StudioDocument(String string94, int value226, int value227, int value228) {
+      this.name = string94 != null && !string94.isEmpty() ? string94 : "Untitled";
+      validateSize(value226, value227, value228);
+      this.width = value226;
+      this.height = clampDim(value227);
+      this.length = clampDim(value228);
       this.voxels = new BlockEntry[this.width * this.height * this.length];
 
-      for (int var5 = 0; var5 < this.voxels.length; var5++) {
-         this.voxels[var5] = BlockEntry.AIR;
+      for (int index297 = 0; index297 < this.voxels.length; index297++) {
+         this.voxels[index297] = BlockEntry.AIR;
       }
    }
 
-   private static int clampDim(int var0) {
-      return Math.max(1, Math.min(512, var0));
+   private static int clampDim(int value226) {
+      return Math.max(1, Math.min(512, value226));
    }
 
-   private int index(int var1, int var2, int var3) {
-      return (var2 * this.length + var3) * this.width + var1;
+   private int index(int value226, int value227, int value228) {
+      return (value227 * this.length + value228) * this.width + value226;
    }
 
    public String getName() {
       return this.name;
    }
 
-   public void setName(String var1) {
-      if (var1 != null && !var1.trim().isEmpty()) {
-         if (!this.name.equals(var1.trim())) {
+   public void setName(String string94) {
+      if (string94 != null && !string94.trim().isEmpty()) {
+         if (!this.name.equals(string94.trim())) {
             this.dirty = true;
             this.revision++;
          }
 
-         this.name = var1.trim();
+         this.name = string94.trim();
       }
    }
 
@@ -118,47 +118,47 @@ public class StudioDocument {
       return this.length;
    }
 
-   public boolean inBounds(int var1, int var2, int var3) {
-      return var1 >= 0 && var1 < this.width && var2 >= 0 && var2 < this.height && var3 >= 0 && var3 < this.length;
+   public boolean inBounds(int value226, int value227, int value228) {
+      return value226 >= 0 && value226 < this.width && value227 >= 0 && value227 < this.height && value228 >= 0 && value228 < this.length;
    }
 
-   public BlockEntry getBlock(int var1, int var2, int var3) {
-      return !this.inBounds(var1, var2, var3) ? BlockEntry.AIR : this.voxels[this.index(var1, var2, var3)];
+   public BlockEntry getBlock(int value226, int value227, int value228) {
+      return !this.inBounds(value226, value227, value228) ? BlockEntry.AIR : this.voxels[this.index(value226, value227, value228)];
    }
 
-   public void setBlockRaw(int var1, int var2, int var3, BlockEntry var4) {
-      if (this.inBounds(var1, var2, var3)) {
-         this.voxels[this.index(var1, var2, var3)] = var4 == null ? BlockEntry.AIR : var4;
+   public void setBlockRaw(int value226, int value227, int value228, BlockEntry blockEntry57) {
+      if (this.inBounds(value226, value227, value228)) {
+         this.voxels[this.index(value226, value227, value228)] = blockEntry57 == null ? BlockEntry.AIR : blockEntry57;
          this.revision++;
          this.dirty = true;
       }
    }
 
-   public void beginAction(String var1) {
+   public void beginAction(String string94) {
       this.commitAction();
-      this.openAction = new StudioDocument.EditAction(var1);
+      this.openAction = new StudioDocument.EditAction(string94);
    }
 
-   public void setBlockWithHistory(int var1, int var2, int var3, BlockEntry var4) {
-      if (this.inBounds(var1, var2, var3)) {
-         BlockEntry var5 = var4 == null ? BlockEntry.AIR : var4;
-         int var6 = this.index(var1, var2, var3);
-         BlockEntry var7 = this.voxels[var6];
-         if (!var7.equals(var5)) {
-            this.voxels[var6] = var5;
+   public void setBlockWithHistory(int value226, int value227, int value228, BlockEntry blockEntry57) {
+      if (this.inBounds(value226, value227, value228)) {
+         BlockEntry blockEntry58 = blockEntry57 == null ? BlockEntry.AIR : blockEntry57;
+         int value229 = this.index(value226, value227, value228);
+         BlockEntry blockEntry59 = this.voxels[value229];
+         if (!blockEntry59.equals(blockEntry58)) {
+            this.voxels[value229] = blockEntry58;
             this.revision++;
             this.dirty = true;
             if (this.openAction != null && this.openAction.snapshot == null) {
-               this.openAction.deltas.add(new StudioDocument.VoxelDelta(var1, var2, var3, var7, var5));
+               this.openAction.deltas.add(new StudioDocument.VoxelDelta(value226, value227, value228, blockEntry59, blockEntry58));
                if (this.openAction.deltas.size() * 6 >= this.voxels.length) {
-                  StudioDocument.Snapshot var8 = this.createSnapshot();
+                  StudioDocument.Snapshot snapshot4 = this.createSnapshot();
 
-                  for (int var9 = this.openAction.deltas.size() - 1; var9 >= 0; var9--) {
-                     StudioDocument.VoxelDelta var10 = this.openAction.deltas.get(var9);
-                     var8.voxels[this.index(var10.x, var10.y, var10.z)] = var10.before;
+                  for (int index297 = this.openAction.deltas.size() - 1; index297 >= 0; index297--) {
+                     StudioDocument.VoxelDelta voxelDelta = this.openAction.deltas.get(index297);
+                     snapshot4.voxels[this.index(voxelDelta.x, voxelDelta.y, voxelDelta.z)] = voxelDelta.before;
                   }
 
-                  this.openAction.snapshot = var8;
+                  this.openAction.snapshot = snapshot4;
                   this.openAction.oldName = this.name;
                   this.openAction.deltas.clear();
                }
@@ -170,14 +170,14 @@ public class StudioDocument {
    public void commitAction() {
       if (this.openAction != null && !this.openAction.isEmpty()) {
          this.undoStack.push(this.openAction);
-         int var1 = 0;
+         int value226 = 0;
 
-         for (StudioDocument.EditAction var3 : this.undoStack) {
-            var1 += var3.cost();
+         for (StudioDocument.EditAction editAction : this.undoStack) {
+            value226 += editAction.cost();
          }
 
-         while (this.undoStack.size() > Math.max(1, StudioConfig.maxUndoHistory) || var1 > 8388608) {
-            var1 -= this.undoStack.getLast().cost();
+         while (this.undoStack.size() > Math.max(1, StudioConfig.maxUndoHistory) || value226 > 8388608) {
+            value226 -= this.undoStack.getLast().cost();
             this.undoStack.removeLast();
          }
 
@@ -187,28 +187,28 @@ public class StudioDocument {
       this.openAction = null;
    }
 
-   public void recordTransform(String var1, StudioDocument.Snapshot var2) {
-      this.beginAction(var1);
-      this.openAction.snapshot = var2;
+   public void recordTransform(String string94, StudioDocument.Snapshot snapshot4) {
+      this.beginAction(string94);
+      this.openAction.snapshot = snapshot4;
       this.openAction.oldName = this.name;
       this.commitAction();
       this.clearSelection();
    }
 
-   public void acceptGenerated(StudioDocument var1) {
+   public void acceptGenerated(StudioDocument studioDocument29) {
       this.recordTransform("AI", this.createSnapshot());
-      this.restoreSnapshot(var1.createSnapshot());
-      this.name = var1.getName();
+      this.restoreSnapshot(studioDocument29.createSnapshot());
+      this.name = studioDocument29.getName();
    }
 
-   private void swapSnapshot(StudioDocument.EditAction var1) {
-      if (var1.snapshot != null) {
-         StudioDocument.Snapshot var2 = this.createSnapshot();
-         this.restoreSnapshot(var1.snapshot);
-         var1.snapshot = var2;
-         String var3 = this.name;
-         this.name = var1.oldName;
-         var1.oldName = var3;
+   private void swapSnapshot(StudioDocument.EditAction editAction) {
+      if (editAction.snapshot != null) {
+         StudioDocument.Snapshot snapshot4 = this.createSnapshot();
+         this.restoreSnapshot(editAction.snapshot);
+         editAction.snapshot = snapshot4;
+         String string94 = this.name;
+         this.name = editAction.oldName;
+         editAction.oldName = string94;
          this.clearSelection();
       }
    }
@@ -226,20 +226,20 @@ public class StudioDocument {
       if (this.undoStack.isEmpty()) {
          return null;
       } else {
-         StudioDocument.EditAction var1 = this.undoStack.pop();
-         this.swapSnapshot(var1);
+         StudioDocument.EditAction editAction = this.undoStack.pop();
+         this.swapSnapshot(editAction);
 
-         for (int var2 = var1.deltas.size() - 1; var2 >= 0; var2--) {
-            StudioDocument.VoxelDelta var3 = var1.deltas.get(var2);
-            if (this.inBounds(var3.x, var3.y, var3.z)) {
-               this.voxels[this.index(var3.x, var3.y, var3.z)] = var3.before;
+         for (int index297 = editAction.deltas.size() - 1; index297 >= 0; index297--) {
+            StudioDocument.VoxelDelta voxelDelta = editAction.deltas.get(index297);
+            if (this.inBounds(voxelDelta.x, voxelDelta.y, voxelDelta.z)) {
+               this.voxels[this.index(voxelDelta.x, voxelDelta.y, voxelDelta.z)] = voxelDelta.before;
             }
          }
 
-         this.redoStack.push(var1);
+         this.redoStack.push(editAction);
          this.revision++;
          this.dirty = true;
-         return var1.label;
+         return editAction.label;
       }
    }
 
@@ -248,29 +248,29 @@ public class StudioDocument {
       if (this.redoStack.isEmpty()) {
          return null;
       } else {
-         StudioDocument.EditAction var1 = this.redoStack.pop();
-         this.swapSnapshot(var1);
+         StudioDocument.EditAction editAction = this.redoStack.pop();
+         this.swapSnapshot(editAction);
 
-         for (StudioDocument.VoxelDelta var3 : var1.deltas) {
-            if (this.inBounds(var3.x, var3.y, var3.z)) {
-               this.voxels[this.index(var3.x, var3.y, var3.z)] = var3.after;
+         for (StudioDocument.VoxelDelta voxelDelta : editAction.deltas) {
+            if (this.inBounds(voxelDelta.x, voxelDelta.y, voxelDelta.z)) {
+               this.voxels[this.index(voxelDelta.x, voxelDelta.y, voxelDelta.z)] = voxelDelta.after;
             }
          }
 
-         this.undoStack.push(var1);
+         this.undoStack.push(editAction);
          this.revision++;
          this.dirty = true;
-         return var1.label;
+         return editAction.label;
       }
    }
 
    public void clearAll() {
       this.beginAction("Clear All");
 
-      for (int var1 = 0; var1 < this.height; var1++) {
-         for (int var2 = 0; var2 < this.length; var2++) {
-            for (int var3 = 0; var3 < this.width; var3++) {
-               this.setBlockWithHistory(var3, var1, var2, BlockEntry.AIR);
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length; index298++) {
+            for (int index299 = 0; index299 < this.width; index299++) {
+               this.setBlockWithHistory(index299, index297, index298, BlockEntry.AIR);
             }
          }
       }
@@ -278,39 +278,39 @@ public class StudioDocument {
       this.commitAction();
    }
 
-   public void setSelection(int var1, int var2, int var3, int var4, int var5, int var6) {
+   public void setSelection(int value226, int value227, int value228, int value229, int value230, int value231) {
       this.hasSelection = true;
-      this.selMinX = Math.max(0, Math.min(var1, var4));
-      this.selMinY = Math.max(0, Math.min(var2, var5));
-      this.selMinZ = Math.max(0, Math.min(var3, var6));
-      this.selMaxX = Math.min(this.width - 1, Math.max(var1, var4));
-      this.selMaxY = Math.min(this.height - 1, Math.max(var2, var5));
-      this.selMaxZ = Math.min(this.length - 1, Math.max(var3, var6));
+      this.selMinX = Math.max(0, Math.min(value226, value229));
+      this.selMinY = Math.max(0, Math.min(value227, value230));
+      this.selMinZ = Math.max(0, Math.min(value228, value231));
+      this.selMaxX = Math.min(this.width - 1, Math.max(value226, value229));
+      this.selMaxY = Math.min(this.height - 1, Math.max(value227, value230));
+      this.selMaxZ = Math.min(this.length - 1, Math.max(value228, value231));
       if (this.selMinX > this.selMaxX || this.selMinY > this.selMaxY || this.selMinZ > this.selMaxZ) {
          this.clearSelection();
       }
    }
 
-   public int fillSelection(BlockEntry var1) {
+   public int fillSelection(BlockEntry blockEntry57) {
       if (!this.hasSelection) {
          return -1;
       } else {
-         int var2 = 0;
-         this.beginAction(var1.isAir() ? "Delete selection" : "Fill selection");
+         int value226 = 0;
+         this.beginAction(blockEntry57.isAir() ? "Delete selection" : "Fill selection");
 
-         for (int var3 = this.selMinY; var3 <= this.selMaxY; var3++) {
-            for (int var4 = this.selMinZ; var4 <= this.selMaxZ; var4++) {
-               for (int var5 = this.selMinX; var5 <= this.selMaxX; var5++) {
-                  if (!this.getBlock(var5, var3, var4).equals(var1)) {
-                     this.setBlockWithHistory(var5, var3, var4, var1);
-                     var2++;
+         for (int index297 = this.selMinY; index297 <= this.selMaxY; index297++) {
+            for (int index298 = this.selMinZ; index298 <= this.selMaxZ; index298++) {
+               for (int index299 = this.selMinX; index299 <= this.selMaxX; index299++) {
+                  if (!this.getBlock(index299, index297, index298).equals(blockEntry57)) {
+                     this.setBlockWithHistory(index299, index297, index298, blockEntry57);
+                     value226++;
                   }
                }
             }
          }
 
          this.commitAction();
-         return var2;
+         return value226;
       }
    }
 
@@ -318,43 +318,43 @@ public class StudioDocument {
       this.hasSelection = false;
    }
 
-   public int replaceBlock(BlockEntry var1, BlockEntry var2) {
-      int var3 = 0;
+   public int replaceBlock(BlockEntry blockEntry57, BlockEntry blockEntry58) {
+      int value226 = 0;
       this.beginAction("Replace Block");
 
-      for (int var4 = 0; var4 < this.height; var4++) {
-         for (int var5 = 0; var5 < this.length; var5++) {
-            for (int var6 = 0; var6 < this.width; var6++) {
-               if (this.getBlock(var6, var4, var5).equals(var1)) {
-                  this.setBlockWithHistory(var6, var4, var5, var2);
-                  var3++;
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length; index298++) {
+            for (int index299 = 0; index299 < this.width; index299++) {
+               if (this.getBlock(index299, index297, index298).equals(blockEntry57)) {
+                  this.setBlockWithHistory(index299, index297, index298, blockEntry58);
+                  value226++;
                }
             }
          }
       }
 
       this.commitAction();
-      return var3;
+      return value226;
    }
 
    public void rotateY90() {
-      int var1 = this.length;
-      int var2 = this.width;
-      BlockEntry[] var3 = new BlockEntry[var1 * this.height * var2];
+      int value226 = this.length;
+      int value227 = this.width;
+      BlockEntry[] blockEntryArray = new BlockEntry[value226 * this.height * value227];
 
-      for (int var4 = 0; var4 < this.height; var4++) {
-         for (int var5 = 0; var5 < this.length; var5++) {
-            for (int var6 = 0; var6 < this.width; var6++) {
-               int var7 = this.length - 1 - var5;
-               var3[(var4 * var2 + var6) * var1 + var7] = this.getBlock(var6, var4, var5);
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length; index298++) {
+            for (int index299 = 0; index299 < this.width; index299++) {
+               int value228 = this.length - 1 - index298;
+               blockEntryArray[(index297 * value227 + index299) * value226 + value228] = this.getBlock(index299, index297, index298);
             }
          }
       }
 
       this.recordTransform("Rotate", this.createSnapshot());
-      this.width = var1;
-      this.length = var2;
-      this.voxels = var3;
+      this.width = value226;
+      this.length = value227;
+      this.voxels = blockEntryArray;
       this.revision++;
       this.dirty = true;
    }
@@ -362,14 +362,14 @@ public class StudioDocument {
    public void flipX() {
       this.beginAction("Flip X");
 
-      for (int var1 = 0; var1 < this.height; var1++) {
-         for (int var2 = 0; var2 < this.length; var2++) {
-            for (int var3 = 0; var3 < this.width / 2; var3++) {
-               int var4 = this.width - 1 - var3;
-               BlockEntry var5 = this.getBlock(var3, var1, var2);
-               BlockEntry var6 = this.getBlock(var4, var1, var2);
-               this.setBlockWithHistory(var3, var1, var2, var6);
-               this.setBlockWithHistory(var4, var1, var2, var5);
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length; index298++) {
+            for (int index299 = 0; index299 < this.width / 2; index299++) {
+               int value226 = this.width - 1 - index299;
+               BlockEntry block11 = this.getBlock(index299, index297, index298);
+               BlockEntry block12 = this.getBlock(value226, index297, index298);
+               this.setBlockWithHistory(index299, index297, index298, block12);
+               this.setBlockWithHistory(value226, index297, index298, block11);
             }
          }
       }
@@ -380,15 +380,15 @@ public class StudioDocument {
    public void flipZ() {
       this.beginAction("Flip Z");
 
-      for (int var1 = 0; var1 < this.height; var1++) {
-         for (int var2 = 0; var2 < this.length / 2; var2++) {
-            int var3 = this.length - 1 - var2;
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length / 2; index298++) {
+            int value226 = this.length - 1 - index298;
 
-            for (int var4 = 0; var4 < this.width; var4++) {
-               BlockEntry var5 = this.getBlock(var4, var1, var2);
-               BlockEntry var6 = this.getBlock(var4, var1, var3);
-               this.setBlockWithHistory(var4, var1, var2, var6);
-               this.setBlockWithHistory(var4, var1, var3, var5);
+            for (int index299 = 0; index299 < this.width; index299++) {
+               BlockEntry block11 = this.getBlock(index299, index297, index298);
+               BlockEntry block12 = this.getBlock(index299, index297, value226);
+               this.setBlockWithHistory(index299, index297, index298, block12);
+               this.setBlockWithHistory(index299, index297, value226, block11);
             }
          }
       }
@@ -397,19 +397,19 @@ public class StudioDocument {
    }
 
    public void hollowInterior() {
-      ArrayList<int[]> var1 = new ArrayList<>();
+      ArrayList<int[]> arrayListArray = new ArrayList<>();
 
-      for (int var2 = 1; var2 < this.height - 1; var2++) {
-         for (int var3 = 1; var3 < this.length - 1; var3++) {
-            for (int var4 = 1; var4 < this.width - 1; var4++) {
-               if (!this.getBlock(var4, var2, var3).isAir()
-                  && !this.getBlock(var4 + 1, var2, var3).isAir()
-                  && !this.getBlock(var4 - 1, var2, var3).isAir()
-                  && !this.getBlock(var4, var2 + 1, var3).isAir()
-                  && !this.getBlock(var4, var2 - 1, var3).isAir()
-                  && !this.getBlock(var4, var2, var3 + 1).isAir()
-                  && !this.getBlock(var4, var2, var3 - 1).isAir()) {
-                  var1.add(new int[]{var4, var2, var3});
+      for (int index297 = 1; index297 < this.height - 1; index297++) {
+         for (int index298 = 1; index298 < this.length - 1; index298++) {
+            for (int index299 = 1; index299 < this.width - 1; index299++) {
+               if (!this.getBlock(index299, index297, index298).isAir()
+                  && !this.getBlock(index299 + 1, index297, index298).isAir()
+                  && !this.getBlock(index299 - 1, index297, index298).isAir()
+                  && !this.getBlock(index299, index297 + 1, index298).isAir()
+                  && !this.getBlock(index299, index297 - 1, index298).isAir()
+                  && !this.getBlock(index299, index297, index298 + 1).isAir()
+                  && !this.getBlock(index299, index297, index298 - 1).isAir()) {
+                  arrayListArray.add(new int[]{index299, index297, index298});
                }
             }
          }
@@ -417,8 +417,8 @@ public class StudioDocument {
 
       this.beginAction("Hollow");
 
-      for (int[] var6 : var1) {
-         this.setBlockWithHistory(var6[0], var6[1], var6[2], BlockEntry.AIR);
+      for (int[] intArray25 : arrayListArray) {
+         this.setBlockWithHistory(intArray25[0], intArray25[1], intArray25[2], BlockEntry.AIR);
       }
 
       this.commitAction();
@@ -428,12 +428,12 @@ public class StudioDocument {
       return new StudioDocument.Snapshot(this.width, this.height, this.length, this.voxels);
    }
 
-   public void restoreSnapshot(StudioDocument.Snapshot var1) {
-      if (var1 != null) {
-         this.width = var1.width;
-         this.height = var1.height;
-         this.length = var1.length;
-         this.voxels = (BlockEntry[])var1.voxels.clone();
+   public void restoreSnapshot(StudioDocument.Snapshot snapshot4) {
+      if (snapshot4 != null) {
+         this.width = snapshot4.width;
+         this.height = snapshot4.height;
+         this.length = snapshot4.length;
+         this.voxels = (BlockEntry[])snapshot4.voxels.clone();
          this.activeLayer = Math.min(this.activeLayer, this.height - 1);
          if (this.hasSelection && (!this.inBounds(this.selMinX, this.selMinY, this.selMinZ) || !this.inBounds(this.selMaxX, this.selMaxY, this.selMaxZ))) {
             this.clearSelection();
@@ -444,42 +444,42 @@ public class StudioDocument {
       }
    }
 
-   public void resizeScale(float var1, float var2, float var3) {
-      this.scaleFromSnapshot(this.createSnapshot(), Math.round(this.width * var1), Math.round(this.height * var2), Math.round(this.length * var3));
+   public void resizeScale(float value226, float value227, float value228) {
+      this.scaleFromSnapshot(this.createSnapshot(), Math.round(this.width * value226), Math.round(this.height * value227), Math.round(this.length * value228));
    }
 
-   public void scaleFromSnapshot(StudioDocument.Snapshot var1, int var2, int var3, int var4) {
-      if (var1 != null) {
-         int var5 = Math.max(2, Math.min(512, var2));
-         int var6 = Math.max(2, Math.min(512, var3));
-         int var7 = Math.max(2, Math.min(512, var4));
-         long var8 = (long)var5 * var6 * var7;
-         if (var8 > 2097152L) {
-            double var10 = Math.cbrt(2097152.0 / var8);
-            var5 = Math.max(2, (int)Math.floor(var5 * var10));
-            var6 = Math.max(2, (int)Math.floor(var6 * var10));
-            var7 = Math.max(2, (int)Math.floor(var7 * var10));
+   public void scaleFromSnapshot(StudioDocument.Snapshot snapshot4, int value226, int value227, int value228) {
+      if (snapshot4 != null) {
+         int value229 = Math.max(2, Math.min(512, value226));
+         int value230 = Math.max(2, Math.min(512, value227));
+         int value231 = Math.max(2, Math.min(512, value228));
+         long value232 = (long)value229 * value230 * value231;
+         if (value232 > 2097152L) {
+            double value233 = Math.cbrt(2097152.0 / value232);
+            value229 = Math.max(2, (int)Math.floor(value229 * value233));
+            value230 = Math.max(2, (int)Math.floor(value230 * value233));
+            value231 = Math.max(2, (int)Math.floor(value231 * value233));
          }
 
-         BlockEntry[] var17 = new BlockEntry[var5 * var6 * var7];
+         BlockEntry[] blockEntryArray = new BlockEntry[value229 * value230 * value231];
 
-         for (int var11 = 0; var11 < var6; var11++) {
-            int var12 = Math.min(var1.height - 1, (int)Math.floor((var11 + 0.5F) * var1.height / var6));
+         for (int index297 = 0; index297 < value230; index297++) {
+            int value234 = Math.min(snapshot4.height - 1, (int)Math.floor((index297 + 0.5F) * snapshot4.height / value230));
 
-            for (int var13 = 0; var13 < var7; var13++) {
-               int var14 = Math.min(var1.length - 1, (int)Math.floor((var13 + 0.5F) * var1.length / var7));
+            for (int index298 = 0; index298 < value231; index298++) {
+               int value235 = Math.min(snapshot4.length - 1, (int)Math.floor((index298 + 0.5F) * snapshot4.length / value231));
 
-               for (int var15 = 0; var15 < var5; var15++) {
-                  int var16 = Math.min(var1.width - 1, (int)Math.floor((var15 + 0.5F) * var1.width / var5));
-                  var17[(var11 * var7 + var13) * var5 + var15] = var1.voxels[(var12 * var1.length + var14) * var1.width + var16];
+               for (int index299 = 0; index299 < value229; index299++) {
+                  int value236 = Math.min(snapshot4.width - 1, (int)Math.floor((index299 + 0.5F) * snapshot4.width / value229));
+                  blockEntryArray[(index297 * value231 + index298) * value229 + index299] = snapshot4.voxels[(value234 * snapshot4.length + value235) * snapshot4.width + value236];
                }
             }
          }
 
-         this.width = var5;
-         this.height = var6;
-         this.length = var7;
-         this.voxels = var17;
+         this.width = value229;
+         this.height = value230;
+         this.length = value231;
+         this.voxels = blockEntryArray;
          this.activeLayer = Math.min(this.activeLayer, this.height - 1);
          if (this.hasSelection && (!this.inBounds(this.selMinX, this.selMinY, this.selMinZ) || !this.inBounds(this.selMaxX, this.selMaxY, this.selMaxZ))) {
             this.clearSelection();
@@ -491,9 +491,9 @@ public class StudioDocument {
       }
    }
 
-   public void floodFill3DLayer(int var1, int var2, int var3, BlockEntry var4) {
-      if (this.inBounds(var1, var2, var3)) {
-         EditorTools.floodFill2D(this, var2, var1, var3, var4);
+   public void floodFill3DLayer(int value226, int value227, int value228, BlockEntry blockEntry57) {
+      if (this.inBounds(value226, value227, value228)) {
+         EditorTools.floodFill2D(this, value227, value226, value228, blockEntry57);
       }
    }
 
@@ -505,77 +505,77 @@ public class StudioDocument {
       return LAYER_NAMES[this.activeStudioLayer];
    }
 
-   public void setBlockWithSymmetry(int var1, int var2, int var3, BlockEntry var4) {
-      this.setEditableCell(var1, var2, var3, var4);
+   public void setBlockWithSymmetry(int value226, int value227, int value228, BlockEntry blockEntry57) {
+      this.setEditableCell(value226, value227, value228, blockEntry57);
       if (this.symmetryX) {
-         this.setEditableCell(this.width - 1 - var1, var2, var3, var4);
+         this.setEditableCell(this.width - 1 - value226, value227, value228, blockEntry57);
       }
 
       if (this.symmetryZ) {
-         this.setEditableCell(var1, var2, this.length - 1 - var3, var4);
+         this.setEditableCell(value226, value227, this.length - 1 - value228, blockEntry57);
       }
 
       if (this.symmetryX && this.symmetryZ) {
-         this.setEditableCell(this.width - 1 - var1, var2, this.length - 1 - var3, var4);
+         this.setEditableCell(this.width - 1 - value226, value227, this.length - 1 - value228, blockEntry57);
       }
    }
 
-   private void setEditableCell(int var1, int var2, int var3, BlockEntry var4) {
-      BlockEntry var5 = this.getBlock(var1, var2, var3);
-      BlockEntry var6 = var4 == null ? BlockEntry.AIR : var4;
-      if (this.editable(var5, var6) && (var5.isAir() || this.layerVisible[materialGroup(var5)])) {
-         this.setBlockWithHistory(var1, var2, var3, var6);
+   private void setEditableCell(int value226, int value227, int value228, BlockEntry blockEntry57) {
+      BlockEntry block11 = this.getBlock(value226, value227, value228);
+      BlockEntry blockEntry58 = blockEntry57 == null ? BlockEntry.AIR : blockEntry57;
+      if (this.editable(block11, blockEntry58) && (block11.isAir() || this.layerVisible[materialGroup(block11)])) {
+         this.setBlockWithHistory(value226, value227, value228, blockEntry58);
       }
    }
 
    public boolean copySelection() {
-      int var1 = this.hasSelection ? this.selMinX : 0;
-      int var2 = this.hasSelection ? this.selMinY : 0;
-      int var3 = this.hasSelection ? this.selMinZ : 0;
-      int var4 = this.hasSelection ? this.selMaxX : this.width - 1;
-      int var5 = this.hasSelection ? this.selMaxY : this.height - 1;
-      int var6 = this.hasSelection ? this.selMaxZ : this.length - 1;
-      int var7 = var4 - var1 + 1;
-      int var8 = var5 - var2 + 1;
-      int var9 = var6 - var3 + 1;
-      BlockEntry[] var10 = new BlockEntry[var7 * var8 * var9];
+      int value226 = this.hasSelection ? this.selMinX : 0;
+      int value227 = this.hasSelection ? this.selMinY : 0;
+      int value228 = this.hasSelection ? this.selMinZ : 0;
+      int value229 = this.hasSelection ? this.selMaxX : this.width - 1;
+      int value230 = this.hasSelection ? this.selMaxY : this.height - 1;
+      int value231 = this.hasSelection ? this.selMaxZ : this.length - 1;
+      int value232 = value229 - value226 + 1;
+      int value233 = value230 - value227 + 1;
+      int value234 = value231 - value228 + 1;
+      BlockEntry[] blockEntryArray = new BlockEntry[value232 * value233 * value234];
 
-      for (int var11 = 0; var11 < var8; var11++) {
-         for (int var12 = 0; var12 < var9; var12++) {
-            for (int var13 = 0; var13 < var7; var13++) {
-               var10[(var11 * var9 + var12) * var7 + var13] = this.getBlock(var1 + var13, var2 + var11, var3 + var12);
+      for (int index297 = 0; index297 < value233; index297++) {
+         for (int index298 = 0; index298 < value234; index298++) {
+            for (int index299 = 0; index299 < value232; index299++) {
+               blockEntryArray[(index297 * value234 + index298) * value232 + index299] = this.getBlock(value226 + index299, value227 + index297, value228 + index298);
             }
          }
       }
 
-      this.clipboard = new StudioDocument.Snapshot(var7, var8, var9, var10);
+      this.clipboard = new StudioDocument.Snapshot(value232, value233, value234, blockEntryArray);
       return true;
    }
 
-   public static int materialGroup(BlockEntry var0) {
-      if (var0.isAir()) {
+   public static int materialGroup(BlockEntry blockEntry57) {
+      if (blockEntry57.isAir()) {
          return 0;
       } else {
-         String var1 = var0.registryName;
-         Integer var2 = materialGroups.get(var1);
-         if (var2 != null) {
-            return var2;
+         String string94 = blockEntry57.registryName;
+         Integer integer4 = materialGroups.get(string94);
+         if (integer4 != null) {
+            return integer4;
          } else {
-            String var3 = var1.toLowerCase(Locale.ROOT);
-            int var4 = var3.contains("lamp") || var3.contains("torch") || var3.contains("light") || var3.contains("glowstone")
+            String string95 = string94.toLowerCase(Locale.ROOT);
+            int value226 = string95.contains("lamp") || string95.contains("torch") || string95.contains("light") || string95.contains("glowstone")
                ? 3
                : (
-                  var3.contains("pipe") || var3.contains("cable") || var3.contains("wire") || var3.contains("conduit")
+                  string95.contains("pipe") || string95.contains("cable") || string95.contains("wire") || string95.contains("conduit")
                      ? 2
                      : (
-                        !var3.contains("glass") && !var3.contains("brick") && !var3.contains("plank") && !var3.contains("wall")
+                        !string95.contains("glass") && !string95.contains("brick") && !string95.contains("plank") && !string95.contains("wall")
                            ? (
-                              !var3.contains("flower")
-                                    && !var3.contains("leaves")
-                                    && !var3.contains("carpet")
-                                    && !var3.contains("wool")
-                                    && !var3.contains("banner")
-                                    && !var3.contains("painting")
+                              !string95.contains("flower")
+                                    && !string95.contains("leaves")
+                                    && !string95.contains("carpet")
+                                    && !string95.contains("wool")
+                                    && !string95.contains("banner")
+                                    && !string95.contains("painting")
                                  ? 0
                                  : 4
                            )
@@ -586,35 +586,35 @@ public class StudioDocument {
                materialGroups.clear();
             }
 
-            materialGroups.put(var1, var4);
-            return var4;
+            materialGroups.put(string94, value226);
+            return value226;
          }
       }
    }
 
    public int visibilityMask() {
-      int var1 = 0;
+      int value226 = 0;
 
-      for (int var2 = 0; var2 < this.layerVisible.length; var2++) {
-         if (this.layerVisible[var2]) {
-            var1 |= 1 << var2;
+      for (int index297 = 0; index297 < this.layerVisible.length; index297++) {
+         if (this.layerVisible[index297]) {
+            value226 |= 1 << index297;
          }
       }
 
-      return var1;
+      return value226;
    }
 
-   public BlockEntry getVisibleBlock(int var1, int var2, int var3) {
-      BlockEntry var4 = this.getBlock(var1, var2, var3);
-      return !var4.isAir() && this.visibilityMask() != 31 && !this.layerVisible[materialGroup(var4)] ? BlockEntry.AIR : var4;
+   public BlockEntry getVisibleBlock(int value226, int value227, int value228) {
+      BlockEntry block11 = this.getBlock(value226, value227, value228);
+      return !block11.isAir() && this.visibilityMask() != 31 && !this.layerVisible[materialGroup(block11)] ? BlockEntry.AIR : block11;
    }
 
-   private boolean editable(BlockEntry var1, BlockEntry var2) {
-      return (var1.isAir() || !this.layerLocked[materialGroup(var1)]) && (var2.isAir() || !this.layerLocked[materialGroup(var2)]);
+   private boolean editable(BlockEntry blockEntry57, BlockEntry blockEntry58) {
+      return (blockEntry57.isAir() || !this.layerLocked[materialGroup(blockEntry57)]) && (blockEntry58.isAir() || !this.layerLocked[materialGroup(blockEntry58)]);
    }
 
-   private void requireEditable(BlockEntry var1, BlockEntry var2) {
-      if (!var1.equals(var2) && !this.editable(var1, var2)) {
+   private void requireEditable(BlockEntry blockEntry57, BlockEntry blockEntry58) {
+      if (!blockEntry57.equals(blockEntry58) && !this.editable(blockEntry57, blockEntry58)) {
          throw new IllegalArgumentException("Матеріал заблоковано");
       }
    }
@@ -623,23 +623,23 @@ public class StudioDocument {
       if (!this.hasSelection) {
          throw new IllegalArgumentException("Спочатку виділіть область");
       } else {
-         int var1 = this.selMaxX - this.selMinX + 1;
-         int var2 = this.selMaxY - this.selMinY + 1;
-         int var3 = this.selMaxZ - this.selMinZ + 1;
-         if (var1 > 0
-            && var2 > 0
-            && var3 > 0
+         int value226 = this.selMaxX - this.selMinX + 1;
+         int value227 = this.selMaxY - this.selMinY + 1;
+         int value228 = this.selMaxZ - this.selMinZ + 1;
+         if (value226 > 0
+            && value227 > 0
+            && value228 > 0
             && this.inBounds(this.selMinX, this.selMinY, this.selMinZ)
             && this.inBounds(this.selMaxX, this.selMaxY, this.selMaxZ)) {
-            BlockEntry[] var4 = new BlockEntry[var1 * var2 * var3];
+            BlockEntry[] blockEntryArray = new BlockEntry[value226 * value227 * value228];
 
-            for (int var5 = 0; var5 < var2; var5++) {
-               for (int var6 = 0; var6 < var3; var6++) {
-                  System.arraycopy(this.voxels, this.index(this.selMinX, this.selMinY + var5, this.selMinZ + var6), var4, (var5 * var3 + var6) * var1, var1);
+            for (int index297 = 0; index297 < value227; index297++) {
+               for (int index298 = 0; index298 < value228; index298++) {
+                  System.arraycopy(this.voxels, this.index(this.selMinX, this.selMinY + index297, this.selMinZ + index298), blockEntryArray, (index297 * value228 + index298) * value226, value226);
                }
             }
 
-            return new StudioDocument.Snapshot(var1, var2, var3, var4);
+            return new StudioDocument.Snapshot(value226, value227, value228, blockEntryArray);
          } else {
             throw new IllegalArgumentException("Область поза сценою");
          }
@@ -647,57 +647,57 @@ public class StudioDocument {
    }
 
    public String selectionMeasure() {
-      StudioDocument.Snapshot var1 = this.selectionSnapshot();
-      int var2 = 0;
-      HashSet var3 = new HashSet();
+      StudioDocument.Snapshot snapshot4 = this.selectionSnapshot();
+      int value226 = 0;
+      HashSet hashSet = new HashSet();
 
-      for (BlockEntry var7 : var1.voxels) {
-         if (!var7.isAir()) {
-            var2++;
-            var3.add(var7);
+      for (BlockEntry blockEntry57 : snapshot4.voxels) {
+         if (!blockEntry57.isAir()) {
+            value226++;
+            hashSet.add(blockEntry57);
          }
       }
 
-      return var1.width + " × " + var1.height + " × " + var1.length + " | " + var2 + " / " + var1.voxels.length + " | типів: " + var3.size();
+      return snapshot4.width + " × " + snapshot4.height + " × " + snapshot4.length + " | " + value226 + " / " + snapshot4.voxels.length + " | типів: " + hashSet.size();
    }
 
-   private void validateDestination(StudioDocument.Snapshot var1, long var2, long var4, long var6) {
-      if (var2 < 0L || var4 < 0L || var6 < 0L || var2 + var1.width > this.width || var4 + var1.height > this.height || var6 + var1.length > this.length) {
+   private void validateDestination(StudioDocument.Snapshot snapshot4, long value226, long value227, long value228) {
+      if (value226 < 0L || value227 < 0L || value228 < 0L || value226 + snapshot4.width > this.width || value227 + snapshot4.height > this.height || value228 + snapshot4.length > this.length) {
          throw new IllegalArgumentException("Результат виходить за межі сцени");
       }
    }
 
-   private static BlockEntry at(StudioDocument.Snapshot var0, int var1, int var2, int var3) {
-      return var0.voxels[(var2 * var0.length + var3) * var0.width + var1];
+   private static BlockEntry at(StudioDocument.Snapshot snapshot4, int value226, int value227, int value228) {
+      return snapshot4.voxels[(value227 * snapshot4.length + value228) * snapshot4.width + value226];
    }
 
-   private boolean selected(int var1, int var2, int var3) {
-      return var1 >= this.selMinX && var2 >= this.selMinY && var3 >= this.selMinZ && var1 <= this.selMaxX && var2 <= this.selMaxY && var3 <= this.selMaxZ;
+   private boolean selected(int value226, int value227, int value228) {
+      return value226 >= this.selMinX && value227 >= this.selMinY && value228 >= this.selMinZ && value226 <= this.selMaxX && value227 <= this.selMaxY && value228 <= this.selMaxZ;
    }
 
-   public void arraySelection(int var1, int var2, int var3, int var4) {
-      StudioDocument.Snapshot var5 = this.selectionSnapshot();
-      if (var4 >= 1 && var4 <= 128 && (long)var4 * var5.voxels.length <= 4194304L && (var1 != 0 || var2 != 0 || var3 != 0)) {
-         this.validateDestination(var5, this.selMinX + (long)var1 * var4, this.selMinY + (long)var2 * var4, this.selMinZ + (long)var3 * var4);
+   public void arraySelection(int value226, int value227, int value228, int value229) {
+      StudioDocument.Snapshot snapshot4 = this.selectionSnapshot();
+      if (value229 >= 1 && value229 <= 128 && (long)value229 * snapshot4.voxels.length <= 4194304L && (value226 != 0 || value227 != 0 || value228 != 0)) {
+         this.validateDestination(snapshot4, this.selMinX + (long)value226 * value229, this.selMinY + (long)value227 * value229, this.selMinZ + (long)value228 * value229);
 
-         for (int var6 = 0; var6 < 2; var6++) {
-            if (var6 == 1) {
+         for (int index297 = 0; index297 < 2; index297++) {
+            if (index297 == 1) {
                this.beginAction("Array");
             }
 
-            for (int var7 = 1; var7 <= var4; var7++) {
-               for (int var8 = 0; var8 < var5.height; var8++) {
-                  for (int var9 = 0; var9 < var5.length; var9++) {
-                     for (int var10 = 0; var10 < var5.width; var10++) {
-                        BlockEntry var11 = at(var5, var10, var8, var9);
-                        if (!var11.isAir()) {
-                           int var12 = this.selMinX + var1 * var7 + var10;
-                           int var13 = this.selMinY + var2 * var7 + var8;
-                           int var14 = this.selMinZ + var3 * var7 + var9;
-                           if (var6 == 0) {
-                              this.requireEditable(this.getBlock(var12, var13, var14), var11);
+            for (int index298 = 1; index298 <= value229; index298++) {
+               for (int index299 = 0; index299 < snapshot4.height; index299++) {
+                  for (int index300 = 0; index300 < snapshot4.length; index300++) {
+                     for (int index301 = 0; index301 < snapshot4.width; index301++) {
+                        BlockEntry blockEntry57 = at(snapshot4, index301, index299, index300);
+                        if (!blockEntry57.isAir()) {
+                           int value230 = this.selMinX + value226 * index298 + index301;
+                           int value231 = this.selMinY + value227 * index298 + index299;
+                           int value232 = this.selMinZ + value228 * index298 + index300;
+                           if (index297 == 0) {
+                              this.requireEditable(this.getBlock(value230, value231, value232), blockEntry57);
                            } else {
-                              this.setBlockWithHistory(var12, var13, var14, var11);
+                              this.setBlockWithHistory(value230, value231, value232, blockEntry57);
                            }
                         }
                      }
@@ -712,26 +712,26 @@ public class StudioDocument {
       }
    }
 
-   public void moveSelection(int var1, int var2, int var3) {
-      StudioDocument.Snapshot var4 = this.selectionSnapshot();
-      if (var1 != 0 || var2 != 0 || var3 != 0) {
-         this.validateDestination(var4, (long)this.selMinX + var1, (long)this.selMinY + var2, (long)this.selMinZ + var3);
+   public void moveSelection(int value226, int value227, int value228) {
+      StudioDocument.Snapshot snapshot4 = this.selectionSnapshot();
+      if (value226 != 0 || value227 != 0 || value228 != 0) {
+         this.validateDestination(snapshot4, (long)this.selMinX + value226, (long)this.selMinY + value227, (long)this.selMinZ + value228);
 
-         for (int var5 = 0; var5 < var4.height; var5++) {
-            for (int var6 = 0; var6 < var4.length; var6++) {
-               for (int var7 = 0; var7 < var4.width; var7++) {
-                  BlockEntry var8 = at(var4, var7, var5, var6);
-                  if (!var8.isAir()) {
-                     int var9 = this.selMinX + var7 + var1;
-                     int var10 = this.selMinY + var5 + var2;
-                     int var11 = this.selMinZ + var6 + var3;
-                     BlockEntry var12 = this.getBlock(var9, var10, var11);
-                     if (!this.selected(var9, var10, var11) && !var12.isAir()) {
+         for (int index297 = 0; index297 < snapshot4.height; index297++) {
+            for (int index298 = 0; index298 < snapshot4.length; index298++) {
+               for (int index299 = 0; index299 < snapshot4.width; index299++) {
+                  BlockEntry blockEntry57 = at(snapshot4, index299, index297, index298);
+                  if (!blockEntry57.isAir()) {
+                     int value229 = this.selMinX + index299 + value226;
+                     int value230 = this.selMinY + index297 + value227;
+                     int value231 = this.selMinZ + index298 + value228;
+                     BlockEntry block11 = this.getBlock(value229, value230, value231);
+                     if (!this.selected(value229, value230, value231) && !block11.isAir()) {
                         throw new IllegalArgumentException("Перетин з блоком за межами виділення");
                      }
 
-                     this.requireEditable(var8, BlockEntry.AIR);
-                     this.requireEditable(var12, var8);
+                     this.requireEditable(blockEntry57, BlockEntry.AIR);
+                     this.requireEditable(block11, blockEntry57);
                   }
                }
             }
@@ -739,20 +739,20 @@ public class StudioDocument {
 
          this.beginAction("Move selection");
 
-         for (int var13 = 0; var13 < var4.height; var13++) {
-            for (int var15 = 0; var15 < var4.length; var15++) {
-               for (int var17 = 0; var17 < var4.width; var17++) {
-                  this.setBlockWithHistory(this.selMinX + var17, this.selMinY + var13, this.selMinZ + var15, BlockEntry.AIR);
+         for (int index300 = 0; index300 < snapshot4.height; index300++) {
+            for (int index301 = 0; index301 < snapshot4.length; index301++) {
+               for (int index302 = 0; index302 < snapshot4.width; index302++) {
+                  this.setBlockWithHistory(this.selMinX + index302, this.selMinY + index300, this.selMinZ + index301, BlockEntry.AIR);
                }
             }
          }
 
-         for (int var14 = 0; var14 < var4.height; var14++) {
-            for (int var16 = 0; var16 < var4.length; var16++) {
-               for (int var18 = 0; var18 < var4.width; var18++) {
-                  if (!at(var4, var18, var14, var16).isAir()) {
+         for (int index303 = 0; index303 < snapshot4.height; index303++) {
+            for (int index304 = 0; index304 < snapshot4.length; index304++) {
+               for (int index305 = 0; index305 < snapshot4.width; index305++) {
+                  if (!at(snapshot4, index305, index303, index304).isAir()) {
                      this.setBlockWithHistory(
-                        this.selMinX + var18 + var1, this.selMinY + var14 + var2, this.selMinZ + var16 + var3, at(var4, var18, var14, var16)
+                        this.selMinX + index305 + value226, this.selMinY + index303 + value227, this.selMinZ + index304 + value228, at(snapshot4, index305, index303, index304)
                      );
                   }
                }
@@ -760,62 +760,62 @@ public class StudioDocument {
          }
 
          this.commitAction();
-         this.setSelection(this.selMinX + var1, this.selMinY + var2, this.selMinZ + var3, this.selMaxX + var1, this.selMaxY + var2, this.selMaxZ + var3);
+         this.setSelection(this.selMinX + value226, this.selMinY + value227, this.selMinZ + value228, this.selMaxX + value226, this.selMaxY + value227, this.selMaxZ + value228);
       }
    }
 
-   public Map<BlockEntry, Integer> materialCounts(boolean var1) {
-      HashMap var2 = new HashMap();
-      int var3 = var1 && this.hasSelection ? this.selMinX : 0;
-      int var4 = var1 && this.hasSelection ? this.selMinY : 0;
-      int var5 = var1 && this.hasSelection ? this.selMinZ : 0;
-      int var6 = var1 && this.hasSelection ? this.selMaxX : this.width - 1;
-      int var7 = var1 && this.hasSelection ? this.selMaxY : this.height - 1;
-      int var8 = var1 && this.hasSelection ? this.selMaxZ : this.length - 1;
+   public Map<BlockEntry, Integer> materialCounts(boolean flag36) {
+      HashMap hashMap7 = new HashMap();
+      int value226 = flag36 && this.hasSelection ? this.selMinX : 0;
+      int value227 = flag36 && this.hasSelection ? this.selMinY : 0;
+      int value228 = flag36 && this.hasSelection ? this.selMinZ : 0;
+      int value229 = flag36 && this.hasSelection ? this.selMaxX : this.width - 1;
+      int value230 = flag36 && this.hasSelection ? this.selMaxY : this.height - 1;
+      int value231 = flag36 && this.hasSelection ? this.selMaxZ : this.length - 1;
 
-      for (int var9 = var4; var9 <= var7; var9++) {
-         for (int var10 = var5; var10 <= var8; var10++) {
-            for (int var11 = var3; var11 <= var6; var11++) {
-               BlockEntry var12 = this.getBlock(var11, var9, var10);
-               if (!var12.isAir()) {
-                  Integer var13 = (Integer)var2.get(var12);
-                  var2.put(var12, var13 == null ? 1 : var13 + 1);
+      for (int index297 = value227; index297 <= value230; index297++) {
+         for (int index298 = value228; index298 <= value231; index298++) {
+            for (int index299 = value226; index299 <= value229; index299++) {
+               BlockEntry block11 = this.getBlock(index299, index297, index298);
+               if (!block11.isAir()) {
+                  Integer integer4 = (Integer)hashMap7.get(block11);
+                  hashMap7.put(block11, integer4 == null ? 1 : integer4 + 1);
                }
             }
          }
       }
 
-      return var2;
+      return hashMap7;
    }
 
-   public int paletteReplace(BlockEntry var1, BlockEntry var2, boolean var3) {
-      if (var2 != null && !var2.isAir()) {
-         if ((var3 || var1 == null) && !this.hasSelection) {
+   public int paletteReplace(BlockEntry blockEntry57, BlockEntry blockEntry58, boolean flag36) {
+      if (blockEntry58 != null && !blockEntry58.isAir()) {
+         if ((flag36 || blockEntry57 == null) && !this.hasSelection) {
             throw new IllegalArgumentException("Спочатку виділіть область");
          } else {
-            int var4 = !var3 && var1 != null ? 0 : this.selMinX;
-            int var5 = !var3 && var1 != null ? 0 : this.selMinY;
-            int var6 = !var3 && var1 != null ? 0 : this.selMinZ;
-            int var7 = !var3 && var1 != null ? this.width - 1 : this.selMaxX;
-            int var8 = !var3 && var1 != null ? this.height - 1 : this.selMaxY;
-            int var9 = !var3 && var1 != null ? this.length - 1 : this.selMaxZ;
-            int var10 = 0;
+            int value226 = !flag36 && blockEntry57 != null ? 0 : this.selMinX;
+            int value227 = !flag36 && blockEntry57 != null ? 0 : this.selMinY;
+            int value228 = !flag36 && blockEntry57 != null ? 0 : this.selMinZ;
+            int value229 = !flag36 && blockEntry57 != null ? this.width - 1 : this.selMaxX;
+            int value230 = !flag36 && blockEntry57 != null ? this.height - 1 : this.selMaxY;
+            int value231 = !flag36 && blockEntry57 != null ? this.length - 1 : this.selMaxZ;
+            int value232 = 0;
 
-            for (int var11 = 0; var11 < 2; var11++) {
-               if (var11 == 1) {
+            for (int index297 = 0; index297 < 2; index297++) {
+               if (index297 == 1) {
                   this.beginAction("Palette replace");
                }
 
-               for (int var12 = var5; var12 <= var8; var12++) {
-                  for (int var13 = var6; var13 <= var9; var13++) {
-                     for (int var14 = var4; var14 <= var7; var14++) {
-                        BlockEntry var15 = this.getBlock(var14, var12, var13);
-                        if ((var1 == null || var15.equals(var1)) && !var15.equals(var2)) {
-                           if (var11 == 0) {
-                              this.requireEditable(var15, var2);
-                              var10++;
+               for (int index298 = value227; index298 <= value230; index298++) {
+                  for (int index299 = value228; index299 <= value231; index299++) {
+                     for (int index300 = value226; index300 <= value229; index300++) {
+                        BlockEntry block11 = this.getBlock(index300, index298, index299);
+                        if ((blockEntry57 == null || block11.equals(blockEntry57)) && !block11.equals(blockEntry58)) {
+                           if (index297 == 0) {
+                              this.requireEditable(block11, blockEntry58);
+                              value232++;
                            } else {
-                              this.setBlockWithHistory(var14, var12, var13, var2);
+                              this.setBlockWithHistory(index300, index298, index299, blockEntry58);
                            }
                         }
                      }
@@ -824,7 +824,7 @@ public class StudioDocument {
             }
 
             this.commitAction();
-            return var10;
+            return value232;
          }
       } else {
          throw new IllegalArgumentException("Потрібен матеріал");
@@ -835,46 +835,46 @@ public class StudioDocument {
       return this.clipboard != null;
    }
 
-   public void applyClipboard(int var1, int var2, int var3, int var4) {
+   public void applyClipboard(int value226, int value227, int value228, int value229) {
       if (this.clipboard == null) {
          throw new IllegalArgumentException("Буфер порожній");
-      } else if (var4 >= 0 && var4 <= 2) {
-         this.validateDestination(this.clipboard, var1, var2, var3);
-         if (var4 == 2 && !this.hasSelection) {
+      } else if (value229 >= 0 && value229 <= 2) {
+         this.validateDestination(this.clipboard, value226, value227, value228);
+         if (value229 == 2 && !this.hasSelection) {
             throw new IllegalArgumentException("Перетин потребує виділення");
          } else {
-            int var5 = var4 == 2 ? this.selMinX : var1;
-            int var6 = var4 == 2 ? this.selMinY : var2;
-            int var7 = var4 == 2 ? this.selMinZ : var3;
-            int var8 = var4 == 2 ? this.selMaxX : var1 + this.clipboard.width - 1;
-            int var9 = var4 == 2 ? this.selMaxY : var2 + this.clipboard.height - 1;
-            int var10 = var4 == 2 ? this.selMaxZ : var3 + this.clipboard.length - 1;
+            int value230 = value229 == 2 ? this.selMinX : value226;
+            int value231 = value229 == 2 ? this.selMinY : value227;
+            int value232 = value229 == 2 ? this.selMinZ : value228;
+            int value233 = value229 == 2 ? this.selMaxX : value226 + this.clipboard.width - 1;
+            int value234 = value229 == 2 ? this.selMaxY : value227 + this.clipboard.height - 1;
+            int value235 = value229 == 2 ? this.selMaxZ : value228 + this.clipboard.length - 1;
 
-            for (int var11 = 0; var11 < 2; var11++) {
-               if (var11 == 1) {
-                  this.beginAction(new String[]{"Clipboard union", "Clipboard subtract", "Clipboard intersect"}[var4]);
+            for (int index297 = 0; index297 < 2; index297++) {
+               if (index297 == 1) {
+                  this.beginAction(new String[]{"Clipboard union", "Clipboard subtract", "Clipboard intersect"}[value229]);
                }
 
-               for (int var12 = var6; var12 <= var9; var12++) {
-                  for (int var13 = var7; var13 <= var10; var13++) {
-                     for (int var14 = var5; var14 <= var8; var14++) {
-                        int var15 = var14 - var1;
-                        int var16 = var12 - var2;
-                        int var17 = var13 - var3;
-                        BlockEntry var18 = var15 >= 0
-                              && var16 >= 0
-                              && var17 >= 0
-                              && var15 < this.clipboard.width
-                              && var16 < this.clipboard.height
-                              && var17 < this.clipboard.length
-                           ? at(this.clipboard, var15, var16, var17)
+               for (int index298 = value231; index298 <= value234; index298++) {
+                  for (int index299 = value232; index299 <= value235; index299++) {
+                     for (int index300 = value230; index300 <= value233; index300++) {
+                        int value236 = index300 - value226;
+                        int value237 = index298 - value227;
+                        int value238 = index299 - value228;
+                        BlockEntry blockEntry57 = value236 >= 0
+                              && value237 >= 0
+                              && value238 >= 0
+                              && value236 < this.clipboard.width
+                              && value237 < this.clipboard.height
+                              && value238 < this.clipboard.length
+                           ? at(this.clipboard, value236, value237, value238)
                            : BlockEntry.AIR;
-                        if (var4 == 2 ? var18.isAir() : !var18.isAir()) {
-                           BlockEntry var19 = var4 == 0 ? var18 : BlockEntry.AIR;
-                           if (var11 == 0) {
-                              this.requireEditable(this.getBlock(var14, var12, var13), var19);
+                        if (value229 == 2 ? blockEntry57.isAir() : !blockEntry57.isAir()) {
+                           BlockEntry blockEntry58 = value229 == 0 ? blockEntry57 : BlockEntry.AIR;
+                           if (index297 == 0) {
+                              this.requireEditable(this.getBlock(index300, index298, index299), blockEntry58);
                            } else {
-                              this.setBlockWithHistory(var14, var12, var13, var19);
+                              this.setBlockWithHistory(index300, index298, index299, blockEntry58);
                            }
                         }
                      }
@@ -889,28 +889,28 @@ public class StudioDocument {
       }
    }
 
-   public List<String> historyLabels(boolean var1) {
-      ArrayList var2 = new ArrayList();
+   public List<String> historyLabels(boolean flag36) {
+      ArrayList arrayList7 = new ArrayList();
 
-      for (StudioDocument.EditAction var4 : var1 ? this.redoStack : this.undoStack) {
-         var2.add(var4.label);
+      for (StudioDocument.EditAction editAction : flag36 ? this.redoStack : this.undoStack) {
+         arrayList7.add(editAction.label);
       }
 
-      return var2;
+      return arrayList7;
    }
 
-   public boolean pasteAt(int var1, int var2, int var3) {
+   public boolean pasteAt(int value226, int value227, int value228) {
       if (this.clipboard == null) {
          return false;
       } else {
          this.beginAction("Paste");
 
-         for (int var4 = 0; var4 < this.clipboard.height; var4++) {
-            for (int var5 = 0; var5 < this.clipboard.length; var5++) {
-               for (int var6 = 0; var6 < this.clipboard.width; var6++) {
-                  BlockEntry var7 = this.clipboard.voxels[(var4 * this.clipboard.length + var5) * this.clipboard.width + var6];
-                  if (!var7.isAir()) {
-                     this.setBlockWithHistory(var1 + var6, var2 + var4, var3 + var5, var7);
+         for (int index297 = 0; index297 < this.clipboard.height; index297++) {
+            for (int index298 = 0; index298 < this.clipboard.length; index298++) {
+               for (int index299 = 0; index299 < this.clipboard.width; index299++) {
+                  BlockEntry blockEntry57 = this.clipboard.voxels[(index297 * this.clipboard.length + index298) * this.clipboard.width + index299];
+                  if (!blockEntry57.isAir()) {
+                     this.setBlockWithHistory(value226 + index299, value227 + index297, value228 + index298, blockEntry57);
                   }
                }
             }
@@ -921,22 +921,22 @@ public class StudioDocument {
       }
    }
 
-   public int stackSelectionX(int var1) {
+   public int stackSelectionX(int value226) {
       if (!this.hasSelection) {
          return 0;
       } else {
-         int var2 = this.selMaxX - this.selMinX + 1;
-         int var3 = 0;
+         int value227 = this.selMaxX - this.selMinX + 1;
+         int value228 = 0;
          this.beginAction("Stack X");
 
-         for (int var4 = 1; var4 <= var1; var4++) {
-            for (int var5 = this.selMinY; var5 <= this.selMaxY; var5++) {
-               for (int var6 = this.selMinZ; var6 <= this.selMaxZ; var6++) {
-                  for (int var7 = this.selMinX; var7 <= this.selMaxX; var7++) {
-                     int var8 = var7 + var4 * var2;
-                     if (this.inBounds(var8, var5, var6)) {
-                        this.setBlockWithHistory(var8, var5, var6, this.getBlock(var7, var5, var6));
-                        var3++;
+         for (int index297 = 1; index297 <= value226; index297++) {
+            for (int index298 = this.selMinY; index298 <= this.selMaxY; index298++) {
+               for (int index299 = this.selMinZ; index299 <= this.selMaxZ; index299++) {
+                  for (int index300 = this.selMinX; index300 <= this.selMaxX; index300++) {
+                     int value229 = index300 + index297 * value227;
+                     if (this.inBounds(value229, index298, index299)) {
+                        this.setBlockWithHistory(value229, index298, index299, this.getBlock(index300, index298, index299));
+                        value228++;
                      }
                   }
                }
@@ -944,22 +944,22 @@ public class StudioDocument {
          }
 
          this.commitAction();
-         return var3;
+         return value228;
       }
    }
 
-   public int autoLight(int var1) {
-      int var2 = Math.max(3, var1);
-      int var3 = 0;
-      BlockEntry var4 = BlockEntry.parse("minecraft:glowstone");
+   public int autoLight(int value226) {
+      int value227 = Math.max(3, value226);
+      int value228 = 0;
+      BlockEntry blockEntry57 = BlockEntry.parse("minecraft:glowstone");
       this.beginAction("Auto Light");
 
-      for (int var5 = var2 / 2; var5 < this.length; var5 += var2) {
-         for (int var6 = var2 / 2; var6 < this.width; var6 += var2) {
-            for (int var7 = 0; var7 < this.height - 1; var7++) {
-               if (!this.getBlock(var6, var7, var5).isAir() && this.getBlock(var6, var7 + 1, var5).isAir()) {
-                  this.setBlockWithHistory(var6, var7, var5, var4);
-                  var3++;
+      for (int index297 = value227 / 2; index297 < this.length; index297 += value227) {
+         for (int index298 = value227 / 2; index298 < this.width; index298 += value227) {
+            for (int index299 = 0; index299 < this.height - 1; index299++) {
+               if (!this.getBlock(index298, index299, index297).isAir() && this.getBlock(index298, index299 + 1, index297).isAir()) {
+                  this.setBlockWithHistory(index298, index299, index297, blockEntry57);
+                  value228++;
                   break;
                }
             }
@@ -967,41 +967,41 @@ public class StudioDocument {
       }
 
       this.commitAction();
-      return var3;
+      return value228;
    }
 
-   public int mixFillSelection(BlockEntry[] var1) {
-      if (var1 != null && var1.length != 0) {
-         int var2 = this.hasSelection ? this.selMinX : 0;
-         int var3 = this.hasSelection ? this.selMinY : this.activeLayer;
-         int var4 = this.hasSelection ? this.selMinZ : 0;
-         int var5 = this.hasSelection ? this.selMaxX : this.width - 1;
-         int var6 = this.hasSelection ? this.selMaxY : this.activeLayer;
-         int var7 = this.hasSelection ? this.selMaxZ : this.length - 1;
-         Random var8 = new Random();
-         int var9 = 0;
+   public int mixFillSelection(BlockEntry[] blockEntryArray) {
+      if (blockEntryArray != null && blockEntryArray.length != 0) {
+         int value226 = this.hasSelection ? this.selMinX : 0;
+         int value227 = this.hasSelection ? this.selMinY : this.activeLayer;
+         int value228 = this.hasSelection ? this.selMinZ : 0;
+         int value229 = this.hasSelection ? this.selMaxX : this.width - 1;
+         int value230 = this.hasSelection ? this.selMaxY : this.activeLayer;
+         int value231 = this.hasSelection ? this.selMaxZ : this.length - 1;
+         Random random3 = new Random();
+         int value232 = 0;
          this.beginAction("Mix Fill");
 
-         for (int var10 = var3; var10 <= var6; var10++) {
-            for (int var11 = var4; var11 <= var7; var11++) {
-               for (int var12 = var2; var12 <= var5; var12++) {
-                  this.setBlockWithHistory(var12, var10, var11, var1[var8.nextInt(var1.length)]);
-                  var9++;
+         for (int index297 = value227; index297 <= value230; index297++) {
+            for (int index298 = value228; index298 <= value231; index298++) {
+               for (int index299 = value226; index299 <= value229; index299++) {
+                  this.setBlockWithHistory(index299, index297, index298, blockEntryArray[random3.nextInt(blockEntryArray.length)]);
+                  value232++;
                }
             }
          }
 
          this.commitAction();
-         return var9;
+         return value232;
       } else {
          return 0;
       }
    }
 
    public String describeForAi() {
-      StudioStats var1 = StudioStats.compute(this);
-      StringBuilder var2 = new StringBuilder();
-      var2.append("Current schematic: ")
+      StudioStats studioStats3 = StudioStats.compute(this);
+      StringBuilder stringBuilder7 = new StringBuilder();
+      stringBuilder7.append("Current schematic: ")
          .append(this.name)
          .append(" size ")
          .append(this.width)
@@ -1010,83 +1010,83 @@ public class StudioDocument {
          .append("x")
          .append(this.length)
          .append(", solid blocks: ")
-         .append(var1.solidBlocks)
+         .append(studioStats3.solidBlocks)
          .append(". Top materials: ");
-      int var3 = Math.min(5, var1.materials.size());
+      int value226 = Math.min(5, studioStats3.materials.size());
 
-      for (int var4 = 0; var4 < var3; var4++) {
-         if (var4 > 0) {
-            var2.append(", ");
+      for (int index297 = 0; index297 < value226; index297++) {
+         if (index297 > 0) {
+            stringBuilder7.append(", ");
          }
 
-         var2.append(var1.materials.get(var4).entry.getSpec()).append("(").append(var1.materials.get(var4).count).append(")");
+         stringBuilder7.append(studioStats3.materials.get(index297).entry.getSpec()).append("(").append(studioStats3.materials.get(index297).count).append(")");
       }
 
-      return var2.toString();
+      return stringBuilder7.toString();
    }
 
    public boolean cropToContent() {
-      int var1 = this.width;
-      int var2 = this.height;
-      int var3 = this.length;
-      int var4 = -1;
-      int var5 = -1;
-      int var6 = -1;
+      int value226 = this.width;
+      int value227 = this.height;
+      int value228 = this.length;
+      int value229 = -1;
+      int value230 = -1;
+      int value231 = -1;
 
-      for (int var7 = 0; var7 < this.height; var7++) {
-         for (int var8 = 0; var8 < this.length; var8++) {
-            for (int var9 = 0; var9 < this.width; var9++) {
-               if (!this.getBlock(var9, var7, var8).isAir()) {
-                  if (var9 < var1) {
-                     var1 = var9;
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length; index298++) {
+            for (int index299 = 0; index299 < this.width; index299++) {
+               if (!this.getBlock(index299, index297, index298).isAir()) {
+                  if (index299 < value226) {
+                     value226 = index299;
                   }
 
-                  if (var7 < var2) {
-                     var2 = var7;
+                  if (index297 < value227) {
+                     value227 = index297;
                   }
 
-                  if (var8 < var3) {
-                     var3 = var8;
+                  if (index298 < value228) {
+                     value228 = index298;
                   }
 
-                  if (var9 > var4) {
-                     var4 = var9;
+                  if (index299 > value229) {
+                     value229 = index299;
                   }
 
-                  if (var7 > var5) {
-                     var5 = var7;
+                  if (index297 > value230) {
+                     value230 = index297;
                   }
 
-                  if (var8 > var6) {
-                     var6 = var8;
+                  if (index298 > value231) {
+                     value231 = index298;
                   }
                }
             }
          }
       }
 
-      if (var4 < var1) {
+      if (value229 < value226) {
          return false;
       } else {
-         int var14 = var4 - var1 + 1;
-         int var15 = var5 - var2 + 1;
-         int var16 = var6 - var3 + 1;
-         BlockEntry[] var10 = new BlockEntry[var14 * var15 * var16];
+         int value232 = value229 - value226 + 1;
+         int value233 = value230 - value227 + 1;
+         int value234 = value231 - value228 + 1;
+         BlockEntry[] blockEntryArray = new BlockEntry[value232 * value233 * value234];
 
-         for (int var11 = 0; var11 < var15; var11++) {
-            for (int var12 = 0; var12 < var16; var12++) {
-               for (int var13 = 0; var13 < var14; var13++) {
-                  var10[(var11 * var16 + var12) * var14 + var13] = this.getBlock(var1 + var13, var2 + var11, var3 + var12);
+         for (int index300 = 0; index300 < value233; index300++) {
+            for (int index301 = 0; index301 < value234; index301++) {
+               for (int index302 = 0; index302 < value232; index302++) {
+                  blockEntryArray[(index300 * value234 + index301) * value232 + index302] = this.getBlock(value226 + index302, value227 + index300, value228 + index301);
                }
             }
          }
 
          this.recordTransform("Crop", this.createSnapshot());
-         this.width = var14;
-         this.height = var15;
-         this.length = var16;
-         this.voxels = var10;
-         this.activeLayer = Math.min(this.activeLayer, var15 - 1);
+         this.width = value232;
+         this.height = value233;
+         this.length = value234;
+         this.voxels = blockEntryArray;
+         this.activeLayer = Math.min(this.activeLayer, value233 - 1);
          this.revision++;
          this.dirty = true;
          return true;
@@ -1094,68 +1094,68 @@ public class StudioDocument {
    }
 
    public ISchematic toISchematic() {
-      Schematic var1 = new Schematic(new ItemStack(Blocks.stonebrick), this.width, this.height, this.length);
+      Schematic schematic2 = new Schematic(new ItemStack(Blocks.stonebrick), this.width, this.height, this.length);
 
-      for (int var2 = 0; var2 < this.height; var2++) {
-         for (int var3 = 0; var3 < this.length; var3++) {
-            for (int var4 = 0; var4 < this.width; var4++) {
-               BlockEntry var5 = this.getBlock(var4, var2, var3);
-               if (!var5.isAir()) {
-                  var1.setBlock(var4, var2, var3, var5.block, var5.meta);
+      for (int index297 = 0; index297 < this.height; index297++) {
+         for (int index298 = 0; index298 < this.length; index298++) {
+            for (int index299 = 0; index299 < this.width; index299++) {
+               BlockEntry block11 = this.getBlock(index299, index297, index298);
+               if (!block11.isAir()) {
+                  schematic2.setBlock(index299, index297, index298, block11.block, block11.meta);
                }
             }
          }
       }
 
-      return var1;
+      return schematic2;
    }
 
-   public boolean pushToSchematica(EntityPlayer var1) {
+   public boolean pushToSchematica(EntityPlayer entityPlayer) {
       try {
-         ISchematic var2 = this.toISchematic();
-         SchematicWorld var3 = new SchematicWorld(var2, this.name);
-         var3.isRendering = true;
-         ClientProxy.schematic = var3;
-         if (var1 != null) {
-            ClientProxy.moveSchematicToPlayer(var3);
+         ISchematic iSchematic = this.toISchematic();
+         SchematicWorld schematicWorld = new SchematicWorld(iSchematic, this.name);
+         schematicWorld.isRendering = true;
+         ClientProxy.schematic = schematicWorld;
+         if (entityPlayer != null) {
+            ClientProxy.moveSchematicToPlayer(schematicWorld);
          }
 
-         RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var3);
+         RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
          RendererSchematicGlobal.INSTANCE.refresh();
          return true;
-      } catch (Throwable var4) {
-         AnsAiStudio.LOG.error("Failed to push schematic to Schematica", var4);
+      } catch (Throwable throwable25) {
+         AnsAiStudio.LOG.error("Failed to push schematic to Schematica", throwable25);
          return false;
       }
    }
 
    public boolean loadFromSchematica() {
-      SchematicWorld var1 = ClientProxy.schematic;
-      if (var1 == null) {
+      SchematicWorld schematicWorld = ClientProxy.schematic;
+      if (schematicWorld == null) {
          return false;
       } else {
          try {
-            int var2 = var1.getWidth();
-            int var3 = var1.getHeight();
-            int var4 = var1.getLength();
-            validateSize(var2, var3, var4);
-            BlockEntry[] var5 = new BlockEntry[var2 * var3 * var4];
+            int width12 = schematicWorld.getWidth();
+            int height10 = schematicWorld.getHeight();
+            int length11 = schematicWorld.getLength();
+            validateSize(width12, height10, length11);
+            BlockEntry[] blockEntryArray = new BlockEntry[width12 * height10 * length11];
 
-            for (int var6 = 0; var6 < var3; var6++) {
-               for (int var7 = 0; var7 < var4; var7++) {
-                  for (int var8 = 0; var8 < var2; var8++) {
-                     Block var9 = var1.getBlock(var8, var6, var7);
-                     int var10 = var1.getBlockMetadata(var8, var6, var7);
-                     var5[(var6 * var4 + var7) * var2 + var8] = var9 != null && var9 != Blocks.air ? new BlockEntry(var9, var10) : BlockEntry.AIR;
+            for (int index297 = 0; index297 < height10; index297++) {
+               for (int index298 = 0; index298 < length11; index298++) {
+                  for (int index299 = 0; index299 < width12; index299++) {
+                     Block block11 = schematicWorld.getBlock(index299, index297, index298);
+                     int blockMetadata = schematicWorld.getBlockMetadata(index299, index297, index298);
+                     blockEntryArray[(index297 * length11 + index298) * width12 + index299] = block11 != null && block11 != Blocks.air ? new BlockEntry(block11, blockMetadata) : BlockEntry.AIR;
                   }
                }
             }
 
-            this.name = var1.name != null && !var1.name.isEmpty() ? var1.name : "Imported";
-            this.width = var2;
-            this.height = var3;
-            this.length = var4;
-            this.voxels = var5;
+            this.name = schematicWorld.name != null && !schematicWorld.name.isEmpty() ? schematicWorld.name : "Imported";
+            this.width = width12;
+            this.height = height10;
+            this.length = length11;
+            this.voxels = blockEntryArray;
             this.revision++;
             this.openAction = null;
             this.clearSelection();
@@ -1164,90 +1164,90 @@ public class StudioDocument {
             this.redoStack.clear();
             this.dirty = false;
             return true;
-         } catch (Throwable var11) {
-            AnsAiStudio.LOG.error("Failed to import schematic from Schematica", var11);
+         } catch (Throwable throwable25) {
+            AnsAiStudio.LOG.error("Failed to import schematic from Schematica", throwable25);
             return false;
          }
       }
    }
 
-   public boolean saveToSchematicFile(String var1) {
+   public boolean saveToSchematicFile(String string94) {
       try {
-         File var2 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
-         if (!var2.exists()) {
-            var2.mkdirs();
+         File minecraft4 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
+         if (!minecraft4.exists()) {
+            minecraft4.mkdirs();
          }
 
-         String var3 = var1.trim().replaceAll("[^\\p{L}\\p{N}._ -]", "_");
-         if (var3.isEmpty()) {
-            var3 = "ANS";
+         String string95 = string94.trim().replaceAll("[^\\p{L}\\p{N}._ -]", "_");
+         if (string95.isEmpty()) {
+            string95 = "ANS";
          }
 
-         if (!var3.endsWith(".schematic")) {
-            var3 = var3 + ".schematic";
+         if (!string95.endsWith(".schematic")) {
+            string95 = string95 + ".schematic";
          }
 
-         File var4 = new File(var2, var3);
-         File var5 = File.createTempFile("ans-", ".schematic", var2);
+         File file18 = new File(minecraft4, string95);
+         File file19 = File.createTempFile("ans-", ".schematic", minecraft4);
 
-         boolean var6;
+         boolean flag36;
          try {
-            if (!SchematicFormat.writeToFile(var5, this.toISchematic(), Minecraft.getMinecraft().theWorld) || var5.length() == 0L) {
+            if (!SchematicFormat.writeToFile(file19, this.toISchematic(), Minecraft.getMinecraft().theWorld) || file19.length() == 0L) {
                return false;
             }
 
             try {
-               Files.move(var5.toPath(), var4.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException var11) {
-               Files.move(var5.toPath(), var4.toPath(), StandardCopyOption.REPLACE_EXISTING);
+               Files.move(file19.toPath(), file18.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException3) {
+               Files.move(file19.toPath(), file18.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
 
             this.dirty = false;
-            StudioPersistence.addRecent(var3);
-            var6 = true;
+            StudioPersistence.addRecent(string95);
+            flag36 = true;
          } finally {
-            if (var5.exists()) {
-               var5.delete();
+            if (file19.exists()) {
+               file19.delete();
             }
          }
 
-         return var6;
-      } catch (Throwable var13) {
-         AnsAiStudio.LOG.error("Failed to save .schematic file", var13);
+         return flag36;
+      } catch (Throwable throwable25) {
+         AnsAiStudio.LOG.error("Failed to save .schematic file", throwable25);
          return false;
       }
    }
 
-   public boolean loadFromSchematicFile(File var1) {
-      if (var1 != null && var1.exists()) {
+   public boolean loadFromSchematicFile(File file18) {
+      if (file18 != null && file18.exists()) {
          try {
-            ISchematic var2 = SchematicFormat.readFromFile(var1);
-            if (var2 == null) {
+            ISchematic iSchematic = SchematicFormat.readFromFile(file18);
+            if (iSchematic == null) {
                return false;
             } else {
-               int var3 = var2.getWidth();
-               int var4 = var2.getHeight();
-               int var5 = var2.getLength();
-               validateSize(var3, var4, var5);
-               BlockEntry[] var6 = new BlockEntry[var3 * var4 * var5];
+               int width12 = iSchematic.getWidth();
+               int height10 = iSchematic.getHeight();
+               int length11 = iSchematic.getLength();
+               validateSize(width12, height10, length11);
+               BlockEntry[] blockEntryArray = new BlockEntry[width12 * height10 * length11];
 
-               for (int var7 = 0; var7 < var4; var7++) {
-                  for (int var8 = 0; var8 < var5; var8++) {
-                     for (int var9 = 0; var9 < var3; var9++) {
-                        Block var10 = var2.getBlock(var9, var7, var8);
-                        int var11 = var2.getBlockMetadata(var9, var7, var8);
-                        var6[(var7 * var5 + var8) * var3 + var9] = var10 != null && var10 != Blocks.air
-                           ? new BlockEntry(var10, var11)
+               for (int index297 = 0; index297 < height10; index297++) {
+                  for (int index298 = 0; index298 < length11; index298++) {
+                     for (int index299 = 0; index299 < width12; index299++) {
+                        Block block11 = iSchematic.getBlock(index299, index297, index298);
+                        int blockMetadata = iSchematic.getBlockMetadata(index299, index297, index298);
+                        blockEntryArray[(index297 * length11 + index298) * width12 + index299] = block11 != null && block11 != Blocks.air
+                           ? new BlockEntry(block11, blockMetadata)
                            : BlockEntry.AIR;
                      }
                   }
                }
 
-               this.name = var1.getName().replace(".schematic", "");
-               this.width = var3;
-               this.height = var4;
-               this.length = var5;
-               this.voxels = var6;
+               this.name = file18.getName().replace(".schematic", "");
+               this.width = width12;
+               this.height = height10;
+               this.length = length11;
+               this.voxels = blockEntryArray;
                this.revision++;
                this.openAction = null;
                this.clearSelection();
@@ -1257,8 +1257,8 @@ public class StudioDocument {
                this.dirty = false;
                return true;
             }
-         } catch (Throwable var12) {
-            AnsAiStudio.LOG.error("Failed to read .schematic file", var12);
+         } catch (Throwable throwable25) {
+            AnsAiStudio.LOG.error("Failed to read .schematic file", throwable25);
             return false;
          }
       } else {
@@ -1276,8 +1276,8 @@ public class StudioDocument {
          return this.snapshot == null ? this.deltas.size() * 6 : this.snapshot.voxels.length;
       }
 
-      public EditAction(String var1) {
-         this.label = var1;
+      public EditAction(String string94) {
+         this.label = string94;
       }
 
       public boolean isEmpty() {
@@ -1291,11 +1291,11 @@ public class StudioDocument {
       public final int length;
       public final BlockEntry[] voxels;
 
-      public Snapshot(int var1, int var2, int var3, BlockEntry[] var4) {
-         this.width = var1;
-         this.height = var2;
-         this.length = var3;
-         this.voxels = (BlockEntry[])var4.clone();
+      public Snapshot(int value226, int value227, int value228, BlockEntry[] blockEntryArray) {
+         this.width = value226;
+         this.height = value227;
+         this.length = value228;
+         this.voxels = (BlockEntry[])blockEntryArray.clone();
       }
    }
 
@@ -1306,12 +1306,12 @@ public class StudioDocument {
       public final BlockEntry before;
       public final BlockEntry after;
 
-      public VoxelDelta(int var1, int var2, int var3, BlockEntry var4, BlockEntry var5) {
-         this.x = var1;
-         this.y = var2;
-         this.z = var3;
-         this.before = var4;
-         this.after = var5;
+      public VoxelDelta(int value226, int value227, int value228, BlockEntry blockEntry57, BlockEntry blockEntry58) {
+         this.x = value226;
+         this.y = value227;
+         this.z = value228;
+         this.before = blockEntry57;
+         this.after = blockEntry58;
       }
    }
 }

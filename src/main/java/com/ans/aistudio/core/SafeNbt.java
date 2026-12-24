@@ -19,94 +19,94 @@ public final class SafeNbt {
    private final DataInputStream in;
    private int budget = 67108864;
 
-   private SafeNbt(DataInputStream var1) {
-      this.in = var1;
+   private SafeNbt(DataInputStream dataInputStream3) {
+      this.in = dataInputStream3;
    }
 
-   public static Map<String, Object> read(File var0) throws IOException {
-      if (var0.isFile() && var0.length() >= 3L && var0.length() <= 33554432L) {
-         BufferedInputStream var1 = new BufferedInputStream(new FileInputStream(var0));
+   public static Map<String, Object> read(File file10) throws IOException {
+      if (file10.isFile() && file10.length() >= 3L && file10.length() <= 33554432L) {
+         BufferedInputStream bufferedInputStream = new BufferedInputStream(new FileInputStream(file10));
 
-         Map var8;
+         Map map4;
          try {
-            var1.mark(2);
-            int var2 = var1.read();
-            int var3 = var1.read();
-            var1.reset();
-            Object var4 = var2 == 31 && var3 == 139 ? new GZIPInputStream(var1) : var1;
-            DataInputStream var5 = new DataInputStream(new SafeNbt.Bounded((InputStream)var4));
+            bufferedInputStream.mark(2);
+            int value210 = bufferedInputStream.read();
+            int value211 = bufferedInputStream.read();
+            bufferedInputStream.reset();
+            Object object4 = value210 == 31 && value211 == 139 ? new GZIPInputStream(bufferedInputStream) : bufferedInputStream;
+            DataInputStream dataInputStream3 = new DataInputStream(new SafeNbt.Bounded((InputStream)object4));
 
             try {
-               SafeNbt var6 = new SafeNbt(var5);
-               if (var5.readUnsignedByte() != 10) {
+               SafeNbt safeNbt = new SafeNbt(dataInputStream3);
+               if (dataInputStream3.readUnsignedByte() != 10) {
                   throw new IOException("Очікується NBT compound");
                }
 
-               var6.string();
-               Map var7 = compound(var6.payload(10, 0));
-               if (var5.read() != -1) {
+               safeNbt.string();
+               Map map5 = compound(safeNbt.payload(10, 0));
+               if (dataInputStream3.read() != -1) {
                   throw new IOException("Зайві дані після NBT");
                }
 
-               var8 = var7;
-            } catch (Throwable var11) {
+               map4 = map5;
+            } catch (Throwable throwable17) {
                try {
-                  var5.close();
-               } catch (Throwable var10) {
-                  var11.addSuppressed(var10);
+                  dataInputStream3.close();
+               } catch (Throwable throwable18) {
+                  throwable17.addSuppressed(throwable18);
                }
 
-               throw var11;
+               throw throwable17;
             }
 
-            var5.close();
-         } catch (Throwable var12) {
+            dataInputStream3.close();
+         } catch (Throwable throwable19) {
             try {
-               var1.close();
-            } catch (Throwable var9) {
-               var12.addSuppressed(var9);
+               bufferedInputStream.close();
+            } catch (Throwable throwable20) {
+               throwable19.addSuppressed(throwable20);
             }
 
-            throw var12;
+            throw throwable19;
          }
 
-         var1.close();
-         return var8;
+         bufferedInputStream.close();
+         return map4;
       } else {
          throw new IOException("Файл відсутній або перевищує 32 МіБ");
       }
    }
 
-   private void charge(long var1) throws IOException {
-      if (var1 >= 0L && var1 <= this.budget) {
-         this.budget -= (int)var1;
+   private void charge(long value210) throws IOException {
+      if (value210 >= 0L && value210 <= this.budget) {
+         this.budget -= (int)value210;
       } else {
          throw new IOException("NBT перевищує ліміт пам'яті");
       }
    }
 
    private String string() throws IOException {
-      String var1 = this.in.readUTF();
-      this.charge(32L + 2L * var1.length());
-      return var1;
+      String string88 = this.in.readUTF();
+      this.charge(32L + 2L * string88.length());
+      return string88;
    }
 
-   private int count(int var1) throws IOException {
-      int var2 = this.in.readInt();
-      if (var2 < 0) {
+   private int count(int value210) throws IOException {
+      int value211 = this.in.readInt();
+      if (value211 < 0) {
          throw new IOException("Некоректна довжина NBT");
       } else {
-         this.charge((long)var2 * var1);
-         return var2;
+         this.charge((long)value211 * value210);
+         return value211;
       }
    }
 
-   private Object payload(int var1, int var2) throws IOException {
-      if (var2 > 48) {
+   private Object payload(int value210, int value211) throws IOException {
+      if (value211 > 48) {
          throw new IOException("NBT надто глибокий");
       } else {
          this.charge(16L);
-         switch (var1) {
+         switch (value210) {
             case 1:
                return this.in.readByte();
             case 2:
@@ -120,117 +120,117 @@ public final class SafeNbt {
             case 6:
                return this.in.readDouble();
             case 7:
-               byte[] var10 = new byte[this.count(1)];
-               this.in.readFully(var10);
-               return var10;
+               byte[] byteArray3 = new byte[this.count(1)];
+               this.in.readFully(byteArray3);
+               return byteArray3;
             case 8:
                return this.string();
             case 9:
-               int var9 = this.in.readUnsignedByte();
-               int var13 = this.count(12);
-               if (var9 <= 12 && (var9 != 0 || var13 == 0)) {
-                  ArrayList var14 = new ArrayList(var13);
+               int value212 = this.in.readUnsignedByte();
+               int value213 = this.count(12);
+               if (value212 <= 12 && (value212 != 0 || value213 == 0)) {
+                  ArrayList arrayList6 = new ArrayList(value213);
 
-                  for (int var6 = 0; var6 < var13; var6++) {
-                     var14.add(this.payload(var9, var2 + 1));
+                  for (int index289 = 0; index289 < value213; index289++) {
+                     arrayList6.add(this.payload(value212, value211 + 1));
                   }
 
-                  return var14;
+                  return arrayList6;
                } else {
                   throw new IOException("Некоректний NBT list");
                }
             case 10:
-               LinkedHashMap var8 = new LinkedHashMap();
+               LinkedHashMap linkedHashMap = new LinkedHashMap();
 
                while (true) {
-                  int var12 = this.in.readUnsignedByte();
-                  if (var12 == 0) {
-                     return var8;
+                  int value214 = this.in.readUnsignedByte();
+                  if (value214 == 0) {
+                     return linkedHashMap;
                   }
 
-                  String var5 = this.string();
+                  String string88 = this.string();
                   this.charge(56L);
-                  if (var8.containsKey(var5)) {
+                  if (linkedHashMap.containsKey(string88)) {
                      throw new IOException("Повтор NBT ключа");
                   }
 
-                  var8.put(var5, this.payload(var12, var2 + 1));
+                  linkedHashMap.put(string88, this.payload(value214, value211 + 1));
                }
             case 11:
-               int[] var7 = new int[this.count(4)];
+               int[] intArray16 = new int[this.count(4)];
 
-               for (int var11 = 0; var11 < var7.length; var11++) {
-                  var7[var11] = this.in.readInt();
+               for (int index290 = 0; index290 < intArray16.length; index290++) {
+                  intArray16[index290] = this.in.readInt();
                }
 
-               return var7;
+               return intArray16;
             case 12:
-               long[] var3 = new long[this.count(8)];
+               long[] longArray = new long[this.count(8)];
 
-               for (int var4 = 0; var4 < var3.length; var4++) {
-                  var3[var4] = this.in.readLong();
+               for (int index291 = 0; index291 < longArray.length; index291++) {
+                  longArray[index291] = this.in.readLong();
                }
 
-               return var3;
+               return longArray;
             default:
-               throw new IOException("Невідомий тип NBT " + var1);
+               throw new IOException("Невідомий тип NBT " + value210);
          }
       }
    }
 
-   public static Map<String, Object> compound(Object var0) throws IOException {
-      if (!(var0 instanceof Map)) {
+   public static Map<String, Object> compound(Object object4) throws IOException {
+      if (!(object4 instanceof Map)) {
          throw new IOException("Відсутній NBT compound");
       } else {
-         return (Map<String, Object>)var0;
+         return (Map<String, Object>)object4;
       }
    }
 
-   public static List<Object> list(Object var0) throws IOException {
-      if (!(var0 instanceof List)) {
+   public static List<Object> list(Object object4) throws IOException {
+      if (!(object4 instanceof List)) {
          throw new IOException("Відсутній NBT list");
       } else {
-         return (List<Object>)var0;
+         return (List<Object>)object4;
       }
    }
 
-   public static int integer(Object var0) throws IOException {
-      if (!(var0 instanceof Byte) && !(var0 instanceof Short) && !(var0 instanceof Integer)) {
+   public static int integer(Object object4) throws IOException {
+      if (!(object4 instanceof Byte) && !(object4 instanceof Short) && !(object4 instanceof Integer)) {
          throw new IOException("Очікується NBT integer");
       } else {
-         return ((Number)var0).intValue();
+         return ((Number)object4).intValue();
       }
    }
 
-   public static String str(Object var0) throws IOException {
-      if (!(var0 instanceof String)) {
+   public static String str(Object object4) throws IOException {
+      if (!(object4 instanceof String)) {
          throw new IOException("Очікується NBT string");
       } else {
-         return (String)var0;
+         return (String)object4;
       }
    }
 
-   public static byte[] bytes(Object var0) throws IOException {
-      if (!(var0 instanceof byte[])) {
+   public static byte[] bytes(Object object4) throws IOException {
+      if (!(object4 instanceof byte[])) {
          throw new IOException("Очікується NBT byte array");
       } else {
-         return (byte[])var0;
+         return (byte[])object4;
       }
    }
 
-   public static long[] longs(Object var0) throws IOException {
-      if (!(var0 instanceof long[])) {
+   public static long[] longs(Object object4) throws IOException {
+      if (!(object4 instanceof long[])) {
          throw new IOException("Очікується NBT long array");
       } else {
-         return (long[])var0;
+         return (long[])object4;
       }
    }
 
    private static final class Bounded extends FilterInputStream {
       int remain = 67108864;
 
-      Bounded(InputStream var1) {
-         super(var1);
+      Bounded(InputStream inputStream4) {
+         super(inputStream4);
       }
 
       @Override
@@ -242,28 +242,28 @@ public final class SafeNbt {
                throw new IOException("NBT перевищує 64 МіБ");
             }
          } else {
-            int var1 = super.read();
-            if (var1 >= 0) {
+            int value210 = super.read();
+            if (value210 >= 0) {
                this.remain--;
             }
 
-            return var1;
+            return value210;
          }
       }
 
       @Override
-      public int read(byte[] var1, int var2, int var3) throws IOException {
-         if (var3 == 0) {
+      public int read(byte[] byteArray3, int value210, int value211) throws IOException {
+         if (value211 == 0) {
             return 0;
          } else if (this.remain == 0) {
             return this.read();
          } else {
-            int var4 = super.read(var1, var2, Math.min(this.remain, var3));
-            if (var4 > 0) {
-               this.remain -= var4;
+            int value212 = super.read(byteArray3, value210, Math.min(this.remain, value211));
+            if (value212 > 0) {
+               this.remain -= value212;
             }
 
-            return var4;
+            return value212;
          }
       }
    }

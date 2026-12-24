@@ -17,60 +17,60 @@ public final class DslCompiler {
    private DslCompiler() {
    }
 
-   public static StudioDocument compile(String var0) {
-      return compile(var0, null);
+   public static StudioDocument compile(String string18) {
+      return compile(string18, null);
    }
 
-   public static StudioDocument compile(String var0, StudioDocument var1) {
-      if (var0 != null && var0.length() <= 524288) {
-         String var2 = extractJsonObject(var0);
-         JsonObject var3 = new JsonParser().parse(var2).getAsJsonObject();
-         String var4 = getString(var3, "name", "AI_Build");
-         int var5 = clamp(getInt(var3, "width", 20), 4, 96);
-         int var6 = clamp(getInt(var3, "height", 14), 4, 96);
-         int var7 = clamp(getInt(var3, "length", 20), 4, 96);
-         StudioDocument var8 = var1 == null ? new StudioDocument(var4, var5, var6, var7) : new StudioDocument(var1.getName(), 1, 1, 1);
-         if (var1 != null) {
-            var8.restoreSnapshot(var1.createSnapshot());
+   public static StudioDocument compile(String string18, StudioDocument studioDocument10) {
+      if (string18 != null && string18.length() <= 524288) {
+         String string19 = extractJsonObject(string18);
+         JsonObject asJsonObject = new JsonParser().parse(string19).getAsJsonObject();
+         String string20 = getString(asJsonObject, "name", "AI_Build");
+         int intValue2 = clamp(getInt(asJsonObject, "width", 20), 4, 96);
+         int intValue3 = clamp(getInt(asJsonObject, "height", 14), 4, 96);
+         int intValue4 = clamp(getInt(asJsonObject, "length", 20), 4, 96);
+         StudioDocument name4 = studioDocument10 == null ? new StudioDocument(string20, intValue2, intValue3, intValue4) : new StudioDocument(studioDocument10.getName(), 1, 1, 1);
+         if (studioDocument10 != null) {
+            name4.restoreSnapshot(studioDocument10.createSnapshot());
          }
 
-         long var9 = 32000000L;
-         long var11 = (long)var8.getWidth() * var8.getLength() * var8.getHeight();
-         HashMap var13 = new HashMap();
-         if (var3.has("palette") && var3.get("palette").isJsonObject()) {
-            JsonObject var14 = var3.getAsJsonObject("palette");
+         long value52 = 32000000L;
+         long height3 = (long)name4.getWidth() * name4.getLength() * name4.getHeight();
+         HashMap hashMap2 = new HashMap();
+         if (asJsonObject.has("palette") && asJsonObject.get("palette").isJsonObject()) {
+            JsonObject asJsonObject2 = asJsonObject.getAsJsonObject("palette");
 
-            for (Entry var16 : var14.entrySet()) {
-               var13.put((String)var16.getKey(), checkedBlock(((JsonElement)var16.getValue()).getAsString()));
+            for (Entry entry4 : asJsonObject2.entrySet()) {
+               hashMap2.put((String)entry4.getKey(), checkedBlock(((JsonElement)entry4.getValue()).getAsString()));
             }
          }
 
-         JsonArray var23 = var3.getAsJsonArray("ops");
-         if (var23 != null && var23.size() >= 1 && var23.size() <= 512) {
-            for (JsonElement var25 : var23) {
-               JsonObject var17 = var25.getAsJsonObject();
-               String var18 = getString(var17, "op", "").toLowerCase(Locale.ROOT);
-               long var19 = var11;
-               if ("set".equals(var18)) {
-                  var19 = 1L;
-               } else if (var18.contains("sphere") || var18.contains("cylinder") || var18.equals("dome")) {
-                  long var21 = 2L * Math.max(1, getInt(var17, "r", 6)) + 1L;
-                  var19 = var21 * var21 * (var18.contains("cylinder") ? Math.max(1, getInt(var17, "h", 8)) : var21);
-               } else if ("box".equals(var18) || "hollow_box".equals(var18) || "clear".equals(var18) || "room".equals(var18)) {
-                  var19 = span(var17, "x", var8.getWidth()) * span(var17, "y", var8.getHeight()) * span(var17, "z", var8.getLength());
+         JsonArray asJsonArray = asJsonObject.getAsJsonArray("ops");
+         if (asJsonArray != null && asJsonArray.size() >= 1 && asJsonArray.size() <= 512) {
+            for (JsonElement jsonElement : asJsonArray) {
+               JsonObject asJsonObject3 = jsonElement.getAsJsonObject();
+               String string21 = getString(asJsonObject3, "op", "").toLowerCase(Locale.ROOT);
+               long value53 = height3;
+               if ("set".equals(string21)) {
+                  value53 = 1L;
+               } else if (string21.contains("sphere") || string21.contains("cylinder") || string21.equals("dome")) {
+                  long intValue5 = 2L * Math.max(1, getInt(asJsonObject3, "r", 6)) + 1L;
+                  value53 = intValue5 * intValue5 * (string21.contains("cylinder") ? Math.max(1, getInt(asJsonObject3, "h", 8)) : intValue5);
+               } else if ("box".equals(string21) || "hollow_box".equals(string21) || "clear".equals(string21) || "room".equals(string21)) {
+                  value53 = span(asJsonObject3, "x", name4.getWidth()) * span(asJsonObject3, "y", name4.getHeight()) * span(asJsonObject3, "z", name4.getLength());
                }
 
-               if ((var9 -= var19) < 0L) {
+               if ((value52 -= value53) < 0L) {
                   throw new IllegalArgumentException("Work limit");
                }
 
-               applyOp(var8, var17, var13);
+               applyOp(name4, asJsonObject3, hashMap2);
             }
 
-            if (var1 == null && StudioStats.compute(var8).solidBlocks == 0) {
+            if (studioDocument10 == null && StudioStats.compute(name4).solidBlocks == 0) {
                throw new IllegalArgumentException("Empty design");
             } else {
-               return var8;
+               return name4;
             }
          } else {
             throw new IllegalArgumentException("ops");
@@ -80,105 +80,105 @@ public final class DslCompiler {
       }
    }
 
-   private static void applyOp(StudioDocument var0, JsonObject var1, Map<String, BlockEntry> var2) {
-      String var3 = getString(var1, "op", "").toLowerCase();
-      BlockEntry var4 = resolveBlock(getString(var1, "block", "minecraft:stonebrick"), var2);
-      if ("box".equals(var3) || "hollow_box".equals(var3) || "room".equals(var3) || "clear".equals(var3)) {
-         int var22 = getInt(var1, "x1", 0);
-         int var30 = getInt(var1, "y1", 0);
-         int var38 = getInt(var1, "z1", 0);
-         int var45 = getInt(var1, "x2", var0.getWidth() - 1);
-         int var51 = getInt(var1, "y2", var0.getHeight() - 1);
-         int var55 = getInt(var1, "z2", var0.getLength() - 1);
-         boolean var57 = "hollow_box".equals(var3) || "room".equals(var3);
-         BlockEntry var60 = "clear".equals(var3) ? BlockEntry.AIR : var4;
-         EditorTools.fillBox3D(var0, var22, var30, var38, var45, var51, var55, var60, var57);
-      } else if ("floor".equals(var3)) {
-         int var5 = getInt(var1, "y", 0);
-         int var6 = getInt(var1, "x1", 0);
-         int var7 = getInt(var1, "z1", 0);
-         int var8 = getInt(var1, "x2", var0.getWidth() - 1);
-         int var9 = getInt(var1, "z2", var0.getLength() - 1);
-         EditorTools.fillBox3D(var0, var6, var5, var7, var8, var5, var9, var4, false);
-      } else if ("cylinder".equals(var3) || "hollow_cylinder".equals(var3)) {
-         int var21 = getInt(var1, "cx", var0.getWidth() / 2);
-         int var29 = getInt(var1, "cz", var0.getLength() / 2);
-         int var37 = getInt(var1, "y1", 0);
-         int var44 = getInt(var1, "h", 8);
-         int var50 = getInt(var1, "r", 5);
-         EditorTools.fillCylinder3D(var0, var21, var37, var29, var44, var50, var4, "hollow_cylinder".equals(var3));
-      } else if ("sphere".equals(var3) || "hollow_sphere".equals(var3) || "dome".equals(var3)) {
-         int var20 = getInt(var1, "cx", var0.getWidth() / 2);
-         int var28 = getInt(var1, "cy", var0.getHeight() / 2);
-         int var36 = getInt(var1, "cz", var0.getLength() / 2);
-         int var43 = getInt(var1, "r", 6);
-         boolean var49 = !"sphere".equals(var3);
-         boolean var54 = "dome".equals(var3);
-         EditorTools.fillSphere3D(var0, var20, var28, var36, var43, var4, var49, var54);
-      } else if ("pillars".equals(var3)) {
-         int var15 = getInt(var1, "x1", 0);
-         int var23 = getInt(var1, "z1", 0);
-         int var31 = getInt(var1, "x2", var0.getWidth() - 1);
-         int var39 = getInt(var1, "z2", var0.getLength() - 1);
-         int var46 = getInt(var1, "y1", 0);
-         int var10 = getInt(var1, "y2", var0.getHeight() - 1);
-         int var11 = Math.max(2, getInt(var1, "step", 4));
+   private static void applyOp(StudioDocument studioDocument10, JsonObject jsonObject, Map<String, BlockEntry> map2) {
+      String string18 = getString(jsonObject, "op", "").toLowerCase();
+      BlockEntry string19 = resolveBlock(getString(jsonObject, "block", "minecraft:stonebrick"), map2);
+      if ("box".equals(string18) || "hollow_box".equals(string18) || "room".equals(string18) || "clear".equals(string18)) {
+         int intValue2 = getInt(jsonObject, "x1", 0);
+         int intValue3 = getInt(jsonObject, "y1", 0);
+         int intValue4 = getInt(jsonObject, "z1", 0);
+         int width3 = getInt(jsonObject, "x2", studioDocument10.getWidth() - 1);
+         int height3 = getInt(jsonObject, "y2", studioDocument10.getHeight() - 1);
+         int length3 = getInt(jsonObject, "z2", studioDocument10.getLength() - 1);
+         boolean flag11 = "hollow_box".equals(string18) || "room".equals(string18);
+         BlockEntry blockEntry26 = "clear".equals(string18) ? BlockEntry.AIR : string19;
+         EditorTools.fillBox3D(studioDocument10, intValue2, intValue3, intValue4, width3, height3, length3, blockEntry26, flag11);
+      } else if ("floor".equals(string18)) {
+         int intValue5 = getInt(jsonObject, "y", 0);
+         int intValue6 = getInt(jsonObject, "x1", 0);
+         int intValue7 = getInt(jsonObject, "z1", 0);
+         int width4 = getInt(jsonObject, "x2", studioDocument10.getWidth() - 1);
+         int length4 = getInt(jsonObject, "z2", studioDocument10.getLength() - 1);
+         EditorTools.fillBox3D(studioDocument10, intValue6, intValue5, intValue7, width4, intValue5, length4, string19, false);
+      } else if ("cylinder".equals(string18) || "hollow_cylinder".equals(string18)) {
+         int width5 = getInt(jsonObject, "cx", studioDocument10.getWidth() / 2);
+         int length5 = getInt(jsonObject, "cz", studioDocument10.getLength() / 2);
+         int intValue8 = getInt(jsonObject, "y1", 0);
+         int intValue9 = getInt(jsonObject, "h", 8);
+         int intValue10 = getInt(jsonObject, "r", 5);
+         EditorTools.fillCylinder3D(studioDocument10, width5, intValue8, length5, intValue9, intValue10, string19, "hollow_cylinder".equals(string18));
+      } else if ("sphere".equals(string18) || "hollow_sphere".equals(string18) || "dome".equals(string18)) {
+         int width6 = getInt(jsonObject, "cx", studioDocument10.getWidth() / 2);
+         int height4 = getInt(jsonObject, "cy", studioDocument10.getHeight() / 2);
+         int length6 = getInt(jsonObject, "cz", studioDocument10.getLength() / 2);
+         int intValue11 = getInt(jsonObject, "r", 6);
+         boolean flag12 = !"sphere".equals(string18);
+         boolean flag13 = "dome".equals(string18);
+         EditorTools.fillSphere3D(studioDocument10, width6, height4, length6, intValue11, string19, flag12, flag13);
+      } else if ("pillars".equals(string18)) {
+         int intValue12 = getInt(jsonObject, "x1", 0);
+         int intValue13 = getInt(jsonObject, "z1", 0);
+         int width7 = getInt(jsonObject, "x2", studioDocument10.getWidth() - 1);
+         int length7 = getInt(jsonObject, "z2", studioDocument10.getLength() - 1);
+         int intValue14 = getInt(jsonObject, "y1", 0);
+         int height5 = getInt(jsonObject, "y2", studioDocument10.getHeight() - 1);
+         int intValue15 = Math.max(2, getInt(jsonObject, "step", 4));
 
-         for (int var12 = var15; var12 <= var31; var12 += var11) {
-            EditorTools.fillBox3D(var0, var12, var46, var23, var12, var10, var23, var4, false);
-            EditorTools.fillBox3D(var0, var12, var46, var39, var12, var10, var39, var4, false);
+         for (int index173 = intValue12; index173 <= width7; index173 += intValue15) {
+            EditorTools.fillBox3D(studioDocument10, index173, intValue14, intValue13, index173, height5, intValue13, string19, false);
+            EditorTools.fillBox3D(studioDocument10, index173, intValue14, length7, index173, height5, length7, string19, false);
          }
 
-         for (int var58 = var23; var58 <= var39; var58 += var11) {
-            EditorTools.fillBox3D(var0, var15, var46, var58, var15, var10, var58, var4, false);
-            EditorTools.fillBox3D(var0, var31, var46, var58, var31, var10, var58, var4, false);
+         for (int index174 = intValue13; index174 <= length7; index174 += intValue15) {
+            EditorTools.fillBox3D(studioDocument10, intValue12, intValue14, index174, intValue12, height5, index174, string19, false);
+            EditorTools.fillBox3D(studioDocument10, width7, intValue14, index174, width7, height5, index174, string19, false);
          }
-      } else if ("roof_gable".equals(var3)) {
-         int var16 = getInt(var1, "y", var0.getHeight() / 2);
-         int var24 = getInt(var1, "x1", 0);
-         int var32 = getInt(var1, "z1", 0);
-         int var40 = getInt(var1, "x2", var0.getWidth() - 1);
-         int var47 = getInt(var1, "z2", var0.getLength() - 1);
-         int var52 = Math.max(1, (var40 - var24) / 2);
+      } else if ("roof_gable".equals(string18)) {
+         int height6 = getInt(jsonObject, "y", studioDocument10.getHeight() / 2);
+         int intValue16 = getInt(jsonObject, "x1", 0);
+         int intValue17 = getInt(jsonObject, "z1", 0);
+         int width8 = getInt(jsonObject, "x2", studioDocument10.getWidth() - 1);
+         int length8 = getInt(jsonObject, "z2", studioDocument10.getLength() - 1);
+         int value52 = Math.max(1, (width8 - intValue16) / 2);
 
-         for (int var56 = 0; var56 <= var52; var56++) {
-            int var59 = var24 + var56;
-            int var13 = var40 - var56;
-            int var14 = var16 + var56;
-            if (var14 >= var0.getHeight()) {
+         for (int index175 = 0; index175 <= value52; index175++) {
+            int value53 = intValue16 + index175;
+            int value54 = width8 - index175;
+            int value55 = height6 + index175;
+            if (value55 >= studioDocument10.getHeight()) {
                break;
             }
 
-            EditorTools.fillBox3D(var0, var59, var14, var32, var59, var14, var47, var4, false);
-            EditorTools.fillBox3D(var0, var13, var14, var32, var13, var14, var47, var4, false);
+            EditorTools.fillBox3D(studioDocument10, value53, value55, intValue17, value53, value55, length8, string19, false);
+            EditorTools.fillBox3D(studioDocument10, value54, value55, intValue17, value54, value55, length8, string19, false);
          }
-      } else if ("roof_pyramid".equals(var3)) {
-         int var17 = getInt(var1, "y", var0.getHeight() / 2);
-         int var25 = getInt(var1, "x1", 0);
-         int var33 = getInt(var1, "z1", 0);
-         int var41 = getInt(var1, "x2", var0.getWidth() - 1);
-         int var48 = getInt(var1, "z2", var0.getLength() - 1);
+      } else if ("roof_pyramid".equals(string18)) {
+         int height7 = getInt(jsonObject, "y", studioDocument10.getHeight() / 2);
+         int intValue18 = getInt(jsonObject, "x1", 0);
+         int intValue19 = getInt(jsonObject, "z1", 0);
+         int width9 = getInt(jsonObject, "x2", studioDocument10.getWidth() - 1);
+         int length9 = getInt(jsonObject, "z2", studioDocument10.getLength() - 1);
 
-         for (int var53 = 0; var25 + var53 <= var41 - var53 && var33 + var53 <= var48 - var53 && var17 + var53 < var0.getHeight(); var53++) {
-            EditorTools.fillBox3D(var0, var25 + var53, var17 + var53, var33 + var53, var41 - var53, var17 + var53, var48 - var53, var4, false);
+         for (int index176 = 0; intValue18 + index176 <= width9 - index176 && intValue19 + index176 <= length9 - index176 && height7 + index176 < studioDocument10.getHeight(); index176++) {
+            EditorTools.fillBox3D(studioDocument10, intValue18 + index176, height7 + index176, intValue19 + index176, width9 - index176, height7 + index176, length9 - index176, string19, false);
          }
-      } else if ("set".equals(var3)) {
-         int var18 = getInt(var1, "x", 0);
-         int var26 = getInt(var1, "y", 0);
-         int var34 = getInt(var1, "z", 0);
-         var0.setBlockRaw(var18, var26, var34, var4);
+      } else if ("set".equals(string18)) {
+         int intValue20 = getInt(jsonObject, "x", 0);
+         int intValue21 = getInt(jsonObject, "y", 0);
+         int intValue22 = getInt(jsonObject, "z", 0);
+         studioDocument10.setBlockRaw(intValue20, intValue21, intValue22, string19);
       } else {
-         if (!"replace".equals(var3)) {
+         if (!"replace".equals(string18)) {
             throw new IllegalArgumentException("Unknown op");
          }
 
-         BlockEntry var19 = resolveBlock(getString(var1, "target", "minecraft:stone"), var2);
+         BlockEntry string20 = resolveBlock(getString(jsonObject, "target", "minecraft:stone"), map2);
 
-         for (int var27 = 0; var27 < var0.getHeight(); var27++) {
-            for (int var35 = 0; var35 < var0.getLength(); var35++) {
-               for (int var42 = 0; var42 < var0.getWidth(); var42++) {
-                  if (var0.getBlock(var42, var27, var35).equals(var19)) {
-                     var0.setBlockRaw(var42, var27, var35, var4);
+         for (int index177 = 0; index177 < studioDocument10.getHeight(); index177++) {
+            for (int index178 = 0; index178 < studioDocument10.getLength(); index178++) {
+               for (int index179 = 0; index179 < studioDocument10.getWidth(); index179++) {
+                  if (studioDocument10.getBlock(index179, index177, index178).equals(string20)) {
+                     studioDocument10.setBlockRaw(index179, index177, index178, string19);
                   }
                }
             }
@@ -186,56 +186,56 @@ public final class DslCompiler {
       }
    }
 
-   private static BlockEntry resolveBlock(String var0, Map<String, BlockEntry> var1) {
-      return var1.containsKey(var0) ? (BlockEntry)var1.get(var0) : checkedBlock(var0);
+   private static BlockEntry resolveBlock(String string18, Map<String, BlockEntry> map2) {
+      return map2.containsKey(string18) ? (BlockEntry)map2.get(string18) : checkedBlock(string18);
    }
 
-   private static long span(JsonObject var0, String var1, int var2) {
-      return Math.abs(getInt(var0, var1 + "2", var2 - 1) - getInt(var0, var1 + "1", 0)) + 1L;
+   private static long span(JsonObject jsonObject, String string18, int value52) {
+      return Math.abs(getInt(jsonObject, string18 + "2", value52 - 1) - getInt(jsonObject, string18 + "1", 0)) + 1L;
    }
 
-   private static BlockEntry checkedBlock(String var0) {
-      BlockEntry var1 = BlockEntry.parse(var0);
-      if (var1.isAir() && !"air".equals(var0) && !"minecraft:air".equals(var0)) {
+   private static BlockEntry checkedBlock(String string18) {
+      BlockEntry blockEntry26 = BlockEntry.parse(string18);
+      if (blockEntry26.isAir() && !"air".equals(string18) && !"minecraft:air".equals(string18)) {
          throw new IllegalArgumentException("Missing block");
       } else {
-         return var1;
+         return blockEntry26;
       }
    }
 
-   private static String extractJsonObject(String var0) {
-      if (var0 == null) {
+   private static String extractJsonObject(String string18) {
+      if (string18 == null) {
          throw new IllegalArgumentException("Empty AI response");
       } else {
-         String var1 = var0.trim();
-         int var2 = var1.indexOf(123);
-         int var3 = var1.lastIndexOf(125);
-         if (var2 >= 0 && var3 > var2) {
-            return var1.substring(var2, var3 + 1);
+         String string19 = string18.trim();
+         int value52 = string19.indexOf(123);
+         int value53 = string19.lastIndexOf(125);
+         if (value52 >= 0 && value53 > value52) {
+            return string19.substring(value52, value53 + 1);
          } else {
             throw new IllegalArgumentException("No JSON object found in AI response");
          }
       }
    }
 
-   private static String getString(JsonObject var0, String var1, String var2) {
-      return var0.has(var1) && !var0.get(var1).isJsonNull() ? var0.get(var1).getAsString() : var2;
+   private static String getString(JsonObject jsonObject, String string18, String string19) {
+      return jsonObject.has(string18) && !jsonObject.get(string18).isJsonNull() ? jsonObject.get(string18).getAsString() : string19;
    }
 
-   private static int getInt(JsonObject var0, String var1, int var2) {
-      if (var0.has(var1) && !var0.get(var1).isJsonNull()) {
-         int var3 = Integer.parseInt(var0.get(var1).getAsString());
-         if (var3 >= -512 && var3 <= 512) {
-            return var3;
+   private static int getInt(JsonObject jsonObject, String string18, int value52) {
+      if (jsonObject.has(string18) && !jsonObject.get(string18).isJsonNull()) {
+         int asString2 = Integer.parseInt(jsonObject.get(string18).getAsString());
+         if (asString2 >= -512 && asString2 <= 512) {
+            return asString2;
          } else {
             throw new IllegalArgumentException("Coordinate");
          }
       } else {
-         return var2;
+         return value52;
       }
    }
 
-   private static int clamp(int var0, int var1, int var2) {
-      return Math.max(var1, Math.min(var2, var0));
+   private static int clamp(int value52, int value53, int value54) {
+      return Math.max(value53, Math.min(value54, value52));
    }
 }

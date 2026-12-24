@@ -11,56 +11,56 @@ public final class ModernBlockMapper {
    private ModernBlockMapper() {
    }
 
-   public static BlockEntry mapTo1710(String var0) {
-      if (var0 == null) {
+   public static BlockEntry mapTo1710(String string69) {
+      if (string69 == null) {
          return BlockEntry.AIR;
       } else {
-         String var1 = var0.trim();
-         String var2 = var1.toLowerCase(Locale.ROOT);
-         HashMap var3 = new HashMap();
-         int var4 = var2.indexOf(91);
-         if (var4 >= 0) {
-            for (String var8 : var2.substring(var4 + 1).replace("]", "").split(",")) {
-               String[] var9 = var8.split("=", 2);
-               if (var9.length == 2) {
-                  var3.put(var9[0], var9[1]);
+         String string70 = string69.trim();
+         String string71 = string70.toLowerCase(Locale.ROOT);
+         HashMap hashMap3 = new HashMap();
+         int value201 = string71.indexOf(91);
+         if (value201 >= 0) {
+            for (String string72 : string71.substring(value201 + 1).replace("]", "").split(",")) {
+               String[] stringArray11 = string72.split("=", 2);
+               if (stringArray11.length == 2) {
+                  hashMap3.put(stringArray11[0], stringArray11[1]);
                }
             }
          }
 
-         String var18 = var4 < 0 ? var1 : var1.substring(0, var4);
-         String var19 = var18;
-         int var20 = 0;
-         int var21 = var18.lastIndexOf(58);
-         if (var21 > 0 && var18.substring(var21 + 1).matches("[0-9]{1,2}")) {
-            var20 = Integer.parseInt(var18.substring(var21 + 1));
-            var19 = var18.substring(0, var21);
+         String string73 = value201 < 0 ? string70 : string70.substring(0, value201);
+         String string74 = string73;
+         int value202 = 0;
+         int value203 = string73.lastIndexOf(58);
+         if (value203 > 0 && string73.substring(value203 + 1).matches("[0-9]{1,2}")) {
+            value202 = Integer.parseInt(string73.substring(value203 + 1));
+            string74 = string73.substring(0, value203);
          }
 
-         if (!var19.contains(":")) {
-            var19 = "minecraft:" + var19;
+         if (!string74.contains(":")) {
+            string74 = "minecraft:" + string74;
          }
 
-         Block var22 = (Block)GameData.getBlockRegistry().getObject(var19);
-         if (var22 == null || var22 == Blocks.air) {
-            var22 = Block.getBlockFromName(var19);
+         Block object3 = (Block)GameData.getBlockRegistry().getObject(string74);
+         if (object3 == null || object3 == Blocks.air) {
+            object3 = Block.getBlockFromName(string74);
          }
 
-         if (var22 != null && var22 != Blocks.air && !var19.startsWith("minecraft:")) {
-            return new BlockEntry(var22, var20);
-         } else if (var4 < 0 && var22 != null && var22 != Blocks.air) {
-            return new BlockEntry(var22, var20);
+         if (object3 != null && object3 != Blocks.air && !string74.startsWith("minecraft:")) {
+            return new BlockEntry(object3, value202);
+         } else if (value201 < 0 && object3 != null && object3 != Blocks.air) {
+            return new BlockEntry(object3, value202);
          } else {
-            int var10 = var2.indexOf(91);
-            if (var10 > 0) {
-               var2 = var2.substring(0, var10);
+            int value204 = string71.indexOf(91);
+            if (value204 > 0) {
+               string71 = string71.substring(0, value204);
             }
 
-            String var11 = var2.startsWith("minecraft:") ? var2.substring(10) : var2;
-            if (!var2.startsWith("minecraft:") && var2.contains(":")) {
+            String string75 = string71.startsWith("minecraft:") ? string71.substring(10) : string71;
+            if (!string71.startsWith("minecraft:") && string71.contains(":")) {
                return BlockEntry.AIR;
             } else {
-               String[] var12 = new String[]{
+               String[] stringArray12 = new String[]{
                   "white",
                   "orange",
                   "magenta",
@@ -79,189 +79,189 @@ public final class ModernBlockMapper {
                   "black"
                };
 
-               for (int var13 = 0; var13 < var12.length; var13++) {
-                  String var14 = var12[var13] + "_";
-                  if (var11.startsWith(var14)) {
-                     String var15 = var11.substring(var14.length());
-                     String var16 = null;
-                     if (var15.equals("wool") || var15.equals("carpet") || var15.equals("stained_glass") || var15.equals("stained_glass_pane")) {
-                        var16 = var15;
-                     } else if (var15.equals("terracotta") || var15.equals("concrete") || var15.equals("concrete_powder") || var15.equals("glazed_terracotta")) {
-                        var16 = "stained_hardened_clay";
+               for (int index283 = 0; index283 < stringArray12.length; index283++) {
+                  String string76 = stringArray12[index283] + "_";
+                  if (string75.startsWith(string76)) {
+                     String string77 = string75.substring(string76.length());
+                     String string78 = null;
+                     if (string77.equals("wool") || string77.equals("carpet") || string77.equals("stained_glass") || string77.equals("stained_glass_pane")) {
+                        string78 = string77;
+                     } else if (string77.equals("terracotta") || string77.equals("concrete") || string77.equals("concrete_powder") || string77.equals("glazed_terracotta")) {
+                        string78 = "stained_hardened_clay";
                      }
 
-                     if (var16 != null) {
-                        return parse("minecraft:" + var16 + ":" + var13);
+                     if (string78 != null) {
+                        return parse("minecraft:" + string78 + ":" + index283);
                      }
                   }
                }
 
-               String[] var23 = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "dark_oak"};
+               String[] stringArray13 = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "dark_oak"};
 
-               for (int var24 = var23.length - 1; var24 >= 0; var24--) {
-                  String var26 = var23[var24];
-                  String var28 = var11.startsWith("stripped_") ? var11.substring(9) : var11;
-                  if (var28.equals(var26 + "_log") || var28.equals(var26 + "_wood")) {
-                     int var29 = var28.endsWith("_wood") ? 12 : ("x".equals(var3.get("axis")) ? 4 : ("z".equals(var3.get("axis")) ? 8 : 0));
-                     return parse("minecraft:" + (var24 >= 4 ? "log2" : "log") + ":" + (var24 % 4 + var29));
+               for (int index284 = stringArray13.length - 1; index284 >= 0; index284--) {
+                  String string79 = stringArray13[index284];
+                  String string80 = string75.startsWith("stripped_") ? string75.substring(9) : string75;
+                  if (string80.equals(string79 + "_log") || string80.equals(string79 + "_wood")) {
+                     int value205 = string80.endsWith("_wood") ? 12 : ("x".equals(hashMap3.get("axis")) ? 4 : ("z".equals(hashMap3.get("axis")) ? 8 : 0));
+                     return parse("minecraft:" + (index284 >= 4 ? "log2" : "log") + ":" + (index284 % 4 + value205));
                   }
 
-                  if (var28.equals(var26 + "_planks")) {
-                     return parse("minecraft:planks:" + var24);
+                  if (string80.equals(string79 + "_planks")) {
+                     return parse("minecraft:planks:" + index284);
                   }
 
-                  if (var28.equals(var26 + "_leaves")) {
-                     return parse("minecraft:" + (var24 >= 4 ? "leaves2" : "leaves") + ":" + (var24 % 4 + 4));
+                  if (string80.equals(string79 + "_leaves")) {
+                     return parse("minecraft:" + (index284 >= 4 ? "leaves2" : "leaves") + ":" + (index284 % 4 + 4));
                   }
 
-                  if (var28.equals(var26 + "_slab")) {
-                     String var17 = (String)var3.get("type");
+                  if (string80.equals(string79 + "_slab")) {
+                     String string81 = (String)hashMap3.get("type");
                      return parse(
-                        "minecraft:" + ("double".equals(var17) ? "double_wooden_slab" : "wooden_slab") + ":" + (var24 + ("top".equals(var17) ? 8 : 0))
+                        "minecraft:" + ("double".equals(string81) ? "double_wooden_slab" : "wooden_slab") + ":" + (index284 + ("top".equals(string81) ? 8 : 0))
                      );
                   }
 
-                  if (var28.equals(var26 + "_stairs")) {
-                     return parse("minecraft:" + var26 + "_stairs:" + stairMeta(var3));
+                  if (string80.equals(string79 + "_stairs")) {
+                     return parse("minecraft:" + string79 + "_stairs:" + stairMeta(hashMap3));
                   }
                }
 
-               if (var11.endsWith("_stairs")) {
-                  String var25 = var11.substring(0, var11.length() - 7);
-                  String var27 = var25.equals("stone_brick")
+               if (string75.endsWith("_stairs")) {
+                  String string82 = string75.substring(0, string75.length() - 7);
+                  String string83 = string82.equals("stone_brick")
                      ? "stone_brick_stairs"
                      : (
-                        var25.equals("cobblestone")
+                        string82.equals("cobblestone")
                            ? "stone_stairs"
                            : (
-                              var25.equals("brick")
+                              string82.equals("brick")
                                  ? "brick_stairs"
                                  : (
-                                    var25.equals("quartz")
+                                    string82.equals("quartz")
                                        ? "quartz_stairs"
-                                       : (var25.equals("sandstone") ? "sandstone_stairs" : (var25.equals("nether_brick") ? "nether_brick_stairs" : null))
+                                       : (string82.equals("sandstone") ? "sandstone_stairs" : (string82.equals("nether_brick") ? "nether_brick_stairs" : null))
                                  )
                            )
                      );
-                  if (var27 != null) {
-                     return parse("minecraft:" + var27 + ":" + stairMeta(var3));
+                  if (string83 != null) {
+                     return parse("minecraft:" + string83 + ":" + stairMeta(hashMap3));
                   }
                }
 
-               if (var11.equals("stone_bricks")
-                  || var11.equals("mossy_stone_bricks")
-                  || var11.equals("cracked_stone_bricks")
-                  || var11.equals("chiseled_stone_bricks")) {
+               if (string75.equals("stone_bricks")
+                  || string75.equals("mossy_stone_bricks")
+                  || string75.equals("cracked_stone_bricks")
+                  || string75.equals("chiseled_stone_bricks")) {
                   return parse(
-                     "minecraft:stonebrick:" + (var11.startsWith("mossy") ? 1 : (var11.startsWith("cracked") ? 2 : (var11.startsWith("chiseled") ? 3 : 0)))
+                     "minecraft:stonebrick:" + (string75.startsWith("mossy") ? 1 : (string75.startsWith("cracked") ? 2 : (string75.startsWith("chiseled") ? 3 : 0)))
                   );
-               } else if (var22 != null && var22 != Blocks.air) {
-                  return new BlockEntry(var22, var20);
-               } else if (var2.equals("air") || var2.equals("minecraft:air") || var2.contains("cave_air") || var2.contains("void_air")) {
+               } else if (object3 != null && object3 != Blocks.air) {
+                  return new BlockEntry(object3, value202);
+               } else if (string71.equals("air") || string71.equals("minecraft:air") || string71.contains("cave_air") || string71.contains("void_air")) {
                   return BlockEntry.AIR;
-               } else if (var2.contains("deepslate") || var2.contains("blackstone") || var2.contains("basalt")) {
+               } else if (string71.contains("deepslate") || string71.contains("blackstone") || string71.contains("basalt")) {
                   return parse("minecraft:obsidian");
-               } else if (var2.contains("white_concrete")) {
+               } else if (string71.contains("white_concrete")) {
                   return parse("minecraft:stained_hardened_clay:0");
-               } else if (var2.contains("orange_concrete")) {
+               } else if (string71.contains("orange_concrete")) {
                   return parse("minecraft:stained_hardened_clay:1");
-               } else if (var2.contains("magenta_concrete")) {
+               } else if (string71.contains("magenta_concrete")) {
                   return parse("minecraft:stained_hardened_clay:2");
-               } else if (var2.contains("light_blue_concrete")) {
+               } else if (string71.contains("light_blue_concrete")) {
                   return parse("minecraft:stained_hardened_clay:3");
-               } else if (var2.contains("yellow_concrete")) {
+               } else if (string71.contains("yellow_concrete")) {
                   return parse("minecraft:stained_hardened_clay:4");
-               } else if (var2.contains("lime_concrete")) {
+               } else if (string71.contains("lime_concrete")) {
                   return parse("minecraft:stained_hardened_clay:5");
-               } else if (var2.contains("pink_concrete")) {
+               } else if (string71.contains("pink_concrete")) {
                   return parse("minecraft:stained_hardened_clay:6");
-               } else if (var2.contains("gray_concrete")) {
+               } else if (string71.contains("gray_concrete")) {
                   return parse("minecraft:stained_hardened_clay:7");
-               } else if (var2.contains("light_gray_concrete")) {
+               } else if (string71.contains("light_gray_concrete")) {
                   return parse("minecraft:stained_hardened_clay:8");
-               } else if (var2.contains("cyan_concrete")) {
+               } else if (string71.contains("cyan_concrete")) {
                   return parse("minecraft:stained_hardened_clay:9");
-               } else if (var2.contains("purple_concrete")) {
+               } else if (string71.contains("purple_concrete")) {
                   return parse("minecraft:stained_hardened_clay:10");
-               } else if (var2.contains("blue_concrete")) {
+               } else if (string71.contains("blue_concrete")) {
                   return parse("minecraft:stained_hardened_clay:11");
-               } else if (var2.contains("brown_concrete")) {
+               } else if (string71.contains("brown_concrete")) {
                   return parse("minecraft:stained_hardened_clay:12");
-               } else if (var2.contains("green_concrete")) {
+               } else if (string71.contains("green_concrete")) {
                   return parse("minecraft:stained_hardened_clay:13");
-               } else if (var2.contains("red_concrete")) {
+               } else if (string71.contains("red_concrete")) {
                   return parse("minecraft:stained_hardened_clay:14");
-               } else if (var2.contains("black_concrete")) {
+               } else if (string71.contains("black_concrete")) {
                   return parse("minecraft:stained_hardened_clay:15");
-               } else if (var2.contains("terracotta")) {
+               } else if (string71.contains("terracotta")) {
                   return parse("minecraft:hardened_clay");
-               } else if (var2.contains("spruce_planks")) {
+               } else if (string71.contains("spruce_planks")) {
                   return parse("minecraft:planks:1");
-               } else if (var2.contains("birch_planks")) {
+               } else if (string71.contains("birch_planks")) {
                   return parse("minecraft:planks:2");
-               } else if (var2.contains("jungle_planks")) {
+               } else if (string71.contains("jungle_planks")) {
                   return parse("minecraft:planks:3");
-               } else if (var2.contains("acacia_planks")) {
+               } else if (string71.contains("acacia_planks")) {
                   return parse("minecraft:planks:4");
-               } else if (var2.contains("dark_oak_planks")) {
+               } else if (string71.contains("dark_oak_planks")) {
                   return parse("minecraft:planks:5");
-               } else if (var2.contains("oak_planks")) {
+               } else if (string71.contains("oak_planks")) {
                   return parse("minecraft:planks:0");
-               } else if (var2.contains("spruce_log") || var2.contains("dark_oak_log")) {
+               } else if (string71.contains("spruce_log") || string71.contains("dark_oak_log")) {
                   return parse("minecraft:log:1");
-               } else if (var2.contains("birch_log")) {
+               } else if (string71.contains("birch_log")) {
                   return parse("minecraft:log:2");
-               } else if (var2.contains("oak_log") || var2.contains("stripped_")) {
+               } else if (string71.contains("oak_log") || string71.contains("stripped_")) {
                   return parse("minecraft:log:0");
-               } else if (var2.contains("quartz_brick") || var2.contains("smooth_quartz")) {
+               } else if (string71.contains("quartz_brick") || string71.contains("smooth_quartz")) {
                   return parse("minecraft:quartz_block");
-               } else if (var2.contains("andesite") || var2.contains("diorite") || var2.contains("granite") || var2.contains("tuff")) {
+               } else if (string71.contains("andesite") || string71.contains("diorite") || string71.contains("granite") || string71.contains("tuff")) {
                   return parse("minecraft:stone");
-               } else if (var2.contains("copper")) {
+               } else if (string71.contains("copper")) {
                   return parse("minecraft:brick_block");
-               } else if (var2.contains("sea_lantern") || var2.contains("shroomlight") || var2.contains("froglight") || var2.contains("end_rod")) {
+               } else if (string71.contains("sea_lantern") || string71.contains("shroomlight") || string71.contains("froglight") || string71.contains("end_rod")) {
                   return parse("minecraft:glowstone");
-               } else if (var2.contains("netherite") || var2.contains("anvil")) {
+               } else if (string71.contains("netherite") || string71.contains("anvil")) {
                   return parse("minecraft:iron_block");
-               } else if (var2.contains("glass_pane")) {
+               } else if (string71.contains("glass_pane")) {
                   return parse("minecraft:glass_pane");
-               } else if (var2.contains("stained_glass")) {
+               } else if (string71.contains("stained_glass")) {
                   return parse("minecraft:stained_glass:3");
-               } else if (var2.contains("tinted_glass") || var2.contains("glass")) {
+               } else if (string71.contains("tinted_glass") || string71.contains("glass")) {
                   return parse("minecraft:glass");
-               } else if (var2.contains("stone_bricks")) {
+               } else if (string71.contains("stone_bricks")) {
                   return parse("minecraft:stonebrick");
-               } else if (var2.contains("mud_bricks") || var2.contains("bricks")) {
+               } else if (string71.contains("mud_bricks") || string71.contains("bricks")) {
                   return parse("minecraft:brick_block");
-               } else if (var2.contains("cobble")) {
+               } else if (string71.contains("cobble")) {
                   return parse("minecraft:cobblestone");
                } else {
-                  return var2.contains("lantern") ? parse("minecraft:torch") : parse(var2);
+                  return string71.contains("lantern") ? parse("minecraft:torch") : parse(string71);
                }
             }
          }
       }
    }
 
-   private static BlockEntry parse(String var0) {
-      int var1 = var0.lastIndexOf(58);
-      String var2 = var0;
-      int var3 = 0;
-      if (var1 > 0 && var0.substring(var1 + 1).matches("[0-9]{1,2}")) {
-         var2 = var0.substring(0, var1);
-         var3 = Integer.parseInt(var0.substring(var1 + 1));
+   private static BlockEntry parse(String string69) {
+      int value201 = string69.lastIndexOf(58);
+      String string70 = string69;
+      int value202 = 0;
+      if (value201 > 0 && string69.substring(value201 + 1).matches("[0-9]{1,2}")) {
+         string70 = string69.substring(0, value201);
+         value202 = Integer.parseInt(string69.substring(value201 + 1));
       }
 
-      Block var4 = (Block)GameData.getBlockRegistry().getObject(var2);
-      if (var4 == null || var4 == Blocks.air) {
-         var4 = Block.getBlockFromName(var2);
+      Block object3 = (Block)GameData.getBlockRegistry().getObject(string70);
+      if (object3 == null || object3 == Blocks.air) {
+         object3 = Block.getBlockFromName(string70);
       }
 
-      return var4 != null && var4 != Blocks.air ? new BlockEntry(var4, var3) : BlockEntry.parse(var0);
+      return object3 != null && object3 != Blocks.air ? new BlockEntry(object3, value202) : BlockEntry.parse(string69);
    }
 
-   private static int stairMeta(Map<String, String> var0) {
-      String var1 = (String)var0.get("facing");
-      return ("west".equals(var1) ? 1 : ("south".equals(var1) ? 2 : ("north".equals(var1) ? 3 : 0))) + ("top".equals(var0.get("half")) ? 4 : 0);
+   private static int stairMeta(Map<String, String> map3) {
+      String string69 = (String)map3.get("facing");
+      return ("west".equals(string69) ? 1 : ("south".equals(string69) ? 2 : ("north".equals(string69) ? 3 : 0))) + ("top".equals(map3.get("half")) ? 4 : 0);
    }
 }

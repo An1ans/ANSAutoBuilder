@@ -19,71 +19,71 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 public final class Recovery {
-   private static final ExecutorService io = Executors.newSingleThreadExecutor(var0 -> {
-      Thread var1 = new Thread(var0, "ANS recovery");
-      var1.setDaemon(true);
-      return var1;
+   private static final ExecutorService io = Executors.newSingleThreadExecutor(item4 -> {
+      Thread thread3 = new Thread(item4, "ANS recovery");
+      thread3.setDaemon(true);
+      return thread3;
    });
    public static volatile boolean busy;
    public static volatile boolean failed;
 
-   public static void save(Path var0, StudioDocument var1) {
+   public static void save(Path path3, StudioDocument studioDocument26) {
       if (!busy) {
          busy = true;
          failed = false;
-         StudioDocument.Snapshot var2 = var1.createSnapshot();
-         String var3 = var1.getName();
+         StudioDocument.Snapshot snapshot3 = studioDocument26.createSnapshot();
+         String name7 = studioDocument26.getName();
          io.execute(() -> {
             try {
-               Files.createDirectories(var0);
-               Path var3x = var0.resolve("writing.tmp");
-               DataOutputStream var4 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(var3x))));
+               Files.createDirectories(path3);
+               Path path4 = path3.resolve("writing.tmp");
+               DataOutputStream dataOutputStream2 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(path4))));
 
                try {
-                  var4.writeInt(1095652102);
-                  var4.writeUTF(var3);
-                  var4.writeInt(var2.width);
-                  var4.writeInt(var2.height);
-                  var4.writeInt(var2.length);
-                  int var5 = 0;
+                  dataOutputStream2.writeInt(1095652102);
+                  dataOutputStream2.writeUTF(name7);
+                  dataOutputStream2.writeInt(snapshot3.width);
+                  dataOutputStream2.writeInt(snapshot3.height);
+                  dataOutputStream2.writeInt(snapshot3.length);
+                  int value208 = 0;
 
-                  while (var5 < var2.voxels.length) {
-                     BlockEntry var7 = var2.voxels[var5];
-                     int var6 = var5 + 1;
+                  while (value208 < snapshot3.voxels.length) {
+                     BlockEntry blockEntry55 = snapshot3.voxels[value208];
+                     int value209 = value208 + 1;
 
-                     while (var6 < var2.voxels.length && var7.equals(var2.voxels[var6])) {
-                        var6++;
+                     while (value209 < snapshot3.voxels.length && blockEntry55.equals(snapshot3.voxels[value209])) {
+                        value209++;
                      }
 
-                     var4.writeInt(var6 - var5);
-                     var4.writeUTF(var7.getSpec());
-                     var5 = var6;
+                     dataOutputStream2.writeInt(value209 - value208);
+                     dataOutputStream2.writeUTF(blockEntry55.getSpec());
+                     value208 = value209;
                   }
-               } catch (Throwable var16) {
+               } catch (Throwable throwable15) {
                   try {
-                     var4.close();
-                  } catch (Throwable var14) {
-                     var16.addSuppressed(var14);
+                     dataOutputStream2.close();
+                  } catch (Throwable throwable16) {
+                     throwable15.addSuppressed(throwable16);
                   }
 
-                  throw var16;
+                  throw throwable15;
                }
 
-               var4.close();
-               Path var19 = var0.resolve(System.currentTimeMillis() + ".ans");
+               dataOutputStream2.close();
+               Path path5 = path3.resolve(System.currentTimeMillis() + ".ans");
 
                try {
-                  Files.move(var3x, var19, StandardCopyOption.ATOMIC_MOVE);
-               } catch (AtomicMoveNotSupportedException var15) {
-                  Files.move(var3x, var19);
+                  Files.move(path4, path5, StandardCopyOption.ATOMIC_MOVE);
+               } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException2) {
+                  Files.move(path4, path5);
                }
 
-               File[] var20 = files(var0);
+               File[] fileArray4 = files(path3);
 
-               for (int var21 = 8; var21 < var20.length; var21++) {
-                  var20[var21].delete();
+               for (int index288 = 8; index288 < fileArray4.length; index288++) {
+                  fileArray4[index288].delete();
                }
-            } catch (Exception var17) {
+            } catch (Exception exception4) {
                failed = true;
             } finally {
                busy = false;
@@ -92,37 +92,37 @@ public final class Recovery {
       }
    }
 
-   public static File[] files(Path var0) {
-      File[] var1 = var0.toFile().listFiles((var0x, var1x) -> var1x.matches("[0-9]+[.]ans"));
-      if (var1 == null) {
+   public static File[] files(Path path3) {
+      File[] fileArray4 = path3.toFile().listFiles((item4, item5) -> item5.matches("[0-9]+[.]ans"));
+      if (fileArray4 == null) {
          return new File[0];
       } else {
-         Arrays.sort(var1, Collections.reverseOrder());
-         return var1;
+         Arrays.sort(fileArray4, Collections.reverseOrder());
+         return fileArray4;
       }
    }
 
-   public static StudioDocument read(File var0) throws IOException {
-      DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(var0))));
+   public static StudioDocument read(File file9) throws IOException {
+      DataInputStream dataInputStream2 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(file9))));
 
-      StudioDocument var10;
+      StudioDocument studioDocument26;
       try {
-         if (var1.readInt() != 1095652102) {
+         if (dataInputStream2.readInt() != 1095652102) {
             throw new IOException();
          }
 
-         StudioDocument var2 = new StudioDocument(var1.readUTF(), var1.readInt(), var1.readInt(), var1.readInt());
-         StudioDocument.Snapshot var3 = var2.createSnapshot();
-         int var4 = 0;
+         StudioDocument studioDocument27 = new StudioDocument(dataInputStream2.readUTF(), dataInputStream2.readInt(), dataInputStream2.readInt(), dataInputStream2.readInt());
+         StudioDocument.Snapshot snapshot3 = studioDocument27.createSnapshot();
+         int value208 = 0;
 
-         while (var4 < var3.voxels.length) {
-            int var5 = var1.readInt();
-            if (var5 > 0 && var5 <= var3.voxels.length - var4) {
-               String var6 = var1.readUTF();
-               BlockEntry var7 = BlockEntry.parse(var6);
-               if (var7 != null && var7.getSpec().equals(var6)) {
-                  Arrays.fill(var3.voxels, var4, var4 + var5, var7);
-                  var4 += var5;
+         while (value208 < snapshot3.voxels.length) {
+            int value209 = dataInputStream2.readInt();
+            if (value209 > 0 && value209 <= snapshot3.voxels.length - value208) {
+               String string87 = dataInputStream2.readUTF();
+               BlockEntry blockEntry55 = BlockEntry.parse(string87);
+               if (blockEntry55 != null && blockEntry55.getSpec().equals(string87)) {
+                  Arrays.fill(snapshot3.voxels, value208, value208 + value209, blockEntry55);
+                  value208 += value209;
                   continue;
                }
 
@@ -132,23 +132,23 @@ public final class Recovery {
             throw new IOException();
          }
 
-         if (var1.read() != -1) {
+         if (dataInputStream2.read() != -1) {
             throw new IOException();
          }
 
-         var2.restoreSnapshot(var3);
-         var10 = var2;
-      } catch (Throwable var9) {
+         studioDocument27.restoreSnapshot(snapshot3);
+         studioDocument26 = studioDocument27;
+      } catch (Throwable throwable15) {
          try {
-            var1.close();
-         } catch (Throwable var8) {
-            var9.addSuppressed(var8);
+            dataInputStream2.close();
+         } catch (Throwable throwable16) {
+            throwable15.addSuppressed(throwable16);
          }
 
-         throw var9;
+         throw throwable15;
       }
 
-      var1.close();
-      return var10;
+      dataInputStream2.close();
+      return studioDocument26;
    }
 }
