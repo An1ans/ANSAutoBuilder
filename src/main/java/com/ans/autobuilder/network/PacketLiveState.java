@@ -1,12 +1,10 @@
 package com.ans.autobuilder.network;
 
-import com.ans.autobuilder.client.LiveClientState;
+import com.ans.autobuilder.ANSAutoBuilderMod;
 import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 import io.netty.buffer.ByteBuf;
 
 public final class PacketLiveState implements IMessage {
@@ -106,9 +104,8 @@ public final class PacketLiveState implements IMessage {
    }
 
    public static class Handler implements IMessageHandler<PacketLiveState, IMessage> {
-      @SideOnly(Side.CLIENT)
       public IMessage onMessage(PacketLiveState var1, MessageContext var2) {
-         LiveClientState.receive(var1);
+         ANSAutoBuilderMod.hooks.onLiveState(var1);
          return null;
       }
    }
