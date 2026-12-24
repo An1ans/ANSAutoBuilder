@@ -9,12 +9,12 @@ Minecraft 1.7.10 · GTNH 2.9–2.9.3 · байткод Java 8
 Потрібні JDK 25 (запускає Gradle), 17 (декомпіляція) і 8 (компіляція мода). Залежності Gradle завантажує сам.
 
 ```bash
-./gradlew buildAnsJars
+./gradlew build
 ```
 
-У `dist/`: `ansautobuilder-client.jar`, `ansautobuilder-server.jar`, `ansautobuilder-1.2.0-beta-universal.jar`, серверний конфіг і токен у `server-config/`.
+У `dist/` з'являються три JAR і `ANSAutoBuilder-<версія>-ready.zip` з папками `client/`, `server/`, `universal/`: скопіюйте `mods/` і `config/` з потрібної.
 
-`dist/keys/ans_license_private.pem` створюється один раз і далі не перезаписується. Збережіть його: з новим ключем раніше видані токени перестають діяти. Якщо ключ уже є, покладіть його туди перед першою збіркою.
+Кожна збірка створює новий ключ і токен. Токен підходить лише до JAR з тієї самої збірки, тому після оновлення замініть на сервері і JAR, і `config/ans_license.token`.
 
 ## Перевірки
 

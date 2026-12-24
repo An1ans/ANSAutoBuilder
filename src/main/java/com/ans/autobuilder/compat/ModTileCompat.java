@@ -615,7 +615,8 @@ public class ModTileCompat {
             } else {
                for (int i = 1; i <= 4; i++) {
                   String text = "Text" + i;
-                  String text2 = tag.getString(text);
+                  // Same filter vanilla applies to typed signs: no section-sign formatting from schematics.
+                  String text2 = net.minecraft.util.ChatAllowedCharacters.filerAllowedCharacters(tag.getString(text));
                   tag2.setString(text, text2.substring(0, Math.min(text2.length(), 15)));
                }
 

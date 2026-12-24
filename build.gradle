@@ -1,9 +1,5 @@
-import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.Signature
-import java.security.interfaces.RSAPrivateCrtKey
-import java.security.spec.PKCS8EncodedKeySpec
-import java.security.spec.RSAPublicKeySpec
 import java.time.LocalDate
 
 plugins {
@@ -54,35 +50,26 @@ dependencies {
 def licenseResDir = layout.buildDirectory.dir('generated-license-resources')
 sourceSets.main.resources.srcDir(licenseResDir)
 
-// The private key in dist/keys/ is created once and never overwritten; license.pub is derived from it,
-// so issued server tokens stay valid across rebuilds. Optional: -PansLicenseIp, -PansLicenseExpires=YYYY-MM-DD
+// A fresh key pair per build: the token in dist/server-config/ only opens the JARs built together with it,
+// and the private key is never written to disk. Optional: -PansLicenseIp, -PansLicenseExpires=YYYY-MM-DD
 tasks.register('generateLicenseAssets') {
     group = 'build'
-    description = 'Writes license.pub into the JAR resources and a signed server token into dist/server-config/'
+    description = 'Writes license.pub into the JAR resources and the matching server token into dist/server-config/'
 
     doLast {
-        def privFile = file('dist/keys/ans_license_private.pem')
-        def rsa = KeyFactory.getInstance('RSA')
-        if (!privFile.isFile()) {
-            def kpg = KeyPairGenerator.getInstance('RSA')
-            kpg.initialize(2048)
-            def b64 = kpg.generateKeyPair().private.encoded.encodeBase64().toString()
-            privFile.parentFile.mkdirs()
-            privFile.setText("-----BEGIN PRIVATE KEY-----\n${b64}\n-----END PRIVATE KEY-----\n", 'UTF-8')
-        }
-        def pem = privFile.getText('UTF-8').replaceAll('-----[A-Z ]+-----', '').replaceAll('\\s+', '')
-        def priv = (RSAPrivateCrtKey) rsa.generatePrivate(new PKCS8EncodedKeySpec(pem.decodeBase64()))
-        def pub = rsa.generatePublic(new RSAPublicKeySpec(priv.modulus, priv.publicExponent))
+        def kpg = KeyPairGenerator.getInstance('RSA')
+        kpg.initialize(2048)
+        def pair = kpg.generateKeyPair()
 
         def pubFile = licenseResDir.get().file('assets/ansautobuilder/license.pub').asFile
         pubFile.parentFile.mkdirs()
-        pubFile.setText(pub.encoded.encodeBase64().toString() + '\n', 'UTF-8')
+        pubFile.setText(pair.public.encoded.encodeBase64().toString() + '\n', 'UTF-8')
 
         def ip = (project.findProperty('ansLicenseIp') ?: '*').toString().trim()
         def expires = (project.findProperty('ansLicenseExpires') ?: LocalDate.now().plusYears(4)).toString().trim()
         byte[] payload = "pfp-project.com|An1ans|${ip}|${expires}".getBytes('UTF-8')
         def signer = Signature.getInstance('SHA256withRSA')
-        signer.initSign(priv)
+        signer.initSign(pair.private)
         signer.update(payload)
         def enc = java.util.Base64.urlEncoder.withoutPadding()
 
@@ -109,7 +96,7 @@ def sideJars = ['client', 'server', 'universal'].collect { side ->
     tasks.register("${side}DistJar", Jar) {
         dependsOn 'reobfJar'
         destinationDirectory = file('dist')
-        archiveFileName = side == 'universal' ? "ansautobuilder-${project.version}-universal.jar" : "ansautobuilder-${side}.jar"
+        archiveFileName = side == 'universal' ? "ansautobuilder-${project.version}-universal.jar" : "ansautobuilder-${project.version}-${side}.jar"
         from(zipTree(tasks.named('reobfJar').flatMap { it.archiveFile })) {
             exclude 'META-INF/MANIFEST.MF'
             if (side == 'client') exclude 'assets/ansautobuilder/license.pub'
@@ -126,11 +113,24 @@ def sideJars = ['client', 'server', 'universal'].collect { side ->
     }
 }
 
+// One folder per install type: copy its mods/ and config/ into the game or server folder.
+def readyZip = tasks.register('readyZip', Zip) {
+    destinationDirectory = file('dist')
+    archiveFileName = "ANSAutoBuilder-${project.version}-ready.zip"
+    ['client', 'server', 'universal'].eachWithIndex { side, i ->
+        from(sideJars[i].flatMap { it.archiveFile }) { into "${side}/mods" }
+        if (side != 'client') from('dist/server-config/config') { into "${side}/config" }
+    }
+}
+
 tasks.register('buildAnsJars') {
     group = 'build'
-    description = 'Builds the client, server and universal JARs into dist/'
-    dependsOn sideJars
+    description = 'Builds the three JARs and the ready-to-copy zip into dist/'
+    dependsOn readyZip
 }
+
+// Plain `gradlew build` must give the client, server and universal JARs too.
+tasks.named('assemble') { dependsOn 'buildAnsJars' }
 
 // tests/ holds standalone main() checks; `gradlew check` compiles and runs each one.
 sourceSets {
