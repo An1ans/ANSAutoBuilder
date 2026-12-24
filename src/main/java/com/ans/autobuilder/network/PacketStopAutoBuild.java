@@ -8,30 +8,30 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
 
 public class PacketStopAutoBuild implements IMessage {
-   public void fromBytes(ByteBuf var1) {
+   public void fromBytes(ByteBuf buf) {
    }
 
-   public void toBytes(ByteBuf var1) {
+   public void toBytes(ByteBuf buf) {
    }
 
    public static class Handler implements IMessageHandler<PacketStopAutoBuild, IMessage> {
-      public IMessage onMessage(PacketStopAutoBuild var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
+      public IMessage onMessage(PacketStopAutoBuild packetStopAutoBuild, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().playerEntity, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(messageContext.getServerHandler().playerEntity, () -> this.process(packetStopAutoBuild, messageContext));
          return null;
       }
 
-      private IMessage process(PacketStopAutoBuild var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null) {
+      private IMessage process(PacketStopAutoBuild packetStopAutoBuild, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
-         if (var3 == null) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (player == null) {
             return null;
          }
-         ServerAutoBuilder.stopJob(var3);
+         ServerAutoBuilder.stopJob(player);
          return null;
       }
    }

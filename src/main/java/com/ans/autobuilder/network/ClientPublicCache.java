@@ -25,19 +25,19 @@ public final class ClientPublicCache {
    public static String previewBufferId = null;
    private static final Map<String, byte[]> PREVIEW_BYTES = Collections.synchronizedMap(new LinkedHashMap<String, byte[]>(16, 0.75F, true) {
       @Override
-      protected boolean removeEldestEntry(Entry<String, byte[]> var1) {
+      protected boolean removeEldestEntry(Entry<String, byte[]> entrys) {
          return this.size() > 8;
       }
    });
 
-   public static void putPreviewBytes(String var0, byte[] var1) {
-      if (var0 != null && !var0.isEmpty() && var1 != null) {
-         PREVIEW_BYTES.put(var0, var1);
+   public static void putPreviewBytes(String text, byte[] bytes) {
+      if (text != null && !text.isEmpty() && bytes != null) {
+         PREVIEW_BYTES.put(text, bytes);
       }
    }
 
-   public static byte[] takePreviewBytes(String var0) {
-      return var0 != null ? PREVIEW_BYTES.remove(var0) : null;
+   public static byte[] takePreviewBytes(String text) {
+      return text != null ? PREVIEW_BYTES.remove(text) : null;
    }
 
    private ClientPublicCache() {
@@ -84,13 +84,13 @@ public final class ClientPublicCache {
       public boolean canEdit;
       public List<PublicSchematicManager.Comment> comments = Collections.emptyList();
 
-      public PublicItem(String var1, String var2, String var3, String var4, String var5, long var6) {
-         this.id = var1;
-         this.name = var2;
-         this.category = var3;
-         this.authorName = var4;
-         this.authorUuid = var5;
-         this.publishedAt = var6;
+      public PublicItem(String id, String name, String category, String authorName, String authorUuid, long publishedAt) {
+         this.id = id;
+         this.name = name;
+         this.category = category;
+         this.authorName = authorName;
+         this.authorUuid = authorUuid;
+         this.publishedAt = publishedAt;
       }
    }
 }

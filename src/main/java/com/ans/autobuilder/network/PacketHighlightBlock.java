@@ -14,30 +14,30 @@ public class PacketHighlightBlock implements IMessage {
    public PacketHighlightBlock() {
    }
 
-   public PacketHighlightBlock(int var1, int var2, int var3, int var4) {
-      this.x = var1;
-      this.y = var2;
-      this.z = var3;
-      this.dim = var4;
+   public PacketHighlightBlock(int x, int y, int z, int dim) {
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      this.dim = dim;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.x = var1.readInt();
-      this.y = var1.readInt();
-      this.z = var1.readInt();
-      this.dim = var1.readInt();
+   public void fromBytes(ByteBuf buf) {
+      this.x = buf.readInt();
+      this.y = buf.readInt();
+      this.z = buf.readInt();
+      this.dim = buf.readInt();
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeInt(this.x);
-      var1.writeInt(this.y);
-      var1.writeInt(this.z);
-      var1.writeInt(this.dim);
+   public void toBytes(ByteBuf buf) {
+      buf.writeInt(this.x);
+      buf.writeInt(this.y);
+      buf.writeInt(this.z);
+      buf.writeInt(this.dim);
    }
 
    public static class Handler implements IMessageHandler<PacketHighlightBlock, IMessage> {
-      public IMessage onMessage(PacketHighlightBlock var1, MessageContext var2) {
-         ClientStatusCache.setHighlight(var1.x, var1.y, var1.z, var1.dim);
+      public IMessage onMessage(PacketHighlightBlock packetHighlightBlock, MessageContext messageContext) {
+         ClientStatusCache.setHighlight(packetHighlightBlock.x, packetHighlightBlock.y, packetHighlightBlock.z, packetHighlightBlock.dim);
          return null;
       }
    }

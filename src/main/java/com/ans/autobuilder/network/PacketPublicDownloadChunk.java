@@ -20,47 +20,47 @@ public class PacketPublicDownloadChunk implements IMessage {
    public PacketPublicDownloadChunk() {
    }
 
-   public PacketPublicDownloadChunk(String var1, String var2, String var3, boolean var4, boolean var5, byte[] var6) {
-      this.fileName = var1;
-      this.authorName = var2;
-      this.previewId = var3;
-      this.isFirst = var4;
-      this.isLast = var5;
-      this.data = var6;
+   public PacketPublicDownloadChunk(String fileName, String authorName, String previewId, boolean isFirst, boolean isLast, byte[] data) {
+      this.fileName = fileName;
+      this.authorName = authorName;
+      this.previewId = previewId;
+      this.isFirst = isFirst;
+      this.isLast = isLast;
+      this.data = data;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.fileName = ByteBufUtils.readUTF8String(var1);
-      this.authorName = ByteBufUtils.readUTF8String(var1);
-      this.previewId = ByteBufUtils.readUTF8String(var1);
-      this.isFirst = var1.readBoolean();
-      this.isLast = var1.readBoolean();
-      int var2 = var1.readInt();
-      if (var2 >= 0 && var2 <= var1.readableBytes() && var2 <= 1048576) {
-         this.data = new byte[var2];
-         if (var2 > 0) {
-            var1.readBytes(this.data);
+   public void fromBytes(ByteBuf buf) {
+      this.fileName = ByteBufUtils.readUTF8String(buf);
+      this.authorName = ByteBufUtils.readUTF8String(buf);
+      this.previewId = ByteBufUtils.readUTF8String(buf);
+      this.isFirst = buf.readBoolean();
+      this.isLast = buf.readBoolean();
+      int value = buf.readInt();
+      if (value >= 0 && value <= buf.readableBytes() && value <= 1048576) {
+         this.data = new byte[value];
+         if (value > 0) {
+            buf.readBytes(this.data);
          }
       } else {
          throw new IllegalArgumentException("Invalid chunk length");
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      ByteBufUtils.writeUTF8String(var1, this.fileName != null ? this.fileName : "");
-      ByteBufUtils.writeUTF8String(var1, this.authorName != null ? this.authorName : "");
-      ByteBufUtils.writeUTF8String(var1, this.previewId != null ? this.previewId : "");
-      var1.writeBoolean(this.isFirst);
-      var1.writeBoolean(this.isLast);
-      var1.writeInt(this.data != null ? this.data.length : 0);
+   public void toBytes(ByteBuf buf) {
+      ByteBufUtils.writeUTF8String(buf, this.fileName != null ? this.fileName : "");
+      ByteBufUtils.writeUTF8String(buf, this.authorName != null ? this.authorName : "");
+      ByteBufUtils.writeUTF8String(buf, this.previewId != null ? this.previewId : "");
+      buf.writeBoolean(this.isFirst);
+      buf.writeBoolean(this.isLast);
+      buf.writeInt(this.data != null ? this.data.length : 0);
       if (this.data != null && this.data.length > 0) {
-         var1.writeBytes(this.data);
+         buf.writeBytes(this.data);
       }
    }
 
    public static class Handler implements IMessageHandler<PacketPublicDownloadChunk, IMessage> {
-      public IMessage onMessage(PacketPublicDownloadChunk var1, MessageContext var2) {
-         ANSAutoBuilderMod.hooks.onDownloadChunk(var1);
+      public IMessage onMessage(PacketPublicDownloadChunk packetPublicDownloadChunk, MessageContext messageContext) {
+         ANSAutoBuilderMod.hooks.onDownloadChunk(packetPublicDownloadChunk);
          return null;
       }
    }

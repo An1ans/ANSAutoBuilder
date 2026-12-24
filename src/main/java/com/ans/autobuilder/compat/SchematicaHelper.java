@@ -26,8 +26,8 @@ public class SchematicaHelper {
       return ClientProxy.schematic;
    }
 
-   public static ISchematic getUnderlyingSchematic(SchematicWorld var0) {
-      if (var0 == null) {
+   public static ISchematic getUnderlyingSchematic(SchematicWorld schematicWorld) {
+      if (schematicWorld == null) {
          return null;
       } else {
          try {
@@ -36,8 +36,8 @@ public class SchematicaHelper {
                schematicField.setAccessible(true);
             }
 
-            return (ISchematic)schematicField.get(var0);
-         } catch (Throwable var2) {
+            return (ISchematic)schematicField.get(schematicWorld);
+         } catch (Throwable ex) {
             return null;
          }
       }
@@ -48,34 +48,34 @@ public class SchematicaHelper {
    }
 
    public static SchematicaHelper.CollectResult collectBlocksWithStats() {
-      ArrayList<SchematicaHelper.BlockEntry> var0 = new ArrayList<>();
-      int var1 = 0;
-      int var2 = 0;
-      SchematicWorld var3 = getActiveSchematic();
-      if (var3 == null) {
-         return new SchematicaHelper.CollectResult(var0, 0, 0);
+      ArrayList<SchematicaHelper.BlockEntry> list = new ArrayList<>();
+      int index = 0;
+      int value = 0;
+      SchematicWorld schematicWorld = getActiveSchematic();
+      if (schematicWorld == null) {
+         return new SchematicaHelper.CollectResult(list, 0, 0);
       } else {
-         int var4 = var3.position.x;
-         int var5 = var3.position.y;
-         int var6 = var3.position.z;
-         int var7 = var3.getWidth();
-         int var8 = var3.getHeight();
-         int var9 = var3.getLength();
+         int value2 = schematicWorld.position.x;
+         int value3 = schematicWorld.position.y;
+         int value4 = schematicWorld.position.z;
+         int width = schematicWorld.getWidth();
+         int height = schematicWorld.getHeight();
+         int length = schematicWorld.getLength();
 
-         for (int var10 = 0; var10 < var8; var10++) {
-            if (!var3.isRenderingLayer || var3.renderingLayer == var10) {
-               for (int var11 = 0; var11 < var7; var11++) {
-                  for (int var12 = 0; var12 < var9; var12++) {
-                     Block var13 = var3.getBlock(var11, var10, var12);
-                     if (var13 != null && var13 != Blocks.air) {
-                        if (ModTileCompat.isLiquidBlock(var13)) {
-                           var1++;
+         for (int i = 0; i < height; i++) {
+            if (!schematicWorld.isRenderingLayer || schematicWorld.renderingLayer == i) {
+               for (int j = 0; j < width; j++) {
+                  for (int k = 0; k < length; k++) {
+                     Block block = schematicWorld.getBlock(j, i, k);
+                     if (block != null && block != Blocks.air) {
+                        if (ModTileCompat.isLiquidBlock(block)) {
+                           index++;
                         } else {
-                           int var14 = var3.getBlockMetadata(var11, var10, var12);
-                           int var15 = Block.getIdFromBlock(var13);
-                           TileEntity var16 = var3.getTileEntity(var11, var10, var12);
-                           NBTTagCompound var17 = ModTileCompat.captureAndSanitizeTileNbt(var16);
-                           var0.add(new SchematicaHelper.BlockEntry(var4 + var11, var5 + var10, var6 + var12, var15, var14, var17));
+                           int blockMetadata = schematicWorld.getBlockMetadata(j, i, k);
+                           int idFromBlock = Block.getIdFromBlock(block);
+                           TileEntity tile = schematicWorld.getTileEntity(j, i, k);
+                           NBTTagCompound tag = ModTileCompat.captureAndSanitizeTileNbt(tile);
+                           list.add(new SchematicaHelper.BlockEntry(value2 + j, value3 + i, value4 + k, idFromBlock, blockMetadata, tag));
                         }
                      }
                   }
@@ -84,45 +84,45 @@ public class SchematicaHelper {
          }
 
          try {
-            if (var3.loadedEntityList != null) {
-               for (Object var20 : var3.loadedEntityList) {
-                  if (var20 instanceof Entity && !(var20 instanceof EntityPlayer)) {
-                     var2++;
+            if (schematicWorld.loadedEntityList != null) {
+               for (Object value5 : schematicWorld.loadedEntityList) {
+                  if (value5 instanceof Entity && !(value5 instanceof EntityPlayer)) {
+                     value++;
                   }
                }
             }
-         } catch (Throwable var18) {
+         } catch (Throwable ex) {
          }
 
-         return new SchematicaHelper.CollectResult(var0, var1, var2);
+         return new SchematicaHelper.CollectResult(list, index, value);
       }
    }
 
-   public static List<SchematicaHelper.MaterialSummary> summarizeMaterials(List<SchematicaHelper.BlockEntry> var0) {
-      LinkedHashMap var1 = new LinkedHashMap();
+   public static List<SchematicaHelper.MaterialSummary> summarizeMaterials(List<SchematicaHelper.BlockEntry> list) {
+      LinkedHashMap linkedHashMap = new LinkedHashMap();
 
-      for (SchematicaHelper.BlockEntry var3 : var0) {
-         Block var4 = Block.getBlockById(var3.blockId);
-         if (var4 != null && var4 != Blocks.air && !ModTileCompat.isLiquidBlock(var4)) {
-            List var5 = ModTileCompat.resolveItemStacks(var4, var3.meta, var3.tileNbt);
+      for (SchematicaHelper.BlockEntry blockEntry : list) {
+         Block block = Block.getBlockById(blockEntry.blockId);
+         if (block != null && block != Blocks.air && !ModTileCompat.isLiquidBlock(block)) {
+            List list2 = ModTileCompat.resolveItemStacks(block, blockEntry.meta, blockEntry.tileNbt);
 
-            for (int var6 = 0; var6 < var5.size(); var6++) {
-               ItemStack var7 = (ItemStack)var5.get(var6);
-               if (var7 != null && var7.getItem() != null) {
-                  int var8 = var7.getItemDamage();
-                  String var9 = Item.getIdFromItem(var7.getItem()) + ":" + var8;
-                  SchematicaHelper.MaterialSummary var10 = (SchematicaHelper.MaterialSummary)var1.get(var9);
-                  if (var10 == null) {
-                     var1.put(var9, new SchematicaHelper.MaterialSummary(new ItemStack(var7.getItem(), 1, var8), 1));
+            for (int i = 0; i < list2.size(); i++) {
+               ItemStack stack = (ItemStack)list2.get(i);
+               if (stack != null && stack.getItem() != null) {
+                  int itemDamage = stack.getItemDamage();
+                  String idFromItem = Item.getIdFromItem(stack.getItem()) + ":" + itemDamage;
+                  SchematicaHelper.MaterialSummary materialSummary = (SchematicaHelper.MaterialSummary)linkedHashMap.get(idFromItem);
+                  if (materialSummary == null) {
+                     linkedHashMap.put(idFromItem, new SchematicaHelper.MaterialSummary(new ItemStack(stack.getItem(), 1, itemDamage), 1));
                   } else {
-                     var10.count++;
+                     materialSummary.count++;
                   }
                }
             }
          }
       }
 
-      return new ArrayList<>(var1.values());
+      return new ArrayList<>(linkedHashMap.values());
    }
 
    public static class BlockEntry {
@@ -133,13 +133,13 @@ public class SchematicaHelper {
       public final int meta;
       public final NBTTagCompound tileNbt;
 
-      public BlockEntry(int var1, int var2, int var3, int var4, int var5, NBTTagCompound var6) {
-         this.x = var1;
-         this.y = var2;
-         this.z = var3;
-         this.blockId = var4;
-         this.meta = var5;
-         this.tileNbt = var6;
+      public BlockEntry(int x, int y, int z, int blockId, int meta, NBTTagCompound tileNbt) {
+         this.x = x;
+         this.y = y;
+         this.z = z;
+         this.blockId = blockId;
+         this.meta = meta;
+         this.tileNbt = tileNbt;
       }
    }
 
@@ -148,10 +148,10 @@ public class SchematicaHelper {
       public final int skippedLiquids;
       public final int skippedEntities;
 
-      public CollectResult(List<SchematicaHelper.BlockEntry> var1, int var2, int var3) {
-         this.entries = var1;
-         this.skippedLiquids = var2;
-         this.skippedEntities = var3;
+      public CollectResult(List<SchematicaHelper.BlockEntry> entries, int skippedLiquids, int skippedEntities) {
+         this.entries = entries;
+         this.skippedLiquids = skippedLiquids;
+         this.skippedEntities = skippedEntities;
       }
    }
 
@@ -159,9 +159,9 @@ public class SchematicaHelper {
       public final ItemStack stack;
       public int count;
 
-      public MaterialSummary(ItemStack var1, int var2) {
-         this.stack = var1;
-         this.count = var2;
+      public MaterialSummary(ItemStack stack, int count) {
+         this.stack = stack;
+         this.count = count;
       }
    }
 }

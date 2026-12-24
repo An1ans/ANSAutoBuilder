@@ -18,117 +18,117 @@ public final class LiveSchematic {
    private final NBTTagCompound root;
    public final long estimatedMemory;
 
-   private LiveSchematic(NBTTagCompound var1, LiveGrid var2, long var3) {
-      this.root = var1;
-      this.grid = var2;
-      this.estimatedMemory = var3 * 4L + var2.volume() * 5L + 65536L;
+   private LiveSchematic(NBTTagCompound root, LiveGrid grid, long value) {
+      this.root = root;
+      this.grid = grid;
+      this.estimatedMemory = value * 4L + grid.volume() * 5L + 65536L;
    }
 
-   public static LiveSchematic load(String var0, byte[] var1, int var2) throws IOException {
-      SchematicGuard.validate(var0, var1);
-      if (!var0.toLowerCase(Locale.ROOT).endsWith(".schematic")) {
+   public static LiveSchematic load(String text, byte[] bytes, int value) throws IOException {
+      SchematicGuard.validate(text, bytes);
+      if (!text.toLowerCase(Locale.ROOT).endsWith(".schematic")) {
          throw new IOException("Потрібен формат .schematic");
-      } else if ((var1[0] & 255) == 31 && (var1[1] & 255) == 139) {
-         long var3 = 0L;
-         byte[] var5 = new byte[8192];
-         GZIPInputStream var6 = new GZIPInputStream(new ByteArrayInputStream(var1));
+      } else if ((bytes[0] & 255) == 31 && (bytes[1] & 255) == 139) {
+         long value2 = 0L;
+         byte[] bytes2 = new byte[8192];
+         GZIPInputStream gzipInputStream = new GZIPInputStream(new ByteArrayInputStream(bytes));
 
-         int var7;
+         int value3;
          try {
-            while ((var7 = var6.read(var5)) != -1) {
-               var3 += var7;
-               if (var3 > 8388608L) {
+            while ((value3 = gzipInputStream.read(bytes2)) != -1) {
+               value2 += value3;
+               if (value2 > 8388608L) {
                   throw new IOException("Live: розпакований файл перевищує 8 МБ");
                }
             }
-         } catch (Throwable var29) {
+         } catch (Throwable ex) {
             try {
-               var6.close();
-            } catch (Throwable var28) {
-               var29.addSuppressed(var28);
+               gzipInputStream.close();
+            } catch (Throwable ex2) {
+               ex.addSuppressed(ex2);
             }
 
-            throw var29;
+            throw ex;
          }
 
-         var6.close();
-         NBTTagCompound var30 = CompressedStreamTools.readCompressed(new ByteArrayInputStream(var1));
-         var7 = var30.getShort("Width") & '\uffff';
-         int var8 = var30.getShort("Height") & '\uffff';
-         int var9 = var30.getShort("Length") & '\uffff';
-         long var10 = (long)var7 * var8 * var9;
-         if (var7 >= 1 && var8 >= 1 && var9 >= 1 && var10 <= Math.min(var2, 250000)) {
-            int var12 = (int)var10;
-            byte[] var13 = var30.getByteArray("Blocks");
-            byte[] var14 = var30.getByteArray("Data");
-            byte[] var15 = var30.getByteArray("AddBlocks");
-            byte[] var16 = var30.getByteArray("Add");
-            if (var13.length == var12
-               && var14.length == var12
-               && (var15.length == 0 || var15.length == (var12 + 1) / 2)
-               && (var16.length == 0 || var16.length == var12)) {
-               HashMap var17 = new HashMap();
-               NBTTagCompound var18 = var30.getCompoundTag("SchematicaMapping");
+         gzipInputStream.close();
+         NBTTagCompound tag = CompressedStreamTools.readCompressed(new ByteArrayInputStream(bytes));
+         value3 = tag.getShort("Width") & '\uffff';
+         int height = tag.getShort("Height") & '\uffff';
+         int length = tag.getShort("Length") & '\uffff';
+         long value4 = (long)value3 * height * length;
+         if (value3 >= 1 && height >= 1 && length >= 1 && value4 <= Math.min(value, 250000)) {
+            int value5 = (int)value4;
+            byte[] byteArray = tag.getByteArray("Blocks");
+            byte[] bytes3 = tag.getByteArray("Data");
+            byte[] bytes4 = tag.getByteArray("AddBlocks");
+            byte[] bytes5 = tag.getByteArray("Add");
+            if (byteArray.length == value5
+               && bytes3.length == value5
+               && (bytes4.length == 0 || bytes4.length == (value5 + 1) / 2)
+               && (bytes5.length == 0 || bytes5.length == value5)) {
+               HashMap map = new HashMap();
+               NBTTagCompound compoundTag = tag.getCompoundTag("SchematicaMapping");
 
-               for (Object var20 : var18.func_150296_c()) {
-                  String var21 = String.valueOf(var20);
-                  int var22 = var18.getShort(var21) & '\uffff';
-                  Object var23 = Block.blockRegistry.getObject(var21);
-                  if (var23 instanceof Block && (var23 != Blocks.air || var22 == 0)) {
-                     int var24 = Block.getIdFromBlock((Block)var23);
-                     if (var24 >= 0 && var24 <= 65535 && var17.put(var22, var24) == null) {
+               for (Object value6 : compoundTag.func_150296_c()) {
+                  String text2 = String.valueOf(value6);
+                  int value7 = compoundTag.getShort(text2) & '\uffff';
+                  Object value8 = Block.blockRegistry.getObject(text2);
+                  if (value8 instanceof Block && (value8 != Blocks.air || value7 == 0)) {
+                     int idFromBlock = Block.getIdFromBlock((Block)value8);
+                     if (idFromBlock >= 0 && idFromBlock <= 65535 && map.put(value7, idFromBlock) == null) {
                         continue;
                      }
 
                      throw new IOException("Некоректне відображення ID");
                   }
 
-                  throw new IOException("Немає блоку " + var21);
+                  throw new IOException("Немає блоку " + text2);
                }
 
-               int[] var32 = new int[var12];
-               BitSet var33 = new BitSet(var12);
-               boolean var34 = var16.length == var12;
+               int[] ints = new int[value5];
+               BitSet bitSet = new BitSet(value5);
+               boolean flag = bytes5.length == value5;
 
-               for (int var35 = 0; var35 < var12; var35++) {
-                  int var38 = var13[var35] & 255
-                     | (var34 ? (var16[var35] & 255) << 8 : (var15.length == 0 ? 0 : (var15[var35 / 2] >>> (var35 & 1) * 4 & 15) << 8));
-                  if (!var17.isEmpty() && var38 != 0 && !var17.containsKey(var38)) {
-                     throw new IOException("Неповна мапа ID блоку " + var38);
+               for (int i = 0; i < value5; i++) {
+                  int value6 = byteArray[i] & 255
+                     | (flag ? (bytes5[i] & 255) << 8 : (bytes4.length == 0 ? 0 : (bytes4[i / 2] >>> (i & 1) * 4 & 15) << 8));
+                  if (!map.isEmpty() && value6 != 0 && !map.containsKey(value6)) {
+                     throw new IOException("Неповна мапа ID блоку " + value6);
                   }
 
-                  if ((var14[var35] & 255) > 15) {
+                  if ((bytes3[i] & 255) > 15) {
                      throw new IOException("Некоректні метадані блоку");
                   }
 
-                  int var40 = var17.containsKey(var38) ? (Integer)var17.get(var38) : var38;
-                  int var41 = var14[var35] & 15;
-                  Block var42 = Block.getBlockById(var40);
-                  if (var40 != 0 && (var42 == null || var42 == Blocks.air || Block.getIdFromBlock(var42) != var40)) {
-                     throw new IOException("Невідомий ID блоку " + var40);
+                  int value7 = map.containsKey(value6) ? (Integer)map.get(value6) : value6;
+                  int value8 = bytes3[i] & 15;
+                  Block block = Block.getBlockById(value7);
+                  if (value7 != 0 && (block == null || block == Blocks.air || Block.getIdFromBlock(block) != value7)) {
+                     throw new IOException("Невідомий ID блоку " + value7);
                   }
 
-                  var32[var35] = var40 << 4 | var41;
-                  if (var42 != null && var42.hasTileEntity(var41)) {
-                     var33.set(var35);
+                  ints[i] = value7 << 4 | value8;
+                  if (block != null && block.hasTileEntity(value8)) {
+                     bitSet.set(i);
                   }
                }
 
-               NBTTagList var36 = var30.getTagList("TileEntities", 10);
+               NBTTagList list = tag.getTagList("TileEntities", 10);
 
-               for (int var37 = 0; var37 < var36.tagCount(); var37++) {
-                  NBTTagCompound var39 = var36.getCompoundTagAt(var37);
-                  int var25 = var39.getInteger("x");
-                  int var26 = var39.getInteger("y");
-                  int var27 = var39.getInteger("z");
-                  if (var25 < 0 || var25 >= var7 || var26 < 0 || var26 >= var8 || var27 < 0 || var27 >= var9) {
+               for (int i = 0; i < list.tagCount(); i++) {
+                  NBTTagCompound compoundTagAt = list.getCompoundTagAt(i);
+                  int x = compoundTagAt.getInteger("x");
+                  int y = compoundTagAt.getInteger("y");
+                  int z = compoundTagAt.getInteger("z");
+                  if (x < 0 || x >= value3 || y < 0 || y >= height || z < 0 || z >= length) {
                      throw new IOException("TileEntity поза схемою");
                   }
 
-                  var33.set(var25 + var27 * var7 + var26 * var7 * var9);
+                  bitSet.set(x + z * value3 + y * value3 * length);
                }
 
-               return new LiveSchematic(var30, new LiveGrid(var7, var8, var9, var32, var33, var2), var3);
+               return new LiveSchematic(tag, new LiveGrid(value3, height, length, ints, bitSet, value), value2);
             } else {
                throw new IOException("Некоректні розміри масивів");
             }
@@ -141,53 +141,53 @@ public final class LiveSchematic {
    }
 
    public byte[] save() throws IOException {
-      int[] var1 = this.grid.copy();
-      byte[] var2 = new byte[var1.length];
-      byte[] var3 = new byte[var1.length];
-      byte[] var4 = new byte[(var1.length + 1) / 2];
-      byte[] var5 = new byte[var1.length];
-      NBTTagCompound var6 = new NBTTagCompound();
-      boolean var7 = false;
-      boolean var8 = false;
+      int[] ints = this.grid.copy();
+      byte[] bytes = new byte[ints.length];
+      byte[] bytes2 = new byte[ints.length];
+      byte[] bytes3 = new byte[(ints.length + 1) / 2];
+      byte[] bytes4 = new byte[ints.length];
+      NBTTagCompound tag = new NBTTagCompound();
+      boolean flag = false;
+      boolean flag2 = false;
 
-      for (int var9 = 0; var9 < var1.length; var9++) {
-         int var10 = var1[var9] >>> 4;
-         Block var11 = Block.getBlockById(var10);
-         if (var11 == null || Block.getIdFromBlock(var11) != var10) {
+      for (int i = 0; i < ints.length; i++) {
+         int value = ints[i] >>> 4;
+         Block block = Block.getBlockById(value);
+         if (block == null || Block.getIdFromBlock(block) != value) {
             throw new IOException("Блок недоступний");
          }
 
-         String var12 = Block.blockRegistry.getNameForObject(var11);
-         if (var12 == null) {
+         String nameForObject = Block.blockRegistry.getNameForObject(block);
+         if (nameForObject == null) {
             throw new IOException("Блок без registry ID");
          }
 
-         var6.setShort(var12, (short)var10);
-         var2[var9] = (byte)var10;
-         var3[var9] = (byte)(var1[var9] & 15);
-         var4[var9 / 2] = (byte)(var4[var9 / 2] | (byte)((var10 >>> 8 & 15) << (var9 & 1) * 4));
-         var5[var9] = (byte)(var10 >>> 8);
-         var7 |= var10 > 255;
-         var8 |= var10 > 4095;
+         tag.setShort(nameForObject, (short)value);
+         bytes[i] = (byte)value;
+         bytes2[i] = (byte)(ints[i] & 15);
+         bytes3[i / 2] = (byte)(bytes3[i / 2] | (byte)((value >>> 8 & 15) << (i & 1) * 4));
+         bytes4[i] = (byte)(value >>> 8);
+         flag |= value > 255;
+         flag2 |= value > 4095;
       }
 
-      this.root.setByteArray("Blocks", var2);
-      this.root.setByteArray("Data", var3);
-      this.root.setTag("SchematicaMapping", var6);
+      this.root.setByteArray("Blocks", bytes);
+      this.root.setByteArray("Data", bytes2);
+      this.root.setTag("SchematicaMapping", tag);
       this.root.removeTag("AddBlocks");
       this.root.removeTag("Add");
       this.root.removeTag("SchematicaBlockIdEncoding");
-      if (var7) {
-         this.root.setByteArray("AddBlocks", var4);
+      if (flag) {
+         this.root.setByteArray("AddBlocks", bytes3);
       }
 
-      if (var8) {
-         this.root.setByteArray("Add", var5);
+      if (flag2) {
+         this.root.setByteArray("Add", bytes4);
          this.root.setString("SchematicaBlockIdEncoding", "unsigned16");
       }
 
-      ByteArrayOutputStream var13 = new ByteArrayOutputStream();
-      CompressedStreamTools.writeCompressed(this.root, var13);
-      return var13.toByteArray();
+      ByteArrayOutputStream out = new ByteArrayOutputStream();
+      CompressedStreamTools.writeCompressed(this.root, out);
+      return out.toByteArray();
    }
 }

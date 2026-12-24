@@ -28,50 +28,50 @@ public final class PacketLiveAction implements IMessage {
    public PacketLiveAction() {
    }
 
-   public PacketLiveAction(int var1, String var2, long var3, int var5, int var6, int var7, int var8, int var9) {
-      this.action = var1;
-      this.id = var2;
-      this.version = var3;
-      this.x = var5;
-      this.y = var6;
-      this.z = var7;
-      this.blockId = var8;
-      this.meta = var9;
+   public PacketLiveAction(int action, String id, long version, int x, int y, int z, int blockId, int meta) {
+      this.action = action;
+      this.id = id;
+      this.version = version;
+      this.x = x;
+      this.y = y;
+      this.z = z;
+      this.blockId = blockId;
+      this.meta = meta;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.action = var1.readUnsignedByte();
-      this.id = ByteBufUtils.readUTF8String(var1);
-      this.version = var1.readLong();
-      this.x = var1.readInt();
-      this.y = var1.readInt();
-      this.z = var1.readInt();
-      this.blockId = var1.readInt();
-      this.meta = var1.readUnsignedByte();
-      if (var1.isReadable() || this.action > 4 || !PublicSchematicManager.validId(this.id) || this.version < 0L || this.blockId < 0 || this.blockId > 65535 || this.meta > 15) {
+   public void fromBytes(ByteBuf buf) {
+      this.action = buf.readUnsignedByte();
+      this.id = ByteBufUtils.readUTF8String(buf);
+      this.version = buf.readLong();
+      this.x = buf.readInt();
+      this.y = buf.readInt();
+      this.z = buf.readInt();
+      this.blockId = buf.readInt();
+      this.meta = buf.readUnsignedByte();
+      if (buf.isReadable() || this.action > 4 || !PublicSchematicManager.validId(this.id) || this.version < 0L || this.blockId < 0 || this.blockId > 65535 || this.meta > 15) {
          throw new IllegalArgumentException("Invalid live action");
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeByte(this.action);
-      ByteBufUtils.writeUTF8String(var1, this.id);
-      var1.writeLong(this.version);
-      var1.writeInt(this.x);
-      var1.writeInt(this.y);
-      var1.writeInt(this.z);
-      var1.writeInt(this.blockId);
-      var1.writeByte(this.meta);
+   public void toBytes(ByteBuf buf) {
+      buf.writeByte(this.action);
+      ByteBufUtils.writeUTF8String(buf, this.id);
+      buf.writeLong(this.version);
+      buf.writeInt(this.x);
+      buf.writeInt(this.y);
+      buf.writeInt(this.z);
+      buf.writeInt(this.blockId);
+      buf.writeByte(this.meta);
    }
 
    public static class Handler implements IMessageHandler<PacketLiveAction, IMessage> {
-      public IMessage onMessage(PacketLiveAction var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null || var1 == null) {
+      public IMessage onMessage(PacketLiveAction packetLiveAction, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null || packetLiveAction == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
-         if (LiveCollaboration.admit(var3, var1.action)) {
-            ServerAutoBuilder.submit(var3, () -> LiveCollaboration.action(var3, var1));
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (LiveCollaboration.admit(player, packetLiveAction.action)) {
+            ServerAutoBuilder.submit(player, () -> LiveCollaboration.action(player, packetLiveAction));
          }
 
          return null;

@@ -15,42 +15,42 @@ public class PacketSyncTasks implements IMessage {
       this.tasks = new ArrayList<>();
    }
 
-   public PacketSyncTasks(List<ClientStatusCache.TaskInfo> var1) {
-      this.tasks = (List<ClientStatusCache.TaskInfo>)(var1 != null ? var1 : new ArrayList<>());
+   public PacketSyncTasks(List<ClientStatusCache.TaskInfo> list) {
+      this.tasks = (List<ClientStatusCache.TaskInfo>)(list != null ? list : new ArrayList<>());
    }
 
-   public void fromBytes(ByteBuf var1) {
-      int var2 = Math.max(0, Math.min(var1.readInt(), 128));
-      this.tasks = new ArrayList<>(var2);
+   public void fromBytes(ByteBuf buf) {
+      int value = Math.max(0, Math.min(buf.readInt(), 128));
+      this.tasks = new ArrayList<>(value);
 
-      for (int var3 = 0; var3 < var2; var3++) {
-         String var4 = ByteBufUtils.readUTF8String(var1);
-         String var5 = ByteBufUtils.readUTF8String(var1);
-         int var6 = var1.readInt();
-         int var7 = var1.readInt();
-         int var8 = var1.readInt();
-         int var9 = var1.readInt();
-         this.tasks.add(new ClientStatusCache.TaskInfo(var4, var5, var6, var7, var8, var9));
+      for (int i = 0; i < value; i++) {
+         String uTF8String = ByteBufUtils.readUTF8String(buf);
+         String text = ByteBufUtils.readUTF8String(buf);
+         int value2 = buf.readInt();
+         int value3 = buf.readInt();
+         int value4 = buf.readInt();
+         int value5 = buf.readInt();
+         this.tasks.add(new ClientStatusCache.TaskInfo(uTF8String, text, value2, value3, value4, value5));
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeInt(this.tasks.size());
+   public void toBytes(ByteBuf buf) {
+      buf.writeInt(this.tasks.size());
 
-      for (int var2 = 0; var2 < this.tasks.size(); var2++) {
-         ClientStatusCache.TaskInfo var3 = this.tasks.get(var2);
-         ByteBufUtils.writeUTF8String(var1, var3.taskId != null ? var3.taskId : "");
-         ByteBufUtils.writeUTF8String(var1, var3.projectName != null ? var3.projectName : "");
-         var1.writeInt(var3.placed);
-         var1.writeInt(var3.total);
-         var1.writeInt(var3.status);
-         var1.writeInt(var3.buildOrder);
+      for (int i = 0; i < this.tasks.size(); i++) {
+         ClientStatusCache.TaskInfo taskInfo = this.tasks.get(i);
+         ByteBufUtils.writeUTF8String(buf, taskInfo.taskId != null ? taskInfo.taskId : "");
+         ByteBufUtils.writeUTF8String(buf, taskInfo.projectName != null ? taskInfo.projectName : "");
+         buf.writeInt(taskInfo.placed);
+         buf.writeInt(taskInfo.total);
+         buf.writeInt(taskInfo.status);
+         buf.writeInt(taskInfo.buildOrder);
       }
    }
 
    public static class Handler implements IMessageHandler<PacketSyncTasks, IMessage> {
-      public IMessage onMessage(PacketSyncTasks var1, MessageContext var2) {
-         ClientStatusCache.tasks = var1.tasks;
+      public IMessage onMessage(PacketSyncTasks packetSyncTasks, MessageContext messageContext) {
+         ClientStatusCache.tasks = packetSyncTasks.tasks;
          return null;
       }
    }

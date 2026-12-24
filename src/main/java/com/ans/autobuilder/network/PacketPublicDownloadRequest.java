@@ -18,81 +18,81 @@ public class PacketPublicDownloadRequest implements IMessage {
    public PacketPublicDownloadRequest() {
    }
 
-   public PacketPublicDownloadRequest(String var1) {
-      this(var1, false);
+   public PacketPublicDownloadRequest(String text) {
+      this(text, false);
    }
 
-   public PacketPublicDownloadRequest(String var1, boolean var2) {
-      this.id = var1;
-      this.previewOnly = var2;
+   public PacketPublicDownloadRequest(String id, boolean previewOnly) {
+      this.id = id;
+      this.previewOnly = previewOnly;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.id = ByteBufUtils.readUTF8String(var1);
-      this.previewOnly = var1.isReadable() && var1.readBoolean();
+   public void fromBytes(ByteBuf buf) {
+      this.id = ByteBufUtils.readUTF8String(buf);
+      this.previewOnly = buf.isReadable() && buf.readBoolean();
    }
 
-   public void toBytes(ByteBuf var1) {
-      ByteBufUtils.writeUTF8String(var1, this.id != null ? this.id : "");
-      var1.writeBoolean(this.previewOnly);
+   public void toBytes(ByteBuf buf) {
+      ByteBufUtils.writeUTF8String(buf, this.id != null ? this.id : "");
+      buf.writeBoolean(this.previewOnly);
    }
 
    public static class Handler implements IMessageHandler<PacketPublicDownloadRequest, IMessage> {
       private static final java.util.Map<java.util.UUID, Long> LAST_DL_MS = new java.util.concurrent.ConcurrentHashMap<>();
 
-      public IMessage onMessage(PacketPublicDownloadRequest var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
+      public IMessage onMessage(PacketPublicDownloadRequest packetPublicDownloadRequest, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null) {
             return null;
          }
-         EntityPlayerMP player = var2.getServerHandler().playerEntity;
-         ServerAutoBuilder.submit(player, () -> this.process(var1, var2));
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         ServerAutoBuilder.submit(player, () -> this.process(packetPublicDownloadRequest, messageContext));
          return null;
       }
 
-      private IMessage process(PacketPublicDownloadRequest var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null) {
+      private IMessage process(PacketPublicDownloadRequest packetPublicDownloadRequest, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
-         if (var3 == null || var1 == null || var1.id == null || var1.id.trim().isEmpty() || var1.id.length() > 128) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (player == null || packetPublicDownloadRequest == null || packetPublicDownloadRequest.id == null || packetPublicDownloadRequest.id.trim().isEmpty() || packetPublicDownloadRequest.id.length() > 128) {
             return null;
          }
-         if (!var1.previewOnly) {
+         if (!packetPublicDownloadRequest.previewOnly) {
             long now = System.currentTimeMillis();
             if (LAST_DL_MS.size() > 512) {
                LAST_DL_MS.entrySet().removeIf(e -> now - e.getValue() > 60000L);
             }
-            Long prev = LAST_DL_MS.put(var3.getUniqueID(), now);
+            Long prev = LAST_DL_MS.put(player.getUniqueID(), now);
             if (prev != null && now - prev < 500L) {
                return null;
             }
          }
-         if (PublicSchematicManager.allowDownload(var3, var1.previewOnly)) {
-            PublicSchematicManager.PublicEntry var4 = PublicSchematicManager.findById(var3, var1.id);
-            byte[] var5 = var4 != null ? PublicSchematicManager.readFileBytes(var3, var4.id) : null;
-            if (var4 != null && var5 != null) {
-               int var6 = 0;
-               int var7 = var5.length;
-               if (var7 == 0) {
+         if (PublicSchematicManager.allowDownload(player, packetPublicDownloadRequest.previewOnly)) {
+            PublicSchematicManager.PublicEntry publicEntry = PublicSchematicManager.findById(player, packetPublicDownloadRequest.id);
+            byte[] bytes = publicEntry != null ? PublicSchematicManager.readFileBytes(player, publicEntry.id) : null;
+            if (publicEntry != null && bytes != null) {
+               int value = 0;
+               int value2 = bytes.length;
+               if (value2 == 0) {
                   PacketHandler.INSTANCE
-                     .sendTo(new PacketPublicDownloadChunk(var4.name, var4.authorName, var1.previewOnly ? var4.id : "", true, true, new byte[0]), var3);
+                     .sendTo(new PacketPublicDownloadChunk(publicEntry.name, publicEntry.authorName, packetPublicDownloadRequest.previewOnly ? publicEntry.id : "", true, true, new byte[0]), player);
                   return null;
                } else {
-                  while (var6 < var7) {
-                     int var8 = Math.min(var7, var6 + 16384);
-                     byte[] var9 = Arrays.copyOfRange(var5, var6, var8);
-                     boolean var10 = var6 == 0;
-                     boolean var11 = var8 >= var7;
+                  while (value < value2) {
+                     int value3 = Math.min(value2, value + 16384);
+                     byte[] bytes2 = Arrays.copyOfRange(bytes, value, value3);
+                     boolean flag = value == 0;
+                     boolean flag2 = value3 >= value2;
                      PacketHandler.INSTANCE
-                        .sendTo(new PacketPublicDownloadChunk(var4.name, var4.authorName, var1.previewOnly ? var4.id : "", var10, var11, var9), var3);
-                     var6 = var8;
+                        .sendTo(new PacketPublicDownloadChunk(publicEntry.name, publicEntry.authorName, packetPublicDownloadRequest.previewOnly ? publicEntry.id : "", flag, flag2, bytes2), player);
+                     value = value3;
                   }
 
                   return null;
                }
             } else {
-               if (!var1.previewOnly) {
-                  var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Схема недоступна або пошкоджена."));
+               if (!packetPublicDownloadRequest.previewOnly) {
+                  player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Схема недоступна або пошкоджена."));
                }
 
                return null;

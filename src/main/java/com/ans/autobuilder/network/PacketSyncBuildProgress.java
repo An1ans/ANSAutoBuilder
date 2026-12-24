@@ -23,45 +23,45 @@ public class PacketSyncBuildProgress implements IMessage {
       this.completionText = "";
    }
 
-   public PacketSyncBuildProgress(boolean var1, boolean var2, boolean var3, String var4, int var5, int var6, int var7, boolean var8, String var9) {
-      this.active = var1;
-      this.paused = var2;
-      this.waitingCraft = var3;
-      this.projectName = var4 != null ? var4 : "";
-      this.placed = var5;
-      this.total = var6;
-      this.etaSeconds = var7;
-      this.completedNow = var8;
-      this.completionText = var9 != null ? var9 : "";
+   public PacketSyncBuildProgress(boolean active, boolean paused, boolean waitingCraft, String text, int placed, int total, int etaSeconds, boolean completedNow, String text2) {
+      this.active = active;
+      this.paused = paused;
+      this.waitingCraft = waitingCraft;
+      this.projectName = text != null ? text : "";
+      this.placed = placed;
+      this.total = total;
+      this.etaSeconds = etaSeconds;
+      this.completedNow = completedNow;
+      this.completionText = text2 != null ? text2 : "";
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.active = var1.readBoolean();
-      this.paused = var1.readBoolean();
-      this.waitingCraft = var1.readBoolean();
-      this.projectName = ByteBufUtils.readUTF8String(var1);
-      this.placed = var1.readInt();
-      this.total = var1.readInt();
-      this.etaSeconds = var1.readInt();
-      this.completedNow = var1.readBoolean();
-      this.completionText = ByteBufUtils.readUTF8String(var1);
+   public void fromBytes(ByteBuf buf) {
+      this.active = buf.readBoolean();
+      this.paused = buf.readBoolean();
+      this.waitingCraft = buf.readBoolean();
+      this.projectName = ByteBufUtils.readUTF8String(buf);
+      this.placed = buf.readInt();
+      this.total = buf.readInt();
+      this.etaSeconds = buf.readInt();
+      this.completedNow = buf.readBoolean();
+      this.completionText = ByteBufUtils.readUTF8String(buf);
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeBoolean(this.active);
-      var1.writeBoolean(this.paused);
-      var1.writeBoolean(this.waitingCraft);
-      ByteBufUtils.writeUTF8String(var1, this.projectName != null ? this.projectName : "");
-      var1.writeInt(this.placed);
-      var1.writeInt(this.total);
-      var1.writeInt(this.etaSeconds);
-      var1.writeBoolean(this.completedNow);
-      ByteBufUtils.writeUTF8String(var1, this.completionText != null ? this.completionText : "");
+   public void toBytes(ByteBuf buf) {
+      buf.writeBoolean(this.active);
+      buf.writeBoolean(this.paused);
+      buf.writeBoolean(this.waitingCraft);
+      ByteBufUtils.writeUTF8String(buf, this.projectName != null ? this.projectName : "");
+      buf.writeInt(this.placed);
+      buf.writeInt(this.total);
+      buf.writeInt(this.etaSeconds);
+      buf.writeBoolean(this.completedNow);
+      ByteBufUtils.writeUTF8String(buf, this.completionText != null ? this.completionText : "");
    }
 
    public static class Handler implements IMessageHandler<PacketSyncBuildProgress, IMessage> {
-      public IMessage onMessage(PacketSyncBuildProgress var1, MessageContext var2) {
-         ANSAutoBuilderMod.hooks.onBuildProgress(var1);
+      public IMessage onMessage(PacketSyncBuildProgress packetSyncBuildProgress, MessageContext messageContext) {
+         ANSAutoBuilderMod.hooks.onBuildProgress(packetSyncBuildProgress);
          return null;
       }
 

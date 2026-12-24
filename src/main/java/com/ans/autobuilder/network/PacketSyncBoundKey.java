@@ -16,34 +16,34 @@ public class PacketSyncBoundKey implements IMessage {
    public PacketSyncBoundKey() {
    }
 
-   public PacketSyncBoundKey(boolean var1, long var2, boolean var4, int var5) {
-      preferred=com.ans.autobuilder.config.ModConfig.defaultTheme; this.hasKey = var1;
-      this.securityKey = var2;
-      this.hasDeluxe = var4;
-      this.normalRadius = var5;
+   public PacketSyncBoundKey(boolean hasKey, long securityKey, boolean hasDeluxe, int normalRadius) {
+      preferred=com.ans.autobuilder.config.ModConfig.defaultTheme; this.hasKey = hasKey;
+      this.securityKey = securityKey;
+      this.hasDeluxe = hasDeluxe;
+      this.normalRadius = normalRadius;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.hasKey = var1.readBoolean();
-      this.securityKey = var1.readLong();
-      this.hasDeluxe = var1.readBoolean();
-      this.normalRadius = var1.readInt(); preferred=var1.isReadable()?var1.readUnsignedByte():9;
+   public void fromBytes(ByteBuf buf) {
+      this.hasKey = buf.readBoolean();
+      this.securityKey = buf.readLong();
+      this.hasDeluxe = buf.readBoolean();
+      this.normalRadius = buf.readInt(); preferred=buf.isReadable()?buf.readUnsignedByte():9;
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeBoolean(this.hasKey);
-      var1.writeLong(this.securityKey);
-      var1.writeBoolean(this.hasDeluxe);
-      var1.writeInt(this.normalRadius); var1.writeByte(preferred);
+   public void toBytes(ByteBuf buf) {
+      buf.writeBoolean(this.hasKey);
+      buf.writeLong(this.securityKey);
+      buf.writeBoolean(this.hasDeluxe);
+      buf.writeInt(this.normalRadius); buf.writeByte(preferred);
    }
 
    public static class Handler implements IMessageHandler<PacketSyncBoundKey, IMessage> {
       @SideOnly(Side.CLIENT)
-      public IMessage onMessage(PacketSyncBoundKey var1, MessageContext var2) {
-         serverTheme=var1.preferred<=9?var1.preferred:9; ClientStatusCache.hasSyncedKey = var1.hasKey;
-         ClientStatusCache.syncedMeKey = var1.securityKey;
-         ClientStatusCache.hasDeluxeStatus = var1.hasDeluxe;
-         ClientStatusCache.normalBuildRadius = Math.max(1, var1.normalRadius);
+      public IMessage onMessage(PacketSyncBoundKey packetSyncBoundKey, MessageContext messageContext) {
+         serverTheme=packetSyncBoundKey.preferred<=9?packetSyncBoundKey.preferred:9; ClientStatusCache.hasSyncedKey = packetSyncBoundKey.hasKey;
+         ClientStatusCache.syncedMeKey = packetSyncBoundKey.securityKey;
+         ClientStatusCache.hasDeluxeStatus = packetSyncBoundKey.hasDeluxe;
+         ClientStatusCache.normalBuildRadius = Math.max(1, packetSyncBoundKey.normalRadius);
          return null;
       }
    }

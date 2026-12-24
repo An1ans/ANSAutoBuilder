@@ -19,42 +19,42 @@ public class PacketSyncMaterialsStatus implements IMessage {
       this.craftable = new boolean[0];
    }
 
-   public PacketSyncMaterialsStatus(List<String> var1, long[] var2, boolean[] var3) {
-      this.keys = var1;
-      this.inME = var2;
-      this.craftable = var3;
+   public PacketSyncMaterialsStatus(List<String> keys, long[] inME, boolean[] craftable) {
+      this.keys = keys;
+      this.inME = inME;
+      this.craftable = craftable;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      int var2 = Math.max(0, Math.min(var1.readInt(), 1024));
-      this.keys = new ArrayList<>(var2);
-      this.inME = new long[var2];
-      this.craftable = new boolean[var2];
+   public void fromBytes(ByteBuf buf) {
+      int value = Math.max(0, Math.min(buf.readInt(), 1024));
+      this.keys = new ArrayList<>(value);
+      this.inME = new long[value];
+      this.craftable = new boolean[value];
 
-      for (int var3 = 0; var3 < var2; var3++) {
-         this.keys.add(ByteBufUtils.readUTF8String(var1));
-         this.inME[var3] = var1.readLong();
-         this.craftable[var3] = var1.readBoolean();
+      for (int i = 0; i < value; i++) {
+         this.keys.add(ByteBufUtils.readUTF8String(buf));
+         this.inME[i] = buf.readLong();
+         this.craftable[i] = buf.readBoolean();
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      int var2 = Math.min(this.keys.size(), 1024);
-      var1.writeInt(var2);
+   public void toBytes(ByteBuf buf) {
+      int value = Math.min(this.keys.size(), 1024);
+      buf.writeInt(value);
 
-      for (int var3 = 0; var3 < var2; var3++) {
-         ByteBufUtils.writeUTF8String(var1, this.keys.get(var3));
-         var1.writeLong(var3 < this.inME.length ? this.inME[var3] : 0L);
-         var1.writeBoolean(var3 < this.craftable.length && this.craftable[var3]);
+      for (int i = 0; i < value; i++) {
+         ByteBufUtils.writeUTF8String(buf, this.keys.get(i));
+         buf.writeLong(i < this.inME.length ? this.inME[i] : 0L);
+         buf.writeBoolean(i < this.craftable.length && this.craftable[i]);
       }
    }
 
    public static class Handler implements IMessageHandler<PacketSyncMaterialsStatus, IMessage> {
-      public IMessage onMessage(PacketSyncMaterialsStatus var1, MessageContext var2) {
-         for (int var3 = 0; var3 < var1.keys.size(); var3++) {
-            long var4 = var3 < var1.inME.length ? var1.inME[var3] : 0L;
-            boolean var6 = var3 < var1.craftable.length && var1.craftable[var3];
-            ClientStatusCache.MATERIAL_STATUS.put(var1.keys.get(var3), new ClientStatusCache.MaterialMEStatus(var4, var6));
+      public IMessage onMessage(PacketSyncMaterialsStatus packetSyncMaterialsStatus, MessageContext messageContext) {
+         for (int i = 0; i < packetSyncMaterialsStatus.keys.size(); i++) {
+            long value = i < packetSyncMaterialsStatus.inME.length ? packetSyncMaterialsStatus.inME[i] : 0L;
+            boolean flag = i < packetSyncMaterialsStatus.craftable.length && packetSyncMaterialsStatus.craftable[i];
+            ClientStatusCache.MATERIAL_STATUS.put(packetSyncMaterialsStatus.keys.get(i), new ClientStatusCache.MaterialMEStatus(value, flag));
          }
 
          return null;

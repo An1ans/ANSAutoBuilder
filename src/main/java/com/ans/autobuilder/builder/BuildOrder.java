@@ -14,12 +14,12 @@ public enum BuildOrder {
    }
 
    public BuildOrder next() {
-      BuildOrder[] var1 = values();
-      return var1[(this.ordinal() + 1) % var1.length];
+      BuildOrder[] buildOrders = values();
+      return buildOrders[(this.ordinal() + 1) % buildOrders.length];
    }
 
-   public static BuildOrder fromOrdinal(int var0) {
-      BuildOrder[] var1 = values();
-      return var0 >= 0 && var0 < var1.length ? var1[var0] : SUPPORTS_FIRST;
+   public static BuildOrder fromOrdinal(int value) {
+      BuildOrder[] buildOrders = values();
+      return value >= 0 && value < buildOrders.length ? buildOrders[value] : SUPPORTS_FIRST;
    }
 }

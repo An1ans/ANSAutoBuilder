@@ -29,326 +29,326 @@ public final class LiveCollaboration {
    private LiveCollaboration() {
    }
 
-   public static boolean admit(EntityPlayerMP var0, int var1) {
-      if (var0 == null) {
+   public static boolean admit(EntityPlayerMP player, int value) {
+      if (player == null) {
          return false;
       } else {
-         long var2 = System.currentTimeMillis();
+         long value2 = System.currentTimeMillis();
          synchronized (inbound) {
-            return var1 == 3
-               ? inbound.computeIfAbsent(var0.getUniqueID(), var0x -> new LiveCollaboration.Rate())
-                  .allow(Math.min(128, Math.max(20, ModConfig.liveEditsPerSecond + 8)), var2)
-               : controls.computeIfAbsent(var0.getUniqueID(), var0x -> new LiveCollaboration.Rate()).allow(5, var2);
+            return value == 3
+               ? inbound.computeIfAbsent(player.getUniqueID(), element -> new LiveCollaboration.Rate())
+                  .allow(Math.min(128, Math.max(20, ModConfig.liveEditsPerSecond + 8)), value2)
+               : controls.computeIfAbsent(player.getUniqueID(), element -> new LiveCollaboration.Rate()).allow(5, value2);
          }
       }
    }
 
-   private static boolean member(LiveCollaboration.Room var0, EntityPlayerMP var1) {
-      return var1 != null && PublicSchematicManager.canRead(var0.acl, var1.getUniqueID(), PublicSchematicManager.isAdmin(var1));
+   private static boolean member(LiveCollaboration.Room room, EntityPlayerMP player) {
+      return player != null && PublicSchematicManager.canRead(room.acl, player.getUniqueID(), PublicSchematicManager.isAdmin(player));
    }
 
-   private static boolean editor(LiveCollaboration.Room var0, EntityPlayerMP var1) {
-      return member(var0, var1) && PublicSchematicManager.canEdit(var0.acl, var1.getUniqueID(), PublicSchematicManager.isAdmin(var1));
+   private static boolean editor(LiveCollaboration.Room room, EntityPlayerMP player) {
+      return member(room, player) && PublicSchematicManager.canEdit(room.acl, player.getUniqueID(), PublicSchematicManager.isAdmin(player));
    }
 
-   private static PacketLiveState packet(LiveCollaboration.Room var0, int var1, boolean var2, String var3) {
-      PacketLiveState var4 = new PacketLiveState();
-      var4.id = var0.id;
-      var4.kind = var1;
-      var4.message = var3;
-      var4.version = var0.schematic.grid.version();
-      var4.canEdit = var2;
-      var4.width = var0.schematic.grid.width;
-      var4.height = var0.schematic.grid.height;
-      var4.length = var0.schematic.grid.length;
-      var4.viewers = var0.viewers.size();
-      return var4;
+   private static PacketLiveState packet(LiveCollaboration.Room room, int kind, boolean canEdit, String message) {
+      PacketLiveState packetLiveState = new PacketLiveState();
+      packetLiveState.id = room.id;
+      packetLiveState.kind = kind;
+      packetLiveState.message = message;
+      packetLiveState.version = room.schematic.grid.version();
+      packetLiveState.canEdit = canEdit;
+      packetLiveState.width = room.schematic.grid.width;
+      packetLiveState.height = room.schematic.grid.height;
+      packetLiveState.length = room.schematic.grid.length;
+      packetLiveState.viewers = room.viewers.size();
+      return packetLiveState;
    }
 
-   private static void send(EntityPlayerMP var0, PacketLiveState var1) {
+   private static void send(EntityPlayerMP player, PacketLiveState packetLiveState) {
       try {
-         PacketHandler.INSTANCE.sendTo(var1, var0);
-      } catch (RuntimeException var3) {
+         PacketHandler.INSTANCE.sendTo(packetLiveState, player);
+      } catch (RuntimeException ex) {
       }
    }
 
-   private static void error(EntityPlayerMP var0, String var1, String var2) {
-      PacketLiveState var3 = new PacketLiveState();
-      var3.kind = 5;
-      var3.id = var1;
-      var3.message = PublicSchematicManager.plain(var2, 180);
-      send(var0, var3);
+   private static void error(EntityPlayerMP player, String id, String text) {
+      PacketLiveState packetLiveState = new PacketLiveState();
+      packetLiveState.kind = 5;
+      packetLiveState.id = id;
+      packetLiveState.message = PublicSchematicManager.plain(text, 180);
+      send(player, packetLiveState);
    }
 
-   private static void notice(LiveCollaboration.Room var0, EntityPlayerMP var1, String var2) {
-      send(var1, packet(var0, 4, editor(var0, var1), PublicSchematicManager.plain(var2, 180)));
+   private static void notice(LiveCollaboration.Room room, EntityPlayerMP player, String text) {
+      send(player, packet(room, 4, editor(room, player), PublicSchematicManager.plain(text, 180)));
    }
 
-   private static void close(LiveCollaboration.Room var0, String var1) {
-      for (LiveCollaboration.Viewer var3 : var0.viewers.values()) {
-         send(var3.player, packet(var0, 5, false, var1));
+   private static void close(LiveCollaboration.Room room, String text) {
+      for (LiveCollaboration.Viewer viewer : room.viewers.values()) {
+         send(viewer.player, packet(room, 5, false, text));
       }
 
-      rooms.remove(var0.id);
+      rooms.remove(room.id);
    }
 
-   private static boolean connected(EntityPlayerMP var0) {
-      MinecraftServer var1 = MinecraftServer.getServer();
-      return var1 != null && var1.getConfigurationManager() != null && var1.getConfigurationManager().playerEntityList.contains(var0);
+   private static boolean connected(EntityPlayerMP player) {
+      MinecraftServer server = MinecraftServer.getServer();
+      return server != null && server.getConfigurationManager() != null && server.getConfigurationManager().playerEntityList.contains(player);
    }
 
-   private static void presence(LiveCollaboration.Room var0) {
-      for (LiveCollaboration.Viewer var2 : var0.viewers.values()) {
-         send(var2.player, packet(var0, 6, editor(var0, var2.player), "Учасників: " + var0.viewers.size()));
+   private static void presence(LiveCollaboration.Room room) {
+      for (LiveCollaboration.Viewer viewer : room.viewers.values()) {
+         send(viewer.player, packet(room, 6, editor(room, viewer.player), "Учасників: " + room.viewers.size()));
       }
    }
 
-   private static boolean refresh(LiveCollaboration.Room var0, long var1) {
-      if (var0.epoch != PublicSchematicManager.liveEpoch()) {
-         var0.acl = PublicSchematicManager.liveHead(var0.id);
-         var0.epoch = PublicSchematicManager.liveEpoch();
+   private static boolean refresh(LiveCollaboration.Room room, long emptySince) {
+      if (room.epoch != PublicSchematicManager.liveEpoch()) {
+         room.acl = PublicSchematicManager.liveHead(room.id);
+         room.epoch = PublicSchematicManager.liveEpoch();
       }
 
-      if (var0.acl == null) {
-         close(var0, "Версію змінено або видалено");
+      if (room.acl == null) {
+         close(room, "Версію змінено або видалено");
          return false;
       } else {
-         boolean var3 = false;
-         Iterator var4 = var0.viewers.values().iterator();
+         boolean flag = false;
+         Iterator iterator = room.viewers.values().iterator();
 
-         while (var4.hasNext()) {
-            LiveCollaboration.Viewer var5 = (LiveCollaboration.Viewer)var4.next();
-            if (!connected(var5.player)) {
-               var4.remove();
-               var3 = true;
-            } else if (!member(var0, var5.player)) {
-               send(var5.player, packet(var0, 5, false, "Доступ відкликано"));
-               var4.remove();
-               var3 = true;
+         while (iterator.hasNext()) {
+            LiveCollaboration.Viewer viewer = (LiveCollaboration.Viewer)iterator.next();
+            if (!connected(viewer.player)) {
+               iterator.remove();
+               flag = true;
+            } else if (!member(room, viewer.player)) {
+               send(viewer.player, packet(room, 5, false, "Доступ відкликано"));
+               iterator.remove();
+               flag = true;
             } else {
-               boolean var6 = editor(var0, var5.player);
-               if (var5.canEdit != var6) {
-                  var5.canEdit = var6;
-                  send(var5.player, packet(var0, 6, var6, var6 ? "Редагування дозволено" : "Режим перегляду"));
+               boolean canEdit = editor(room, viewer.player);
+               if (viewer.canEdit != canEdit) {
+                  viewer.canEdit = canEdit;
+                  send(viewer.player, packet(room, 6, canEdit, canEdit ? "Редагування дозволено" : "Режим перегляду"));
                }
             }
          }
 
-         if (var0.viewers.isEmpty()) {
-            if (var0.schematic.grid.version() == 0L) {
-               rooms.remove(var0.id);
+         if (room.viewers.isEmpty()) {
+            if (room.schematic.grid.version() == 0L) {
+               rooms.remove(room.id);
                return false;
             }
 
-            if (var0.emptySince == 0L) {
-               var0.emptySince = var1;
+            if (room.emptySince == 0L) {
+               room.emptySince = emptySince;
             }
 
-            if (var1 - var0.emptySince >= 300000L) {
-               rooms.remove(var0.id);
+            if (emptySince - room.emptySince >= 300000L) {
+               rooms.remove(room.id);
                return false;
             }
          } else {
-            var0.emptySince = 0L;
+            room.emptySince = 0L;
          }
 
-         if (var3) {
-            presence(var0);
+         if (flag) {
+            presence(room);
          }
 
          return true;
       }
    }
 
-   private static void snapshot(LiveCollaboration.Room var0, EntityPlayerMP var1, long var2, boolean var4) {
-      UUID var5 = var1.getUniqueID();
-      Long var6 = snapshotAt.get(var5);
-      if (!var4 && var6 != null && var2 - var6 < 1000L) {
-         notice(var0, var1, "Зачекайте перед синхронізацією");
+   private static void snapshot(LiveCollaboration.Room room, EntityPlayerMP player, long value, boolean flag) {
+      UUID uuid = player.getUniqueID();
+      Long value2 = snapshotAt.get(uuid);
+      if (!flag && value2 != null && value - value2 < 1000L) {
+         notice(room, player, "Зачекайте перед синхронізацією");
       } else {
-         snapshotAt.put(var5, var2);
-         boolean var7 = editor(var0, var1);
-         send(var1, packet(var0, 0, var7, ""));
+         snapshotAt.put(uuid, value);
+         boolean flag2 = editor(room, player);
+         send(player, packet(room, 0, flag2, ""));
 
-         for (int var8 = 0; var8 < var0.schematic.grid.volume(); var8 += 2048) {
-            PacketLiveState var9 = packet(var0, 1, var7, "");
-            var9.offset = var8;
-            var9.cells = var0.schematic.grid.slice(var8, 2048);
-            send(var1, var9);
+         for (int i = 0; i < room.schematic.grid.volume(); i += 2048) {
+            PacketLiveState packetLiveState = packet(room, 1, flag2, "");
+            packetLiveState.offset = i;
+            packetLiveState.cells = room.schematic.grid.slice(i, 2048);
+            send(player, packetLiveState);
          }
 
-         send(var1, packet(var0, 2, var7, ""));
+         send(player, packet(room, 2, flag2, ""));
       }
    }
 
-   private static void leave(EntityPlayerMP var0, String var1, long var2) {
-      LiveCollaboration.Room var4 = rooms.get(var1);
-      if (var4 != null && var4.viewers.remove(var0.getUniqueID()) != null) {
-         if (var4.viewers.isEmpty()) {
-            if (var4.schematic.grid.version() == 0L) {
-               rooms.remove(var4.id);
+   private static void leave(EntityPlayerMP player, String text, long emptySince) {
+      LiveCollaboration.Room room = rooms.get(text);
+      if (room != null && room.viewers.remove(player.getUniqueID()) != null) {
+         if (room.viewers.isEmpty()) {
+            if (room.schematic.grid.version() == 0L) {
+               rooms.remove(room.id);
             } else {
-               var4.emptySince = var2;
+               room.emptySince = emptySince;
             }
-         } else if (refresh(var4, var2)) {
-            presence(var4);
+         } else if (refresh(room, emptySince)) {
+            presence(room);
          }
       }
    }
 
-   private static void join(EntityPlayerMP var0, String var1, long var2) {
-      UUID var4 = var0.getUniqueID();
-      if (activityAt.containsKey(var4) && var2 - activityAt.get(var4) < 1500L) {
-         error(var0, var1, "Зачекайте перед підключенням");
+   private static void join(EntityPlayerMP player, String text, long value) {
+      UUID uuid = player.getUniqueID();
+      if (activityAt.containsKey(uuid) && value - activityAt.get(uuid) < 1500L) {
+         error(player, text, "Зачекайте перед підключенням");
       } else {
-         activityAt.put(var4, var2);
-         LiveCollaboration.Room var5 = rooms.get(var1);
-         if (var5 != null && !refresh(var5, var2)) {
-            var5 = null;
+         activityAt.put(uuid, value);
+         LiveCollaboration.Room room = rooms.get(text);
+         if (room != null && !refresh(room, value)) {
+            room = null;
          }
 
-         PublicSchematicManager.PublicEntry var6 = var5 == null ? PublicSchematicManager.liveHead(var1) : var5.acl;
-         if (!PublicSchematicManager.canRead(var6, var4, PublicSchematicManager.isAdmin(var0))) {
-            error(var0, var1, "Поточна версія недоступна");
+         PublicSchematicManager.PublicEntry publicEntry = room == null ? PublicSchematicManager.liveHead(text) : room.acl;
+         if (!PublicSchematicManager.canRead(publicEntry, uuid, PublicSchematicManager.isAdmin(player))) {
+            error(player, text, "Поточна версія недоступна");
          } else {
-            if (var5 == null) {
+            if (room == null) {
                if (rooms.size() >= Math.min(64, ModConfig.liveMaxSessions)) {
-                  error(var0, var1, "Ліміт спільних сесій");
+                  error(player, text, "Ліміт спільних сесій");
                   return;
                }
 
                try {
-                  byte[] var7 = PublicSchematicManager.readFileBytes(var0, var1);
-                  if (var7 == null) {
+                  byte[] bytes = PublicSchematicManager.readFileBytes(player, text);
+                  if (bytes == null) {
                      throw new IOException("Файл недоступний");
                   }
 
-                  LiveSchematic var8 = LiveSchematic.load(var6.name, var7, ModConfig.liveMaxBlocks);
-                  long var9 = var8.estimatedMemory;
+                  LiveSchematic liveSchematic = LiveSchematic.load(publicEntry.name, bytes, ModConfig.liveMaxBlocks);
+                  long value2 = liveSchematic.estimatedMemory;
 
-                  for (LiveCollaboration.Room var12 : rooms.values()) {
-                     var9 += var12.schematic.estimatedMemory;
+                  for (LiveCollaboration.Room room2 : rooms.values()) {
+                     value2 += room2.schematic.estimatedMemory;
                   }
 
-                  if (var9 > 134217728L) {
+                  if (value2 > 134217728L) {
                      throw new IOException("Ліміт оперативної пам'яті спільних сесій");
                   }
 
-                  DraftJournal journal = new DraftJournal(net.minecraft.server.MinecraftServer.getServer().getFile("ansautobuilder_public"), var6.id + ":" + var6.revision);
-                  journal.restore(var8.grid);
-                  var8.grid.journal = journal;
-                  var5 = new LiveCollaboration.Room(var1, var8, var6);
-                  rooms.put(var1, var5);
-               } catch (RuntimeException | IOException var13) {
-                  error(var0, var1, var13.getMessage() == null ? "Не вдалося відкрити схему" : var13.getMessage());
+                  DraftJournal journal = new DraftJournal(net.minecraft.server.MinecraftServer.getServer().getFile("ansautobuilder_public"), publicEntry.id + ":" + publicEntry.revision);
+                  journal.restore(liveSchematic.grid);
+                  liveSchematic.grid.journal = journal;
+                  room = new LiveCollaboration.Room(text, liveSchematic, publicEntry);
+                  rooms.put(text, room);
+               } catch (RuntimeException | IOException ex) {
+                  error(player, text, ex.getMessage() == null ? "Не вдалося відкрити схему" : ex.getMessage());
                   return;
                }
             }
 
-            if (var5.viewers.size() >= ModConfig.liveMaxMembers && !var5.viewers.containsKey(var4)) {
-               error(var0, var1, "Сесія заповнена");
+            if (room.viewers.size() >= ModConfig.liveMaxMembers && !room.viewers.containsKey(uuid)) {
+               error(player, text, "Сесія заповнена");
             } else {
-               for (LiveCollaboration.Room var15 : new ArrayList<>(rooms.values())) {
-                  if (var15 != var5) {
-                     leave(var0, var15.id, var2);
+               for (LiveCollaboration.Room room2 : new ArrayList<>(rooms.values())) {
+                  if (room2 != room) {
+                     leave(player, room2.id, value);
                   }
                }
 
-               var5.viewers.put(var4, new LiveCollaboration.Viewer(var0, editor(var5, var0)));
-               var5.emptySince = 0L;
-               snapshot(var5, var0, var2, true);
-               presence(var5);
+               room.viewers.put(uuid, new LiveCollaboration.Viewer(player, editor(room, player)));
+               room.emptySince = 0L;
+               snapshot(room, player, value, true);
+               presence(room);
             }
          }
       }
    }
 
-   public static synchronized void action(EntityPlayerMP var0, PacketLiveAction var1) {
-      if (var0 != null && connected(var0)) {
+   public static synchronized void action(EntityPlayerMP player, PacketLiveAction packetLiveAction) {
+      if (player != null && connected(player)) {
          if (!ModConfig.enableLiveCollaboration) {
-            error(var0, var1.id, "Live Collaboration вимкнено");
+            error(player, packetLiveAction.id, "Live Collaboration вимкнено");
          } else {
-            long var2 = System.currentTimeMillis();
-            if (var1.action == 0) {
-               join(var0, var1.id, var2);
-            } else if (var1.action == 1) {
-               leave(var0, var1.id, var2);
+            long value = System.currentTimeMillis();
+            if (packetLiveAction.action == 0) {
+               join(player, packetLiveAction.id, value);
+            } else if (packetLiveAction.action == 1) {
+               leave(player, packetLiveAction.id, value);
             } else {
-               LiveCollaboration.Room var4 = rooms.get(var1.id);
-               if (var4 != null && refresh(var4, var2)) {
-                  LiveCollaboration.Viewer var5 = var4.viewers.get(var0.getUniqueID());
-                  if (var5 == null || var5.player != var0 || !member(var4, var0)) {
-                     error(var0, var1.id, "Потрібне підключення до сесії");
-                  } else if (var1.action == 2) {
-                     snapshot(var4, var0, var2, false);
-                  } else if (!editor(var4, var0)) {
-                     notice(var4, var0, "Режим перегляду");
-                  } else if (var1.version != var4.schematic.grid.version()) {
-                     notice(var4, var0, "Конфлікт версій: синхронізація");
-                     snapshot(var4, var0, var2, false);
+               LiveCollaboration.Room room = rooms.get(packetLiveAction.id);
+               if (room != null && refresh(room, value)) {
+                  LiveCollaboration.Viewer viewer = room.viewers.get(player.getUniqueID());
+                  if (viewer == null || viewer.player != player || !member(room, player)) {
+                     error(player, packetLiveAction.id, "Потрібне підключення до сесії");
+                  } else if (packetLiveAction.action == 2) {
+                     snapshot(room, player, value, false);
+                  } else if (!editor(room, player)) {
+                     notice(room, player, "Режим перегляду");
+                  } else if (packetLiveAction.version != room.schematic.grid.version()) {
+                     notice(room, player, "Конфлікт версій: синхронізація");
+                     snapshot(room, player, value, false);
                   } else {
-                     if (var1.action == 3) {
-                        if (!var5.edits.allow(ModConfig.liveEditsPerSecond, var2) || !var4.edits.allow(100, var2)) {
-                           notice(var4, var0, "Ліміт операцій");
+                     if (packetLiveAction.action == 3) {
+                        if (!viewer.edits.allow(ModConfig.liveEditsPerSecond, value) || !room.edits.allow(100, value)) {
+                           notice(room, player, "Ліміт операцій");
                            return;
                         }
 
                         try {
-                           if (var1.meta < 0 || var1.meta > 15 || var1.blockId < 0 || var1.blockId > 65535) throw new IOException("Недопустимий блок або метадані");
-                           Block var12 = Block.getBlockById(var1.blockId);
-                           if (var12 == null
-                              || Block.getIdFromBlock(var12) != var1.blockId
-                              || var1.blockId != 0 && var12 == Blocks.air
-                              || var12.hasTileEntity(var1.meta)) {
+                           if (packetLiveAction.meta < 0 || packetLiveAction.meta > 15 || packetLiveAction.blockId < 0 || packetLiveAction.blockId > 65535) throw new IOException("Недопустимий блок або метадані");
+                           Block block = Block.getBlockById(packetLiveAction.blockId);
+                           if (block == null
+                              || Block.getIdFromBlock(block) != packetLiveAction.blockId
+                              || packetLiveAction.blockId != 0 && block == Blocks.air
+                              || block.hasTileEntity(packetLiveAction.meta)) {
                               throw new IOException("TileEntity або невідомий блок недоступний");
                            }
 
-                           var4.schematic.grid.set(var1.version, var1.x, var1.y, var1.z, var1.blockId << 4 | var1.meta);
+                           room.schematic.grid.set(packetLiveAction.version, packetLiveAction.x, packetLiveAction.y, packetLiveAction.z, packetLiveAction.blockId << 4 | packetLiveAction.meta);
 
-                           for (LiveCollaboration.Viewer var14 : var4.viewers.values()) {
-                              PacketLiveState var9 = packet(var4, 3, editor(var4, var14.player), var0.getUniqueID().toString());
-                              var9.x = var1.x;
-                              var9.y = var1.y;
-                              var9.z = var1.z;
-                              var9.blockId = var1.blockId;
-                              var9.meta = var1.meta;
-                              send(var14.player, var9);
+                           for (LiveCollaboration.Viewer viewer2 : room.viewers.values()) {
+                              PacketLiveState packetLiveState = packet(room, 3, editor(room, viewer2.player), player.getUniqueID().toString());
+                              packetLiveState.x = packetLiveAction.x;
+                              packetLiveState.y = packetLiveAction.y;
+                              packetLiveState.z = packetLiveAction.z;
+                              packetLiveState.blockId = packetLiveAction.blockId;
+                              packetLiveState.meta = packetLiveAction.meta;
+                              send(viewer2.player, packetLiveState);
                            }
-                        } catch (RuntimeException | IOException var11) {
-                           notice(var4, var0, var11.getMessage() == null ? "Некоректна операція" : var11.getMessage());
+                        } catch (RuntimeException | IOException ex2) {
+                           notice(room, player, ex2.getMessage() == null ? "Некоректна операція" : ex2.getMessage());
                         }
-                     } else if (var1.action == 4) {
-                        if (activityAt.containsKey(var0.getUniqueID()) && var2 - activityAt.get(var0.getUniqueID()) < 1500L) {
-                           notice(var4, var0, "Зачекайте перед збереженням");
+                     } else if (packetLiveAction.action == 4) {
+                        if (activityAt.containsKey(player.getUniqueID()) && value - activityAt.get(player.getUniqueID()) < 1500L) {
+                           notice(room, player, "Зачекайте перед збереженням");
                            return;
                         }
 
-                        activityAt.put(var0.getUniqueID(), var2);
+                        activityAt.put(player.getUniqueID(), value);
 
                         try {
-                           if (var4.schematic.grid.version() == 0L) {
+                           if (room.schematic.grid.version() == 0L) {
                               throw new IOException("Немає змін для збереження");
                            }
 
-                           PublicSchematicManager.liveSave(var0, var4.id, var4.schematic.save());
-                           try { var4.schematic.grid.journal.committed(); } catch (IOException ex) { System.err.println("[ANS] " + ex); }
-                           ArrayList<Viewer> var6 = new ArrayList<>(var4.viewers.values());
-                           close(var4, "Збережено нову версію. Оновіть бібліотеку.");
+                           PublicSchematicManager.liveSave(player, room.id, room.schematic.save());
+                           try { room.schematic.grid.journal.committed(); } catch (IOException ex) { System.err.println("[ANS] " + ex); }
+                           ArrayList<Viewer> list = new ArrayList<>(room.viewers.values());
+                           close(room, "Збережено нову версію. Оновіть бібліотеку.");
 
-                           for (LiveCollaboration.Viewer var8 : var6) {
+                           for (LiveCollaboration.Viewer viewer2 : list) {
                               PacketHandler.INSTANCE
                                  .sendTo(
-                                    new PacketPublicListResponse(PublicSchematicManager.isAdmin(var8.player), PublicSchematicManager.listEntries(var8.player)),
-                                    var8.player
+                                    new PacketPublicListResponse(PublicSchematicManager.isAdmin(viewer2.player), PublicSchematicManager.listEntries(viewer2.player)),
+                                    viewer2.player
                                  );
                            }
-                        } catch (RuntimeException | IOException var10) {
-                           notice(var4, var0, var10.getMessage() == null ? "Не вдалося зберегти" : var10.getMessage());
+                        } catch (RuntimeException | IOException ex2) {
+                           notice(room, player, ex2.getMessage() == null ? "Не вдалося зберегти" : ex2.getMessage());
                         }
                      }
                   }
                } else {
-                  error(var0, var1.id, "Сесія закрита");
+                  error(player, packetLiveAction.id, "Сесія закрита");
                }
             }
          }
@@ -356,53 +356,53 @@ public final class LiveCollaboration {
    }
 
    public static synchronized void tick() {
-      long var0 = System.currentTimeMillis();
-      if (var0 - lastTick >= 1000L) {
-         lastTick = var0;
+      long tick = System.currentTimeMillis();
+      if (tick - lastTick >= 1000L) {
+         lastTick = tick;
          if (!ModConfig.enableLiveCollaboration) {
-            for (LiveCollaboration.Room var8 : new ArrayList<>(rooms.values())) {
-               close(var8, "Live Collaboration вимкнено");
+            for (LiveCollaboration.Room room : new ArrayList<>(rooms.values())) {
+               close(room, "Live Collaboration вимкнено");
             }
          } else {
-            for (LiveCollaboration.Room var3 : new ArrayList<>(rooms.values())) {
-               refresh(var3, var0);
+            for (LiveCollaboration.Room room : new ArrayList<>(rooms.values())) {
+               refresh(room, tick);
             }
 
             synchronized (inbound) {
-               inbound.values().removeIf(var2 -> var0 / 1000L - var2.second > 120L);
-               controls.values().removeIf(var2 -> var0 / 1000L - var2.second > 120L);
+               inbound.values().removeIf(element -> tick / 1000L - element.second > 120L);
+               controls.values().removeIf(element -> tick / 1000L - element.second > 120L);
             }
 
-            activityAt.values().removeIf(var2 -> var0 - var2 > 300000L);
-            snapshotAt.values().removeIf(var2 -> var0 - var2 > 300000L);
+            activityAt.values().removeIf(element -> tick - element > 300000L);
+            snapshotAt.values().removeIf(element -> tick - element > 300000L);
          }
       }
    }
 
-   public static synchronized void forget(UUID var0) {
-      long var1 = System.currentTimeMillis();
+   public static synchronized void forget(UUID uuid) {
+      long emptySince = System.currentTimeMillis();
 
-      for (LiveCollaboration.Room var4 : new ArrayList<>(rooms.values())) {
-         if (var4.viewers.remove(var0) != null) {
-            if (var4.viewers.isEmpty()) {
-               if (var4.schematic.grid.version() == 0L) {
-                  rooms.remove(var4.id);
+      for (LiveCollaboration.Room room : new ArrayList<>(rooms.values())) {
+         if (room.viewers.remove(uuid) != null) {
+            if (room.viewers.isEmpty()) {
+               if (room.schematic.grid.version() == 0L) {
+                  rooms.remove(room.id);
                } else {
-                  var4.emptySince = var1;
+                  room.emptySince = emptySince;
                }
-            } else if (refresh(var4, var1)) {
-               presence(var4);
+            } else if (refresh(room, emptySince)) {
+               presence(room);
             }
          }
       }
 
       synchronized (inbound) {
-         inbound.remove(var0);
-         controls.remove(var0);
+         inbound.remove(uuid);
+         controls.remove(uuid);
       }
 
-      activityAt.remove(var0);
-      snapshotAt.remove(var0);
+      activityAt.remove(uuid);
+      snapshotAt.remove(uuid);
    }
 
    public static synchronized void reset() {
@@ -424,14 +424,14 @@ public final class LiveCollaboration {
       private Rate() {
       }
 
-      boolean allow(int var1, long var2) {
-         long var4 = var2 / 1000L;
-         if (this.second != var4) {
-            this.second = var4;
+      boolean allow(int value, long value2) {
+         long second = value2 / 1000L;
+         if (this.second != second) {
+            this.second = second;
             this.count = 0;
          }
 
-         return ++this.count <= var1;
+         return ++this.count <= value;
       }
    }
 
@@ -444,10 +444,10 @@ public final class LiveCollaboration {
       long epoch;
       long emptySince;
 
-      Room(String var1, LiveSchematic var2, PublicSchematicManager.PublicEntry var3) {
-         this.id = var1;
-         this.schematic = var2;
-         this.acl = var3;
+      Room(String id, LiveSchematic schematic, PublicSchematicManager.PublicEntry acl) {
+         this.id = id;
+         this.schematic = schematic;
+         this.acl = acl;
          this.epoch = PublicSchematicManager.liveEpoch();
       }
    }
@@ -457,9 +457,9 @@ public final class LiveCollaboration {
       final LiveCollaboration.Rate edits = new LiveCollaboration.Rate();
       boolean canEdit;
 
-      Viewer(EntityPlayerMP var1, boolean var2) {
-         this.player = var1;
-         this.canEdit = var2;
+      Viewer(EntityPlayerMP player, boolean canEdit) {
+         this.player = player;
+         this.canEdit = canEdit;
       }
    }
 }

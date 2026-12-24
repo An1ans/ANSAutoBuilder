@@ -29,74 +29,74 @@ public class AE2Helper {
    public static final AE2Helper.ExtractResult OK = new AE2Helper.ExtractResult(true, null);
    public static final AE2Helper.ExtractResult MISSING = new AE2Helper.ExtractResult(false, null);
 
-   public static ILocatable resolveLocatable(long var0) {
+   public static ILocatable resolveLocatable(long value) {
       try {
-         return AEApi.instance().registries().locatable().getLocatableBy(var0);
-      } catch (Throwable var3) {
+         return AEApi.instance().registries().locatable().getLocatableBy(value);
+      } catch (Throwable ex) {
          return null;
       }
    }
 
-   public static IGrid resolveGrid(ILocatable var0) {
-      if (!(var0 instanceof IGridHost)) {
+   public static IGrid resolveGrid(ILocatable locatable) {
+      if (!(locatable instanceof IGridHost)) {
          return null;
       } else {
-         IGridHost var1 = (IGridHost)var0;
+         IGridHost gridHost = (IGridHost)locatable;
 
          try {
-            IGridNode var2 = var1.getGridNode(ForgeDirection.UNKNOWN);
-            if (var2 != null && var2.getGrid() != null) {
-               return var2.getGrid();
+            IGridNode gridNode = gridHost.getGridNode(ForgeDirection.UNKNOWN);
+            if (gridNode != null && gridNode.getGrid() != null) {
+               return gridNode.getGrid();
             }
 
-            for (ForgeDirection var6 : ForgeDirection.VALID_DIRECTIONS) {
-               var2 = var1.getGridNode(var6);
-               if (var2 != null && var2.getGrid() != null) {
-                  return var2.getGrid();
+            for (ForgeDirection forgeDirection : ForgeDirection.VALID_DIRECTIONS) {
+               gridNode = gridHost.getGridNode(forgeDirection);
+               if (gridNode != null && gridNode.getGrid() != null) {
+                  return gridNode.getGrid();
                }
             }
-         } catch (Throwable var7) {
+         } catch (Throwable ex) {
          }
 
          return null;
       }
    }
 
-   public static String ensureConnected(boolean var0, long var1, AE2Helper.CachedMEHandle var3) {
-      if (!var0) {
+   public static String ensureConnected(boolean flag, long value, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (!flag) {
          return "МЄ карта не прив'язана. Натисніть «Вставити з руки»!";
-      } else if (var3.itemInventory != null && var3.grid != null && System.currentTimeMillis() - var3.lastVerifiedMs < 2000L) {
+      } else if (cachedMEHandle.itemInventory != null && cachedMEHandle.grid != null && System.currentTimeMillis() - cachedMEHandle.lastVerifiedMs < 2000L) {
          return null;
       } else {
-         var3.invalidate();
-         ILocatable var4 = resolveLocatable(var1);
-         if (var4 == null) {
-            return "МЄ Термінал Безпеки (ключ " + var1 + ") не знайдено або чанк не провантажено.";
+         cachedMEHandle.invalidate();
+         ILocatable locatable = resolveLocatable(value);
+         if (locatable == null) {
+            return "МЄ Термінал Безпеки (ключ " + value + ") не знайдено або чанк не провантажено.";
          } else {
-            IGrid var5 = resolveGrid(var4);
-            if (var5 == null) {
+            IGrid grid = resolveGrid(locatable);
+            if (grid == null) {
                return "МЄ Термінал Безпеки не підключений до активної МЄ мережі.";
             } else {
-               IStorageGrid var6 = (IStorageGrid)var5.getCache(IStorageGrid.class);
-               if (var6 == null) {
+               IStorageGrid storageGrid = (IStorageGrid)grid.getCache(IStorageGrid.class);
+               if (storageGrid == null) {
                   return "IStorageGrid не знайдено в МЄ мережі.";
                } else {
-                  IMEMonitor var7 = var6.getItemInventory();
-                  if (var7 == null) {
+                  IMEMonitor itemInventory = storageGrid.getItemInventory();
+                  if (itemInventory == null) {
                      return "IMEMonitor сховища недоступний.";
                   } else {
-                     var3.locatable = var4;
-                     var3.grid = var5;
-                     var3.itemInventory = var7;
+                     cachedMEHandle.locatable = locatable;
+                     cachedMEHandle.grid = grid;
+                     cachedMEHandle.itemInventory = itemInventory;
 
                      try {
-                        var3.craftingGrid = (ICraftingGrid)var5.getCache(ICraftingGrid.class);
-                     } catch (Throwable var9) {
-                        var3.craftingGrid = null;
+                        cachedMEHandle.craftingGrid = (ICraftingGrid)grid.getCache(ICraftingGrid.class);
+                     } catch (Throwable ex) {
+                        cachedMEHandle.craftingGrid = null;
                      }
 
-                     var3.actionHost = var4 instanceof IActionHost ? (IActionHost)var4 : null;
-                     var3.lastVerifiedMs = System.currentTimeMillis();
+                     cachedMEHandle.actionHost = locatable instanceof IActionHost ? (IActionHost)locatable : null;
+                     cachedMEHandle.lastVerifiedMs = System.currentTimeMillis();
                      return null;
                   }
                }
@@ -105,86 +105,86 @@ public class AE2Helper {
       }
    }
 
-   public static boolean canAccess(boolean var0, long var1, EntityPlayer var3, AE2Helper.CachedMEHandle var4, SecurityPermissions var5) {
-      if (var3 == null) {
+   public static boolean canAccess(boolean flag, long value, EntityPlayer player, AE2Helper.CachedMEHandle cachedMEHandle, SecurityPermissions securityPermissions) {
+      if (player == null) {
          return false;
       } else {
          try {
-            if (ensureConnected(var0, var1, var4) == null && var4.actionHost != null) {
-               ISecurityGrid var6 = (ISecurityGrid)var4.grid.getCache(ISecurityGrid.class);
-               return var6 != null && var6.hasPermission(var3, var5);
+            if (ensureConnected(flag, value, cachedMEHandle) == null && cachedMEHandle.actionHost != null) {
+               ISecurityGrid securityGrid = (ISecurityGrid)cachedMEHandle.grid.getCache(ISecurityGrid.class);
+               return securityGrid != null && securityGrid.hasPermission(player, securityPermissions);
             } else {
                return false;
             }
-         } catch (Throwable var7) {
-            var4.invalidate();
+         } catch (Throwable ex) {
+            cachedMEHandle.invalidate();
             return false;
          }
       }
    }
 
-   public static long getAvailableInME(boolean var0, long var1, ItemStack var3, int var4, AE2Helper.CachedMEHandle var5) {
-      if (var3 == null || var3.getItem() == null) {
+   public static long getAvailableInME(boolean flag, long value, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (stack == null || stack.getItem() == null) {
          return 0L;
-      } else if (ensureConnected(var0, var1, var5) != null) {
+      } else if (ensureConnected(flag, value, cachedMEHandle) != null) {
          return 0L;
       } else {
          try {
-            IAEItemStack var6 = getOrCreateRequest(var3, var4, var5, 1L);
-            if (var6 == null) {
+            IAEItemStack iaeItemStack = getOrCreateRequest(stack, value2, cachedMEHandle, 1L);
+            if (iaeItemStack == null) {
                return 0L;
             } else {
-               IAEItemStack var7 = (IAEItemStack)var5.itemInventory.getStorageList().findPrecise(var6);
-               return var7 != null ? Math.max(0L, var7.getStackSize()) : 0L;
+               IAEItemStack precise = (IAEItemStack)cachedMEHandle.itemInventory.getStorageList().findPrecise(iaeItemStack);
+               return precise != null ? Math.max(0L, precise.getStackSize()) : 0L;
             }
-         } catch (Throwable var8) {
+         } catch (Throwable ex) {
             return 0L;
          }
       }
    }
 
-   public static boolean isCraftableInME(boolean var0, long var1, ItemStack var3, int var4, AE2Helper.CachedMEHandle var5) {
-      if (var3 == null || var3.getItem() == null) {
+   public static boolean isCraftableInME(boolean flag, long value, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (stack == null || stack.getItem() == null) {
          return false;
-      } else if (ensureConnected(var0, var1, var5) != null) {
+      } else if (ensureConnected(flag, value, cachedMEHandle) != null) {
          return false;
-      } else if (var5.craftingGrid == null) {
+      } else if (cachedMEHandle.craftingGrid == null) {
          return false;
       } else {
          try {
-            IAEItemStack var6 = getOrCreateRequest(var3, var4, var5, 1L);
-            if (var6 == null) {
+            IAEItemStack iaeItemStack = getOrCreateRequest(stack, value2, cachedMEHandle, 1L);
+            if (iaeItemStack == null) {
                return false;
             } else {
-               ImmutableCollection var7 = var5.craftingGrid.getCraftingFor(var6, null, 0, null);
-               return var7 != null && !var7.isEmpty();
+               ImmutableCollection immutableCollection = cachedMEHandle.craftingGrid.getCraftingFor(iaeItemStack, null, 0, null);
+               return immutableCollection != null && !immutableCollection.isEmpty();
             }
-         } catch (Throwable var8) {
+         } catch (Throwable ex) {
             return false;
          }
       }
    }
 
    public static Future<ICraftingJob> beginAutocraftJob(
-      boolean var0, long var1, World var3, EntityPlayer var4, ItemStack var5, int var6, long var7, AE2Helper.CachedMEHandle var9
+      boolean flag, long value, World world, EntityPlayer player, ItemStack stack, int value2, long value3, AE2Helper.CachedMEHandle cachedMEHandle
    ) {
-      if (var5 == null || var5.getItem() == null || var7 <= 0L) {
+      if (stack == null || stack.getItem() == null || value3 <= 0L) {
          return null;
-      } else if (ensureConnected(var0, var1, var9) != null) {
+      } else if (ensureConnected(flag, value, cachedMEHandle) != null) {
          return null;
-      } else if (canAccess(var0, var1, var4, var9, SecurityPermissions.CRAFT) && var9.craftingGrid != null && var9.grid != null) {
+      } else if (canAccess(flag, value, player, cachedMEHandle, SecurityPermissions.CRAFT) && cachedMEHandle.craftingGrid != null && cachedMEHandle.grid != null) {
          try {
-            ItemStack var10 = var5.copy();
-            var10.stackSize = 1;
-            IAEItemStack var11 = AEApi.instance().storage().createItemStack(var10);
-            if (var11 == null) {
+            ItemStack stack2 = stack.copy();
+            stack2.stackSize = 1;
+            IAEItemStack iaeItemStack = AEApi.instance().storage().createItemStack(stack2);
+            if (iaeItemStack == null) {
                return null;
             } else {
-               var11.setStackSize(var7);
-               PlayerSource var12 = new PlayerSource(var4, var9.actionHost);
-               return var9.craftingGrid.beginCraftingJob(var3, var9.grid, var12, var11, null);
+               iaeItemStack.setStackSize(value3);
+               PlayerSource playerSource = new PlayerSource(player, cachedMEHandle.actionHost);
+               return cachedMEHandle.craftingGrid.beginCraftingJob(world, cachedMEHandle.grid, playerSource, iaeItemStack, null);
             }
-         } catch (Throwable var13) {
+         } catch (Throwable ex) {
             return null;
          }
       } else {
@@ -192,16 +192,16 @@ public class AE2Helper {
       }
    }
 
-   public static ICraftingLink submitAutocraftJob(AE2Helper.CachedMEHandle var0, EntityPlayer var1, ICraftingJob var2) {
-      if (var0 != null && var2 != null && canAccess(true, var0.securityKey, var1, var0, SecurityPermissions.CRAFT) && var0.craftingGrid != null) {
+   public static ICraftingLink submitAutocraftJob(AE2Helper.CachedMEHandle cachedMEHandle, EntityPlayer player, ICraftingJob craftingJob) {
+      if (cachedMEHandle != null && craftingJob != null && canAccess(true, cachedMEHandle.securityKey, player, cachedMEHandle, SecurityPermissions.CRAFT) && cachedMEHandle.craftingGrid != null) {
          try {
-            if (var2.isSimulation()) {
+            if (craftingJob.isSimulation()) {
                return null;
             } else {
-               PlayerSource var3 = new PlayerSource(var1, var0.actionHost);
-               return var0.craftingGrid.submitJob(var2, null, null, false, var3);
+               PlayerSource playerSource = new PlayerSource(player, cachedMEHandle.actionHost);
+               return cachedMEHandle.craftingGrid.submitJob(craftingJob, null, null, false, playerSource);
             }
-         } catch (Throwable var4) {
+         } catch (Throwable ex) {
             return null;
          }
       } else {
@@ -209,37 +209,37 @@ public class AE2Helper {
       }
    }
 
-   private static IAEItemStack getOrCreateRequest(ItemStack var0, int var1, AE2Helper.CachedMEHandle var2, long var3) {
-      IAEItemStack var5 = var0.hasTagCompound() ? null : var2.aeRequestCache.get(var1);
-      if (var5 == null) {
-         ItemStack var6 = var0.copy();
-         var6.stackSize = 1;
-         var5 = AEApi.instance().storage().createItemStack(var6);
-         if (var5 == null) {
+   private static IAEItemStack getOrCreateRequest(ItemStack stack, int value, AE2Helper.CachedMEHandle cachedMEHandle, long value2) {
+      IAEItemStack iaeItemStack = stack.hasTagCompound() ? null : cachedMEHandle.aeRequestCache.get(value);
+      if (iaeItemStack == null) {
+         ItemStack stack2 = stack.copy();
+         stack2.stackSize = 1;
+         iaeItemStack = AEApi.instance().storage().createItemStack(stack2);
+         if (iaeItemStack == null) {
             return null;
          }
 
-         if (!var0.hasTagCompound() && var2.aeRequestCache.size() < 4096) {
-            var2.aeRequestCache.put(var1, var5);
+         if (!stack.hasTagCompound() && cachedMEHandle.aeRequestCache.size() < 4096) {
+            cachedMEHandle.aeRequestCache.put(value, iaeItemStack);
          }
       }
 
-      var5.setStackSize(var3);
-      return var5;
+      iaeItemStack.setStackSize(value2);
+      return iaeItemStack;
    }
 
-   public static long simulateExtract(boolean var0, long var1, EntityPlayer var3, ItemStack var4, int var5, long var6, AE2Helper.CachedMEHandle var8) {
-      if (var6 > 0L && var4 != null && canAccess(var0, var1, var3, var8, SecurityPermissions.EXTRACT)) {
+   public static long simulateExtract(boolean flag, long value, EntityPlayer player, ItemStack stack, int value2, long value3, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (value3 > 0L && stack != null && canAccess(flag, value, player, cachedMEHandle, SecurityPermissions.EXTRACT)) {
          try {
-            IAEItemStack var9 = getOrCreateRequest(var4, var5, var8, var6);
-            if (var9 == null) {
+            IAEItemStack iaeItemStack = getOrCreateRequest(stack, value2, cachedMEHandle, value3);
+            if (iaeItemStack == null) {
                return 0L;
             } else {
-               IAEItemStack var10 = (IAEItemStack)var8.itemInventory.extractItems(var9, Actionable.SIMULATE, new PlayerSource(var3, var8.actionHost));
-               return var10 == null ? 0L : Math.min(var6, Math.max(0L, var10.getStackSize()));
+               IAEItemStack iaeItemStack2 = (IAEItemStack)cachedMEHandle.itemInventory.extractItems(iaeItemStack, Actionable.SIMULATE, new PlayerSource(player, cachedMEHandle.actionHost));
+               return iaeItemStack2 == null ? 0L : Math.min(value3, Math.max(0L, iaeItemStack2.getStackSize()));
             }
-         } catch (RuntimeException var11) {
-            var8.invalidate();
+         } catch (RuntimeException ex) {
+            cachedMEHandle.invalidate();
             return 0L;
          }
       } else {
@@ -247,38 +247,38 @@ public class AE2Helper {
       }
    }
 
-   public static AE2Helper.ExtractResult extractOneFromME(boolean var0, long var1, EntityPlayer var3, ItemStack var4, int var5, AE2Helper.CachedMEHandle var6) {
-      if (var4 != null && var4.getItem() != null) {
-         String var7 = ensureConnected(var0, var1, var6);
-         if (var7 != null) {
-            return new AE2Helper.ExtractResult(false, var7);
+   public static AE2Helper.ExtractResult extractOneFromME(boolean flag, long value, EntityPlayer player, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (stack != null && stack.getItem() != null) {
+         String text = ensureConnected(flag, value, cachedMEHandle);
+         if (text != null) {
+            return new AE2Helper.ExtractResult(false, text);
          } else {
             try {
-               IAEItemStack var8 = getOrCreateRequest(var4, var5, var6, 1L);
-               if (var8 == null) {
+               IAEItemStack iaeItemStack = getOrCreateRequest(stack, value2, cachedMEHandle, 1L);
+               if (iaeItemStack == null) {
                   return MISSING;
-               } else if (!canAccess(var0, var1, var3, var6, SecurityPermissions.EXTRACT)) {
+               } else if (!canAccess(flag, value, player, cachedMEHandle, SecurityPermissions.EXTRACT)) {
                   return new AE2Helper.ExtractResult(false, "AE2: немає дозволу на вилучення.");
                } else {
-                  IMEMonitor var9 = var6.itemInventory;
-                  IAEItemStack var10 = (IAEItemStack)var9.extractItems(var8, Actionable.MODULATE, new PlayerSource(var3, var6.actionHost));
-                  if (var10 != null && var10.getStackSize() >= 1L) {
+                  IMEMonitor imeMonitor = cachedMEHandle.itemInventory;
+                  IAEItemStack iaeItemStack2 = (IAEItemStack)imeMonitor.extractItems(iaeItemStack, Actionable.MODULATE, new PlayerSource(player, cachedMEHandle.actionHost));
+                  if (iaeItemStack2 != null && iaeItemStack2.getStackSize() >= 1L) {
                      return OK;
                   } else {
-                     IAEItemStack var11 = (IAEItemStack)var9.getStorageList().findPrecise(var8);
-                     if (var11 != null && var11.getStackSize() > 0L) {
-                        var6.invalidate();
+                     IAEItemStack precise = (IAEItemStack)imeMonitor.getStorageList().findPrecise(iaeItemStack);
+                     if (precise != null && precise.getStackSize() > 0L) {
+                        cachedMEHandle.invalidate();
                         return new AE2Helper.ExtractResult(
-                           false, "Предмет є в МЄ (" + var11.getStackSize() + " шт.), але AE2 не дав його витягти (перевірте живлення МЄ)."
+                           false, "Предмет є в МЄ (" + precise.getStackSize() + " шт.), але AE2 не дав його витягти (перевірте живлення МЄ)."
                         );
                      } else {
                         return MISSING;
                      }
                   }
                }
-            } catch (Throwable var12) {
-               var6.invalidate();
-               return new AE2Helper.ExtractResult(false, "Помилка AE2: " + var12.getClass().getSimpleName() + ": " + var12.getMessage());
+            } catch (Throwable ex) {
+               cachedMEHandle.invalidate();
+               return new AE2Helper.ExtractResult(false, "Помилка AE2: " + ex.getClass().getSimpleName() + ": " + ex.getMessage());
             }
          }
       } else {
@@ -286,12 +286,12 @@ public class AE2Helper {
       }
    }
 
-   public static long getAvailableInMESafe(boolean var0, long var1, EntityPlayer var3, ItemStack var4, int var5, AE2Helper.CachedMEHandle var6) {
-      return !canAccess(var0, var1, var3, var6, SecurityPermissions.EXTRACT) ? 0L : getAvailableInME(var0, var1, var4, var5, var6);
+   public static long getAvailableInMESafe(boolean flag, long value, EntityPlayer player, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      return !canAccess(flag, value, player, cachedMEHandle, SecurityPermissions.EXTRACT) ? 0L : getAvailableInME(flag, value, stack, value2, cachedMEHandle);
    }
 
-   public static boolean isCraftableInMESafe(boolean var0, long var1, EntityPlayer var3, ItemStack var4, int var5, AE2Helper.CachedMEHandle var6) {
-      return canAccess(var0, var1, var3, var6, SecurityPermissions.CRAFT) && isCraftableInME(var0, var1, var4, var5, var6);
+   public static boolean isCraftableInMESafe(boolean flag, long value, EntityPlayer player, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      return canAccess(flag, value, player, cachedMEHandle, SecurityPermissions.CRAFT) && isCraftableInME(flag, value, stack, value2, cachedMEHandle);
    }
 
    public static class CachedMEHandle {
@@ -304,8 +304,8 @@ public class AE2Helper {
       private long lastVerifiedMs;
       public final Map<Integer, IAEItemStack> aeRequestCache = new HashMap<>();
 
-      public CachedMEHandle(long var1) {
-         this.securityKey = var1;
+      public CachedMEHandle(long securityKey) {
+         this.securityKey = securityKey;
       }
 
       public void invalidate() {
@@ -321,9 +321,9 @@ public class AE2Helper {
       public final boolean success;
       public final String errorReason;
 
-      public ExtractResult(boolean var1, String var2) {
-         this.success = var1;
-         this.errorReason = var2;
+      public ExtractResult(boolean success, String errorReason) {
+         this.success = success;
+         this.errorReason = errorReason;
       }
    }
 }

@@ -21,32 +21,32 @@ public class ClaimProtectionHelper {
    private static Method suBlockEditingMethod = null;
    private static Field suInstanceField = null;
 
-   public static boolean canPlaceAt(WorldServer var0, EntityPlayerMP var1, int var2, int var3, int var4, Block var5, int var6) {
-      if (var0 != null && var1 != null && var1.dimension == var0.provider.dimensionId) {
+   public static boolean canPlaceAt(WorldServer world, EntityPlayerMP player, int value, int value2, int value3, Block block, int value4) {
+      if (world != null && player != null && player.dimension == world.provider.dimensionId) {
          try {
-            if (!var0.canMineBlock(var1, var2, var3, var4) || !var1.canPlayerEdit(var2, var3, var4, 1, var1.getHeldItem())) {
+            if (!world.canMineBlock(player, value, value2, value3) || !player.canPlayerEdit(value, value2, value3, 1, player.getHeldItem())) {
                return false;
             }
-         } catch (Throwable var10) {
+         } catch (Throwable ex) {
             return false;
          }
 
          if (!ModConfig.enableClaimProtection) {
             return true;
-         } else if (ModConfig.claimBypassForOp && isOp(var1)) {
+         } else if (ModConfig.claimBypassForOp && isOp(player)) {
             return true;
-         } else if (!checkServerUtilitiesClaim(var0, var1, var2, var3, var4)) {
+         } else if (!checkServerUtilitiesClaim(world, player, value, value2, value3)) {
             return false;
          } else {
             if (ModConfig.claimCheckBlockPlaceEvent) {
                try {
-                  BlockSnapshot var7 = BlockSnapshot.getBlockSnapshot(var0, var2, var3, var4);
-                  PlaceEvent var8 = new PlaceEvent(var7, Blocks.air, var1);
-                  if (MinecraftForge.EVENT_BUS.post(var8) || var8.isCanceled()) {
+                  BlockSnapshot blockSnapshot = BlockSnapshot.getBlockSnapshot(world, value, value2, value3);
+                  PlaceEvent placeEvent = new PlaceEvent(blockSnapshot, Blocks.air, player);
+                  if (MinecraftForge.EVENT_BUS.post(placeEvent) || placeEvent.isCanceled()) {
                      return false;
                   }
-               } catch (Throwable var9) {
-                  FMLLog.warning("[ANS] Claim event failed: %s", new Object[]{var9.getClass().getSimpleName()});
+               } catch (Throwable ex) {
+                  FMLLog.warning("[ANS] Claim event failed: %s", new Object[]{ex.getClass().getSimpleName()});
                   return false;
                }
             }
@@ -58,12 +58,12 @@ public class ClaimProtectionHelper {
       }
    }
 
-   private static boolean isOp(EntityPlayerMP var0) {
+   private static boolean isOp(EntityPlayerMP player) {
       try {
-         MinecraftServer var1 = MinecraftServer.getServer();
-         return var1 != null && var1.getConfigurationManager() != null ? var1.getConfigurationManager().func_152596_g(var0.getGameProfile()) : false;
-      } catch (Throwable var2) {
-         return var0.canCommandSenderUseCommand(2, "ansab");
+         MinecraftServer server = MinecraftServer.getServer();
+         return server != null && server.getConfigurationManager() != null ? server.getConfigurationManager().func_152596_g(player.getGameProfile()) : false;
+      } catch (Throwable ex) {
+         return player.canCommandSenderUseCommand(2, "ansab");
       }
    }
 

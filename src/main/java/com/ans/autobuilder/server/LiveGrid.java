@@ -13,17 +13,17 @@ public final class LiveGrid {
    private long version;
    DraftJournal journal;
 
-   public LiveGrid(int var1, int var2, int var3, int[] var4, BitSet var5, int var6) throws IOException {
-      long var7 = (long)var1 * var2 * var3;
-      if (var1 >= 1 && var2 >= 1 && var3 >= 1 && var1 <= 512 && var2 <= 512 && var3 <= 512 && var7 <= Math.min(250000, var6) && var4.length == var7) {
-         this.width = var1;
-         this.height = var2;
-         this.length = var3;
-         this.cells = (int[])var4.clone();
-         this.locked = (BitSet)var5.clone();
+   public LiveGrid(int width, int height, int length, int[] ints, BitSet bitSet, int value) throws IOException {
+      long value2 = (long)width * height * length;
+      if (width >= 1 && height >= 1 && length >= 1 && width <= 512 && height <= 512 && length <= 512 && value2 <= Math.min(250000, value) && ints.length == value2) {
+         this.width = width;
+         this.height = height;
+         this.length = length;
+         this.cells = (int[])ints.clone();
+         this.locked = (BitSet)bitSet.clone();
 
-         for (int var12 : this.cells) {
-            if (var12 < 0 || var12 > 1048575) {
+         for (int i : this.cells) {
+            if (i < 0 || i > 1048575) {
                throw new IOException("Некоректний блок");
             }
          }
@@ -40,38 +40,38 @@ public final class LiveGrid {
       return this.cells.length;
    }
 
-   public int index(int var1, int var2, int var3) throws IOException {
-      if (var1 >= 0 && var1 < this.width && var2 >= 0 && var2 < this.height && var3 >= 0 && var3 < this.length) {
-         return var1 + var3 * this.width + var2 * this.width * this.length;
+   public int index(int value, int value2, int value3) throws IOException {
+      if (value >= 0 && value < this.width && value2 >= 0 && value2 < this.height && value3 >= 0 && value3 < this.length) {
+         return value + value3 * this.width + value2 * this.width * this.length;
       } else {
          throw new IOException("Координати поза схемою");
       }
    }
 
-   public int cell(int var1, int var2, int var3) throws IOException {
-      return this.cells[this.index(var1, var2, var3)];
+   public int cell(int value, int value2, int value3) throws IOException {
+      return this.cells[this.index(value, value2, value3)];
    }
 
-   public int[] slice(int var1, int var2) {
-      return Arrays.copyOfRange(this.cells, var1, Math.min(this.cells.length, var1 + var2));
+   public int[] slice(int value, int value2) {
+      return Arrays.copyOfRange(this.cells, value, Math.min(this.cells.length, value + value2));
    }
 
    public int[] copy() {
       return (int[])this.cells.clone();
    }
 
-   public long set(long var1, int var3, int var4, int var5, int var6) throws IOException {
-      if (var1 != this.version) {
+   public long set(long value, int value2, int value3, int value4, int value5) throws IOException {
+      if (value != this.version) {
          throw new IOException("Конфлікт версії");
       } else {
-         int var7 = this.index(var3, var4, var5);
-         if (var6 < 0 || var6 > 1048575) {
+         int value6 = this.index(value2, value3, value4);
+         if (value5 < 0 || value5 > 1048575) {
             throw new IOException("Некоректний блок");
-         } else if (this.locked.get(var7)) {
+         } else if (this.locked.get(value6)) {
             throw new IOException("Клітинка з TileEntity захищена");
          } else {
-            if (journal != null) journal.append(version,var3,var4,var5,var6);
-            this.cells[var7] = var6;
+            if (journal != null) journal.append(version,value2,value3,value4,value5);
+            this.cells[value6] = value5;
             return ++this.version;
          }
       }

@@ -33,11 +33,11 @@ public final class ClientStatusCache {
    private ClientStatusCache() {
    }
 
-   public static void setHighlight(int var0, int var1, int var2, int var3) {
-      highlightX = var0;
-      highlightY = var1;
-      highlightZ = var2;
-      highlightDim = var3;
+   public static void setHighlight(int x, int y, int z, int dim) {
+      highlightX = x;
+      highlightY = y;
+      highlightZ = z;
+      highlightDim = dim;
       highlightUntilMs = System.currentTimeMillis() + 15000L;
       hasHighlight = true;
    }
@@ -68,9 +68,9 @@ public final class ClientStatusCache {
       public final long inME;
       public final boolean craftable;
 
-      public MaterialMEStatus(long var1, boolean var3) {
-         this.inME = var1;
-         this.craftable = var3;
+      public MaterialMEStatus(long inME, boolean craftable) {
+         this.inME = inME;
+         this.craftable = craftable;
       }
    }
 
@@ -82,13 +82,13 @@ public final class ClientStatusCache {
       public final int status;
       public final int buildOrder;
 
-      public TaskInfo(String var1, String var2, int var3, int var4, int var5, int var6) {
-         this.taskId = var1;
-         this.projectName = var2;
-         this.placed = var3;
-         this.total = var4;
-         this.status = var5;
-         this.buildOrder = var6;
+      public TaskInfo(String taskId, String projectName, int placed, int total, int status, int buildOrder) {
+         this.taskId = taskId;
+         this.projectName = projectName;
+         this.placed = placed;
+         this.total = total;
+         this.status = status;
+         this.buildOrder = buildOrder;
       }
    }
 }

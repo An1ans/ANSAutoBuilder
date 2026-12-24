@@ -16,66 +16,66 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentText;
 
 public class PacketBindCard implements IMessage {
-   public void fromBytes(ByteBuf var1) {
+   public void fromBytes(ByteBuf buf) {
    }
 
-   public void toBytes(ByteBuf var1) {
+   public void toBytes(ByteBuf buf) {
    }
 
    public static class Handler implements IMessageHandler<PacketBindCard, IMessage> {
-      public IMessage onMessage(PacketBindCard var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
+      public IMessage onMessage(PacketBindCard packetBindCard, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().playerEntity, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(messageContext.getServerHandler().playerEntity, () -> this.process(packetBindCard, messageContext));
          return null;
       }
 
-      private IMessage process(PacketBindCard var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null) {
+      private IMessage process(PacketBindCard packetBindCard, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
-         if (var3 == null) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (player == null) {
             return null;
          } else {
-            int var4 = -1;
-            ItemStack var5 = var3.getHeldItem();
-            if (var5 != null && var5.getItem() == ANSAutoBuilderMod.meBuilderCard && ItemMECard.isLinked(var5)) {
-               var4 = var3.inventory.currentItem;
+            int value = -1;
+            ItemStack stack = player.getHeldItem();
+            if (stack != null && stack.getItem() == ANSAutoBuilderMod.meBuilderCard && ItemMECard.isLinked(stack)) {
+               value = player.inventory.currentItem;
             } else {
-               for (int var6 = 0; var6 < var3.inventory.mainInventory.length; var6++) {
-                  ItemStack var7 = var3.inventory.mainInventory[var6];
-                  if (var7 != null && var7.getItem() == ANSAutoBuilderMod.meBuilderCard && ItemMECard.isLinked(var7)) {
-                     var4 = var6;
+               for (int i = 0; i < player.inventory.mainInventory.length; i++) {
+                  ItemStack stack2 = player.inventory.mainInventory[i];
+                  if (stack2 != null && stack2.getItem() == ANSAutoBuilderMod.meBuilderCard && ItemMECard.isLinked(stack2)) {
+                     value = i;
                      break;
                   }
                }
             }
 
-            if (var4 < 0) {
-               var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Візьміть у руку прив'язану ANS ME Карту (або покладіть в інвентар)."));
+            if (value < 0) {
+               player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Візьміть у руку прив'язану ANS ME Карту (або покладіть в інвентар)."));
                return null;
             } else {
-               ItemStack var9 = var3.inventory.mainInventory[var4];
-               long var10;
+               ItemStack stack2 = player.inventory.mainInventory[value];
+               long value2;
                try {
-                  var10 = ItemMECard.getParsedKey(var9);
-               } catch (NumberFormatException var12) {
-                  var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Некоректний ключ у ME Карті."));
+                  value2 = ItemMECard.getParsedKey(stack2);
+               } catch (NumberFormatException ex) {
+                  player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Некоректний ключ у ME Карті."));
                   return null;
                }
-               AE2Helper.CachedMEHandle handle = new AE2Helper.CachedMEHandle(var10);
-               if (!AE2Helper.canAccess(true, var10, var3, handle, SecurityPermissions.EXTRACT)) {
-                  var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Немає прав EXTRACT у цій МЄ мережі або вона не провантажена."));
+               AE2Helper.CachedMEHandle handle = new AE2Helper.CachedMEHandle(value2);
+               if (!AE2Helper.canAccess(true, value2, player, handle, SecurityPermissions.EXTRACT)) {
+                  player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Немає прав EXTRACT у цій МЄ мережі або вона не провантажена."));
                   return null;
                }
-               ServerAutoBuilder.setPersistedMeKey(var3, var10);
-               var3.inventory.decrStackSize(var4, 1);
-               var3.inventory.markDirty();
-               var3.inventoryContainer.detectAndSendChanges();
-               PacketHandler.INSTANCE.sendTo(new PacketSyncBoundKey(true, var10, DeluxeHelper.hasDeluxe(var3), ModConfig.normalBuildRadius), var3);
-               var3.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Нову ME Карту успішно прив'язано! Попередню карту замінено."));
+               ServerAutoBuilder.setPersistedMeKey(player, value2);
+               player.inventory.decrStackSize(value, 1);
+               player.inventory.markDirty();
+               player.inventoryContainer.detectAndSendChanges();
+               PacketHandler.INSTANCE.sendTo(new PacketSyncBoundKey(true, value2, DeluxeHelper.hasDeluxe(player), ModConfig.normalBuildRadius), player);
+               player.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Нову ME Карту успішно прив'язано! Попередню карту замінено."));
                return null;
             }
          }

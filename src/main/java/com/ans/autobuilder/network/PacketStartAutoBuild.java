@@ -39,119 +39,119 @@ public class PacketStartAutoBuild implements IMessage {
    }
 
    public PacketStartAutoBuild(
-      boolean var1, long var2, boolean var4, boolean var5, int var6, int var7, int var8, String var9, boolean var10, List<ServerAutoBuilder.BuildBlock> var11
+      boolean flag, long value, boolean flag2, boolean flag3, int value2, int value3, int value4, String text, boolean flag4, List<ServerAutoBuilder.BuildBlock> list
    ) {
-      this(var1, var2, var4, var5, var6, var7, var8, var9, var10, 0, false, var11);
+      this(flag, value, flag2, flag3, value2, value3, value4, text, flag4, 0, false, list);
    }
 
    public PacketStartAutoBuild(
-      boolean var1,
-      long var2,
-      boolean var4,
-      boolean var5,
-      int var6,
-      int var7,
-      int var8,
-      String var9,
-      boolean var10,
-      int var11,
-      boolean var12,
-      List<ServerAutoBuilder.BuildBlock> var13
+      boolean hasMeKey,
+      long meSecurityKey,
+      boolean isFirst,
+      boolean isLast,
+      int buildOrder,
+      int priorityBlockId,
+      int priorityMeta,
+      String text,
+      boolean enqueue,
+      int scheduleMode,
+      boolean allowOffline,
+      List<ServerAutoBuilder.BuildBlock> blocks
    ) {
-      this.hasMeKey = var1;
-      this.meSecurityKey = var2;
-      this.isFirst = var4;
-      this.isLast = var5;
-      this.buildOrder = var6;
-      this.priorityBlockId = var7;
-      this.priorityMeta = var8;
-      this.projectName = var9 != null ? var9 : "";
-      this.enqueue = var10;
-      this.scheduleMode = var11;
-      this.allowOffline = var12;
-      this.blocks = var13;
+      this.hasMeKey = hasMeKey;
+      this.meSecurityKey = meSecurityKey;
+      this.isFirst = isFirst;
+      this.isLast = isLast;
+      this.buildOrder = buildOrder;
+      this.priorityBlockId = priorityBlockId;
+      this.priorityMeta = priorityMeta;
+      this.projectName = text != null ? text : "";
+      this.enqueue = enqueue;
+      this.scheduleMode = scheduleMode;
+      this.allowOffline = allowOffline;
+      this.blocks = blocks;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.hasMeKey = var1.readBoolean();
-      this.meSecurityKey = var1.readLong();
-      this.isFirst = var1.readBoolean();
-      this.isLast = var1.readBoolean();
-      this.seq = var1.readInt();
-      this.buildOrder = var1.readInt();
-      this.priorityBlockId = var1.readInt();
-      this.priorityMeta = var1.readInt();
-      this.projectName = ByteBufUtils.readUTF8String(var1);
+   public void fromBytes(ByteBuf buf) {
+      this.hasMeKey = buf.readBoolean();
+      this.meSecurityKey = buf.readLong();
+      this.isFirst = buf.readBoolean();
+      this.isLast = buf.readBoolean();
+      this.seq = buf.readInt();
+      this.buildOrder = buf.readInt();
+      this.priorityBlockId = buf.readInt();
+      this.priorityMeta = buf.readInt();
+      this.projectName = ByteBufUtils.readUTF8String(buf);
       if (this.projectName.length() > 128) {
          throw new IllegalArgumentException("Invalid project name");
       } else {
-         this.enqueue = var1.readBoolean();
-         this.scheduleMode = var1.readByte();
-         this.allowOffline = var1.readBoolean();
+         this.enqueue = buf.readBoolean();
+         this.scheduleMode = buf.readByte();
+         this.allowOffline = buf.readBoolean();
          if (buildOrder < 0 || buildOrder >= BuildOrder.values().length || scheduleMode < 0 || scheduleMode > 2 ||
              projectName.matches("(?s).*\\p{Cntrl}.*")) throw new IllegalArgumentException("Invalid build options");
-         int var2 = var1.readInt();
-         if (var2 >= 1 && var2 <= 4096) {
-            int[] var3 = new int[var2];
+         int value = buf.readInt();
+         if (value >= 1 && value <= 4096) {
+            int[] ints = new int[value];
 
-            for (int var4 = 0; var4 < var2; var4++) {
-               int var5 = var1.readInt();
-               String var6 = ByteBufUtils.readUTF8String(var1);
-               if (var6 == null || var6.isEmpty()) {
+            for (int i = 0; i < value; i++) {
+               int value2 = buf.readInt();
+               String uTF8String = ByteBufUtils.readUTF8String(buf);
+               if (uTF8String == null || uTF8String.isEmpty()) {
                   throw new IllegalArgumentException("Missing block registry name");
                }
-               Block var7 = null;
-               Object var8 = Block.blockRegistry.getObject(var6);
-               if (var8 instanceof Block) {
-                  var7 = (Block)var8;
+               Block block = null;
+               Object value3 = Block.blockRegistry.getObject(uTF8String);
+               if (value3 instanceof Block) {
+                  block = (Block)value3;
                }
 
-               var3[var4] = var7 != null ? Block.getIdFromBlock(var7) : 0;
+               ints[i] = block != null ? Block.getIdFromBlock(block) : 0;
             }
 
-            int var18 = var1.readInt();
-            if (var18 >= 1 && var18 <= 4096 && var18 <= var1.readableBytes() / 16) {
-               int var19 = 0;
-               this.blocks = new ArrayList<>(var18);
+            int value2 = buf.readInt();
+            if (value2 >= 1 && value2 <= 4096 && value2 <= buf.readableBytes() / 16) {
+               int index = 0;
+               this.blocks = new ArrayList<>(value2);
 
-               for (int var20 = 0; var20 < var18; var20++) {
-                  int var21 = var1.readInt();
-                  int var22 = var1.readInt();
-                  int var9 = var1.readInt();
-                  if (var21 < -30000000 || var21 >= 30000000 || var9 < -30000000 || var9 >= 30000000 || var22 < 0 || var22 > 255)
+               for (int i = 0; i < value2; i++) {
+                  int value3 = buf.readInt();
+                  int value4 = buf.readInt();
+                  int value5 = buf.readInt();
+                  if (value3 < -30000000 || value3 >= 30000000 || value5 < -30000000 || value5 >= 30000000 || value4 < 0 || value4 > 255)
                      throw new IllegalArgumentException("Invalid build coordinates");
-                  int var10 = var1.readUnsignedShort();
-                  short var11 = var1.readUnsignedByte();
-                  if (var10 >= var3.length) {
+                  int unsignedShort = buf.readUnsignedShort();
+                  short unsignedByte = buf.readUnsignedByte();
+                  if (unsignedShort >= ints.length) {
                      throw new IllegalArgumentException("Invalid palette reference");
                   }
 
-                  int var12 = var3[var10];
-                  NBTTagCompound var13 = null;
-                  if (var1.readBoolean()) {
-                     if (++var19 > 120) {
+                  int value6 = ints[unsignedShort];
+                  NBTTagCompound tag = null;
+                  if (buf.readBoolean()) {
+                     if (++index > 120) {
                         throw new IllegalArgumentException("Too many tile entities");
                      }
 
-                     short var14 = var1.readShort();
-                     if (var14 <= 0 || var14 > 16384 || var14 > var1.readableBytes()) {
+                     short value7 = buf.readShort();
+                     if (value7 <= 0 || value7 > 16384 || value7 > buf.readableBytes()) {
                         throw new IllegalArgumentException("Invalid compressed tile length");
                      }
 
-                     byte[] var15 = new byte[var14];
-                     var1.readBytes(var15);
+                     byte[] bytes = new byte[value7];
+                     buf.readBytes(bytes);
 
                      try {
-                        var13 = CompressedStreamTools.func_152457_a(var15, new NBTSizeTracker(32768L));
-                     } catch (Exception var17) {
-                        throw new IllegalArgumentException("Invalid tile NBT", var17);
+                        tag = CompressedStreamTools.func_152457_a(bytes, new NBTSizeTracker(32768L));
+                     } catch (Exception ex) {
+                        throw new IllegalArgumentException("Invalid tile NBT", ex);
                      }
                   }
 
-                  this.blocks.add(new ServerAutoBuilder.BuildBlock(var21, var22, var9, var12, var11, var13));
+                  this.blocks.add(new ServerAutoBuilder.BuildBlock(value3, value4, value5, value6, unsignedByte, tag));
                }
 
-               if (var1.isReadable()) {
+               if (buf.isReadable()) {
                   throw new IllegalArgumentException("Unexpected trailing build payload");
                }
             } else {
@@ -163,54 +163,54 @@ public class PacketStartAutoBuild implements IMessage {
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeBoolean(this.hasMeKey);
-      var1.writeLong(this.meSecurityKey);
-      var1.writeBoolean(this.isFirst);
-      var1.writeBoolean(this.isLast);
-      var1.writeInt(this.seq);
-      var1.writeInt(this.buildOrder);
-      var1.writeInt(this.priorityBlockId);
-      var1.writeInt(this.priorityMeta);
-      ByteBufUtils.writeUTF8String(var1, this.projectName != null ? this.projectName : "");
-      var1.writeBoolean(this.enqueue);
-      var1.writeByte(this.scheduleMode & 0xFF);
-      var1.writeBoolean(this.allowOffline);
-      ArrayList var2 = new ArrayList();
-      HashMap var3 = new HashMap();
+   public void toBytes(ByteBuf buf) {
+      buf.writeBoolean(this.hasMeKey);
+      buf.writeLong(this.meSecurityKey);
+      buf.writeBoolean(this.isFirst);
+      buf.writeBoolean(this.isLast);
+      buf.writeInt(this.seq);
+      buf.writeInt(this.buildOrder);
+      buf.writeInt(this.priorityBlockId);
+      buf.writeInt(this.priorityMeta);
+      ByteBufUtils.writeUTF8String(buf, this.projectName != null ? this.projectName : "");
+      buf.writeBoolean(this.enqueue);
+      buf.writeByte(this.scheduleMode & 0xFF);
+      buf.writeBoolean(this.allowOffline);
+      ArrayList list = new ArrayList();
+      HashMap map = new HashMap();
 
-      for (int var4 = 0; var4 < this.blocks.size(); var4++) {
-         int var5 = this.blocks.get(var4).blockId;
-         if (!var3.containsKey(var5)) {
-            var3.put(var5, var2.size());
-            var2.add(var5);
+      for (int i = 0; i < this.blocks.size(); i++) {
+         int value = this.blocks.get(i).blockId;
+         if (!map.containsKey(value)) {
+            map.put(value, list.size());
+            list.add(value);
          }
       }
 
-      var1.writeInt(var2.size());
+      buf.writeInt(list.size());
 
-      for (int var8 = 0; var8 < var2.size(); var8++) {
-         int var10 = (Integer)var2.get(var8);
-         var1.writeInt(var10);
-         Block var6 = Block.getBlockById(var10);
-         String var7 = var6 != null ? Block.blockRegistry.getNameForObject(var6) : "";
-         ByteBufUtils.writeUTF8String(var1, var7 != null ? var7 : "");
+      for (int i = 0; i < list.size(); i++) {
+         int value = (Integer)list.get(i);
+         buf.writeInt(value);
+         Block block = Block.getBlockById(value);
+         String nameForObject = block != null ? Block.blockRegistry.getNameForObject(block) : "";
+         ByteBufUtils.writeUTF8String(buf, nameForObject != null ? nameForObject : "");
       }
 
-      var1.writeInt(this.blocks.size());
+      buf.writeInt(this.blocks.size());
 
-      for (int var9 = 0; var9 < this.blocks.size(); var9++) {
-         ServerAutoBuilder.BuildBlock var11 = this.blocks.get(var9);
-         var1.writeInt(var11.x);
-         var1.writeInt(var11.y);
-         var1.writeInt(var11.z);
-         Integer var12 = (Integer)var3.get(var11.blockId);
-         var1.writeShort(var12 != null ? var12 : 0);
-         var1.writeByte(var11.meta & 0xFF);
-         boolean var13 = var11.tileNbt != null;
-         var1.writeBoolean(var13);
-         if (var13) {
-            ByteBufUtils.writeTag(var1, var11.tileNbt);
+      for (int i = 0; i < this.blocks.size(); i++) {
+         ServerAutoBuilder.BuildBlock buildBlock = this.blocks.get(i);
+         buf.writeInt(buildBlock.x);
+         buf.writeInt(buildBlock.y);
+         buf.writeInt(buildBlock.z);
+         Integer value = (Integer)map.get(buildBlock.blockId);
+         buf.writeShort(value != null ? value : 0);
+         buf.writeByte(buildBlock.meta & 0xFF);
+         boolean flag = buildBlock.tileNbt != null;
+         buf.writeBoolean(flag);
+         if (flag) {
+            ByteBufUtils.writeTag(buf, buildBlock.tileNbt);
          }
       }
    }
@@ -229,35 +229,35 @@ public class PacketStartAutoBuild implements IMessage {
          return prev == null || now - prev >= START_COOLDOWN_MS;
       }
 
-      public IMessage onMessage(PacketStartAutoBuild var1, MessageContext var2) {
-         if (var1 == null || var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null) {
+      public IMessage onMessage(PacketStartAutoBuild packetStartAutoBuild, MessageContext messageContext) {
+         if (packetStartAutoBuild == null || messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null) {
             return null;
          }
-         EntityPlayerMP player = var2.getServerHandler().playerEntity;
-         if (var1.isFirst && !allowStart(player.getUniqueID())) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (packetStartAutoBuild.isFirst && !allowStart(player.getUniqueID())) {
             return null;
          }
-         ServerAutoBuilder.submit(player, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(player, () -> this.process(packetStartAutoBuild, messageContext));
          return null;
       }
 
-      private IMessage process(PacketStartAutoBuild var1, MessageContext var2) {
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
+      private IMessage process(PacketStartAutoBuild packetStartAutoBuild, MessageContext messageContext) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
          ServerAutoBuilder.receiveChunk(
-            var3,
-            var1.hasMeKey,
-            var1.meSecurityKey,
-            var1.isFirst,
-            var1.isLast,
-            BuildOrder.fromOrdinal(var1.buildOrder),
-            var1.priorityBlockId,
-            var1.priorityMeta,
-            var1.projectName,
-            var1.enqueue,
-            var1.scheduleMode,
-            var1.allowOffline,
-            var1.blocks,
-            var1.seq
+            player,
+            packetStartAutoBuild.hasMeKey,
+            packetStartAutoBuild.meSecurityKey,
+            packetStartAutoBuild.isFirst,
+            packetStartAutoBuild.isLast,
+            BuildOrder.fromOrdinal(packetStartAutoBuild.buildOrder),
+            packetStartAutoBuild.priorityBlockId,
+            packetStartAutoBuild.priorityMeta,
+            packetStartAutoBuild.projectName,
+            packetStartAutoBuild.enqueue,
+            packetStartAutoBuild.scheduleMode,
+            packetStartAutoBuild.allowOffline,
+            packetStartAutoBuild.blocks,
+            packetStartAutoBuild.seq
          );
          return null;
       }

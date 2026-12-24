@@ -69,206 +69,206 @@ public final class PublicSchematicManager {
       return changes;
    }
 
-   public static synchronized PublicSchematicManager.PublicEntry liveHead(String var0) {
-      if (!validId(var0)) {
+   public static synchronized PublicSchematicManager.PublicEntry liveHead(String text) {
+      if (!validId(text)) {
          return null;
       } else {
          try {
-            PublicSchematicManager.Store var1 = new PublicSchematicManager.Store(getStorageDir());
-            List<PublicSchematicManager.PublicEntry> var2 = var1.entries();
+            PublicSchematicManager.Store store = new PublicSchematicManager.Store(getStorageDir());
+            List<PublicSchematicManager.PublicEntry> list = store.entries();
 
-            for (PublicSchematicManager.PublicEntry var4 : var2) {
-               if (var4.id.equals(var0) && head(var2, var4.projectId) == var4) {
-                  return var4;
+            for (PublicSchematicManager.PublicEntry publicEntry : list) {
+               if (publicEntry.id.equals(text) && head(list, publicEntry.projectId) == publicEntry) {
+                  return publicEntry;
                }
             }
 
             return null;
-         } catch (IOException var5) {
-            warning(var5);
+         } catch (IOException ex) {
+            warning(ex);
             return null;
          }
       }
    }
 
-   public static synchronized String liveSave(EntityPlayerMP var0, String var1, byte[] var2) throws IOException {
-      PublicSchematicManager.PublicEntry var3 = liveHead(var1);
-      if (var0 != null && var3 != null && canEdit(var3, var0.getUniqueID(), isAdmin(var0))) {
-         PublicSchematicManager.PublicEntry var4 = new PublicSchematicManager.Store(getStorageDir())
-            .publish(var0.getUniqueID(), isAdmin(var0), var0.getCommandSenderName(), var3.name, var3.category, var3.visibility, var3.members, var2, var1);
+   public static synchronized String liveSave(EntityPlayerMP player, String text, byte[] bytes) throws IOException {
+      PublicSchematicManager.PublicEntry publicEntry = liveHead(text);
+      if (player != null && publicEntry != null && canEdit(publicEntry, player.getUniqueID(), isAdmin(player))) {
+         PublicSchematicManager.PublicEntry publicEntry2 = new PublicSchematicManager.Store(getStorageDir())
+            .publish(player.getUniqueID(), isAdmin(player), player.getCommandSenderName(), publicEntry.name, publicEntry.category, publicEntry.visibility, publicEntry.members, bytes, text);
          changes++;
-         return var4.id;
+         return publicEntry2.id;
       } else {
          throw new IOException("Версія більше недоступна для редагування");
       }
    }
 
    private static File getStorageDir() {
-      MinecraftServer var0 = MinecraftServer.getServer();
-      return var0 != null ? var0.getFile("ansautobuilder_public") : new File("ansautobuilder_public");
+      MinecraftServer server = MinecraftServer.getServer();
+      return server != null ? server.getFile("ansautobuilder_public") : new File("ansautobuilder_public");
    }
 
-   public static boolean isAdmin(EntityPlayerMP var0) {
-      MinecraftServer var1 = MinecraftServer.getServer();
-      return var0 != null && var1 != null && var1.getConfigurationManager() != null && var1.getConfigurationManager().func_152596_g(var0.getGameProfile());
+   public static boolean isAdmin(EntityPlayerMP player) {
+      MinecraftServer server = MinecraftServer.getServer();
+      return player != null && server != null && server.getConfigurationManager() != null && server.getConfigurationManager().func_152596_g(player.getGameProfile());
    }
 
-   public static boolean validId(String var0) {
-      return var0 != null && var0.matches("[0-9a-f]{16}|[0-9a-f]{32}");
+   public static boolean validId(String text) {
+      return text != null && text.matches("[0-9a-f]{16}|[0-9a-f]{32}");
    }
 
-   public static boolean owner(PublicSchematicManager.PublicEntry var0, UUID var1, boolean var2) {
-      return var0 != null && var1 != null && (var2 || var1.toString().equals(var0.authorUuid));
+   public static boolean owner(PublicSchematicManager.PublicEntry publicEntry, UUID uuid, boolean flag) {
+      return publicEntry != null && uuid != null && (flag || uuid.toString().equals(publicEntry.authorUuid));
    }
 
-   public static boolean canRead(PublicSchematicManager.PublicEntry var0, UUID var1, boolean var2) {
-      return var0 != null
-         && var1 != null
-         && (var0.visibility == 0 || owner(var0, var1, var2) || var0.visibility == 2 && Arrays.asList(var0.members).contains(var1.toString()));
+   public static boolean canRead(PublicSchematicManager.PublicEntry publicEntry, UUID uuid, boolean flag) {
+      return publicEntry != null
+         && uuid != null
+         && (publicEntry.visibility == 0 || owner(publicEntry, uuid, flag) || publicEntry.visibility == 2 && Arrays.asList(publicEntry.members).contains(uuid.toString()));
    }
 
-   public static boolean canEdit(PublicSchematicManager.PublicEntry var0, UUID var1, boolean var2) {
-      return var0 != null
-         && var1 != null
+   public static boolean canEdit(PublicSchematicManager.PublicEntry publicEntry, UUID uuid, boolean flag) {
+      return publicEntry != null
+         && uuid != null
          && (
-            owner(var0, var1, var2)
-               || var0.visibility == 2 && Arrays.asList(var0.members).contains(var1.toString()) && Arrays.asList(var0.editors).contains(var1.toString())
+            owner(publicEntry, uuid, flag)
+               || publicEntry.visibility == 2 && Arrays.asList(publicEntry.members).contains(uuid.toString()) && Arrays.asList(publicEntry.editors).contains(uuid.toString())
          );
    }
 
-   private static String project(String var0, String var1) {
-      return UUID.nameUUIDFromBytes((var0 + "\n" + var1.toLowerCase(Locale.ROOT)).getBytes(StandardCharsets.UTF_8)).toString().replace("-", "");
+   private static String project(String text, String text2) {
+      return UUID.nameUUIDFromBytes((text + "\n" + text2.toLowerCase(Locale.ROOT)).getBytes(StandardCharsets.UTF_8)).toString().replace("-", "");
    }
 
-   private static PublicSchematicManager.PublicEntry head(List<PublicSchematicManager.PublicEntry> var0, String var1) {
-      PublicSchematicManager.PublicEntry var2 = null;
+   private static PublicSchematicManager.PublicEntry head(List<PublicSchematicManager.PublicEntry> list, String text) {
+      PublicSchematicManager.PublicEntry publicEntry = null;
 
-      for (PublicSchematicManager.PublicEntry var4 : var0) {
-         if (var4.projectId.equals(var1)
+      for (PublicSchematicManager.PublicEntry publicEntry2 : list) {
+         if (publicEntry2.projectId.equals(text)
             && (
-               var2 == null
-                  || var4.revision > var2.revision
-                  || var4.revision == var2.revision
-                     && (var4.publishedAt > var2.publishedAt || var4.publishedAt == var2.publishedAt && var4.id.compareTo(var2.id) > 0)
+               publicEntry == null
+                  || publicEntry2.revision > publicEntry.revision
+                  || publicEntry2.revision == publicEntry.revision
+                     && (publicEntry2.publishedAt > publicEntry.publishedAt || publicEntry2.publishedAt == publicEntry.publishedAt && publicEntry2.id.compareTo(publicEntry.id) > 0)
             )) {
-            var2 = var4;
+            publicEntry = publicEntry2;
          }
       }
 
-      return var2;
+      return publicEntry;
    }
 
-   public static String visibilityName(int var0) {
-      return var0 == 1 ? "Приватна" : (var0 == 2 ? "Команда" : "Публічна");
+   public static String visibilityName(int value) {
+      return value == 1 ? "Приватна" : (value == 2 ? "Команда" : "Публічна");
    }
 
-   public static String plain(String var0, int var1) {
-      if (var0 == null) {
+   public static String plain(String text, int value) {
+      if (text == null) {
          return "";
       } else {
-         StringBuilder var2 = new StringBuilder();
+         StringBuilder stringBuilder = new StringBuilder();
 
-         for (int var3 = 0; var3 < var0.length() && var2.length() < var1; var3++) {
-            char var4 = var0.charAt(var3);
-            if (var4 == 167) {
-               var3++;
-            } else if (!Character.isISOControl(var4) && !Character.isSurrogate(var4)) {
-               var2.append(var4);
+         for (int i = 0; i < text.length() && stringBuilder.length() < value; i++) {
+            char ch = text.charAt(i);
+            if (ch == 167) {
+               i++;
+            } else if (!Character.isISOControl(ch) && !Character.isSurrogate(ch)) {
+               stringBuilder.append(ch);
             }
          }
 
-         return var2.toString().trim();
+         return stringBuilder.toString().trim();
       }
    }
 
-   private static String category(String var0) {
-      return Arrays.asList(CATEGORIES).contains(var0) ? var0 : "Інші";
+   private static String category(String text) {
+      return Arrays.asList(CATEGORIES).contains(text) ? text : "Інші";
    }
 
-   private static boolean validVisibility(int var0) {
-      return var0 >= 0 && var0 <= 2;
+   private static boolean validVisibility(int value) {
+      return value >= 0 && value <= 2;
    }
 
-   private static String[] normalizeMembers(String var0) throws IOException {
-      if (var0 != null && !var0.trim().isEmpty()) {
-         if (var0.length() > 700) {
+   private static String[] normalizeMembers(String text) throws IOException {
+      if (text != null && !text.trim().isEmpty()) {
+         if (text.length() > 700) {
             throw new IOException("Забагато учасників");
          } else {
-            LinkedHashSet<String> var1 = new LinkedHashSet<>();
-            MinecraftServer var2 = MinecraftServer.getServer();
+            LinkedHashSet<String> linkedHashSet = new LinkedHashSet<>();
+            MinecraftServer server = MinecraftServer.getServer();
 
-            for (String var6 : var0.split("[,;\\s]+")) {
-               if (!var6.isEmpty()) {
+            for (String text2 : text.split("[,;\\s]+")) {
+               if (!text2.isEmpty()) {
                   try {
-                     var1.add(UUID.fromString(var6).toString());
-                  } catch (IllegalArgumentException var12) {
-                     EntityPlayerMP var8 = null;
-                     if (var2 != null && var2.getConfigurationManager() != null) {
-                        for (Object var10 : var2.getConfigurationManager().playerEntityList) {
-                           if (var10 instanceof EntityPlayerMP) {
-                              EntityPlayerMP var11 = (EntityPlayerMP)var10;
-                              if (var11.getCommandSenderName().equalsIgnoreCase(var6)) {
-                                 var8 = var11;
+                     linkedHashSet.add(UUID.fromString(text2).toString());
+                  } catch (IllegalArgumentException ex) {
+                     EntityPlayerMP player = null;
+                     if (server != null && server.getConfigurationManager() != null) {
+                        for (Object value : server.getConfigurationManager().playerEntityList) {
+                           if (value instanceof EntityPlayerMP) {
+                              EntityPlayerMP player2 = (EntityPlayerMP)value;
+                              if (player2.getCommandSenderName().equalsIgnoreCase(text2)) {
+                                 player = player2;
                                  break;
                               }
                            }
                         }
                      }
 
-                     if (var8 == null) {
-                        throw new IOException("Гравець " + plain(var6, 32) + " не в мережі. Використайте UUID");
+                     if (player == null) {
+                        throw new IOException("Гравець " + plain(text2, 32) + " не в мережі. Використайте UUID");
                      }
 
-                     var1.add(var8.getUniqueID().toString());
+                     linkedHashSet.add(player.getUniqueID().toString());
                   }
 
-                  if (var1.size() > 16) {
+                  if (linkedHashSet.size() > 16) {
                      throw new IOException("Максимум 16 учасників");
                   }
                }
             }
 
-            return var1.toArray(new String[0]);
+            return linkedHashSet.toArray(new String[0]);
          }
       } else {
          return new String[0];
       }
    }
 
-   private static void prune(long var0) {
-      transfers.entrySet().removeIf(var2 -> var0 - var2.getValue().last > 120000L);
-      lastPreview.values().removeIf(var2 -> var0 - var2 > 120000L);
-      lastDownload.values().removeIf(var2 -> var0 - var2 > 120000L);
-      lastList.values().removeIf(var2 -> var0 - var2 > 120000L);
-      lastPost.values().removeIf(var2 -> var0 - var2 > 120000L);
+   private static void prune(long value) {
+      transfers.entrySet().removeIf(element -> value - element.getValue().last > 120000L);
+      lastPreview.values().removeIf(element -> value - element > 120000L);
+      lastDownload.values().removeIf(element -> value - element > 120000L);
+      lastList.values().removeIf(element -> value - element > 120000L);
+      lastPost.values().removeIf(element -> value - element > 120000L);
    }
 
-   private static boolean rate(Map<UUID, Long> var0, UUID var1, long var2) {
-      long var4 = System.currentTimeMillis();
-      prune(var4);
-      Long var6 = (Long)var0.get(var1);
-      if (var6 != null && var4 - var6 < var2) {
+   private static boolean rate(Map<UUID, Long> map, UUID uuid, long value) {
+      long value2 = System.currentTimeMillis();
+      prune(value2);
+      Long value3 = (Long)map.get(uuid);
+      if (value3 != null && value2 - value3 < value) {
          return false;
       } else {
-         var0.put(var1, var4);
+         map.put(uuid, value2);
          return true;
       }
    }
 
-   public static synchronized boolean allowList(EntityPlayerMP var0) {
-      return var0 != null && rate(lastList, var0.getUniqueID(), 500L);
+   public static synchronized boolean allowList(EntityPlayerMP player) {
+      return player != null && rate(lastList, player.getUniqueID(), 500L);
    }
 
-   public static synchronized boolean allowDownload(EntityPlayerMP var0, boolean var1) {
-      return var0 != null && rate(var1 ? lastPreview : lastDownload, var0.getUniqueID(), var1 ? 750L : 2000L);
+   public static synchronized boolean allowDownload(EntityPlayerMP player, boolean flag) {
+      return player != null && rate(flag ? lastPreview : lastDownload, player.getUniqueID(), flag ? 750L : 2000L);
    }
 
-   public static synchronized void forget(UUID var0) {
-      transfers.remove(var0);
-      lastList.remove(var0);
-      lastPreview.remove(var0);
-      lastDownload.remove(var0);
-      lastPost.remove(var0);
+   public static synchronized void forget(UUID uuid) {
+      transfers.remove(uuid);
+      lastList.remove(uuid);
+      lastPreview.remove(uuid);
+      lastDownload.remove(uuid);
+      lastPost.remove(uuid);
    }
 
    public static synchronized void resetTransfers() {
@@ -280,99 +280,99 @@ public final class PublicSchematicManager {
       changes++;
    }
 
-   private static void warning(Exception var0) {
-      FMLLog.warning("[ANS] Shared library IO failed: %s", new Object[]{var0.getClass().getSimpleName()});
+   private static void warning(Exception ex) {
+      FMLLog.warning("[ANS] Shared library IO failed: %s", new Object[]{ex.getClass().getSimpleName()});
    }
 
-   public static synchronized List<PublicSchematicManager.PublicEntry> listEntries(EntityPlayerMP var0) {
-      if (var0 == null) {
+   public static synchronized List<PublicSchematicManager.PublicEntry> listEntries(EntityPlayerMP player) {
+      if (player == null) {
          return Collections.emptyList();
       } else {
          try {
-            UUID var1 = var0.getUniqueID();
-            boolean var2 = isAdmin(var0);
-            List<PublicSchematicManager.PublicEntry> var3 = new PublicSchematicManager.Store(getStorageDir()).visible(var1, var2);
+            UUID uuid = player.getUniqueID();
+            boolean flag = isAdmin(player);
+            List<PublicSchematicManager.PublicEntry> list = new PublicSchematicManager.Store(getStorageDir()).visible(uuid, flag);
 
-            for (PublicSchematicManager.PublicEntry var5 : var3) {
-               if (!owner(var5, var1, var2)) {
-                  var5.members = new String[0];
-                  var5.editors = new String[0];
+            for (PublicSchematicManager.PublicEntry publicEntry : list) {
+               if (!owner(publicEntry, uuid, flag)) {
+                  publicEntry.members = new String[0];
+                  publicEntry.editors = new String[0];
                }
             }
 
-            return var3;
-         } catch (IOException var6) {
-            warning(var6);
+            return list;
+         } catch (IOException ex) {
+            warning(ex);
             return Collections.emptyList();
          }
       }
    }
 
    public static synchronized String receiveUploadChunk(
-      EntityPlayerMP var0, String var1, String var2, boolean var3, boolean var4, byte[] var5, int var6, String var7, String var8
+      EntityPlayerMP player, String text, String text2, boolean flag, boolean flag2, byte[] bytes, int value, String text3, String text4
    ) {
-      if (var0 == null) {
+      if (player == null) {
          return "Помилка гравця";
       } else {
-         UUID var9 = var0.getUniqueID();
-         long var10 = System.currentTimeMillis();
-         prune(var10);
+         UUID uuid = player.getUniqueID();
+         long last = System.currentTimeMillis();
+         prune(last);
 
          try {
-            if (var5 != null && var5.length != 0 && var5.length <= 65536) {
-               if (var3) {
-                  String var12 = SchematicGuard.validateFilename(var1);
-                  if (var12 != null) {
-                     throw new IOException(var12);
+            if (bytes != null && bytes.length != 0 && bytes.length <= 65536) {
+               if (flag) {
+                  String text5 = SchematicGuard.validateFilename(text);
+                  if (text5 != null) {
+                     throw new IOException(text5);
                   }
 
-                  if (!validVisibility(var6)) {
+                  if (!validVisibility(value)) {
                      throw new IOException("Недійсний доступ");
                   }
 
-                  if (var8 == null || !var8.isEmpty() && !validId(var8)) {
+                  if (text4 == null || !text4.isEmpty() && !validId(text4)) {
                      throw new IOException("Недійсна базова версія");
                   }
 
-                  if (!transfers.containsKey(var9) && transfers.size() >= 8) {
+                  if (!transfers.containsKey(uuid) && transfers.size() >= 8) {
                      throw new IOException("Забагато активних завантажень");
                   }
 
-                  if (!rate(lastPost, var9, 1500L)) {
+                  if (!rate(lastPost, uuid, 1500L)) {
                      throw new IOException("Зачекайте перед новою публікацією");
                   }
 
-                  String[] var13 = var8.isEmpty() && var6 == 2 ? normalizeMembers(var7) : new String[0];
-                  if (var8.isEmpty() && var6 == 2 && var13.length == 0) {
+                  String[] texts = text4.isEmpty() && value == 2 ? normalizeMembers(text3) : new String[0];
+                  if (text4.isEmpty() && value == 2 && texts.length == 0) {
                      throw new IOException("Додайте учасника або оберіть приватний доступ");
                   }
 
-                  transfers.put(var9, new PublicSchematicManager.Upload(var1, category(var2), var6, var13, var8));
+                  transfers.put(uuid, new PublicSchematicManager.Upload(text, category(text2), value, texts, text4));
                }
 
-               PublicSchematicManager.Upload var15 = transfers.get(var9);
-               if (var15 == null) {
+               PublicSchematicManager.Upload upload = transfers.get(uuid);
+               if (upload == null) {
                   throw new IOException("Завантаження не розпочато або прострочено");
-               } else if (!var15.name.equals(var1) || !var15.category.equals(category(var2)) || !var15.base.equals(var8)) {
+               } else if (!upload.name.equals(text) || !upload.category.equals(category(text2)) || !upload.base.equals(text4)) {
                   throw new IOException("Метадані завантаження змінилися");
-               } else if (var5.length > 4194304 - var15.bytes.size()) {
+               } else if (bytes.length > 4194304 - upload.bytes.size()) {
                   throw new IOException("Максимальний розмір файлу 4 МБ");
                } else {
-                  var15.bytes.write(var5);
-                  var15.last = var10;
-                  if (var4) {
-                     transfers.remove(var9);
+                  upload.bytes.write(bytes);
+                  upload.last = last;
+                  if (flag2) {
+                     transfers.remove(uuid);
                      new PublicSchematicManager.Store(getStorageDir())
                         .publish(
-                           var9,
-                           isAdmin(var0),
-                           var0.getCommandSenderName(),
-                           var15.name,
-                           var15.category,
-                           var15.visibility,
-                           var15.members,
-                           var15.bytes.toByteArray(),
-                           var15.base
+                           uuid,
+                           isAdmin(player),
+                           player.getCommandSenderName(),
+                           upload.name,
+                           upload.category,
+                           upload.visibility,
+                           upload.members,
+                           upload.bytes.toByteArray(),
+                           upload.base
                         );
                      changes++;
                   }
@@ -382,20 +382,20 @@ public final class PublicSchematicManager {
             } else {
                throw new IOException("Недійсна частина файлу");
             }
-         } catch (IOException var14) {
-            transfers.remove(var9);
-            return plain(var14.getMessage(), 160);
+         } catch (IOException ex) {
+            transfers.remove(uuid);
+            return plain(ex.getMessage(), 160);
          }
       }
    }
 
-   public static synchronized PublicSchematicManager.PublicEntry findById(EntityPlayerMP var0, String var1) {
-      if (var0 != null && validId(var1)) {
+   public static synchronized PublicSchematicManager.PublicEntry findById(EntityPlayerMP player, String text) {
+      if (player != null && validId(text)) {
          try {
-            PublicSchematicManager.PublicEntry var2 = new PublicSchematicManager.Store(getStorageDir()).find(var1);
-            return canRead(var2, var0.getUniqueID(), isAdmin(var0)) ? var2 : null;
-         } catch (IOException var3) {
-            warning(var3);
+            PublicSchematicManager.PublicEntry publicEntry = new PublicSchematicManager.Store(getStorageDir()).find(text);
+            return canRead(publicEntry, player.getUniqueID(), isAdmin(player)) ? publicEntry : null;
+         } catch (IOException ex) {
+            warning(ex);
             return null;
          }
       } else {
@@ -403,86 +403,86 @@ public final class PublicSchematicManager {
       }
    }
 
-   public static synchronized byte[] readFileBytes(EntityPlayerMP var0, String var1) {
+   public static synchronized byte[] readFileBytes(EntityPlayerMP player, String text) {
       try {
-         return var0 == null ? null : new PublicSchematicManager.Store(getStorageDir()).read(var0.getUniqueID(), isAdmin(var0), var1);
-      } catch (IOException var3) {
-         warning(var3);
+         return player == null ? null : new PublicSchematicManager.Store(getStorageDir()).read(player.getUniqueID(), isAdmin(player), text);
+      } catch (IOException ex) {
+         warning(ex);
          return null;
       }
    }
 
-   public static synchronized boolean deleteEntry(EntityPlayerMP var0, String var1) {
+   public static synchronized boolean deleteEntry(EntityPlayerMP player, String text) {
       try {
-         boolean var2 = var0 != null && new PublicSchematicManager.Store(getStorageDir()).delete(var0.getUniqueID(), isAdmin(var0), var1);
-         if (var2) {
+         boolean flag = player != null && new PublicSchematicManager.Store(getStorageDir()).delete(player.getUniqueID(), isAdmin(player), text);
+         if (flag) {
             changes++;
          }
 
-         return var2;
-      } catch (IOException var3) {
-         warning(var3);
+         return flag;
+      } catch (IOException ex) {
+         warning(ex);
          return false;
       }
    }
 
-   public static synchronized String comment(EntityPlayerMP var0, String var1, String var2) {
-      if (var0 == null) {
+   public static synchronized String comment(EntityPlayerMP player, String text, String text2) {
+      if (player == null) {
          return "Помилка гравця";
-      } else if (!rate(lastPost, var0.getUniqueID(), 1500L)) {
+      } else if (!rate(lastPost, player.getUniqueID(), 1500L)) {
          return "Зачекайте перед коментарем";
       } else {
          try {
-            new PublicSchematicManager.Store(getStorageDir()).comment(var0.getUniqueID(), isAdmin(var0), var0.getCommandSenderName(), var1, var2);
+            new PublicSchematicManager.Store(getStorageDir()).comment(player.getUniqueID(), isAdmin(player), player.getCommandSenderName(), text, text2);
             return null;
-         } catch (IOException var4) {
-            return plain(var4.getMessage(), 160);
+         } catch (IOException ex) {
+            return plain(ex.getMessage(), 160);
          }
       }
    }
 
-   public static synchronized String setAccess(EntityPlayerMP var0, String var1, int var2, String var3) {
-      if (var0 == null) {
+   public static synchronized String setAccess(EntityPlayerMP player, String text, int value, String text2) {
+      if (player == null) {
          return "Помилка гравця";
-      } else if (!rate(lastPost, var0.getUniqueID(), 1500L)) {
+      } else if (!rate(lastPost, player.getUniqueID(), 1500L)) {
          return "Зачекайте перед зміною доступу";
       } else {
          try {
             new PublicSchematicManager.Store(getStorageDir())
-               .access(var0.getUniqueID(), isAdmin(var0), var1, var2, var2 == 2 ? normalizeMembers(var3) : new String[0]);
+               .access(player.getUniqueID(), isAdmin(player), text, value, value == 2 ? normalizeMembers(text2) : new String[0]);
             changes++;
             return null;
-         } catch (IOException var5) {
-            return plain(var5.getMessage(), 160);
+         } catch (IOException ex) {
+            return plain(ex.getMessage(), 160);
          }
       }
    }
 
-   public static synchronized String setEditors(EntityPlayerMP var0, String var1, String var2) {
-      if (var0 == null) {
+   public static synchronized String setEditors(EntityPlayerMP player, String text, String text2) {
+      if (player == null) {
          return "Помилка гравця";
-      } else if (!rate(lastPost, var0.getUniqueID(), 1500L)) {
+      } else if (!rate(lastPost, player.getUniqueID(), 1500L)) {
          return "Зачекайте перед зміною доступу";
       } else {
          try {
-            new PublicSchematicManager.Store(getStorageDir()).editors(var0.getUniqueID(), isAdmin(var0), var1, normalizeMembers(var2));
+            new PublicSchematicManager.Store(getStorageDir()).editors(player.getUniqueID(), isAdmin(player), text, normalizeMembers(text2));
             changes++;
             return null;
-         } catch (IOException var4) {
-            return plain(var4.getMessage(), 160);
+         } catch (IOException ex) {
+            return plain(ex.getMessage(), 160);
          }
       }
    }
 
-   public static synchronized String diagnostics(EntityPlayerMP var0) {
-      if (var0 == null) {
+   public static synchronized String diagnostics(EntityPlayerMP player) {
+      if (player == null) {
          return "Помилка гравця";
-      } else if (!rate(lastList, var0.getUniqueID(), 1500L)) {
+      } else if (!rate(lastList, player.getUniqueID(), 1500L)) {
          return "Зачекайте";
       } else {
          try {
-            return new PublicSchematicManager.Store(getStorageDir()).usage(var0.getUniqueID(), isAdmin(var0));
-         } catch (IOException var2) {
+            return new PublicSchematicManager.Store(getStorageDir()).usage(player.getUniqueID(), isAdmin(player));
+         } catch (IOException ex) {
             return "Індекс бібліотеки недоступний";
          }
       }
@@ -493,10 +493,10 @@ public final class PublicSchematicManager {
       public final String text;
       public final long time;
 
-      public Comment(String var1, String var2, long var3) {
-         this.author = var1;
-         this.text = var2;
-         this.time = var3;
+      public Comment(String author, String text, long time) {
+         this.author = author;
+         this.text = text;
+         this.time = time;
       }
    }
 
@@ -523,19 +523,19 @@ public final class PublicSchematicManager {
    public static final class Store {
       final File dir;
 
-      public Store(File var1) {
-         this.dir = var1;
+      public Store(File dir) {
+         this.dir = dir;
       }
 
-      private File bin(String var1) throws IOException {
-         if (!PublicSchematicManager.validId(var1)) {
+      private File bin(String text) throws IOException {
+         if (!PublicSchematicManager.validId(text)) {
             throw new IOException("Невідомий ID");
          } else {
-            File var2 = new File(this.dir, var1 + ".bin");
-            if (!this.dir.getCanonicalFile().equals(var2.getCanonicalFile().getParentFile())) {
+            File file = new File(this.dir, text + ".bin");
+            if (!this.dir.getCanonicalFile().equals(file.getCanonicalFile().getParentFile())) {
                throw new IOException("Недійсний шлях");
             } else {
-               return var2;
+               return file;
             }
          }
       }
@@ -545,220 +545,220 @@ public final class PublicSchematicManager {
       }
 
       private List<PublicSchematicManager.PublicEntry> entries() throws IOException {
-         ArrayList<PublicSchematicManager.PublicEntry> var1 = new ArrayList<>();
+         ArrayList<PublicSchematicManager.PublicEntry> list = new ArrayList<>();
          if (!this.idx().exists()) {
-            return var1;
+            return list;
          } else if (this.idx().length() > 8388608L) {
             throw new IOException("Занадто великий індекс");
          } else {
-            FileInputStream var3 = new FileInputStream(this.idx());
+            FileInputStream fileInputStream = new FileInputStream(this.idx());
 
-            NBTTagCompound var2;
+            NBTTagCompound tag;
             try {
-               var2 = CompressedStreamTools.readCompressed(var3);
-            } catch (Throwable var17) {
+               tag = CompressedStreamTools.readCompressed(fileInputStream);
+            } catch (Throwable ex) {
                try {
-                  var3.close();
-               } catch (Throwable var15) {
-                  var17.addSuppressed(var15);
+                  fileInputStream.close();
+               } catch (Throwable ex2) {
+                  ex.addSuppressed(ex2);
                }
 
-               throw var17;
+               throw ex;
             }
 
-            var3.close();
-            NBTTagList var18 = var2.getTagList("entries", 10);
-            if (var18.tagCount() > 8192) {
+            fileInputStream.close();
+            NBTTagList tagList = tag.getTagList("entries", 10);
+            if (tagList.tagCount() > 8192) {
                throw new IOException("Занадто багато записів");
             } else {
-               HashSet var4 = new HashSet();
+               HashSet set = new HashSet();
 
-               for (int var5 = 0; var5 < var18.tagCount(); var5++) {
-                  NBTTagCompound var6 = var18.getCompoundTagAt(var5);
-                  PublicSchematicManager.PublicEntry var7 = new PublicSchematicManager.PublicEntry();
-                  var7.id = var6.getString("id");
-                  if (!PublicSchematicManager.validId(var7.id) || !var4.add(var7.id)) {
+               for (int i = 0; i < tagList.tagCount(); i++) {
+                  NBTTagCompound compoundTagAt = tagList.getCompoundTagAt(i);
+                  PublicSchematicManager.PublicEntry publicEntry = new PublicSchematicManager.PublicEntry();
+                  publicEntry.id = compoundTagAt.getString("id");
+                  if (!PublicSchematicManager.validId(publicEntry.id) || !set.add(publicEntry.id)) {
                      throw new IOException("Недійсний індекс");
                   }
 
-                  var7.name = PublicSchematicManager.plain(var6.getString("name"), 100);
-                  var7.category = PublicSchematicManager.category(var6.getString("category"));
-                  var7.authorName = PublicSchematicManager.plain(var6.getString("authorName"), 32);
-                  var7.authorUuid = var6.getString("authorUuid");
-                  var7.publishedAt = var6.getLong("publishedAt");
-                  var7.sizeBytes = var6.getInteger("sizeBytes");
-                  var7.revision = Math.max(1, var6.getInteger("revision"));
-                  var7.visibility = var6.hasKey("visibility") ? var6.getInteger("visibility") : 0;
-                  if (!PublicSchematicManager.validVisibility(var7.visibility)) {
-                     var7.visibility = 1;
+                  publicEntry.name = PublicSchematicManager.plain(compoundTagAt.getString("name"), 100);
+                  publicEntry.category = PublicSchematicManager.category(compoundTagAt.getString("category"));
+                  publicEntry.authorName = PublicSchematicManager.plain(compoundTagAt.getString("authorName"), 32);
+                  publicEntry.authorUuid = compoundTagAt.getString("authorUuid");
+                  publicEntry.publishedAt = compoundTagAt.getLong("publishedAt");
+                  publicEntry.sizeBytes = compoundTagAt.getInteger("sizeBytes");
+                  publicEntry.revision = Math.max(1, compoundTagAt.getInteger("revision"));
+                  publicEntry.visibility = compoundTagAt.hasKey("visibility") ? compoundTagAt.getInteger("visibility") : 0;
+                  if (!PublicSchematicManager.validVisibility(publicEntry.visibility)) {
+                     publicEntry.visibility = 1;
                   }
 
-                  NBTTagList var8 = var6.getTagList("members", 8);
-                  ArrayList<String> var9 = new ArrayList<>();
+                  NBTTagList list2 = compoundTagAt.getTagList("members", 8);
+                  ArrayList<String> list3 = new ArrayList<>();
 
-                  for (int var10 = 0; var10 < Math.min(16, var8.tagCount()); var10++) {
+                  for (int j = 0; j < Math.min(16, list2.tagCount()); j++) {
                      try {
-                        var9.add(UUID.fromString(var8.getStringTagAt(var10)).toString());
-                     } catch (IllegalArgumentException var16) {
+                        list3.add(UUID.fromString(list2.getStringTagAt(j)).toString());
+                     } catch (IllegalArgumentException ex) {
                      }
                   }
 
-                  var7.members = var9.toArray(new String[0]);
-                  var7.projectId = var6.getString("projectId");
-                  if (!PublicSchematicManager.validId(var7.projectId)) {
-                     var7.projectId = PublicSchematicManager.project(var7.authorUuid, var7.name);
+                  publicEntry.members = list3.toArray(new String[0]);
+                  publicEntry.projectId = compoundTagAt.getString("projectId");
+                  if (!PublicSchematicManager.validId(publicEntry.projectId)) {
+                     publicEntry.projectId = PublicSchematicManager.project(publicEntry.authorUuid, publicEntry.name);
                   }
 
-                  var7.previousId = var6.getString("previousId");
-                  if (!PublicSchematicManager.validId(var7.previousId)) {
-                     var7.previousId = "";
+                  publicEntry.previousId = compoundTagAt.getString("previousId");
+                  if (!PublicSchematicManager.validId(publicEntry.previousId)) {
+                     publicEntry.previousId = "";
                   }
 
-                  var7.updatedBy = PublicSchematicManager.plain(var6.getString("updatedBy"), 32);
-                  if (var7.updatedBy.isEmpty()) {
-                     var7.updatedBy = var7.authorName;
+                  publicEntry.updatedBy = PublicSchematicManager.plain(compoundTagAt.getString("updatedBy"), 32);
+                  if (publicEntry.updatedBy.isEmpty()) {
+                     publicEntry.updatedBy = publicEntry.authorName;
                   }
 
-                  NBTTagList var19 = var6.getTagList("editors", 8);
-                  ArrayList<String> var11 = new ArrayList<>();
+                  NBTTagList list4 = compoundTagAt.getTagList("editors", 8);
+                  ArrayList<String> list5 = new ArrayList<>();
 
-                  for (int var12 = 0; var12 < Math.min(16, var19.tagCount()); var12++) {
-                     if (var7.visibility == 2 && var9.contains(var19.getStringTagAt(var12))) {
-                        var11.add(var19.getStringTagAt(var12));
+                  for (int j = 0; j < Math.min(16, list4.tagCount()); j++) {
+                     if (publicEntry.visibility == 2 && list3.contains(list4.getStringTagAt(j))) {
+                        list5.add(list4.getStringTagAt(j));
                      }
                   }
 
-                  var7.editors = var11.toArray(new String[0]);
-                  NBTTagList var20 = var6.getTagList("comments", 10);
+                  publicEntry.editors = list5.toArray(new String[0]);
+                  NBTTagList list6 = compoundTagAt.getTagList("comments", 10);
 
-                  for (int var13 = 0; var13 < Math.min(8, var20.tagCount()); var13++) {
-                     NBTTagCompound var14 = var20.getCompoundTagAt(var13);
-                     var7.comments
+                  for (int j = 0; j < Math.min(8, list6.tagCount()); j++) {
+                     NBTTagCompound tag2 = list6.getCompoundTagAt(j);
+                     publicEntry.comments
                         .add(
                            new PublicSchematicManager.Comment(
-                              PublicSchematicManager.plain(var14.getString("author"), 32),
-                              PublicSchematicManager.plain(var14.getString("text"), 180),
-                              var14.getLong("time")
+                              PublicSchematicManager.plain(tag2.getString("author"), 32),
+                              PublicSchematicManager.plain(tag2.getString("text"), 180),
+                              tag2.getLong("time")
                            )
                         );
                   }
 
-                  if (this.bin(var7.id).isFile()) {
-                     var7.sizeBytes = (int)Math.min(2147483647L, this.bin(var7.id).length());
-                     var1.add(var7);
+                  if (this.bin(publicEntry.id).isFile()) {
+                     publicEntry.sizeBytes = (int)Math.min(2147483647L, this.bin(publicEntry.id).length());
+                     list.add(publicEntry);
                   }
                }
 
-               var1.sort(Comparator.<PublicSchematicManager.PublicEntry>comparingLong(var0 -> var0.publishedAt).reversed());
-               return var1;
+               list.sort(Comparator.<PublicSchematicManager.PublicEntry>comparingLong(element -> element.publishedAt).reversed());
+               return list;
             }
          }
       }
 
-      private static void replace(Path var0, Path var1) throws IOException {
+      private static void replace(Path path, Path path2) throws IOException {
          try {
-            Files.move(var0, var1, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-         } catch (AtomicMoveNotSupportedException var3) {
-            Files.move(var0, var1, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(path, path2, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+         } catch (AtomicMoveNotSupportedException ex) {
+            Files.move(path, path2, StandardCopyOption.REPLACE_EXISTING);
          }
       }
 
-      private void save(List<PublicSchematicManager.PublicEntry> var1) throws IOException {
+      private void save(List<PublicSchematicManager.PublicEntry> list) throws IOException {
          Files.createDirectories(this.dir.toPath());
-         NBTTagCompound var2 = new NBTTagCompound();
-         NBTTagList var3 = new NBTTagList();
+         NBTTagCompound tag = new NBTTagCompound();
+         NBTTagList list2 = new NBTTagList();
 
-         for (PublicSchematicManager.PublicEntry var5 : var1) {
-            NBTTagCompound var6 = new NBTTagCompound();
-            var6.setString("id", var5.id);
-            var6.setString("name", var5.name);
-            var6.setString("category", var5.category);
-            var6.setString("authorName", var5.authorName);
-            var6.setString("authorUuid", var5.authorUuid);
-            var6.setLong("publishedAt", var5.publishedAt);
-            var6.setInteger("sizeBytes", var5.sizeBytes);
-            var6.setInteger("revision", var5.revision);
-            var6.setInteger("visibility", var5.visibility);
-            NBTTagList var7 = new NBTTagList();
+         for (PublicSchematicManager.PublicEntry publicEntry : list) {
+            NBTTagCompound tag2 = new NBTTagCompound();
+            tag2.setString("id", publicEntry.id);
+            tag2.setString("name", publicEntry.name);
+            tag2.setString("category", publicEntry.category);
+            tag2.setString("authorName", publicEntry.authorName);
+            tag2.setString("authorUuid", publicEntry.authorUuid);
+            tag2.setLong("publishedAt", publicEntry.publishedAt);
+            tag2.setInteger("sizeBytes", publicEntry.sizeBytes);
+            tag2.setInteger("revision", publicEntry.revision);
+            tag2.setInteger("visibility", publicEntry.visibility);
+            NBTTagList list3 = new NBTTagList();
 
-            for (String var11 : var5.members) {
-               var7.appendTag(new NBTTagString(var11));
+            for (String text : publicEntry.members) {
+               list3.appendTag(new NBTTagString(text));
             }
 
-            var6.setTag("members", var7);
-            var6.setString("projectId", var5.projectId);
-            var6.setString("previousId", var5.previousId);
-            var6.setString("updatedBy", var5.updatedBy);
-            NBTTagList var22 = new NBTTagList();
+            tag2.setTag("members", list3);
+            tag2.setString("projectId", publicEntry.projectId);
+            tag2.setString("previousId", publicEntry.previousId);
+            tag2.setString("updatedBy", publicEntry.updatedBy);
+            NBTTagList list4 = new NBTTagList();
 
-            for (String var12 : var5.editors) {
-               var22.appendTag(new NBTTagString(var12));
+            for (String text : publicEntry.editors) {
+               list4.appendTag(new NBTTagString(text));
             }
 
-            var6.setTag("editors", var22);
-            NBTTagList var24 = new NBTTagList();
+            tag2.setTag("editors", list4);
+            NBTTagList list5 = new NBTTagList();
 
-            for (PublicSchematicManager.Comment var28 : var5.comments) {
-               NBTTagCompound var29 = new NBTTagCompound();
-               var29.setString("author", var28.author);
-               var29.setString("text", var28.text);
-               var29.setLong("time", var28.time);
-               var24.appendTag(var29);
+            for (PublicSchematicManager.Comment comment : publicEntry.comments) {
+               NBTTagCompound tag3 = new NBTTagCompound();
+               tag3.setString("author", comment.author);
+               tag3.setString("text", comment.text);
+               tag3.setLong("time", comment.time);
+               list5.appendTag(tag3);
             }
 
-            var6.setTag("comments", var24);
-            var3.appendTag(var6);
+            tag2.setTag("comments", list5);
+            list2.appendTag(tag2);
          }
 
-         var2.setTag("entries", var3);
-         Path var20 = Files.createTempFile(this.dir.toPath(), "index", ".tmp");
+         tag.setTag("entries", list2);
+         Path path = Files.createTempFile(this.dir.toPath(), "index", ".tmp");
 
          try {
-            OutputStream var21 = Files.newOutputStream(var20);
+            OutputStream out = Files.newOutputStream(path);
 
             try {
-               CompressedStreamTools.writeCompressed(var2, var21);
-            } catch (Throwable var18) {
-               if (var21 != null) {
+               CompressedStreamTools.writeCompressed(tag, out);
+            } catch (Throwable ex) {
+               if (out != null) {
                   try {
-                     var21.close();
-                  } catch (Throwable var17) {
-                     var18.addSuppressed(var17);
+                     out.close();
+                  } catch (Throwable ex2) {
+                     ex.addSuppressed(ex2);
                   }
                }
 
-               throw var18;
+               throw ex;
             }
 
-            if (var21 != null) {
-               var21.close();
+            if (out != null) {
+               out.close();
             }
 
-            replace(var20, this.idx().toPath());
+            replace(path, this.idx().toPath());
          } finally {
-            Files.deleteIfExists(var20);
+            Files.deleteIfExists(path);
          }
       }
 
-      public List<PublicSchematicManager.PublicEntry> visible(UUID var1, boolean var2) throws IOException {
-         List<PublicSchematicManager.PublicEntry> var3 = this.entries();
+      public List<PublicSchematicManager.PublicEntry> visible(UUID uuid, boolean flag) throws IOException {
+         List<PublicSchematicManager.PublicEntry> list = this.entries();
 
-         for (PublicSchematicManager.PublicEntry var5 : var3) {
-            var5.head = PublicSchematicManager.head(var3, var5.projectId) == var5;
-            var5.canEdit = var5.head && PublicSchematicManager.canEdit(var5, var1, var2);
+         for (PublicSchematicManager.PublicEntry publicEntry : list) {
+            publicEntry.head = PublicSchematicManager.head(list, publicEntry.projectId) == publicEntry;
+            publicEntry.canEdit = publicEntry.head && PublicSchematicManager.canEdit(publicEntry, uuid, flag);
          }
 
-         var3.removeIf(var2x -> !PublicSchematicManager.canRead(var2x, var1, var2));
-         return var3;
+         list.removeIf(element -> !PublicSchematicManager.canRead(element, uuid, flag));
+         return list;
       }
 
-      public PublicSchematicManager.PublicEntry find(String var1) throws IOException {
-         if (!PublicSchematicManager.validId(var1)) {
+      public PublicSchematicManager.PublicEntry find(String text) throws IOException {
+         if (!PublicSchematicManager.validId(text)) {
             return null;
          } else {
-            for (PublicSchematicManager.PublicEntry var3 : this.entries()) {
-               if (var1.equals(var3.id)) {
-                  return var3;
+            for (PublicSchematicManager.PublicEntry publicEntry : this.entries()) {
+               if (text.equals(publicEntry.id)) {
+                  return publicEntry;
                }
             }
 
@@ -766,138 +766,138 @@ public final class PublicSchematicManager {
          }
       }
 
-      public PublicSchematicManager.PublicEntry publish(UUID var1, String var2, String var3, String var4, int var5, String[] var6, byte[] var7) throws IOException {
-         return this.publish(var1, false, var2, var3, var4, var5, var6, var7, "");
+      public PublicSchematicManager.PublicEntry publish(UUID uuid, String text, String text2, String text3, int value, String[] texts, byte[] bytes) throws IOException {
+         return this.publish(uuid, false, text, text2, text3, value, texts, bytes, "");
       }
 
       public PublicSchematicManager.PublicEntry publish(
-         UUID var1, boolean var2, String var3, String var4, String var5, int var6, String[] var7, byte[] var8, String var9
+         UUID uuid, boolean flag, String text, String name, String text2, int visibility, String[] texts, byte[] bytes, String previousId
       ) throws IOException {
-         if (var1 != null && var9 != null && (var9.isEmpty() || PublicSchematicManager.validId(var9))) {
-            List<PublicSchematicManager.PublicEntry> var10 = this.entries();
-            PublicSchematicManager.PublicEntry var11 = null;
-            String var12 = PublicSchematicManager.project(var1.toString(), var4 == null ? "" : var4);
-            if (var9.isEmpty()) {
-               if (PublicSchematicManager.head(var10, var12) != null) {
+         if (uuid != null && previousId != null && (previousId.isEmpty() || PublicSchematicManager.validId(previousId))) {
+            List<PublicSchematicManager.PublicEntry> list = this.entries();
+            PublicSchematicManager.PublicEntry publicEntry = null;
+            String projectId = PublicSchematicManager.project(uuid.toString(), name == null ? "" : name);
+            if (previousId.isEmpty()) {
+               if (PublicSchematicManager.head(list, projectId) != null) {
                   throw new IOException("Проєкт вже існує. Виберіть поточну версію та натисніть Нова версія.");
                }
             } else {
-               Iterator var13 = var10.iterator();
+               Iterator iterator = list.iterator();
 
                while (true) {
-                  if (var13.hasNext()) {
-                     PublicSchematicManager.PublicEntry var14 = (PublicSchematicManager.PublicEntry)var13.next();
-                     if (!var14.id.equals(var9)) {
+                  if (iterator.hasNext()) {
+                     PublicSchematicManager.PublicEntry publicEntry2 = (PublicSchematicManager.PublicEntry)iterator.next();
+                     if (!publicEntry2.id.equals(previousId)) {
                         continue;
                      }
 
-                     var11 = var14;
+                     publicEntry = publicEntry2;
                   }
 
-                  if (!PublicSchematicManager.canEdit(var11, var1, var2)) {
+                  if (!PublicSchematicManager.canEdit(publicEntry, uuid, flag)) {
                      throw new IOException("Недоступна версія або немає прав редактора");
                   }
 
-                  if (PublicSchematicManager.head(var10, var11.projectId) != var11) {
+                  if (PublicSchematicManager.head(list, publicEntry.projectId) != publicEntry) {
                      throw new IOException("Конфлікт: існує новіша версія. Оновіть бібліотеку.");
                   }
 
-                  var12 = var11.projectId;
-                  if (var4 == null || !var4.substring(var4.lastIndexOf(46) + 1).equalsIgnoreCase(var11.name.substring(var11.name.lastIndexOf(46) + 1))) {
+                  projectId = publicEntry.projectId;
+                  if (name == null || !name.substring(name.lastIndexOf(46) + 1).equalsIgnoreCase(publicEntry.name.substring(publicEntry.name.lastIndexOf(46) + 1))) {
                      throw new IOException("Формат нової версії має збігатися з базовою");
                   }
 
-                  SchematicGuard.validate(var4, var8);
-                  var4 = var11.name;
-                  var5 = var11.category;
-                  var6 = var11.visibility;
-                  var7 = (String[])var11.members.clone();
+                  SchematicGuard.validate(name, bytes);
+                  name = publicEntry.name;
+                  text2 = publicEntry.category;
+                  visibility = publicEntry.visibility;
+                  texts = (String[])publicEntry.members.clone();
                   break;
                }
             }
 
-            if (PublicSchematicManager.validVisibility(var6) && var7 != null && var7.length <= 16 && (var6 != 2 || var7.length != 0)) {
-               if (var6 != 2) {
-                  var7 = new String[0];
+            if (PublicSchematicManager.validVisibility(visibility) && texts != null && texts.length <= 16 && (visibility != 2 || texts.length != 0)) {
+               if (visibility != 2) {
+                  texts = new String[0];
                }
 
-               for (String var16 : var7) {
+               for (String text3 : texts) {
                   try {
-                     UUID.fromString(var16);
-                  } catch (IllegalArgumentException var26) {
+                     UUID.fromString(text3);
+                  } catch (IllegalArgumentException ex) {
                      throw new IOException("Недійсний UUID");
                   }
                }
 
-               SchematicGuard.validate(var4, var8);
-               long var30 = 0L;
-               long var32 = 0L;
-               int var17 = 0;
-               String var18 = var11 == null ? var1.toString() : var11.authorUuid;
+               SchematicGuard.validate(name, bytes);
+               long value = 0L;
+               long value2 = 0L;
+               int index = 0;
+               String authorUuid = publicEntry == null ? uuid.toString() : publicEntry.authorUuid;
 
-               for (PublicSchematicManager.PublicEntry var20 : var10) {
-                  long var21 = this.bin(var20.id).length();
-                  var32 += var21;
-                  if (var20.authorUuid.equals(var18)) {
-                     var30 += var21;
-                     var17++;
+               for (PublicSchematicManager.PublicEntry publicEntry2 : list) {
+                  long value3 = this.bin(publicEntry2.id).length();
+                  value2 += value3;
+                  if (publicEntry2.authorUuid.equals(authorUuid)) {
+                     value += value3;
+                     index++;
                   }
                }
 
-               var32 += this.orphanBytes(var10);
-               if (var10.size() >= 512 || var32 + var8.length > 536870912L) {
+               value2 += this.orphanBytes(list);
+               if (list.size() >= 512 || value2 + bytes.length > 536870912L) {
                   throw new IOException("Ліміт серверної бібліотеки вичерпано");
-               } else if (var17 < 64 && var30 + var8.length <= 67108864L) {
-                  PublicSchematicManager.PublicEntry var34 = new PublicSchematicManager.PublicEntry();
-                  var34.id = UUID.randomUUID().toString().replace("-", "");
-                  var34.name = var4;
-                  var34.category = PublicSchematicManager.category(var5);
-                  var34.authorName = var11 == null ? PublicSchematicManager.plain(var3, 32) : var11.authorName;
-                  var34.authorUuid = var18;
-                  var34.publishedAt = System.currentTimeMillis();
-                  var34.sizeBytes = var8.length;
-                  var34.revision = var11 == null ? 1 : var11.revision + 1;
-                  var34.visibility = var6;
-                  var34.members = (String[])var7.clone();
-                  var34.projectId = var12;
-                  var34.previousId = var9;
-                  var34.updatedBy = PublicSchematicManager.plain(var3, 32);
-                  var34.editors = var11 == null ? new String[0] : (String[])var11.editors.clone();
+               } else if (index < 64 && value + bytes.length <= 67108864L) {
+                  PublicSchematicManager.PublicEntry publicEntry2 = new PublicSchematicManager.PublicEntry();
+                  publicEntry2.id = UUID.randomUUID().toString().replace("-", "");
+                  publicEntry2.name = name;
+                  publicEntry2.category = PublicSchematicManager.category(text2);
+                  publicEntry2.authorName = publicEntry == null ? PublicSchematicManager.plain(text, 32) : publicEntry.authorName;
+                  publicEntry2.authorUuid = authorUuid;
+                  publicEntry2.publishedAt = System.currentTimeMillis();
+                  publicEntry2.sizeBytes = bytes.length;
+                  publicEntry2.revision = publicEntry == null ? 1 : publicEntry.revision + 1;
+                  publicEntry2.visibility = visibility;
+                  publicEntry2.members = (String[])texts.clone();
+                  publicEntry2.projectId = projectId;
+                  publicEntry2.previousId = previousId;
+                  publicEntry2.updatedBy = PublicSchematicManager.plain(text, 32);
+                  publicEntry2.editors = publicEntry == null ? new String[0] : (String[])publicEntry.editors.clone();
                   Files.createDirectories(this.dir.toPath());
-                  Path var35 = this.bin(var34.id).toPath();
-                  boolean var36 = false;
+                  Path path = this.bin(publicEntry2.id).toPath();
+                  boolean flag2 = false;
 
                   try {
-                     OutputStream var22 = Files.newOutputStream(var35, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                     OutputStream out = Files.newOutputStream(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
 
                      try {
-                        var36 = true;
-                        var22.write(var8);
-                     } catch (Throwable var27) {
-                        if (var22 != null) {
+                        flag2 = true;
+                        out.write(bytes);
+                     } catch (Throwable ex) {
+                        if (out != null) {
                            try {
-                              var22.close();
-                           } catch (Throwable var25) {
-                              var27.addSuppressed(var25);
+                              out.close();
+                           } catch (Throwable ex2) {
+                              ex.addSuppressed(ex2);
                            }
                         }
 
-                        throw var27;
+                        throw ex;
                      }
 
-                     if (var22 != null) {
-                        var22.close();
+                     if (out != null) {
+                        out.close();
                      }
 
-                     var10.add(var34);
-                     this.save(var10);
-                     return var34;
-                  } catch (IOException var28) {
-                     if (var36) {
-                        Files.deleteIfExists(var35);
+                     list.add(publicEntry2);
+                     this.save(list);
+                     return publicEntry2;
+                  } catch (IOException ex) {
+                     if (flag2) {
+                        Files.deleteIfExists(path);
                      }
 
-                     throw var28;
+                     throw ex;
                   }
                } else {
                   throw new IOException("Ліміт автора: 64 версії / 64 МБ");
@@ -910,81 +910,81 @@ public final class PublicSchematicManager {
          }
       }
 
-      public byte[] read(UUID var1, boolean var2, String var3) throws IOException {
-         PublicSchematicManager.PublicEntry var4 = this.find(var3);
-         if (!PublicSchematicManager.canRead(var4, var1, var2)) {
+      public byte[] read(UUID uuid, boolean flag, String text) throws IOException {
+         PublicSchematicManager.PublicEntry publicEntry = this.find(text);
+         if (!PublicSchematicManager.canRead(publicEntry, uuid, flag)) {
             return null;
          } else {
-            File var5 = this.bin(var3);
-            if (var5.isFile() && var5.length() <= 4194304L && var5.length() >= 4L) {
-               FileInputStream var7 = new FileInputStream(var5);
+            File file = this.bin(text);
+            if (file.isFile() && file.length() <= 4194304L && file.length() >= 4L) {
+               FileInputStream fileInputStream = new FileInputStream(file);
 
-               byte[] var6;
+               byte[] bytes;
                try {
-                  ByteArrayOutputStream var8 = new ByteArrayOutputStream();
+                  ByteArrayOutputStream out = new ByteArrayOutputStream();
 
                   try {
-                     byte[] var9 = new byte[8192];
+                     byte[] bytes2 = new byte[8192];
 
-                     int var10;
-                     while ((var10 = var7.read(var9)) != -1) {
-                        if (var10 > 4194304 - var8.size()) {
+                     int value;
+                     while ((value = fileInputStream.read(bytes2)) != -1) {
+                        if (value > 4194304 - out.size()) {
                            throw new IOException("Файл занадто великий");
                         }
 
-                        var8.write(var9, 0, var10);
+                        out.write(bytes2, 0, value);
                      }
 
-                     var6 = var8.toByteArray();
-                  } catch (Throwable var13) {
+                     bytes = out.toByteArray();
+                  } catch (Throwable ex) {
                      try {
-                        var8.close();
-                     } catch (Throwable var12) {
-                        var13.addSuppressed(var12);
+                        out.close();
+                     } catch (Throwable ex2) {
+                        ex.addSuppressed(ex2);
                      }
 
-                     throw var13;
+                     throw ex;
                   }
 
-                  var8.close();
-               } catch (Throwable var14) {
+                  out.close();
+               } catch (Throwable ex) {
                   try {
-                     var7.close();
-                  } catch (Throwable var11) {
-                     var14.addSuppressed(var11);
+                     fileInputStream.close();
+                  } catch (Throwable ex2) {
+                     ex.addSuppressed(ex2);
                   }
 
-                  throw var14;
+                  throw ex;
                }
 
-               var7.close();
-               SchematicGuard.validate(var4.name, var6);
-               return var6;
+               fileInputStream.close();
+               SchematicGuard.validate(publicEntry.name, bytes);
+               return bytes;
             } else {
                return null;
             }
          }
       }
 
-      public boolean delete(UUID var1, boolean var2, String var3) throws IOException {
-         if (!PublicSchematicManager.validId(var3)) {
+      public boolean delete(UUID uuid, boolean flag, String text) throws IOException {
+         if (!PublicSchematicManager.validId(text)) {
             return false;
          } else {
-            List<PublicSchematicManager.PublicEntry> var4 = this.entries();
+            List<PublicSchematicManager.PublicEntry> list = this.entries();
 
-            for (PublicSchematicManager.PublicEntry var6 : var4) {
-               if (var6.id.equals(var3) && PublicSchematicManager.owner(var6, var1, var2)) {
-                  if (PublicSchematicManager.head(var4, var6.projectId) == var6) {
-                     for (PublicSchematicManager.PublicEntry var8 : var4) {
-                        if (var8 != var6 && var8.projectId.equals(var6.projectId)) {
+            for (PublicSchematicManager.PublicEntry publicEntry : list) {
+               if (publicEntry.id.equals(text) && PublicSchematicManager.owner(publicEntry, uuid, flag)) {
+                  if (PublicSchematicManager.head(list, publicEntry.projectId) == publicEntry) {
+                     for (PublicSchematicManager.PublicEntry publicEntry2 : list) {
+                        if (publicEntry2 != publicEntry && publicEntry2.projectId.equals(publicEntry.projectId)) {
                            return false;
                         }
                      }
                   }
 
-                  var4.remove(var6);
-                  this.save(var4);
-                  Files.deleteIfExists(this.bin(var3).toPath());
+                  list.remove(publicEntry);
+                  this.save(list);
+                  Files.deleteIfExists(this.bin(text).toPath());
                   return true;
                }
             }
@@ -993,22 +993,22 @@ public final class PublicSchematicManager {
          }
       }
 
-      public void comment(UUID var1, boolean var2, String var3, String var4, String var5) throws IOException {
-         List<PublicSchematicManager.PublicEntry> var6 = this.entries();
+      public void comment(UUID uuid, boolean flag, String text, String text2, String text3) throws IOException {
+         List<PublicSchematicManager.PublicEntry> list = this.entries();
 
-         for (PublicSchematicManager.PublicEntry var8 : var6) {
-            if (var8.id.equals(var4) && PublicSchematicManager.canRead(var8, var1, var2)) {
-               String var9 = PublicSchematicManager.plain(var5, 180);
-               if (var9.isEmpty()) {
+         for (PublicSchematicManager.PublicEntry publicEntry : list) {
+            if (publicEntry.id.equals(text2) && PublicSchematicManager.canRead(publicEntry, uuid, flag)) {
+               String text4 = PublicSchematicManager.plain(text3, 180);
+               if (text4.isEmpty()) {
                   throw new IOException("Коментар порожній");
                }
 
-               if (var8.comments.size() >= 8) {
-                  var8.comments.remove(0);
+               if (publicEntry.comments.size() >= 8) {
+                  publicEntry.comments.remove(0);
                }
 
-               var8.comments.add(new PublicSchematicManager.Comment(PublicSchematicManager.plain(var3, 32), var9, System.currentTimeMillis()));
-               this.save(var6);
+               publicEntry.comments.add(new PublicSchematicManager.Comment(PublicSchematicManager.plain(text, 32), text4, System.currentTimeMillis()));
+               this.save(list);
                return;
             }
          }
@@ -1016,26 +1016,26 @@ public final class PublicSchematicManager {
          throw new IOException("Немає доступу до версії");
       }
 
-      public void access(UUID var1, boolean var2, String var3, int var4, String[] var5) throws IOException {
-         if (PublicSchematicManager.validVisibility(var4) && var5 != null && var5.length <= 16 && (var4 != 2 || var5.length != 0)) {
-            for (String var9 : var5) {
+      public void access(UUID uuid, boolean flag, String text, int visibility, String[] texts) throws IOException {
+         if (PublicSchematicManager.validVisibility(visibility) && texts != null && texts.length <= 16 && (visibility != 2 || texts.length != 0)) {
+            for (String text2 : texts) {
                try {
-                  UUID.fromString(var9);
-               } catch (IllegalArgumentException var11) {
+                  UUID.fromString(text2);
+               } catch (IllegalArgumentException ex) {
                   throw new IOException("Недійсний UUID");
                }
             }
 
-            List<PublicSchematicManager.PublicEntry> var12 = this.entries();
+            List<PublicSchematicManager.PublicEntry> list = this.entries();
 
-            for (PublicSchematicManager.PublicEntry var14 : var12) {
-               if (var14.id.equals(var3) && PublicSchematicManager.owner(var14, var1, var2)) {
-                  var14.visibility = var4;
-                  var14.members = var4 == 2 ? (String[])var5.clone() : new String[0];
-                  ArrayList<String> var15 = new ArrayList<>(Arrays.asList(var14.editors));
-                  var15.retainAll(Arrays.asList(var14.members));
-                  var14.editors = var15.toArray(new String[0]);
-                  this.save(var12);
+            for (PublicSchematicManager.PublicEntry publicEntry : list) {
+               if (publicEntry.id.equals(text) && PublicSchematicManager.owner(publicEntry, uuid, flag)) {
+                  publicEntry.visibility = visibility;
+                  publicEntry.members = visibility == 2 ? (String[])texts.clone() : new String[0];
+                  ArrayList<String> list2 = new ArrayList<>(Arrays.asList(publicEntry.editors));
+                  list2.retainAll(Arrays.asList(publicEntry.members));
+                  publicEntry.editors = list2.toArray(new String[0]);
+                  this.save(list);
                   return;
                }
             }
@@ -1046,19 +1046,19 @@ public final class PublicSchematicManager {
          }
       }
 
-      public void editors(UUID var1, boolean var2, String var3, String[] var4) throws IOException {
-         if (var4 != null && var4.length <= 16) {
-            List<PublicSchematicManager.PublicEntry> var5 = this.entries();
+      public void editors(UUID uuid, boolean flag, String text, String[] texts) throws IOException {
+         if (texts != null && texts.length <= 16) {
+            List<PublicSchematicManager.PublicEntry> list = this.entries();
 
-            for (PublicSchematicManager.PublicEntry var7 : var5) {
-               if (var7.id.equals(var3) && PublicSchematicManager.owner(var7, var1, var2)) {
-                  if (PublicSchematicManager.head(var5, var7.projectId) == var7 && var7.visibility == 2) {
-                     if (!Arrays.asList(var7.members).containsAll(Arrays.asList(var4))) {
+            for (PublicSchematicManager.PublicEntry publicEntry : list) {
+               if (publicEntry.id.equals(text) && PublicSchematicManager.owner(publicEntry, uuid, flag)) {
+                  if (PublicSchematicManager.head(list, publicEntry.projectId) == publicEntry && publicEntry.visibility == 2) {
+                     if (!Arrays.asList(publicEntry.members).containsAll(Arrays.asList(texts))) {
                         throw new IOException("Редактор спочатку має бути учасником команди");
                      }
 
-                     var7.editors = (String[])var4.clone();
-                     this.save(var5);
+                     publicEntry.editors = (String[])texts.clone();
+                     this.save(list);
                      return;
                   }
 
@@ -1072,59 +1072,59 @@ public final class PublicSchematicManager {
          }
       }
 
-      private long orphanBytes(List<PublicSchematicManager.PublicEntry> var1) throws IOException {
-         HashSet var2 = new HashSet();
+      private long orphanBytes(List<PublicSchematicManager.PublicEntry> list) throws IOException {
+         HashSet set = new HashSet();
 
-         for (PublicSchematicManager.PublicEntry var4 : var1) {
-            var2.add(var4.id + ".bin");
+         for (PublicSchematicManager.PublicEntry publicEntry : list) {
+            set.add(publicEntry.id + ".bin");
          }
 
-         long var10 = 0L;
-         File[] var5 = this.dir.listFiles();
-         if (var5 != null) {
-            for (File var9 : var5) {
-               if (var9.isFile() && var9.getName().endsWith(".bin") && !var2.contains(var9.getName())) {
-                  var10 += var9.length();
+         long value = 0L;
+         File[] files = this.dir.listFiles();
+         if (files != null) {
+            for (File file : files) {
+               if (file.isFile() && file.getName().endsWith(".bin") && !set.contains(file.getName())) {
+                  value += file.length();
                }
             }
          }
 
-         return var10;
+         return value;
       }
 
-      public String usage(UUID var1, boolean var2) throws IOException {
-         List<PublicSchematicManager.PublicEntry> var3 = this.entries();
-         int var4 = 0;
-         long var5 = 0L;
-         long var7 = 0L;
+      public String usage(UUID uuid, boolean flag) throws IOException {
+         List<PublicSchematicManager.PublicEntry> list = this.entries();
+         int index = 0;
+         long value = 0L;
+         long value2 = 0L;
 
-         for (PublicSchematicManager.PublicEntry var10 : var3) {
-            long var11 = this.bin(var10.id).length();
-            var7 += var11;
-            if (var1.toString().equals(var10.authorUuid)) {
-               var4++;
-               var5 += var11;
+         for (PublicSchematicManager.PublicEntry publicEntry : list) {
+            long value3 = this.bin(publicEntry.id).length();
+            value2 += value3;
+            if (uuid.toString().equals(publicEntry.authorUuid)) {
+               index++;
+               value += value3;
             }
          }
 
-         String var13 = "Ваші версії: " + var4 + "/" + 64 + ", " + var5 / 1024L + " / " + 65536L + " КБ";
-         if (var2) {
-            long var14 = this.orphanBytes(var3);
-            var13 = var13
+         String text = "Ваші версії: " + index + "/" + 64 + ", " + value / 1024L + " / " + 65536L + " КБ";
+         if (flag) {
+            long value3 = this.orphanBytes(list);
+            text = text
                + "; сервер: "
-               + var3.size()
+               + list.size()
                + "/"
                + 512
                + ", "
-               + (var7 + var14) / 1024L
+               + (value2 + value3) / 1024L
                + " / "
                + 524288L
                + " КБ; без індексу: "
-               + var14 / 1024L
+               + value3 / 1024L
                + " КБ";
          }
 
-         return var13;
+         return text;
       }
    }
 
@@ -1137,12 +1137,12 @@ public final class PublicSchematicManager {
       final String[] members;
       long last = System.currentTimeMillis();
 
-      Upload(String var1, String var2, int var3, String[] var4, String var5) {
-         this.name = var1;
-         this.category = var2;
-         this.visibility = var3;
-         this.members = var4;
-         this.base = var5;
+      Upload(String name, String category, int visibility, String[] members, String base) {
+         this.name = name;
+         this.category = category;
+         this.visibility = visibility;
+         this.members = members;
+         this.base = base;
       }
    }
 }

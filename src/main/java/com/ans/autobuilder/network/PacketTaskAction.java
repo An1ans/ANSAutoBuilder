@@ -18,13 +18,13 @@ public class PacketTaskAction implements IMessage {
    public int action;
    public String taskId;
 
-   public static boolean targetPaused(int var0, boolean var1) {
-      if (var0 == 4) {
+   public static boolean targetPaused(int value, boolean flag) {
+      if (value == 4) {
          return true;
-      } else if (var0 == 5) {
+      } else if (value == 5) {
          return false;
       } else {
-         return var0 == 0 ? !var1 : var1;
+         return value == 0 ? !flag : flag;
       }
    }
 
@@ -32,40 +32,40 @@ public class PacketTaskAction implements IMessage {
       this.taskId = "";
    }
 
-   public PacketTaskAction(int var1, String var2) {
-      this.action = var1;
-      this.taskId = var2 != null ? var2 : "";
+   public PacketTaskAction(int action, String text) {
+      this.action = action;
+      this.taskId = text != null ? text : "";
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.action = var1.readInt();
-      this.taskId = ByteBufUtils.readUTF8String(var1);
-      if (action < 0 || action > 5 || taskId.length() > 128 || var1.isReadable()) throw new IllegalArgumentException("Invalid task request");
+   public void fromBytes(ByteBuf buf) {
+      this.action = buf.readInt();
+      this.taskId = ByteBufUtils.readUTF8String(buf);
+      if (action < 0 || action > 5 || taskId.length() > 128 || buf.isReadable()) throw new IllegalArgumentException("Invalid task request");
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeInt(this.action);
-      ByteBufUtils.writeUTF8String(var1, this.taskId != null ? this.taskId : "");
+   public void toBytes(ByteBuf buf) {
+      buf.writeInt(this.action);
+      ByteBufUtils.writeUTF8String(buf, this.taskId != null ? this.taskId : "");
    }
 
    public static class Handler implements IMessageHandler<PacketTaskAction, IMessage> {
-      public IMessage onMessage(PacketTaskAction var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null || var1 == null) {
+      public IMessage onMessage(PacketTaskAction packetTaskAction, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null || packetTaskAction == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().playerEntity, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(messageContext.getServerHandler().playerEntity, () -> this.process(packetTaskAction, messageContext));
          return null;
       }
 
-      private IMessage process(PacketTaskAction var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var1 == null) {
+      private IMessage process(PacketTaskAction packetTaskAction, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || packetTaskAction == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
-         if (var3 == null) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (player == null) {
             return null;
          }
-         ServerAutoBuilder.handleTaskAction(var3, var1.action, var1.taskId);
+         ServerAutoBuilder.handleTaskAction(player, packetTaskAction.action, packetTaskAction.taskId);
          return null;
       }
    }

@@ -23,44 +23,44 @@ public class PacketPublicUploadChunk implements IMessage {
    public PacketPublicUploadChunk() {
    }
 
-   public PacketPublicUploadChunk(String var1, String var2, boolean var3, boolean var4, byte[] var5) {
-      this(var1, var2, var3, var4, var5, 0, "");
+   public PacketPublicUploadChunk(String text, String text2, boolean flag, boolean flag2, byte[] bytes) {
+      this(text, text2, flag, flag2, bytes, 0, "");
    }
 
-   public PacketPublicUploadChunk(String var1, String var2, boolean var3, boolean var4, byte[] var5, int var6, String var7) {
-      this(var1, var2, var3, var4, var5, var6, var7, "");
+   public PacketPublicUploadChunk(String text, String text2, boolean flag, boolean flag2, byte[] bytes, int value, String text3) {
+      this(text, text2, flag, flag2, bytes, value, text3, "");
    }
 
-   public PacketPublicUploadChunk(String var1, String var2, boolean var3, boolean var4, byte[] var5, int var6, String var7, String var8) {
-      this.baseId = var8;
-      this.visibility = var6;
-      this.members = var7;
-      this.fileName = var1;
-      this.category = var2;
-      this.isFirst = var3;
-      this.isLast = var4;
-      this.data = var5;
+   public PacketPublicUploadChunk(String fileName, String category, boolean isFirst, boolean isLast, byte[] data, int visibility, String members, String baseId) {
+      this.baseId = baseId;
+      this.visibility = visibility;
+      this.members = members;
+      this.fileName = fileName;
+      this.category = category;
+      this.isFirst = isFirst;
+      this.isLast = isLast;
+      this.data = data;
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.fileName = ByteBufUtils.readUTF8String(var1);
-      this.category = ByteBufUtils.readUTF8String(var1);
-      this.isFirst = var1.readBoolean();
-      this.isLast = var1.readBoolean();
-      int var2 = var1.readInt();
-      if (var2 >= 0 && var2 <= var1.readableBytes() && var2 <= 16384) {
-         this.data = new byte[var2];
-         if (var2 > 0) {
-            var1.readBytes(this.data);
+   public void fromBytes(ByteBuf buf) {
+      this.fileName = ByteBufUtils.readUTF8String(buf);
+      this.category = ByteBufUtils.readUTF8String(buf);
+      this.isFirst = buf.readBoolean();
+      this.isLast = buf.readBoolean();
+      int value = buf.readInt();
+      if (value >= 0 && value <= buf.readableBytes() && value <= 16384) {
+         this.data = new byte[value];
+         if (value > 0) {
+            buf.readBytes(this.data);
          }
 
-         if (var1.isReadable()) {
-            this.visibility = var1.readInt();
-            this.members = ByteBufUtils.readUTF8String(var1);
+         if (buf.isReadable()) {
+            this.visibility = buf.readInt();
+            this.members = ByteBufUtils.readUTF8String(buf);
          }
 
-         if (var1.isReadable()) {
-            this.baseId = ByteBufUtils.readUTF8String(var1);
+         if (buf.isReadable()) {
+            this.baseId = ByteBufUtils.readUTF8String(buf);
          }
 
          if (this.fileName.length() > 100 || this.category.length() > 64 || this.members.length() > 700 || this.baseId.length() > 32) {
@@ -71,49 +71,49 @@ public class PacketPublicUploadChunk implements IMessage {
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      ByteBufUtils.writeUTF8String(var1, this.fileName != null ? this.fileName : "");
-      ByteBufUtils.writeUTF8String(var1, this.category != null ? this.category : "Інші");
-      var1.writeBoolean(this.isFirst);
-      var1.writeBoolean(this.isLast);
-      var1.writeInt(this.data != null ? this.data.length : 0);
+   public void toBytes(ByteBuf buf) {
+      ByteBufUtils.writeUTF8String(buf, this.fileName != null ? this.fileName : "");
+      ByteBufUtils.writeUTF8String(buf, this.category != null ? this.category : "Інші");
+      buf.writeBoolean(this.isFirst);
+      buf.writeBoolean(this.isLast);
+      buf.writeInt(this.data != null ? this.data.length : 0);
       if (this.data != null && this.data.length > 0) {
-         var1.writeBytes(this.data);
+         buf.writeBytes(this.data);
       }
 
-      var1.writeInt(this.visibility);
-      ByteBufUtils.writeUTF8String(var1, this.members == null ? "" : this.members);
-      ByteBufUtils.writeUTF8String(var1, this.baseId == null ? "" : this.baseId);
+      buf.writeInt(this.visibility);
+      ByteBufUtils.writeUTF8String(buf, this.members == null ? "" : this.members);
+      ByteBufUtils.writeUTF8String(buf, this.baseId == null ? "" : this.baseId);
    }
 
    public static class Handler implements IMessageHandler<PacketPublicUploadChunk, IMessage> {
-      public IMessage onMessage(PacketPublicUploadChunk var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().playerEntity == null || var1 == null) {
+      public IMessage onMessage(PacketPublicUploadChunk packetPublicUploadChunk, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null || packetPublicUploadChunk == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().playerEntity, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(messageContext.getServerHandler().playerEntity, () -> this.process(packetPublicUploadChunk, messageContext));
          return null;
       }
 
-      private IMessage process(PacketPublicUploadChunk var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var1 == null) {
+      private IMessage process(PacketPublicUploadChunk packetPublicUploadChunk, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || packetPublicUploadChunk == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().playerEntity;
-         if (var3 == null) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (player == null) {
             return null;
          } else {
-            String var4 = PublicSchematicManager.receiveUploadChunk(
-               var3, var1.fileName, var1.category, var1.isFirst, var1.isLast, var1.data, var1.visibility, var1.members, var1.baseId
+            String text = PublicSchematicManager.receiveUploadChunk(
+               player, packetPublicUploadChunk.fileName, packetPublicUploadChunk.category, packetPublicUploadChunk.isFirst, packetPublicUploadChunk.isLast, packetPublicUploadChunk.data, packetPublicUploadChunk.visibility, packetPublicUploadChunk.members, packetPublicUploadChunk.baseId
             );
-            if (var4 != null) {
-               if (var1.isFirst || var1.isLast) {
-                  var3.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f " + var4));
+            if (text != null) {
+               if (packetPublicUploadChunk.isFirst || packetPublicUploadChunk.isLast) {
+                  player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f " + text));
                }
-            } else if (var1.isLast) {
-               var3.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Версію збережено у спільній бібліотеці."));
+            } else if (packetPublicUploadChunk.isLast) {
+               player.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Версію збережено у спільній бібліотеці."));
                PacketHandler.INSTANCE
-                  .sendTo(new PacketPublicListResponse(PublicSchematicManager.isAdmin(var3), PublicSchematicManager.listEntries(var3)), var3);
+                  .sendTo(new PacketPublicListResponse(PublicSchematicManager.isAdmin(player), PublicSchematicManager.listEntries(player)), player);
             }
 
             return null;
