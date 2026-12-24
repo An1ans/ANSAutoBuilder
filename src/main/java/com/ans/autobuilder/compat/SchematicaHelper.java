@@ -48,7 +48,7 @@ public class SchematicaHelper {
    }
 
    public static SchematicaHelper.CollectResult collectBlocksWithStats() {
-      ArrayList var0 = new ArrayList();
+      ArrayList<SchematicaHelper.BlockEntry> var0 = new ArrayList<>();
       int var1 = 0;
       int var2 = 0;
       SchematicWorld var3 = getActiveSchematic();

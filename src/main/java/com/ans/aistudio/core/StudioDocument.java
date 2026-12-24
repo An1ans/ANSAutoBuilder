@@ -397,7 +397,7 @@ public class StudioDocument {
    }
 
    public void hollowInterior() {
-      ArrayList var1 = new ArrayList();
+      ArrayList<int[]> var1 = new ArrayList<>();
 
       for (int var2 = 1; var2 < this.height - 1; var2++) {
          for (int var3 = 1; var3 < this.length - 1; var3++) {

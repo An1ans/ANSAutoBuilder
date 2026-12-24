@@ -98,7 +98,7 @@ public final class StudioPersistence {
 
    public static void addRecent(String var0) {
       if (var0 != null && !var0.trim().isEmpty()) {
-         List var1 = loadRecents();
+         List<String> var1 = loadRecents();
          var1.remove(var0);
          var1.add(0, var0);
 
@@ -142,7 +142,7 @@ public final class StudioPersistence {
 
    public static void savePalette(String var0, BlockEntry[] var1) {
       if (var0 != null && !var0.trim().isEmpty() && var1 != null) {
-         List var2 = loadPalettes();
+         List<StudioPersistence.NamedPalette> var2 = loadPalettes();
          String[] var3 = new String[10];
 
          for (int var4 = 0; var4 < 10; var4++) {

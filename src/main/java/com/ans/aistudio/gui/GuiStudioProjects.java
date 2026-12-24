@@ -213,7 +213,7 @@ public final class GuiStudioProjects extends GuiScreen {
                }
             }
          } else {
-            Set var5 = this.missingBlocks;
+            Set<String> var5 = this.missingBlocks;
 
             for (String var4 : this.info.dependencies) {
                var1.add("Мод: " + var4);

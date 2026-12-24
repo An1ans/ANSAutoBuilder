@@ -123,7 +123,7 @@ public final class GuiSmartPalette extends GuiScreen {
                   Item var5 = Item.func_150898_a(var4);
                   if (var5 != null) {
                      HashSet var6 = new HashSet();
-                     ArrayList var7 = new ArrayList();
+                     ArrayList<ItemStack> var7 = new ArrayList<>();
 
                      try {
                         var4.func_149666_a(var5, CreativeTabs.field_78027_g, var7);

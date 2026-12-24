@@ -119,20 +119,14 @@ public class GuiAnsStudio extends GuiScreen {
       else if(id.equals("minecraft:chest")||id.equals("minecraft:trapped_chest"))openKit(2,id+java.util.Arrays.toString(p));
       else noticeWalk(entry.getDisplayName()+" · "+java.util.Arrays.toString(p));
    }
-   private static boolean registeredNEI;
-   private static class KitNEI extends codechicken.nei.api.INEIGuiAdapter {
-      public codechicken.nei.VisiblityData modifyVisiblity(net.minecraft.client.gui.inventory.GuiContainer gui,codechicken.nei.VisiblityData d){
-         if(gui instanceof StudioBag){
-            d.showUtilityButtons=false;d.showStateButtons=false;d.enableDeleteMode=false;d.showBookmarkPanel=false;
-         }
-         return d;
-      }
-   }
+
    private final class StudioBag extends net.minecraft.client.gui.inventory.GuiContainer {
       final int mode;
       final ItemStack[] top;
       ItemStack output;
       net.minecraft.client.gui.GuiTextField rename;
+      net.minecraft.client.gui.GuiTextField bagSearch;
+      int bagPage;
       final int[] sx=new int[64],sy=new int[64];
       int count;
       StudioBag(int type,String key){
@@ -143,7 +137,7 @@ public class GuiAnsStudio extends GuiScreen {
          if(type==2&&!storage.containsKey(key))storage.put(key,new ItemStack[27]);
          top=type==2?storage.get(key):type==1?repair:grid;
          field_146999_f=176;field_147000_g=166;
-         if(!registeredNEI)try{codechicken.nei.api.API.registerNEIGuiHandler(new KitNEI());registeredNEI=true;}catch(LinkageError ignored){}
+
          for(int i=0;i<36;i++){sx[i]=8+i%9*18;sy[i]=i<9?142:84+(i/9-1)*18;}
          for(int i=0;i<top.length;i++){
             sx[36+i]=mode==2?8+i%9*18:mode==1?19+i*42:62+i%3*18;
@@ -160,6 +154,12 @@ public class GuiAnsStudio extends GuiScreen {
             rename=new net.minecraft.client.gui.GuiTextField(field_146289_q,field_147003_i+10,field_147009_r+18,156,15);
             rename.func_146203_f(35);
          }
+         ensureAllBlocksCache();
+         int[] rp=rightRect();
+         String prevQ=bagSearch!=null?bagSearch.func_146179_b():"";
+         bagSearch=new net.minecraft.client.gui.GuiTextField(field_146289_q,rp[0]+4,rp[1]+16,Math.max(40,rp[2]-8),14);
+         bagSearch.func_146203_f(48);
+         bagSearch.func_146180_a(prevQ);
          Keyboard.enableRepeatEvents(true);recalc();
       }
       public void func_146281_b(){Keyboard.enableRepeatEvents(false);}
@@ -221,10 +221,33 @@ public class GuiAnsStudio extends GuiScreen {
          if(!toolChosen||!wand(hand))material(hand);else validHand=false;
          inBag=false;field_146297_k.func_147108_a(GuiAnsStudio.this);startWalk();
       }
+      int[] rightRect(){
+         int rx=field_147003_i+176+8;
+         int rw=field_146294_l-rx-4;
+         if(rw<76){rw=Math.min(120,Math.max(60,field_146294_l-rx-2));}
+         return new int[]{rx,6,rw,Math.max(80,field_146295_m-12)};
+      }
+      int rightCols(int rw){return Math.max(1,(rw-8)/20);}
+      int rightRows(int rh){return Math.max(1,(rh-54)/20);}
+      int rightCap(int[] rp){return rightCols(rp[2])*rightRows(rp[3]);}
+      int rightPages(int[] rp){int cap=rightCap(rp);return Math.max(1,(filteredBlocks.size()+cap-1)/cap);}
+      ItemStack rightHit(int mx,int my){
+         int[] rp=rightRect();
+         if(rp[2]<36||mx<rp[0]+4||mx>=rp[0]+rp[2]-4||my<rp[1]+34||my>=rp[1]+rp[3]-20)return null;
+         int cols=rightCols(rp[2]),rows=rightRows(rp[3]),cap=cols*rows;
+         int col=(mx-(rp[0]+4))/20,row=(my-(rp[1]+34))/20;
+         if(col<0||col>=cols||row<0||row>=rows)return null;
+         int idx=bagPage*cap+row*cols+col;
+         if(idx<0||idx>=filteredBlocks.size())return null;
+         return filteredBlocks.get(idx).toItemStack();
+      }
       protected void func_73869_a(char c,int k){
          if(rename!=null&&rename.func_146206_l()&&k!=1&&k!=15){if(rename.func_146201_a(c,k))recalc();return;}
-         if(k==1||k==15||k==18&&!typingNEI()){back();return;}
-         if(typingNEI()){super.func_73869_a(c,k);return;}
+         if(bagSearch!=null&&bagSearch.func_146206_l()&&k!=1&&k!=15){
+            if(bagSearch.func_146201_a(c,k)){updateFilteredBlocks(bagSearch.func_146179_b());bagPage=0;}
+            return;
+         }
+         if(k==1||k==15||k==18){back();return;}
          if(k>=2&&k<=10)activeHotbarSlot=k-2;
          if(k==211)cursor=null;
       }
@@ -232,22 +255,36 @@ public class GuiAnsStudio extends GuiScreen {
       public void func_146274_d(){
          int x=Mouse.getEventX()*field_146294_l/field_146297_k.field_71443_c;
          int y=field_146295_m-1-Mouse.getEventY()*field_146295_m/field_146297_k.field_71440_d;
+         int[] rp=rightRect();
+         int dw=Mouse.getEventDWheel();
+         if(dw!=0&&x>=rp[0]&&x<rp[0]+rp[2]&&y>=rp[1]&&y<rp[1]+rp[3]){
+            int pages=rightPages(rp);
+            bagPage=Math.max(0,Math.min(pages-1,bagPage+(dw<0?1:-1)));
+            return;
+         }
          if(inventoryInput(field_147003_i))return;
          int b=Mouse.getEventButton();
          if(b>=0&&Mouse.getEventButtonState()){
             if(rename!=null)rename.func_146192_a(x,y,b);
+            if(bagSearch!=null)bagSearch.func_146192_a(x,y,b);
             if(x>=field_147003_i&&x<field_147003_i+176&&y>=field_147009_r&&y<field_147009_r+166){
                int i=slot(x,y);if(i>=0)click(i,b);return;
             }
-            try{
-               Object panel=Class.forName("codechicken.nei.LayoutManager").getField("itemPanel").get(null);
-               ItemStack it=(ItemStack)panel.getClass().getMethod("getStackMouseOver",int.class,int.class).invoke(panel,x,y);
+            if(x>=rp[0]&&x<rp[0]+rp[2]&&y>=rp[1]&&y<rp[1]+rp[3]){
+               int by=rp[1]+rp[3]-18;
+               if(y>=by&&y<by+14){
+                  int pages=rightPages(rp);
+                  if(x<rp[0]+22)bagPage=Math.max(0,bagPage-1);
+                  else if(x>=rp[0]+rp[2]-22)bagPage=Math.min(pages-1,bagPage+1);
+                  return;
+               }
+               ItemStack it=rightHit(x,y);
                if(it!=null){
                   ItemStack chosen=cloneItem(it);chosen.field_77994_a=b==1?1:Math.max(1,chosen.func_77976_d());
                   if(b==2){kit[activeHotbarSlot]=chosen;back();}else cursor=chosen;
-                  return;
                }
-            }catch(Exception|LinkageError e){inventoryHint="NEI недоступний";}
+               return;
+            }
          }
          super.func_146274_d();
       }
@@ -281,18 +318,43 @@ public class GuiAnsStudio extends GuiScreen {
          }
          GL11.glColor4f(1,1,1,1);
       }
+      void drawRightCatalog(int mx,int my){
+         int[] rp=rightRect();
+         if(rp[2]<36)return;
+         int rx=rp[0],ry=rp[1],rw=rp[2],rh=rp[3];
+         GL11.glPushAttrib(1048575);GL11.glDisable(2929);GL11.glDisable(2896);
+         func_73734_a(rx,ry,rx+rw,ry+rh,0xfa171421);
+         func_73734_a(rx,ry,rx+1,ry+rh,0xff513974);
+         label("Блоки (@mod)",rx+5,ry+4,rw-8,0xfff4edf9);
+         if(bagSearch!=null)bagSearch.func_146194_f();
+         int cols=rightCols(rw),rows=rightRows(rh),cap=cols*rows;
+         int pages=Math.max(1,(filteredBlocks.size()+cap-1)/cap);
+         if(bagPage>=pages)bagPage=pages-1;
+         int start=bagPage*cap;
+         for(int idx=0;idx<cap&&start+idx<filteredBlocks.size();idx++){
+            int col=idx%cols,row=idx/cols;
+            int u=rx+4+col*20,v=ry+34+row*20;
+            boolean hov=mx>=u&&mx<u+18&&my>=v&&my<v+18;
+            func_73734_a(u,v,u+18,v+18,hov?0xff8451ea:0xff2a2538);
+            func_73734_a(u+1,v+1,u+17,v+17,hov?0xff4d4269:0xff1e1a29);
+            ItemStack st=filteredBlocks.get(start+idx).toItemStack();
+            if(st!=null)drawItemIcon(st,u+1,v+1);
+         }
+         int by=ry+rh-18;
+         sideKey(rx+4,by,18,14,"<",false);
+         sideKey(rx+rw-22,by,18,14,">",false);
+         String pt=(bagPage+1)+"/"+pages;
+         field_146289_q.func_78276_b(pt,rx+(rw-field_146289_q.func_78256_a(pt))/2,by+3,UiTheme.TEXT_MUTED);
+         GL11.glPopAttrib();
+      }
       public void func_73863_a(int mx,int my,float f){
-         super.func_73863_a(mx,my,f);inventoryPanel(field_147003_i,mx,my);
+         super.func_73863_a(mx,my,f);inventoryPanel(field_147003_i,mx,my);drawRightCatalog(mx,my);
          int i=slot(mx,my);
+         ItemStack rh=rightHit(mx,my);
          if(cursor!=null)drawItemIcon(cursor,mx-8,my-8);
          else if(i>=0&&get(i)!=null)func_146285_a(get(i),mx,my);
+         else if(rh!=null)func_146285_a(rh,mx,my);
       }
-   }
-   private boolean typingNEI(){
-      try{
-         Object search=Class.forName("codechicken.nei.LayoutManager").getField("searchField").get(null);
-         return Boolean.TRUE.equals(search.getClass().getMethod("focused").invoke(search));
-      }catch(Exception|LinkageError e){return false;}
    }
    private String inventoryHint="E · назад";
    private int group,light=1,weather; private long thunderAt;

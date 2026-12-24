@@ -66,7 +66,7 @@ public class GuiBlockPicker extends GuiScreen {
                Item var8 = Item.func_150898_a(var7);
                if (var8 != null) {
                   String var9 = String.valueOf(Block.field_149771_c.func_148750_c(var7));
-                  ArrayList var10 = new ArrayList();
+                  ArrayList<ItemStack> var10 = new ArrayList<>();
 
                   try {
                      var7.func_149666_a(var8, null, var10);

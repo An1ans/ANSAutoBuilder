@@ -39,8 +39,12 @@ repositories {
 }
 
 dependencies {
-    // Drop Schematica, LunatriusCore, appliedenergistics2, GregTech, etc. into libs/
-    implementation rfg.deobf(fileTree(dir: 'libs', include: ['*.jar']))
+    // Compile-time dependencies only (GregTech/NEI/ServerUtilities are accessed via reflection at runtime)
+    implementation rfg.deobf(fileTree(dir: 'libs', include: [
+        'Schematica-*.jar',
+        'LunatriusCore-*.jar',
+        'appliedenergistics2-*.jar'
+    ]))
 }
 
 def generatedLicenseResDir = file("${buildDir}/generated-license-resources")

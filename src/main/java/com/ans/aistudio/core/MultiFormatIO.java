@@ -40,7 +40,7 @@ public final class MultiFormatIO {
          var5.func_74782_a("size", var6);
          var5.func_74768_a("DataVersion", 1);
          HashMap var7 = new HashMap();
-         ArrayList var8 = new ArrayList();
+         ArrayList<String> var8 = new ArrayList<>();
          NBTTagList var9 = new NBTTagList();
 
          for (int var10 = 0; var10 < var0.getHeight(); var10++) {

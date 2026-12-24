@@ -80,7 +80,7 @@ public class ClientEventHandler {
             && mc.field_71439_g.func_71045_bC() == null && (var1.button == 0 || var1.button == 1) && var1.buttonstate) {
          var1.setCanceled(true);
          net.minecraft.util.MovingObjectPosition hit = mc.field_71476_x;
-         if (hit == null || hit.field_72313_a != net.minecraft.util.MovingObjectPosition$MovingObjectType.BLOCK) return;
+         if (hit == null || hit.field_72313_a != net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK) return;
          boolean a = var1.button == 0;
          (a ? ClientProxy.pointA : ClientProxy.pointB).set(hit.field_72311_b, hit.field_72312_c, hit.field_72309_d);
          ClientProxy.updatePoints();

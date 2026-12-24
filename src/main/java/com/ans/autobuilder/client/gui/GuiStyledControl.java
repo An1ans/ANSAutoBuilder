@@ -33,7 +33,6 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.event.ClickEvent;
-import net.minecraft.event.ClickEvent$Action;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentText;
@@ -911,7 +910,7 @@ public class GuiStyledControl extends GuiScreenBase {
 
       if (this.field_146297_k != null && this.field_146297_k.field_71439_g != null) {
          ChatComponentText var1 = new ChatComponentText("§b§nhttps://discord.gg/wgqgTbTrT");
-         var1.func_150255_a(new ChatStyle().func_150241_a(new ClickEvent(ClickEvent$Action.OPEN_URL, "https://discord.gg/wgqgTbTrT")));
+         var1.func_150255_a(new ChatStyle().func_150241_a(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://discord.gg/wgqgTbTrT")));
          ChatComponentText var2 = new ChatComponentText("§d[ANS AutoBuilder]§f Форум Discord: ");
          var2.func_150257_a(var1);
          this.field_146297_k.field_71439_g.func_145747_a(var2);

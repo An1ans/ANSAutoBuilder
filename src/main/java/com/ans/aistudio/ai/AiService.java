@@ -148,7 +148,7 @@ public final class AiService {
                   try {
                      EXECUTOR.execute(() -> {
                         AiResult var11x = run(var7, var8, var12, var1, null, var4, var5, var10);
-                        List var12xx;
+                        List<AiService.Callback> var12xx;
                         synchronized (CACHE) {
                            var12xx = CACHE.pending.remove(var9x);
                            if (var9 && StudioConfig.aiQuotaCache && CACHE.epoch == var10x) {
@@ -165,7 +165,7 @@ public final class AiService {
                         }
                      });
                   } catch (RejectedExecutionException var20) {
-                     List var22;
+                     List<AiService.Callback> var22;
                      synchronized (CACHE) {
                         var22 = CACHE.pending.remove(var9x);
                      }

@@ -75,7 +75,7 @@ public final class PublicSchematicManager {
       } else {
          try {
             PublicSchematicManager.Store var1 = new PublicSchematicManager.Store(getStorageDir());
-            List var2 = var1.entries();
+            List<PublicSchematicManager.PublicEntry> var2 = var1.entries();
 
             for (PublicSchematicManager.PublicEntry var4 : var2) {
                if (var4.id.equals(var0) && head(var2, var4.projectId) == var4) {
@@ -291,7 +291,7 @@ public final class PublicSchematicManager {
          try {
             UUID var1 = var0.func_110124_au();
             boolean var2 = isAdmin(var0);
-            List var3 = new PublicSchematicManager.Store(getStorageDir()).visible(var1, var2);
+            List<PublicSchematicManager.PublicEntry> var3 = new PublicSchematicManager.Store(getStorageDir()).visible(var1, var2);
 
             for (PublicSchematicManager.PublicEntry var5 : var3) {
                if (!owner(var5, var1, var2)) {
@@ -741,7 +741,7 @@ public final class PublicSchematicManager {
       }
 
       public List<PublicSchematicManager.PublicEntry> visible(UUID var1, boolean var2) throws IOException {
-         List var3 = this.entries();
+         List<PublicSchematicManager.PublicEntry> var3 = this.entries();
 
          for (PublicSchematicManager.PublicEntry var5 : var3) {
             var5.head = PublicSchematicManager.head(var3, var5.projectId) == var5;
@@ -970,7 +970,7 @@ public final class PublicSchematicManager {
          if (!PublicSchematicManager.validId(var3)) {
             return false;
          } else {
-            List var4 = this.entries();
+            List<PublicSchematicManager.PublicEntry> var4 = this.entries();
 
             for (PublicSchematicManager.PublicEntry var6 : var4) {
                if (var6.id.equals(var3) && PublicSchematicManager.owner(var6, var1, var2)) {
@@ -994,7 +994,7 @@ public final class PublicSchematicManager {
       }
 
       public void comment(UUID var1, boolean var2, String var3, String var4, String var5) throws IOException {
-         List var6 = this.entries();
+         List<PublicSchematicManager.PublicEntry> var6 = this.entries();
 
          for (PublicSchematicManager.PublicEntry var8 : var6) {
             if (var8.id.equals(var4) && PublicSchematicManager.canRead(var8, var1, var2)) {
@@ -1026,7 +1026,7 @@ public final class PublicSchematicManager {
                }
             }
 
-            List var12 = this.entries();
+            List<PublicSchematicManager.PublicEntry> var12 = this.entries();
 
             for (PublicSchematicManager.PublicEntry var14 : var12) {
                if (var14.id.equals(var3) && PublicSchematicManager.owner(var14, var1, var2)) {
@@ -1048,7 +1048,7 @@ public final class PublicSchematicManager {
 
       public void editors(UUID var1, boolean var2, String var3, String[] var4) throws IOException {
          if (var4 != null && var4.length <= 16) {
-            List var5 = this.entries();
+            List<PublicSchematicManager.PublicEntry> var5 = this.entries();
 
             for (PublicSchematicManager.PublicEntry var7 : var5) {
                if (var7.id.equals(var3) && PublicSchematicManager.owner(var7, var1, var2)) {
@@ -1093,7 +1093,7 @@ public final class PublicSchematicManager {
       }
 
       public String usage(UUID var1, boolean var2) throws IOException {
-         List var3 = this.entries();
+         List<PublicSchematicManager.PublicEntry> var3 = this.entries();
          int var4 = 0;
          long var5 = 0L;
          long var7 = 0L;

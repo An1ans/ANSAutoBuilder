@@ -61,7 +61,7 @@ public class GuiDownloadsImport extends GuiScreen {
    private void scanDownloads() {
       this.found.clear();
       String var1 = System.getProperty("user.home");
-      ArrayList var2 = new ArrayList();
+      ArrayList<File> var2 = new ArrayList<>();
       var2.add(new File(var1, "Downloads"));
       var2.add(new File(var1, "Загрузки"));
       var2.add(new File(var1, "Завантаження"));

@@ -1276,11 +1276,11 @@ public class ServerAutoBuilder {
                      }
                   }
 
-                  List var27 = ModTileCompat.resolveItemStacks(var5, var4.meta, var9);
+                  List<ItemStack> var27 = ModTileCompat.resolveItemStacks(var5, var4.meta, var9);
                   if (var27.isEmpty() && !var25) {
                      return 0;
                   } else {
-                     ArrayList var11 = new ArrayList(var27.size());
+                     ArrayList<ItemStack> var11 = new ArrayList<>(var27.size());
                      if (!var25) {
                         long var12 = System.currentTimeMillis();
 
@@ -1409,7 +1409,7 @@ public class ServerAutoBuilder {
       if (var3.size() < 2) {
          return null;
       } else {
-         ArrayList var4 = new ArrayList();
+         ArrayList<ItemStack> var4 = new ArrayList<>();
 
          for (ItemStack var6 : var3) {
             if (var6 == null || var6.func_77973_b() == null) {
