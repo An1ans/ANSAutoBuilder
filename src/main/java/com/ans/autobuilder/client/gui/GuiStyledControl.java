@@ -9,7 +9,6 @@ import com.ans.autobuilder.item.ItemMECard;
 import com.ans.autobuilder.network.ClientStatusCache;
 import com.ans.autobuilder.network.PacketBindCard;
 import com.ans.autobuilder.network.PacketHandler;
-import com.ans.autobuilder.network.PacketStopAutoBuild;
 import com.ans.autobuilder.network.PacketTaskAction;
 import com.github.lunatrius.core.client.gui.GuiNumericField;
 import com.github.lunatrius.core.client.gui.GuiScreenBase;
