@@ -104,11 +104,11 @@ public class StudioConfig {
             config.get(text, "provider", aiProvider.name()).set(aiProvider.name());
             config.get(text, "ollamaUrl", ollamaUrl).set(ollamaUrl);
             config.get(text, "ollamaModel", ollamaModel).set(ollamaModel);
-            config.get(text, "geminiApiKey", "").set(fromEnv("ANS_GEMINI_API_KEY") ? "" : geminiApiKey);
+            config.get(text, "geminiApiKey", geminiApiKey).set(geminiApiKey);
             config.get(text, "geminiModel", geminiModel).set(geminiModel);
-            config.get(text, "groqApiKey", "").set(fromEnv("ANS_GROQ_API_KEY") ? "" : groqApiKey);
+            config.get(text, "groqApiKey", groqApiKey).set(groqApiKey);
             config.get(text, "groqModel", groqModel).set(groqModel);
-            config.get(text, "openRouterApiKey", "").set(fromEnv("ANS_OPENROUTER_API_KEY") ? "" : openRouterApiKey);
+            config.get(text, "openRouterApiKey", openRouterApiKey).set(openRouterApiKey);
             config.get(text, "openRouterModel", openRouterModel).set(openRouterModel);
             config.get(text, "freeRouterModel", freeRouterModel).set(freeRouterModel);
             config.get(text2, "showOnionSkin", showOnionSkin).set(showOnionSkin);
@@ -161,14 +161,11 @@ public class StudioConfig {
             customKey = config.getString("customKey", text, customKey, "Optional Bearer token");
             ollamaUrl = config.getString("ollamaUrl", text, ollamaUrl, "Local Ollama server base URL (free, no key required).");
             ollamaModel = config.getString("ollamaModel", text, ollamaModel, "Ollama model name.");
-            geminiApiKey = config.getString("geminiApiKey", text, geminiApiKey, "Optional free-tier Gemini API key. Safer: set the ANS_GEMINI_API_KEY environment variable. Safer: set the ANS_GEMINI_API_KEY environment variable. Safer: set the ANS_GEMINI_API_KEY environment variable.");
-            geminiApiKey = envOr("ANS_GEMINI_API_KEY", geminiApiKey);
+            geminiApiKey = config.getString("geminiApiKey", text, geminiApiKey, "Optional free-tier Gemini API key.");
             geminiModel = config.getString("geminiModel", text, geminiModel, "Gemini model name.");
             groqApiKey = config.getString("groqApiKey", text, groqApiKey, "Optional free-tier Groq API key.");
-            groqApiKey = envOr("ANS_GROQ_API_KEY", groqApiKey);
             groqModel = config.getString("groqModel", text, groqModel, "Groq model name.");
             openRouterApiKey = config.getString("openRouterApiKey", text, openRouterApiKey, "Optional OpenRouter API key for :free models.");
-            openRouterApiKey = envOr("ANS_OPENROUTER_API_KEY", openRouterApiKey);
             openRouterModel = config.getString("openRouterModel", text, openRouterModel, "OpenRouter model name.");
             freeRouterModel = config.getString("freeRouterModel", text, freeRouterModel, "Only openrouter/free or model ID ending in :free");
             connectTimeoutMs = config.getInt("connectTimeoutMs", text, connectTimeoutMs, 500, 30000, "HTTP connect timeout in ms.");
@@ -189,15 +186,5 @@ public class StudioConfig {
             config.save();
          }
       }
-   }
-
-   // A key from the environment is never written to the config file.
-   private static boolean fromEnv(String name) {
-      String value = System.getenv(name);
-      return value != null && !value.trim().isEmpty();
-   }
-
-   private static String envOr(String name, String fallback) {
-      return fromEnv(name) ? System.getenv(name).trim() : fallback;
    }
 }
