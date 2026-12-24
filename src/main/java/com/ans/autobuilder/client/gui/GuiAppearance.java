@@ -15,16 +15,16 @@ public final class GuiAppearance extends GuiScreen {
    private int w;
    private String notice = "";
 
-   GuiAppearance(GuiScreen var1) {
-      this.parent = var1;
+   GuiAppearance(GuiScreen guiScreen) {
+      this.parent = guiScreen;
    }
 
-   public static GuiScreen open(GuiScreen var0) {
-      return new GuiAppearance(var0);
+   public static GuiScreen open(GuiScreen guiScreen) {
+      return new GuiAppearance(guiScreen);
    }
 
-   private void button(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(var1, var2, var3, var4, var1<40?15:17, var5, var6));
+   private void button(int value, int value2, int value3, int value4, String text, boolean flag) {
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(value, value2, value3, value4, value<40?15:17, text, flag));
    }
 
    public void initGui() {
@@ -32,35 +32,35 @@ public final class GuiAppearance extends GuiScreen {
       this.w = Math.min(this.width - 12, 460);
       this.x = (this.width - this.w) / 2;
       this.y = Math.max(4, (this.height - 221) / 2);
-      int var1 = (this.w - 18) / 2;
+      int value = (this.w - 18) / 2;
 
-      for (int var2 = 0; var2 < DarkPurpleStyle.names.length; var2++) {
+      for (int index = 0; index < DarkPurpleStyle.names.length; index++) {
          this.button(
-            10 + var2, this.x + 6 + var2 % 2 * (var1 + 6), this.y + 16 + 15 * (var2 / 2), var1, DarkPurpleStyle.names[var2], DarkPurpleStyle.theme == var2
+            10 + index, this.x + 6 + index % 2 * (value + 6), this.y + 16 + 15 * (index / 2), value, DarkPurpleStyle.names[index], DarkPurpleStyle.theme == index
          );
       }
 
-      this.accent = new GuiTextField(this.fontRendererObj, this.x + 6, this.y + 122, var1, 16);
-      this.panel = new GuiTextField(this.fontRendererObj, this.x + 12 + var1, this.y + 122, var1, 16);
+      this.accent = new GuiTextField(this.fontRendererObj, this.x + 6, this.y + 122, value, 16);
+      this.panel = new GuiTextField(this.fontRendererObj, this.x + 12 + value, this.y + 122, value, 16);
       this.accent.setMaxStringLength(7);
       this.panel.setMaxStringLength(7);
       this.accent.setText(String.format("#%06X", DarkPurpleStyle.customAccent));
       this.panel.setText(String.format("#%06X", DarkPurpleStyle.customPanel));
-      this.button(40, this.x + 6, this.y + 140, var1, "Застосувати кольори", false);
-      this.button(41, this.x + 12 + var1, this.y + 140, var1, "Панелі " + Math.round(DarkPurpleStyle.opacity * 100.0F / 255.0F) + "%  ·  ↻", false);
-      this.button(42, this.x + 6, this.y + 158, var1, "Масштаб " + DarkPurpleStyle.scalePercent + "%  ·  ↻", false);
-      this.button(43, this.x + 12 + var1, this.y + 158, var1, "FPS / RAM " + (DarkPurpleStyle.telemetry ? "ON" : "OFF"), DarkPurpleStyle.telemetry);
-      this.button(44, this.x + 6, this.y + 176, var1, "Профіль · " + DarkPurpleStyle.profile, false);
-      this.button(45, this.x + 12 + var1, this.y + 176, var1, "Обертання " + (StudioConfig.spinPreview ? "ON" : "OFF"), StudioConfig.spinPreview);
-      this.button(46, this.x + 6, this.y + 194, var1, "Кеш граней " + (Viewport3DRenderer.fast ? "ON" : "OFF"), Viewport3DRenderer.fast);
-      this.button(47, this.x + 12 + var1, this.y + 194, var1, "Назад", true);
+      this.button(40, this.x + 6, this.y + 140, value, "Застосувати кольори", false);
+      this.button(41, this.x + 12 + value, this.y + 140, value, "Панелі " + Math.round(DarkPurpleStyle.opacity * 100.0F / 255.0F) + "%  ·  ↻", false);
+      this.button(42, this.x + 6, this.y + 158, value, "Масштаб " + DarkPurpleStyle.scalePercent + "%  ·  ↻", false);
+      this.button(43, this.x + 12 + value, this.y + 158, value, "FPS / RAM " + (DarkPurpleStyle.telemetry ? "ON" : "OFF"), DarkPurpleStyle.telemetry);
+      this.button(44, this.x + 6, this.y + 176, value, "Профіль · " + DarkPurpleStyle.profile, false);
+      this.button(45, this.x + 12 + value, this.y + 176, value, "Обертання " + (StudioConfig.spinPreview ? "ON" : "OFF"), StudioConfig.spinPreview);
+      this.button(46, this.x + 6, this.y + 194, value, "Кеш граней " + (Viewport3DRenderer.fast ? "ON" : "OFF"), Viewport3DRenderer.fast);
+      this.button(47, this.x + 12 + value, this.y + 194, value, "Назад", true);
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      int var2 = var1.id;
-      if (var2 >= 10 && var2 < 10 + DarkPurpleStyle.names.length) {
-         DarkPurpleStyle.select(var2 - 10);
-      } else if (var2 == 40) {
+   protected void actionPerformed(GuiButton guiButton) {
+      int value = guiButton.id;
+      if (value >= 10 && value < 10 + DarkPurpleStyle.names.length) {
+         DarkPurpleStyle.select(value - 10);
+      } else if (value == 40) {
          try {
             if (!this.accent.getText().matches("#?[0-9a-fA-F]{6}") || !this.panel.getText().matches("#?[0-9a-fA-F]{6}")) {
                throw new IllegalArgumentException();
@@ -70,29 +70,29 @@ public final class GuiAppearance extends GuiScreen {
             DarkPurpleStyle.customPanel = Integer.parseInt(this.panel.getText().replace("#", ""), 16);
             DarkPurpleStyle.select(DarkPurpleStyle.names.length - 1);
             this.notice = "";
-         } catch (Exception var4) {
+         } catch (Exception exception) {
             this.notice = "Потрібні кольори формату #RRGGBB";
             return;
          }
-      } else if (var2 == 41) {
+      } else if (value == 41) {
          DarkPurpleStyle.opacity = DarkPurpleStyle.opacity >= 205 ? 65 : Math.min(230, DarkPurpleStyle.opacity + 35);
-      } else if (var2 == 42) {
+      } else if (value == 42) {
          DarkPurpleStyle.scalePercent = DarkPurpleStyle.scalePercent >= 100 ? 65 : Math.min(100, DarkPurpleStyle.scalePercent + 9);
-      } else if (var2 == 43) {
+      } else if (value == 43) {
          DarkPurpleStyle.telemetry = !DarkPurpleStyle.telemetry;
-      } else if (var2 == 44) {
+      } else if (value == 44) {
          DarkPurpleStyle.profile = DarkPurpleStyle.profile.equals("Збалансований")
             ? "Економний"
             : (DarkPurpleStyle.profile.equals("Економний") ? "Потужний" : "Збалансований");
          StudioConfig.spinPreview = !DarkPurpleStyle.profile.equals("Економний");
          Viewport3DRenderer.fast = true;
          StudioConfig.sync(true);
-      } else if (var2 == 45) {
+      } else if (value == 45) {
          StudioConfig.spinPreview = !StudioConfig.spinPreview;
          StudioConfig.sync(true);
-      } else if (var2 == 46) {
+      } else if (value == 46) {
          Viewport3DRenderer.fast = !Viewport3DRenderer.fast;
-      } else if (var2 == 47) {
+      } else if (value == 47) {
          this.mc.displayGuiScreen(this.parent);
          return;
       }
@@ -101,21 +101,21 @@ public final class GuiAppearance extends GuiScreen {
       this.initGui();
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
-      this.accent.mouseClicked(var1, var2, var3);
-      this.panel.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      this.accent.mouseClicked(value, value2, value3);
+      this.panel.mouseClicked(value, value2, value3);
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char character, int value) {
+      if (value == 1) {
          this.mc.displayGuiScreen(this.parent);
-      } else if (!this.accent.textboxKeyTyped(var1, var2) && !this.panel.textboxKeyTyped(var1, var2)) {
-         super.keyTyped(var1, var2);
+      } else if (!this.accent.textboxKeyTyped(character, value) && !this.panel.textboxKeyTyped(character, value)) {
+         super.keyTyped(character, value);
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       drawRect(0, 0, this.width, this.height, 1947209750);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, 218);
       this.drawString(this.fontRendererObj, "ANS · Оформлення та продуктивність", this.x + 7, this.y + 5, -1906448);
@@ -123,7 +123,7 @@ public final class GuiAppearance extends GuiScreen {
       this.drawString(this.fontRendererObj, "Фон", this.x + this.w / 2 + 3, this.y + 112, -7035976);
       this.accent.drawTextBox();
       this.panel.drawTextBox();
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
    public boolean doesGuiPauseGame() {

@@ -62,692 +62,692 @@ public class GtnhPresets {
    private static final int CTRL_COKE_OVEN = 108;
    public static final GuiRegistryBlockPicker.PickResult SKIP_SLOT = new GuiRegistryBlockPicker.PickResult(null, -1, -1, "NONE", "", null);
 
-   public static int coilTier(int var0) {
-      for (int var1 = 0; var1 < COIL_METAS.length; var1++) {
-         if (COIL_METAS[var1] == var0) {
-            return var1;
+   public static int coilTier(int value) {
+      for (int index = 0; index < COIL_METAS.length; index++) {
+         if (COIL_METAS[index] == value) {
+            return index;
          }
       }
 
       return -1;
    }
 
-   public static void attachTileEntity(Schematic var0, int var1, int var2, int var3, Block var4, int var5, NBTTagCompound var6) {
-      if (var0 != null && var4 != null && var6 != null) {
+   public static void attachTileEntity(Schematic schematic2, int value, int value2, int value3, Block block2, int value4, NBTTagCompound nbtTagCompound) {
+      if (schematic2 != null && block2 != null && nbtTagCompound != null) {
          try {
-            TileEntity var7 = null;
+            TileEntity tileEntity = null;
 
             try {
-               var7 = var4.createTileEntity(null, var5);
-            } catch (Throwable var9) {
+               tileEntity = block2.createTileEntity(null, value4);
+            } catch (Throwable throwable) {
             }
 
-            if (var7 == null) {
-               var7 = TileEntity.createAndLoadEntity(var6);
+            if (tileEntity == null) {
+               tileEntity = TileEntity.createAndLoadEntity(nbtTagCompound);
             } else {
-               NBTTagCompound var8 = (NBTTagCompound)var6.copy();
-               var8.setInteger("x", var1);
-               var8.setInteger("y", var2);
-               var8.setInteger("z", var3);
-               var7.readFromNBT(var8);
+               NBTTagCompound nbtTagCompound2 = (NBTTagCompound)nbtTagCompound.copy();
+               nbtTagCompound2.setInteger("x", value);
+               nbtTagCompound2.setInteger("y", value2);
+               nbtTagCompound2.setInteger("z", value3);
+               tileEntity.readFromNBT(nbtTagCompound2);
             }
 
-            if (var7 != null) {
-               var7.xCoord = var1;
-               var7.yCoord = var2;
-               var7.zCoord = var3;
-               var0.setTileEntity(var1, var2, var3, var7);
+            if (tileEntity != null) {
+               tileEntity.xCoord = value;
+               tileEntity.yCoord = value2;
+               tileEntity.zCoord = value3;
+               schematic2.setTileEntity(value, value2, value3, tileEntity);
             }
-         } catch (Throwable var10) {
+         } catch (Throwable throwable2) {
          }
       }
    }
 
-   private static Block resolveBlock(String var0, Block var1) {
+   private static Block resolveBlock(String text, Block block2) {
       try {
-         Object var2 = Block.blockRegistry.getObject(var0);
-         if (var2 instanceof Block && var2 != Blocks.air) {
-            return (Block)var2;
+         Object object = Block.blockRegistry.getObject(text);
+         if (object instanceof Block && object != Blocks.air) {
+            return (Block)object;
          }
-      } catch (Throwable var3) {
+      } catch (Throwable throwable) {
       }
 
-      return var1;
+      return block2;
    }
 
-   private static NBTTagCompound makeGtTile(int var0, int var1, int var2, int var3, byte var4) {
-      NBTTagCompound var5 = new NBTTagCompound();
-      var5.setString("id", "BaseMetaTileEntity");
-      var5.setInteger("x", var0);
-      var5.setInteger("y", var1);
-      var5.setInteger("z", var2);
-      var5.setShort("mID", (short)var3);
-      var5.setByte("mFacing", var4);
-      var5.setByte("mColor", (byte)0);
-      var5.setBoolean("mActive", false);
-      return var5;
+   private static NBTTagCompound makeGtTile(int value, int value2, int value3, int value4, byte value5) {
+      NBTTagCompound nbtTagCompound = new NBTTagCompound();
+      nbtTagCompound.setString("id", "BaseMetaTileEntity");
+      nbtTagCompound.setInteger("x", value);
+      nbtTagCompound.setInteger("y", value2);
+      nbtTagCompound.setInteger("z", value3);
+      nbtTagCompound.setShort("mID", (short)value4);
+      nbtTagCompound.setByte("mFacing", value5);
+      nbtTagCompound.setByte("mColor", (byte)0);
+      nbtTagCompound.setBoolean("mActive", false);
+      return nbtTagCompound;
    }
 
    private static void setPickedOrDefault(
-      GtnhPresets.BuiltPreset var0, int var1, int var2, int var3, GuiRegistryBlockPicker.PickResult var4, int var5, byte var6, Block var7
+      GtnhPresets.BuiltPreset builtPreset, int value, int value2, int value3, GuiRegistryBlockPicker.PickResult pickResult, int value4, byte value5, Block block2
    ) {
-      if (var4 != SKIP_SLOT) {
-         if (var4 != null && var4.block != null) {
-            if (var4.gtMid >= 0) {
-               var0.set(var1, var2, var3, var4.block, var4.meta, makeGtTile(var1, var2, var3, var4.gtMid, var6));
+      if (pickResult != SKIP_SLOT) {
+         if (pickResult != null && pickResult.block != null) {
+            if (pickResult.gtMid >= 0) {
+               builtPreset.set(value, value2, value3, pickResult.block, pickResult.meta, makeGtTile(value, value2, value3, pickResult.gtMid, value5));
             } else {
-               var0.set(var1, var2, var3, var4.block, var4.meta, null);
+               builtPreset.set(value, value2, value3, pickResult.block, pickResult.meta, null);
             }
          } else {
-            Block var8 = resolveBlock("gregtech:gt.blockmachines", var7);
-            if (var8 != var7) {
-               var0.set(var1, var2, var3, var8, 0, makeGtTile(var1, var2, var3, var5, var6));
+            Block block3 = resolveBlock("gregtech:gt.blockmachines", block2);
+            if (block3 != block2) {
+               builtPreset.set(value, value2, value3, block3, 0, makeGtTile(value, value2, value3, value4, value5));
             } else {
-               var0.set(var1, var2, var3, var7, 0, null);
-            }
-         }
-      }
-   }
-
-   private static void setCoil(GtnhPresets.BuiltPreset var0, int var1, int var2, int var3, GtnhPresets.PresetConfig var4, Block var5, int var6) {
-      if (var4.customCoil != SKIP_SLOT) {
-         if (var4.customCoil != null && var4.customCoil.block != null) {
-            var0.set(var1, var2, var3, var4.customCoil.block, var4.customCoil.meta, null);
-         } else {
-            var0.set(var1, var2, var3, var5, var6, null);
-         }
-      }
-   }
-
-   private static void setGlass(GtnhPresets.BuiltPreset var0, int var1, int var2, int var3, GtnhPresets.PresetConfig var4) {
-      if (var4.customGlass != SKIP_SLOT) {
-         if (var4.customGlass != null && var4.customGlass.block != null) {
-            var0.set(var1, var2, var3, var4.customGlass.block, var4.customGlass.meta, null);
-         } else {
-            Block var5 = resolveBlock("bartworks:BW_GlasBlocks", null);
-            if (var5 != null) {
-               var0.set(var1, var2, var3, var5, 0, null);
-            } else {
-               Block var6 = resolveBlock("gregtech:gt.blockglass", Blocks.glass);
-               var0.set(var1, var2, var3, var6, 0, null);
+               builtPreset.set(value, value2, value3, block2, 0, null);
             }
          }
       }
    }
 
-   private static int clamp(int var0, int var1, int var2) {
-      return Math.max(var1, Math.min(var2, var0));
+   private static void setCoil(GtnhPresets.BuiltPreset builtPreset, int value, int value2, int value3, GtnhPresets.PresetConfig presetConfig, Block block2, int value4) {
+      if (presetConfig.customCoil != SKIP_SLOT) {
+         if (presetConfig.customCoil != null && presetConfig.customCoil.block != null) {
+            builtPreset.set(value, value2, value3, presetConfig.customCoil.block, presetConfig.customCoil.meta, null);
+         } else {
+            builtPreset.set(value, value2, value3, block2, value4, null);
+         }
+      }
    }
 
-   public static GtnhPresets.BuiltPreset build(GtnhPresets.PresetConfig var0) {
-      Block var1 = resolveBlock("gregtech:gt.blockcasings", Blocks.iron_block);
-      Block var2 = resolveBlock("gregtech:gt.blockcasings2", Blocks.iron_block);
-      Block var3 = resolveBlock("gregtech:gt.blockcasings3", Blocks.iron_block);
-      Block var4 = resolveBlock("gregtech:gt.blockcasings4", Blocks.iron_block);
-      Block var5 = resolveBlock("gregtech:gt.blockcasings5", null);
-      Block var6 = resolveBlock("gregtech:gt.blockcasings8", Blocks.quartz_block);
-      Block var7 = resolveBlock("Railcraft:brick.infernal", Blocks.brick_block);
-      int var8 = COIL_METAS[clamp(var0.coilIdx, 0, COIL_METAS.length - 1)];
-      int var9 = ENERGY_HATCH_IDS[clamp(var0.energyTier, 0, 9)];
-      int var10 = INPUT_BUS_IDS[clamp(var0.ioTier, 0, 9)];
-      int var11 = OUTPUT_BUS_IDS[clamp(var0.ioTier, 0, 9)];
-      int var12 = INPUT_HATCH_IDS[clamp(var0.ioTier, 0, 9)];
-      int var13 = OUTPUT_HATCH_IDS[clamp(var0.ioTier, 0, 9)];
-      int var14 = MAINT_IDS[clamp(var0.maintIdx, 0, 2)];
-      int var15 = MUFFLER_IDS[clamp(var0.mufflerTier, 0, 9)];
-      switch (var0.type) {
+   private static void setGlass(GtnhPresets.BuiltPreset builtPreset, int value, int value2, int value3, GtnhPresets.PresetConfig presetConfig) {
+      if (presetConfig.customGlass != SKIP_SLOT) {
+         if (presetConfig.customGlass != null && presetConfig.customGlass.block != null) {
+            builtPreset.set(value, value2, value3, presetConfig.customGlass.block, presetConfig.customGlass.meta, null);
+         } else {
+            Block block2 = resolveBlock("bartworks:BW_GlasBlocks", null);
+            if (block2 != null) {
+               builtPreset.set(value, value2, value3, block2, 0, null);
+            } else {
+               Block block3 = resolveBlock("gregtech:gt.blockglass", Blocks.glass);
+               builtPreset.set(value, value2, value3, block3, 0, null);
+            }
+         }
+      }
+   }
+
+   private static int clamp(int value, int value2, int value3) {
+      return Math.max(value2, Math.min(value3, value));
+   }
+
+   public static GtnhPresets.BuiltPreset build(GtnhPresets.PresetConfig presetConfig) {
+      Block block2 = resolveBlock("gregtech:gt.blockcasings", Blocks.iron_block);
+      Block block3 = resolveBlock("gregtech:gt.blockcasings2", Blocks.iron_block);
+      Block block4 = resolveBlock("gregtech:gt.blockcasings3", Blocks.iron_block);
+      Block block5 = resolveBlock("gregtech:gt.blockcasings4", Blocks.iron_block);
+      Block block6 = resolveBlock("gregtech:gt.blockcasings5", null);
+      Block block7 = resolveBlock("gregtech:gt.blockcasings8", Blocks.quartz_block);
+      Block block8 = resolveBlock("Railcraft:brick.infernal", Blocks.brick_block);
+      int value = COIL_METAS[clamp(presetConfig.coilIdx, 0, COIL_METAS.length - 1)];
+      int value2 = ENERGY_HATCH_IDS[clamp(presetConfig.energyTier, 0, 9)];
+      int value3 = INPUT_BUS_IDS[clamp(presetConfig.ioTier, 0, 9)];
+      int value4 = OUTPUT_BUS_IDS[clamp(presetConfig.ioTier, 0, 9)];
+      int value5 = INPUT_HATCH_IDS[clamp(presetConfig.ioTier, 0, 9)];
+      int value6 = OUTPUT_HATCH_IDS[clamp(presetConfig.ioTier, 0, 9)];
+      int value7 = MAINT_IDS[clamp(presetConfig.maintIdx, 0, 2)];
+      int value8 = MUFFLER_IDS[clamp(presetConfig.mufflerTier, 0, 9)];
+      switch (presetConfig.type) {
          case EBF:
-            GtnhPresets.BuiltPreset var42 = new GtnhPresets.BuiltPreset("EBF_" + TIER_NAMES[clamp(var0.energyTier, 0, 9)], 3, 4, 3);
+            GtnhPresets.BuiltPreset builtPreset = new GtnhPresets.BuiltPreset("EBF_" + TIER_NAMES[clamp(presetConfig.energyTier, 0, 9)], 3, 4, 3);
 
-            for (int var65 = 0; var65 < 3; var65++) {
-               for (int var89 = 0; var89 < 3; var89++) {
-                  var42.set(var65, 0, var89, var1, 11, null);
-                  var42.set(var65, 3, var89, var1, 11, null);
+            for (int index = 0; index < 3; index++) {
+               for (int index2 = 0; index2 < 3; index2++) {
+                  builtPreset.set(index, 0, index2, block2, 11, null);
+                  builtPreset.set(index, 3, index2, block2, 11, null);
                }
             }
 
-            for (int var66 = 1; var66 <= 2; var66++) {
-               for (int var90 = 0; var90 < 3; var90++) {
-                  for (int var109 = 0; var109 < 3; var109++) {
-                     if (var90 != 1 || var109 != 1) {
-                        setCoil(var42, var90, var66, var109, var0, var5, var8);
+            for (int index3 = 1; index3 <= 2; index3++) {
+               for (int index4 = 0; index4 < 3; index4++) {
+                  for (int index5 = 0; index5 < 3; index5++) {
+                     if (index4 != 1 || index5 != 1) {
+                        setCoil(builtPreset, index4, index3, index5, presetConfig, block6, value);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var42, 1, 0, 0, null, 1000, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var42, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var42, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var42, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var42, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var42, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var42, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            setPickedOrDefault(var42, 1, 3, 1, var0.customMuffler, var15, (byte)1, Blocks.hopper);
-            return var42;
+            setPickedOrDefault(builtPreset, 1, 0, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset, 0, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset, 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset, 0, 0, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset, 2, 0, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            setPickedOrDefault(builtPreset, 1, 3, 1, presetConfig.customMuffler, value8, (byte)1, Blocks.hopper);
+            return builtPreset;
          case COKE_OVEN:
-            GtnhPresets.BuiltPreset var41 = new GtnhPresets.BuiltPreset("CokeOven", 3, 3, 3);
-            Block var64 = resolveBlock("gregtech:gt.blockcasings4", var7);
+            GtnhPresets.BuiltPreset builtPreset2 = new GtnhPresets.BuiltPreset("CokeOven", 3, 3, 3);
+            Block block9 = resolveBlock("gregtech:gt.blockcasings4", block8);
 
-            for (int var88 = 0; var88 < 3; var88++) {
-               for (int var108 = 0; var108 < 3; var108++) {
-                  for (int var118 = 0; var118 < 3; var118++) {
-                     if (var108 != 1 || var88 != 1 || var118 != 1) {
-                        var41.set(var108, var88, var118, var64, var64 == var7 ? 0 : 15, null);
+            for (int index6 = 0; index6 < 3; index6++) {
+               for (int index7 = 0; index7 < 3; index7++) {
+                  for (int index8 = 0; index8 < 3; index8++) {
+                     if (index7 != 1 || index6 != 1 || index8 != 1) {
+                        builtPreset2.set(index7, index6, index8, block9, block9 == block8 ? 0 : 15, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var41, 1, 1, 0, null, 108, (byte)2, Blocks.furnace);
-            return var41;
+            setPickedOrDefault(builtPreset2, 1, 1, 0, null, 108, (byte)2, Blocks.furnace);
+            return builtPreset2;
          case PYROLYSE:
-            GtnhPresets.BuiltPreset var40 = new GtnhPresets.BuiltPreset("Pyrolyse_" + TIER_NAMES[clamp(var0.energyTier, 0, 9)], 5, 4, 5);
+            GtnhPresets.BuiltPreset builtPreset3 = new GtnhPresets.BuiltPreset("Pyrolyse_" + TIER_NAMES[clamp(presetConfig.energyTier, 0, 9)], 5, 4, 5);
 
-            for (int var62 = 0; var62 < 4; var62++) {
-               for (int var86 = 0; var86 < 5; var86++) {
-                  for (int var107 = 0; var107 < 5; var107++) {
-                     boolean var117 = var86 == 0 || var86 == 4 || var107 == 0 || var107 == 4 || var62 == 0 || var62 == 3;
-                     if (var117) {
-                        var40.set(var86, var62, var107, var1, 0, null);
+            for (int index9 = 0; index9 < 4; index9++) {
+               for (int index10 = 0; index10 < 5; index10++) {
+                  for (int index11 = 0; index11 < 5; index11++) {
+                     boolean flag = index10 == 0 || index10 == 4 || index11 == 0 || index11 == 4 || index9 == 0 || index9 == 3;
+                     if (flag) {
+                        builtPreset3.set(index10, index9, index11, block2, 0, null);
                      }
                   }
                }
             }
 
-            for (int var63 = 1; var63 <= 3; var63++) {
-               for (int var87 = 1; var87 <= 3; var87++) {
-                  setCoil(var40, var63, 1, var87, var0, var5, var8);
+            for (int index12 = 1; index12 <= 3; index12++) {
+               for (int index13 = 1; index13 <= 3; index13++) {
+                  setCoil(builtPreset3, index12, 1, index13, presetConfig, block6, value);
                }
             }
 
-            setPickedOrDefault(var40, 2, 1, 0, null, 1159, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var40, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var40, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var40, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var40, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var40, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var40, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            setPickedOrDefault(var40, 2, 3, 2, var0.customMuffler, var15, (byte)1, Blocks.hopper);
-            return var40;
+            setPickedOrDefault(builtPreset3, 2, 1, 0, null, 1159, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset3, 1, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset3, 3, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset3, 0, 0, 2, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset3, 4, 0, 2, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset3, 2, 0, 4, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset3, 1, 0, 4, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            setPickedOrDefault(builtPreset3, 2, 3, 2, presetConfig.customMuffler, value8, (byte)1, Blocks.hopper);
+            return builtPreset3;
          case CLEANROOM:
-            int var39 = var0.sizeParam <= 5 ? 5 : (var0.sizeParam <= 7 ? 7 : 9);
-            GtnhPresets.BuiltPreset var61 = new GtnhPresets.BuiltPreset("Cleanroom_" + var39 + "x" + var39, var39, var39, var39);
-            int var85 = var39 / 2;
+            int value9 = presetConfig.sizeParam <= 5 ? 5 : (presetConfig.sizeParam <= 7 ? 7 : 9);
+            GtnhPresets.BuiltPreset builtPreset4 = new GtnhPresets.BuiltPreset("Cleanroom_" + value9 + "x" + value9, value9, value9, value9);
+            int value10 = value9 / 2;
 
-            for (int var106 = 0; var106 < var39; var106++) {
-               for (int var116 = 0; var116 < var39; var116++) {
-                  for (int var122 = 0; var122 < var39; var122++) {
-                     boolean var123 = var116 == 0 || var116 == var39 - 1 || var122 == 0 || var122 == var39 - 1 || var106 == 0 || var106 == var39 - 1;
-                     if (var123) {
-                        if (var106 == var39 - 1 && var116 > 0 && var116 < var39 - 1 && var122 > 0 && var122 < var39 - 1) {
-                           var61.set(var116, var106, var122, var3, 11, null);
-                        } else if (var106 <= 0 || var106 >= var39 - 1 || (var116 <= 1 || var116 >= var39 - 2) && (var122 <= 1 || var122 >= var39 - 2)) {
-                           var61.set(var116, var106, var122, var3, 10, null);
+            for (int index14 = 0; index14 < value9; index14++) {
+               for (int index15 = 0; index15 < value9; index15++) {
+                  for (int index16 = 0; index16 < value9; index16++) {
+                     boolean flag2 = index15 == 0 || index15 == value9 - 1 || index16 == 0 || index16 == value9 - 1 || index14 == 0 || index14 == value9 - 1;
+                     if (flag2) {
+                        if (index14 == value9 - 1 && index15 > 0 && index15 < value9 - 1 && index16 > 0 && index16 < value9 - 1) {
+                           builtPreset4.set(index15, index14, index16, block4, 11, null);
+                        } else if (index14 <= 0 || index14 >= value9 - 1 || (index15 <= 1 || index15 >= value9 - 2) && (index16 <= 1 || index16 >= value9 - 2)) {
+                           builtPreset4.set(index15, index14, index16, block4, 10, null);
                         } else {
-                           setGlass(var61, var116, var106, var122, var0);
+                           setGlass(builtPreset4, index15, index14, index16, presetConfig);
                         }
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var61, var85, var39 - 1, var85, null, 1172, (byte)1, Blocks.beacon);
-            setPickedOrDefault(var61, var85, 0, 0, var0.customEnergy, var9, (byte)2, Blocks.redstone_block);
-            setPickedOrDefault(var61, var85 + 1, 0, 0, var0.customMaint, var14, (byte)2, Blocks.anvil);
-            var61.set(var85, 1, 0, Blocks.iron_door, 0, null);
-            var61.set(var85, 2, 0, Blocks.iron_door, 8, null);
-            return var61;
+            setPickedOrDefault(builtPreset4, value10, value9 - 1, value10, null, 1172, (byte)1, Blocks.beacon);
+            setPickedOrDefault(builtPreset4, value10, 0, 0, presetConfig.customEnergy, value2, (byte)2, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset4, value10 + 1, 0, 0, presetConfig.customMaint, value7, (byte)2, Blocks.anvil);
+            builtPreset4.set(value10, 1, 0, Blocks.iron_door, 0, null);
+            builtPreset4.set(value10, 2, 0, Blocks.iron_door, 8, null);
+            return builtPreset4;
          case VACUUM_FREEZER:
-            GtnhPresets.BuiltPreset var38 = new GtnhPresets.BuiltPreset("VacuumFreezer", 3, 3, 3);
+            GtnhPresets.BuiltPreset builtPreset5 = new GtnhPresets.BuiltPreset("VacuumFreezer", 3, 3, 3);
 
-            for (int var60 = 0; var60 < 3; var60++) {
-               for (int var84 = 0; var84 < 3; var84++) {
-                  for (int var105 = 0; var105 < 3; var105++) {
-                     if (var84 != 1 || var60 != 1 || var105 != 1) {
-                        var38.set(var84, var60, var105, var2, 1, null);
+            for (int index17 = 0; index17 < 3; index17++) {
+               for (int index18 = 0; index18 < 3; index18++) {
+                  for (int index19 = 0; index19 < 3; index19++) {
+                     if (index18 != 1 || index17 != 1 || index19 != 1) {
+                        builtPreset5.set(index18, index17, index19, block3, 1, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var38, 1, 1, 0, null, 1002, (byte)2, Blocks.packed_ice);
-            setPickedOrDefault(var38, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var38, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var38, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var38, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var38, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var38, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            return var38;
+            setPickedOrDefault(builtPreset5, 1, 1, 0, null, 1002, (byte)2, Blocks.packed_ice);
+            setPickedOrDefault(builtPreset5, 0, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset5, 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset5, 0, 0, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset5, 2, 0, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset5, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset5, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            return builtPreset5;
          case DISTILLATION:
-            int var37 = clamp(var0.sizeParam, 4, 12);
-            GtnhPresets.BuiltPreset var59 = new GtnhPresets.BuiltPreset("DistillationTower_H" + var37, 3, var37, 3);
+            int clamp2 = clamp(presetConfig.sizeParam, 4, 12);
+            GtnhPresets.BuiltPreset builtPreset6 = new GtnhPresets.BuiltPreset("DistillationTower_H" + clamp2, 3, clamp2, 3);
 
-            for (int var83 = 0; var83 < var37; var83++) {
-               for (int var104 = 0; var104 < 3; var104++) {
-                  for (int var115 = 0; var115 < 3; var115++) {
-                     if (var83 <= 0 || var83 >= var37 - 1 || var104 != 1 || var115 != 1) {
-                        var59.set(var104, var83, var115, var4, 1, null);
+            for (int index20 = 0; index20 < clamp2; index20++) {
+               for (int index21 = 0; index21 < 3; index21++) {
+                  for (int index22 = 0; index22 < 3; index22++) {
+                     if (index20 <= 0 || index20 >= clamp2 - 1 || index21 != 1 || index22 != 1) {
+                        builtPreset6.set(index21, index20, index22, block5, 1, null);
                      }
                   }
                }
 
-               if (var83 > 0) {
-                  setPickedOrDefault(var59, 2, var83, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
+               if (index20 > 0) {
+                  setPickedOrDefault(builtPreset6, 2, index20, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
                }
             }
 
-            setPickedOrDefault(var59, 1, 0, 0, null, 1126, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var59, 0, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var59, 2, 0, 0, var0.customInputHatch, var12, (byte)2, Blocks.cauldron);
-            setPickedOrDefault(var59, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var59, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            return var59;
+            setPickedOrDefault(builtPreset6, 1, 0, 0, null, 1126, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset6, 0, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset6, 2, 0, 0, presetConfig.customInputHatch, value5, (byte)2, Blocks.cauldron);
+            setPickedOrDefault(builtPreset6, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset6, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            return builtPreset6;
          case LCR:
-            GtnhPresets.BuiltPreset var36 = new GtnhPresets.BuiltPreset("LCR", 3, 3, 3);
+            GtnhPresets.BuiltPreset builtPreset7 = new GtnhPresets.BuiltPreset("LCR", 3, 3, 3);
 
-            for (int var58 = 0; var58 < 3; var58++) {
-               for (int var82 = 0; var82 < 3; var82++) {
-                  for (int var103 = 0; var103 < 3; var103++) {
-                     if (var82 == 1 && var58 == 1 && var103 == 1) {
-                        setCoil(var36, var82, var58, var103, var0, var5, var8);
-                     } else if (var82 == 1 && var58 == 2 && var103 == 1) {
-                        var36.set(var82, var58, var103, var6, 1, null);
+            for (int index23 = 0; index23 < 3; index23++) {
+               for (int index24 = 0; index24 < 3; index24++) {
+                  for (int index25 = 0; index25 < 3; index25++) {
+                     if (index24 == 1 && index23 == 1 && index25 == 1) {
+                        setCoil(builtPreset7, index24, index23, index25, presetConfig, block6, value);
+                     } else if (index24 == 1 && index23 == 2 && index25 == 1) {
+                        builtPreset7.set(index24, index23, index25, block7, 1, null);
                      } else {
-                        var36.set(var82, var58, var103, var6, 0, null);
+                        builtPreset7.set(index24, index23, index25, block7, 0, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var36, 1, 1, 0, null, 1169, (byte)2, Blocks.brewing_stand);
-            setPickedOrDefault(var36, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var36, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var36, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var36, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var36, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var36, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            return var36;
+            setPickedOrDefault(builtPreset7, 1, 1, 0, null, 1169, (byte)2, Blocks.brewing_stand);
+            setPickedOrDefault(builtPreset7, 0, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset7, 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset7, 0, 0, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset7, 2, 0, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset7, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset7, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            return builtPreset7;
          case PBF:
          default:
-            GtnhPresets.BuiltPreset var35 = new GtnhPresets.BuiltPreset("PBF", 3, 4, 3);
+            GtnhPresets.BuiltPreset builtPreset8 = new GtnhPresets.BuiltPreset("PBF", 3, 4, 3);
 
-            for (int var57 = 0; var57 < 4; var57++) {
-               for (int var81 = 0; var81 < 3; var81++) {
-                  for (int var102 = 0; var102 < 3; var102++) {
-                     if (var57 <= 0 || var81 != 1 || var102 != 1) {
-                        var35.set(var81, var57, var102, var4, 15, null);
+            for (int index26 = 0; index26 < 4; index26++) {
+               for (int index27 = 0; index27 < 3; index27++) {
+                  for (int index28 = 0; index28 < 3; index28++) {
+                     if (index26 <= 0 || index27 != 1 || index28 != 1) {
+                        builtPreset8.set(index27, index26, index28, block5, 15, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var35, 1, 1, 0, null, 109, (byte)2, Blocks.furnace);
-            return var35;
+            setPickedOrDefault(builtPreset8, 1, 1, 0, null, 109, (byte)2, Blocks.furnace);
+            return builtPreset8;
          case IMPLOSION:
-            GtnhPresets.BuiltPreset var34 = new GtnhPresets.BuiltPreset("ImplosionCompressor", 3, 3, 3);
+            GtnhPresets.BuiltPreset builtPreset9 = new GtnhPresets.BuiltPreset("ImplosionCompressor", 3, 3, 3);
 
-            for (int var56 = 0; var56 < 3; var56++) {
-               for (int var80 = 0; var80 < 3; var80++) {
-                  for (int var101 = 0; var101 < 3; var101++) {
-                     if (var80 != 1 || var56 != 1 || var101 != 1) {
-                        var34.set(var80, var56, var101, var2, 0, null);
+            for (int index29 = 0; index29 < 3; index29++) {
+               for (int index30 = 0; index30 < 3; index30++) {
+                  for (int index31 = 0; index31 < 3; index31++) {
+                     if (index30 != 1 || index29 != 1 || index31 != 1) {
+                        builtPreset9.set(index30, index29, index31, block3, 0, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var34, 1, 1, 0, null, 1001, (byte)2, Blocks.piston);
-            setPickedOrDefault(var34, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var34, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var34, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var34, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            setPickedOrDefault(var34, 1, 2, 1, var0.customMuffler, var15, (byte)1, Blocks.hopper);
-            return var34;
+            setPickedOrDefault(builtPreset9, 1, 1, 0, null, 1001, (byte)2, Blocks.piston);
+            setPickedOrDefault(builtPreset9, 0, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset9, 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset9, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset9, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            setPickedOrDefault(builtPreset9, 1, 2, 1, presetConfig.customMuffler, value8, (byte)1, Blocks.hopper);
+            return builtPreset9;
          case MULTI_SMELTER:
-            GtnhPresets.BuiltPreset var33 = new GtnhPresets.BuiltPreset("MultiSmelter", 3, 3, 3);
+            GtnhPresets.BuiltPreset builtPreset10 = new GtnhPresets.BuiltPreset("MultiSmelter", 3, 3, 3);
 
-            for (int var55 = 0; var55 < 3; var55++) {
-               for (int var79 = 0; var79 < 3; var79++) {
-                  var33.set(var55, 0, var79, var1, 11, null);
-                  var33.set(var55, 2, var79, var1, 11, null);
-                  if (var55 != 1 || var79 != 1) {
-                     setCoil(var33, var55, 1, var79, var0, var5, var8);
+            for (int index32 = 0; index32 < 3; index32++) {
+               for (int index33 = 0; index33 < 3; index33++) {
+                  builtPreset10.set(index32, 0, index33, block2, 11, null);
+                  builtPreset10.set(index32, 2, index33, block2, 11, null);
+                  if (index32 != 1 || index33 != 1) {
+                     setCoil(builtPreset10, index32, 1, index33, presetConfig, block6, value);
                   }
                }
             }
 
-            setPickedOrDefault(var33, 1, 0, 0, null, 1003, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var33, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var33, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var33, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var33, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            setPickedOrDefault(var33, 1, 2, 1, var0.customMuffler, var15, (byte)1, Blocks.hopper);
-            return var33;
+            setPickedOrDefault(builtPreset10, 1, 0, 0, null, 1003, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset10, 0, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset10, 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset10, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset10, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            setPickedOrDefault(builtPreset10, 1, 2, 1, presetConfig.customMuffler, value8, (byte)1, Blocks.hopper);
+            return builtPreset10;
          case LARGE_STEAM_TURBINE:
-            GtnhPresets.BuiltPreset var32 = new GtnhPresets.BuiltPreset("LargeSteamTurbine", 3, 3, 4);
+            GtnhPresets.BuiltPreset builtPreset11 = new GtnhPresets.BuiltPreset("LargeSteamTurbine", 3, 3, 4);
 
-            for (int var54 = 0; var54 < 3; var54++) {
-               for (int var78 = 0; var78 < 3; var78++) {
-                  for (int var100 = 0; var100 < 4; var100++) {
-                     if (var78 != 1 || var54 != 1 || var100 != 1 && var100 != 2) {
-                        var32.set(var78, var54, var100, var4, 9, null);
+            for (int index34 = 0; index34 < 3; index34++) {
+               for (int index35 = 0; index35 < 3; index35++) {
+                  for (int index36 = 0; index36 < 4; index36++) {
+                     if (index35 != 1 || index34 != 1 || index36 != 1 && index36 != 2) {
+                        builtPreset11.set(index35, index34, index36, block5, 9, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var32, 1, 1, 0, null, 1131, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var32, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var32, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var32, 0, 0, 2, var0.customMaint, var14, (byte)4, Blocks.anvil);
-            return var32;
+            setPickedOrDefault(builtPreset11, 1, 1, 0, null, 1131, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset11, 0, 0, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset11, 2, 0, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset11, 0, 0, 2, presetConfig.customMaint, value7, (byte)4, Blocks.anvil);
+            return builtPreset11;
          case ASSEMBLY_LINE:
-            int var31 = clamp(var0.sizeParam, 5, 16);
-            GtnhPresets.BuiltPreset var53 = new GtnhPresets.BuiltPreset("AssemblyLine_L" + var31, 3, 4, var31);
+            int clamp3 = clamp(presetConfig.sizeParam, 5, 16);
+            GtnhPresets.BuiltPreset builtPreset12 = new GtnhPresets.BuiltPreset("AssemblyLine_L" + clamp3, 3, 4, clamp3);
 
-            for (int var77 = 0; var77 < var31; var77++) {
-               setPickedOrDefault(var53, 1, 0, var77, var0.customInputBus, var10, (byte)0, Blocks.chest);
-               var53.set(0, 0, var77, var2, 0, null);
-               var53.set(2, 0, var77, var2, 0, null);
-               setGlass(var53, 0, 1, var77, var0);
-               setGlass(var53, 2, 1, var77, var0);
-               var53.set(0, 2, var77, var2, 5, null);
-               var53.set(2, 2, var77, var2, 5, null);
-               var53.set(1, 2, var77, var2, 9, null);
-               var53.set(0, 3, var77, var2, 0, null);
-               var53.set(1, 3, var77, var2, 0, null);
-               var53.set(2, 3, var77, var2, 0, null);
+            for (int index37 = 0; index37 < clamp3; index37++) {
+               setPickedOrDefault(builtPreset12, 1, 0, index37, presetConfig.customInputBus, value3, (byte)0, Blocks.chest);
+               builtPreset12.set(0, 0, index37, block3, 0, null);
+               builtPreset12.set(2, 0, index37, block3, 0, null);
+               setGlass(builtPreset12, 0, 1, index37, presetConfig);
+               setGlass(builtPreset12, 2, 1, index37, presetConfig);
+               builtPreset12.set(0, 2, index37, block3, 5, null);
+               builtPreset12.set(2, 2, index37, block3, 5, null);
+               builtPreset12.set(1, 2, index37, block3, 9, null);
+               builtPreset12.set(0, 3, index37, block3, 0, null);
+               builtPreset12.set(1, 3, index37, block3, 0, null);
+               builtPreset12.set(2, 3, index37, block3, 0, null);
             }
 
-            setPickedOrDefault(var53, 1, 1, 0, null, 1170, (byte)2, Blocks.crafting_table);
-            setPickedOrDefault(var53, 1, 0, var31 - 1, var0.customOutputBus, var11, (byte)3, Blocks.chest);
-            setPickedOrDefault(var53, 1, 3, var31 - 1, var0.customEnergy, var9, (byte)1, Blocks.redstone_block);
-            setPickedOrDefault(var53, 0, 3, 0, var0.customMaint, var14, (byte)4, Blocks.anvil);
-            return var53;
+            setPickedOrDefault(builtPreset12, 1, 1, 0, null, 1170, (byte)2, Blocks.crafting_table);
+            setPickedOrDefault(builtPreset12, 1, 0, clamp3 - 1, presetConfig.customOutputBus, value4, (byte)3, Blocks.chest);
+            setPickedOrDefault(builtPreset12, 1, 3, clamp3 - 1, presetConfig.customEnergy, value2, (byte)1, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset12, 0, 3, 0, presetConfig.customMaint, value7, (byte)4, Blocks.anvil);
+            return builtPreset12;
          case MEGA_EBF:
-            GtnhPresets.BuiltPreset var30 = new GtnhPresets.BuiltPreset("MegaEBF_base", 5, 6, 5);
+            GtnhPresets.BuiltPreset builtPreset13 = new GtnhPresets.BuiltPreset("MegaEBF_base", 5, 6, 5);
 
-            for (int var51 = 0; var51 < 5; var51++) {
-               for (int var75 = 0; var75 < 5; var75++) {
-                  var30.set(var51, 0, var75, var1, 11, null);
-                  var30.set(var51, 5, var75, var1, 11, null);
+            for (int index38 = 0; index38 < 5; index38++) {
+               for (int index39 = 0; index39 < 5; index39++) {
+                  builtPreset13.set(index38, 0, index39, block2, 11, null);
+                  builtPreset13.set(index38, 5, index39, block2, 11, null);
                }
             }
 
-            for (int var52 = 1; var52 <= 4; var52++) {
-               for (int var76 = 0; var76 < 5; var76++) {
-                  for (int var99 = 0; var99 < 5; var99++) {
-                     boolean var114 = var76 == 0 || var76 == 4 || var99 == 0 || var99 == 4;
-                     if (var114) {
-                        setCoil(var30, var76, var52, var99, var0, var5, var8);
+            for (int index40 = 1; index40 <= 4; index40++) {
+               for (int index41 = 0; index41 < 5; index41++) {
+                  for (int index42 = 0; index42 < 5; index42++) {
+                     boolean flag3 = index41 == 0 || index41 == 4 || index42 == 0 || index42 == 4;
+                     if (flag3) {
+                        setCoil(builtPreset13, index41, index40, index42, presetConfig, block6, value);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var30, 2, 0, 0, null, 1000, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var30, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var30, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var30, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var30, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var30, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var30, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            setPickedOrDefault(var30, 2, 5, 2, var0.customMuffler, var15, (byte)1, Blocks.hopper);
-            return var30;
+            setPickedOrDefault(builtPreset13, 2, 0, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset13, 1, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset13, 3, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset13, 0, 0, 2, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset13, 4, 0, 2, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset13, 2, 0, 4, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset13, 1, 0, 4, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            setPickedOrDefault(builtPreset13, 2, 5, 2, presetConfig.customMuffler, value8, (byte)1, Blocks.hopper);
+            return builtPreset13;
          case OIL_CRACKER:
-            GtnhPresets.BuiltPreset var29 = new GtnhPresets.BuiltPreset("OilCracker", 5, 3, 3);
+            GtnhPresets.BuiltPreset builtPreset14 = new GtnhPresets.BuiltPreset("OilCracker", 5, 3, 3);
 
-            for (int var50 = 0; var50 < 3; var50++) {
-               for (int var74 = 0; var74 < 5; var74++) {
-                  for (int var98 = 0; var98 < 3; var98++) {
-                     if (var74 != 1 && var74 != 3) {
-                        if (var50 != 1 || var98 != 1) {
-                           var29.set(var74, var50, var98, var4, 1, null);
+            for (int index43 = 0; index43 < 3; index43++) {
+               for (int index44 = 0; index44 < 5; index44++) {
+                  for (int index45 = 0; index45 < 3; index45++) {
+                     if (index44 != 1 && index44 != 3) {
+                        if (index43 != 1 || index45 != 1) {
+                           builtPreset14.set(index44, index43, index45, block5, 1, null);
                         }
-                     } else if (var50 != 1 || var98 != 1) {
-                        setCoil(var29, var74, var50, var98, var0, var5, var8);
+                     } else if (index43 != 1 || index45 != 1) {
+                        setCoil(builtPreset14, index44, index43, index45, presetConfig, block6, value);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var29, 2, 1, 0, null, 1169, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var29, 0, 1, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var29, 4, 1, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var29, 2, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var29, 2, 0, 0, var0.customMaint, var14, (byte)2, Blocks.anvil);
-            return var29;
+            setPickedOrDefault(builtPreset14, 2, 1, 0, null, 1169, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset14, 0, 1, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset14, 4, 1, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset14, 2, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset14, 2, 0, 0, presetConfig.customMaint, value7, (byte)2, Blocks.anvil);
+            return builtPreset14;
          case STEAM_OVEN:
          case STEAM_GRINDER:
-            GtnhPresets.BuiltPreset var28 = new GtnhPresets.BuiltPreset(var0.type == GtnhPresets.PresetType.STEAM_OVEN ? "SteamOven" : "SteamGrinder", 3, 3, 3);
+            GtnhPresets.BuiltPreset builtPreset15 = new GtnhPresets.BuiltPreset(presetConfig.type == GtnhPresets.PresetType.STEAM_OVEN ? "SteamOven" : "SteamGrinder", 3, 3, 3);
 
-            for (int var49 = 0; var49 < 3; var49++) {
-               for (int var73 = 0; var73 < 3; var73++) {
-                  for (int var97 = 0; var97 < 3; var97++) {
-                     if (var73 != 1 || var49 != 1 || var97 != 1) {
-                        var28.set(var73, var49, var97, var1, 10, null);
+            for (int index46 = 0; index46 < 3; index46++) {
+               for (int index47 = 0; index47 < 3; index47++) {
+                  for (int index48 = 0; index48 < 3; index48++) {
+                     if (index47 != 1 || index46 != 1 || index48 != 1) {
+                        builtPreset15.set(index47, index46, index48, block2, 10, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var28, 1, 1, 0, null, 109, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var28, 0, 1, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var28, 2, 1, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            return var28;
+            setPickedOrDefault(builtPreset15, 1, 1, 0, null, 109, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset15, 0, 1, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset15, 2, 1, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            return builtPreset15;
          case LARGE_GAS_TURBINE:
          case LARGE_PLASMA_TURBINE:
          case LCE:
          case ECE:
-            String var27 = var0.type.name();
-            GtnhPresets.BuiltPreset var48 = new GtnhPresets.BuiltPreset(var27, 3, 3, 4);
-            int var72 = var0.type != GtnhPresets.PresetType.ECE && var0.type != GtnhPresets.PresetType.LARGE_PLASMA_TURBINE ? 2 : 0;
+            String text = presetConfig.type.name();
+            GtnhPresets.BuiltPreset builtPreset16 = new GtnhPresets.BuiltPreset(text, 3, 3, 4);
+            int value11 = presetConfig.type != GtnhPresets.PresetType.ECE && presetConfig.type != GtnhPresets.PresetType.LARGE_PLASMA_TURBINE ? 2 : 0;
 
-            for (int var96 = 0; var96 < 3; var96++) {
-               for (int var113 = 0; var113 < 3; var113++) {
-                  for (int var121 = 0; var121 < 4; var121++) {
-                     if (var113 != 1 || var96 != 1 || var121 != 1 && var121 != 2) {
-                        var48.set(var113, var96, var121, var4, var72, null);
+            for (int index49 = 0; index49 < 3; index49++) {
+               for (int index50 = 0; index50 < 3; index50++) {
+                  for (int index51 = 0; index51 < 4; index51++) {
+                     if (index50 != 1 || index49 != 1 || index51 != 1 && index51 != 2) {
+                        builtPreset16.set(index50, index49, index51, block5, value11, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var48, 1, 1, 0, null, 1131, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var48, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var48, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var48, 0, 0, 2, var0.customMaint, var14, (byte)4, Blocks.anvil);
-            if (var0.type.hasMuffler) {
-               setPickedOrDefault(var48, 1, 2, 2, var0.customMuffler, var15, (byte)1, Blocks.hopper);
+            setPickedOrDefault(builtPreset16, 1, 1, 0, null, 1131, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset16, 0, 0, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset16, 2, 0, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset16, 0, 0, 2, presetConfig.customMaint, value7, (byte)4, Blocks.anvil);
+            if (presetConfig.type.hasMuffler) {
+               setPickedOrDefault(builtPreset16, 1, 2, 2, presetConfig.customMuffler, value8, (byte)1, Blocks.hopper);
             }
 
-            return var48;
+            return builtPreset16;
          case PROCESSING_ARRAY:
          case IND_CENTRIFUGE:
          case IND_ELECTROLYZER:
          case IND_MACERATOR:
          case LARGE_HEAT_EXCH:
-            GtnhPresets.BuiltPreset var26 = new GtnhPresets.BuiltPreset(var0.type.name(), 3, var0.type == GtnhPresets.PresetType.LARGE_HEAT_EXCH ? 4 : 3, 3);
+            GtnhPresets.BuiltPreset builtPreset17 = new GtnhPresets.BuiltPreset(presetConfig.type.name(), 3, presetConfig.type == GtnhPresets.PresetType.LARGE_HEAT_EXCH ? 4 : 3, 3);
 
-            for (int var47 = 0; var47 < var26.height; var47++) {
-               for (int var71 = 0; var71 < 3; var71++) {
-                  for (int var95 = 0; var95 < 3; var95++) {
-                     if (var71 != 1 || var47 <= 0 || var47 >= var26.height - 1 || var95 != 1) {
-                        var26.set(var71, var47, var95, var4, 0, null);
+            for (int index52 = 0; index52 < builtPreset17.height; index52++) {
+               for (int index53 = 0; index53 < 3; index53++) {
+                  for (int index54 = 0; index54 < 3; index54++) {
+                     if (index53 != 1 || index52 <= 0 || index52 >= builtPreset17.height - 1 || index54 != 1) {
+                        builtPreset17.set(index53, index52, index54, block5, 0, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var26, 1, 1, 0, null, 1000, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var26, 0, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var26, 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var26, 0, 0, 1, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var26, 2, 0, 1, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            if (var0.type.hasEnergy) {
-               setPickedOrDefault(var26, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset17, 1, 1, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset17, 0, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset17, 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset17, 0, 0, 1, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset17, 2, 0, 1, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            if (presetConfig.type.hasEnergy) {
+               setPickedOrDefault(builtPreset17, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
             }
 
-            setPickedOrDefault(var26, 0, 0, 2, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            return var26;
+            setPickedOrDefault(builtPreset17, 0, 0, 2, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            return builtPreset17;
          case ORE_DRILL:
-            GtnhPresets.BuiltPreset var25 = new GtnhPresets.BuiltPreset("OreDrillingPlant", 3, 6, 3);
+            GtnhPresets.BuiltPreset builtPreset18 = new GtnhPresets.BuiltPreset("OreDrillingPlant", 3, 6, 3);
 
-            for (int var45 = 0; var45 < 3; var45++) {
-               for (int var70 = 0; var70 < 3; var70++) {
-                  var25.set(var45, 0, var70, var2, 0, null);
+            for (int index55 = 0; index55 < 3; index55++) {
+               for (int index56 = 0; index56 < 3; index56++) {
+                  builtPreset18.set(index55, 0, index56, block3, 0, null);
                }
             }
 
-            for (int var46 = 1; var46 < 6; var46++) {
-               var25.set(0, var46, 0, var4, 1, null);
-               var25.set(2, var46, 0, var4, 1, null);
-               var25.set(0, var46, 2, var4, 1, null);
-               var25.set(2, var46, 2, var4, 1, null);
-               var25.set(1, var46, 1, var2, 12, null);
+            for (int index57 = 1; index57 < 6; index57++) {
+               builtPreset18.set(0, index57, 0, block5, 1, null);
+               builtPreset18.set(2, index57, 0, block5, 1, null);
+               builtPreset18.set(0, index57, 2, block5, 1, null);
+               builtPreset18.set(2, index57, 2, block5, 1, null);
+               builtPreset18.set(1, index57, 1, block3, 12, null);
             }
 
-            setPickedOrDefault(var25, 1, 0, 0, null, 1000, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var25, 0, 0, 1, var0.customOutputBus, var11, (byte)4, Blocks.chest);
-            setPickedOrDefault(var25, 1, 0, 2, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var25, 2, 0, 1, var0.customMaint, var14, (byte)5, Blocks.anvil);
-            return var25;
+            setPickedOrDefault(builtPreset18, 1, 0, 0, null, 1000, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset18, 0, 0, 1, presetConfig.customOutputBus, value4, (byte)4, Blocks.chest);
+            setPickedOrDefault(builtPreset18, 1, 0, 2, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset18, 2, 0, 1, presetConfig.customMaint, value7, (byte)5, Blocks.anvil);
+            return builtPreset18;
          case MEGA_VF:
          case MEGA_LCR:
-            boolean var24 = var0.type == GtnhPresets.PresetType.MEGA_LCR;
-            GtnhPresets.BuiltPreset var44 = new GtnhPresets.BuiltPreset(var24 ? "MegaLCR" : "MegaVacuumFreezer", 5, 5, 5);
+            boolean flag4 = presetConfig.type == GtnhPresets.PresetType.MEGA_LCR;
+            GtnhPresets.BuiltPreset builtPreset19 = new GtnhPresets.BuiltPreset(flag4 ? "MegaLCR" : "MegaVacuumFreezer", 5, 5, 5);
 
-            for (int var68 = 0; var68 < 5; var68++) {
-               for (int var93 = 0; var93 < 5; var93++) {
-                  for (int var112 = 0; var112 < 5; var112++) {
-                     boolean var120 = var93 == 0 || var93 == 4 || var112 == 0 || var112 == 4 || var68 == 0 || var68 == 4;
-                     if (var120) {
-                        var44.set(var93, var68, var112, var24 ? var6 : var2, var24 ? 0 : 1, null);
+            for (int index58 = 0; index58 < 5; index58++) {
+               for (int index59 = 0; index59 < 5; index59++) {
+                  for (int index60 = 0; index60 < 5; index60++) {
+                     boolean flag5 = index59 == 0 || index59 == 4 || index60 == 0 || index60 == 4 || index58 == 0 || index58 == 4;
+                     if (flag5) {
+                        builtPreset19.set(index59, index58, index60, flag4 ? block7 : block3, flag4 ? 0 : 1, null);
                      }
                   }
                }
             }
 
-            if (var24) {
-               for (int var69 = 1; var69 <= 3; var69++) {
-                  for (int var94 = 1; var94 <= 3; var94++) {
-                     setCoil(var44, var69, 2, var94, var0, var5, var8);
+            if (flag4) {
+               for (int index61 = 1; index61 <= 3; index61++) {
+                  for (int index62 = 1; index62 <= 3; index62++) {
+                     setCoil(builtPreset19, index61, 2, index62, presetConfig, block6, value);
                   }
                }
             }
 
-            setPickedOrDefault(var44, 2, 1, 0, null, var24 ? 1169 : 1002, (byte)2, Blocks.furnace);
-            setPickedOrDefault(var44, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var44, 3, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var44, 0, 0, 2, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var44, 4, 0, 2, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var44, 2, 0, 4, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var44, 1, 0, 4, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            return var44;
+            setPickedOrDefault(builtPreset19, 2, 1, 0, null, flag4 ? 1169 : 1002, (byte)2, Blocks.furnace);
+            setPickedOrDefault(builtPreset19, 1, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset19, 3, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset19, 0, 0, 2, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset19, 4, 0, 2, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset19, 2, 0, 4, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset19, 1, 0, 4, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            return builtPreset19;
          case FUSION_MK1:
          case FUSION_MK2:
          case FUSION_MK3:
-            GtnhPresets.BuiltPreset var23 = new GtnhPresets.BuiltPreset(var0.type.name(), 9, 3, 9);
-            byte var43 = 4;
-            byte var67 = 4;
+            GtnhPresets.BuiltPreset builtPreset20 = new GtnhPresets.BuiltPreset(presetConfig.type.name(), 9, 3, 9);
+            byte value12 = 4;
+            byte value13 = 4;
 
-            for (int var92 = 0; var92 < 9; var92++) {
-               for (int var111 = 0; var111 < 9; var111++) {
-                  double var119 = Math.sqrt((var92 - var43) * (var92 - var43) + (var111 - var67) * (var111 - var67));
-                  if (var119 >= 2.8 && var119 <= 4.3) {
-                     var23.set(var92, 0, var111, var4, 6, null);
-                     var23.set(var92, 2, var111, var4, 6, null);
-                     if (var119 >= 3.3 && var119 <= 3.9) {
-                        setCoil(var23, var92, 1, var111, var0, var5, var8);
+            for (int index63 = 0; index63 < 9; index63++) {
+               for (int index64 = 0; index64 < 9; index64++) {
+                  double sqrt2 = Math.sqrt((index63 - value12) * (index63 - value12) + (index64 - value13) * (index64 - value13));
+                  if (sqrt2 >= 2.8 && sqrt2 <= 4.3) {
+                     builtPreset20.set(index63, 0, index64, block5, 6, null);
+                     builtPreset20.set(index63, 2, index64, block5, 6, null);
+                     if (sqrt2 >= 3.3 && sqrt2 <= 3.9) {
+                        setCoil(builtPreset20, index63, 1, index64, presetConfig, block6, value);
                      } else {
-                        var23.set(var92, 1, var111, var4, 6, null);
+                        builtPreset20.set(index63, 1, index64, block5, 6, null);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var23, 4, 1, 0, null, 1000, (byte)2, Blocks.beacon);
-            setPickedOrDefault(var23, 0, 1, 4, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var23, 8, 1, 4, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var23, 4, 1, 8, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            return var23;
+            setPickedOrDefault(builtPreset20, 4, 1, 0, null, 1000, (byte)2, Blocks.beacon);
+            setPickedOrDefault(builtPreset20, 0, 1, 4, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset20, 8, 1, 4, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset20, 4, 1, 8, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            return builtPreset20;
          case SPACE_ELEVATOR:
          case DTPF:
          case QFT:
          case WATER_PURIF:
-            int var16 = var0.type != GtnhPresets.PresetType.DTPF && var0.type != GtnhPresets.PresetType.QFT ? 5 : 7;
-            GtnhPresets.BuiltPreset var17 = new GtnhPresets.BuiltPreset(var0.type.name(), var16, var16, var16);
-            int var18 = var16 / 2;
+            int value14 = presetConfig.type != GtnhPresets.PresetType.DTPF && presetConfig.type != GtnhPresets.PresetType.QFT ? 5 : 7;
+            GtnhPresets.BuiltPreset builtPreset21 = new GtnhPresets.BuiltPreset(presetConfig.type.name(), value14, value14, value14);
+            int value15 = value14 / 2;
 
-            for (int var19 = 0; var19 < var16; var19++) {
-               for (int var20 = 0; var20 < var16; var20++) {
-                  for (int var21 = 0; var21 < var16; var21++) {
-                     boolean var22 = var20 == 0 || var20 == var16 - 1 || var21 == 0 || var21 == var16 - 1 || var19 == 0 || var19 == var16 - 1;
-                     if (var22) {
-                        if (var19 <= 0 || var19 >= var16 - 1 || var20 != var18 && var21 != var18) {
-                           var17.set(var20, var19, var21, var6, 0, null);
+            for (int index65 = 0; index65 < value14; index65++) {
+               for (int index66 = 0; index66 < value14; index66++) {
+                  for (int index67 = 0; index67 < value14; index67++) {
+                     boolean flag6 = index66 == 0 || index66 == value14 - 1 || index67 == 0 || index67 == value14 - 1 || index65 == 0 || index65 == value14 - 1;
+                     if (flag6) {
+                        if (index65 <= 0 || index65 >= value14 - 1 || index66 != value15 && index67 != value15) {
+                           builtPreset21.set(index66, index65, index67, block7, 0, null);
                         } else {
-                           setGlass(var17, var20, var19, var21, var0);
+                           setGlass(builtPreset21, index66, index65, index67, presetConfig);
                         }
                      }
                   }
                }
             }
 
-            if (var0.type.hasCoils) {
-               for (int var91 = 1; var91 < var16 - 1; var91++) {
-                  for (int var110 = 1; var110 < var16 - 1; var110++) {
-                     if (var91 == 1 || var91 == var16 - 2 || var110 == 1 || var110 == var16 - 2) {
-                        setCoil(var17, var91, 1, var110, var0, var5, var8);
+            if (presetConfig.type.hasCoils) {
+               for (int index68 = 1; index68 < value14 - 1; index68++) {
+                  for (int index69 = 1; index69 < value14 - 1; index69++) {
+                     if (index68 == 1 || index68 == value14 - 2 || index69 == 1 || index69 == value14 - 2) {
+                        setCoil(builtPreset21, index68, 1, index69, presetConfig, block6, value);
                      }
                   }
                }
             }
 
-            setPickedOrDefault(var17, var18, 1, 0, null, 1000, (byte)2, Blocks.beacon);
-            setPickedOrDefault(var17, 1, 0, 0, var0.customInputBus, var10, (byte)2, Blocks.chest);
-            setPickedOrDefault(var17, var16 - 2, 0, 0, var0.customOutputBus, var11, (byte)2, Blocks.chest);
-            setPickedOrDefault(var17, 0, 0, var18, var0.customInputHatch, var12, (byte)4, Blocks.cauldron);
-            setPickedOrDefault(var17, var16 - 1, 0, var18, var0.customOutputHatch, var13, (byte)5, Blocks.cauldron);
-            setPickedOrDefault(var17, var18, 0, var16 - 1, var0.customEnergy, var9, (byte)3, Blocks.redstone_block);
-            setPickedOrDefault(var17, 1, 0, var16 - 1, var0.customMaint, var14, (byte)3, Blocks.anvil);
-            return var17;
+            setPickedOrDefault(builtPreset21, value15, 1, 0, null, 1000, (byte)2, Blocks.beacon);
+            setPickedOrDefault(builtPreset21, 1, 0, 0, presetConfig.customInputBus, value3, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset21, value14 - 2, 0, 0, presetConfig.customOutputBus, value4, (byte)2, Blocks.chest);
+            setPickedOrDefault(builtPreset21, 0, 0, value15, presetConfig.customInputHatch, value5, (byte)4, Blocks.cauldron);
+            setPickedOrDefault(builtPreset21, value14 - 1, 0, value15, presetConfig.customOutputHatch, value6, (byte)5, Blocks.cauldron);
+            setPickedOrDefault(builtPreset21, value15, 0, value14 - 1, presetConfig.customEnergy, value2, (byte)3, Blocks.redstone_block);
+            setPickedOrDefault(builtPreset21, 1, 0, value14 - 1, presetConfig.customMaint, value7, (byte)3, Blocks.anvil);
+            return builtPreset21;
       }
    }
 
-   public static void loadAsActiveHologram(GtnhPresets.BuiltPreset var0, int var1, int var2, int var3) {
-      Schematic var4 = var0.toISchematic();
-      SchematicWorld var5 = new SchematicWorld(var4, var0.name + ".schematic");
-      var5.position.set(var1, var2, var3);
-      var5.isRendering = true;
+   public static void loadAsActiveHologram(GtnhPresets.BuiltPreset builtPreset, int value, int value2, int value3) {
+      Schematic schematic2 = builtPreset.toISchematic();
+      SchematicWorld schematicWorld = new SchematicWorld(schematic2, builtPreset.name + ".schematic");
+      schematicWorld.position.set(value, value2, value3);
+      schematicWorld.isRendering = true;
       SchematicEditorState.clearScene();
-      ClientProxy.schematic = var5;
-      RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var5);
-      SchematicPrinter.INSTANCE.setSchematic(var5);
+      ClientProxy.schematic = schematicWorld;
+      RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
+      SchematicPrinter.INSTANCE.setSchematic(schematicWorld);
    }
 
-   public static void addToEditorScene(GtnhPresets.BuiltPreset var0, int var1, int var2, int var3) {
+   public static void addToEditorScene(GtnhPresets.BuiltPreset builtPreset, int value, int value2, int value3) {
       SchematicEditorState.editorMode = true;
       SchematicEditorState.pushUndo();
-      SchematicEditorState.SceneItem var4 = var0.toSceneItem(var1, var2, var3);
-      SchematicEditorState.sceneItems.add(var4);
+      SchematicEditorState.SceneItem sceneItem = builtPreset.toSceneItem(value, value2, value3);
+      SchematicEditorState.sceneItems.add(sceneItem);
       SchematicEditorState.selectedIndex = SchematicEditorState.sceneItems.size() - 1;
       SchematicEditorState.syncToActiveHologram();
    }
 
-   public static boolean savePresetToFile(GtnhPresets.BuiltPreset var0, File var1) {
-      return var1 == null ? false : SchematicFormat.writeToFile(var1, var0.toISchematic(), null);
+   public static boolean savePresetToFile(GtnhPresets.BuiltPreset builtPreset, File file) {
+      return file == null ? false : SchematicFormat.writeToFile(file, builtPreset.toISchematic(), null);
    }
 
    public static List<GtnhPresets.PresetType> allPresets() {
-      ArrayList var0 = new ArrayList();
+      ArrayList arrayList = new ArrayList();
 
-      for (GtnhPresets.PresetType var4 : GtnhPresets.PresetType.values()) {
-         var0.add(var4);
+      for (GtnhPresets.PresetType presetType : GtnhPresets.PresetType.values()) {
+         arrayList.add(presetType);
       }
 
-      return var0;
+      return arrayList;
    }
 
    public static class BuiltPreset {
@@ -759,25 +759,25 @@ public class GtnhPresets {
       public String missingSlots = "";
       public int blockCount = 0;
 
-      public BuiltPreset(String var1, int var2, int var3, int var4) {
-         this.name = var1;
-         this.width = var2;
-         this.height = var3;
-         this.length = var4;
+      public BuiltPreset(String text, int value, int value2, int value3) {
+         this.name = text;
+         this.width = value;
+         this.height = value2;
+         this.length = value3;
       }
 
-      public void set(int var1, int var2, int var3, Block var4, int var5, NBTTagCompound var6) {
-         if (var1 >= 0 && var2 >= 0 && var3 >= 0 && var1 < this.width && var2 < this.height && var3 < this.length) {
-            if (var4 != null && var4 != Blocks.air) {
-               int var7 = Block.getIdFromBlock(var4);
-               long var8 = SchematicEditorState.SceneItem.key(var1, var2, var3);
-               if (!this.cells.containsKey(var8)) {
+      public void set(int value, int value2, int value3, Block block2, int value4, NBTTagCompound nbtTagCompound) {
+         if (value >= 0 && value2 >= 0 && value3 >= 0 && value < this.width && value2 < this.height && value3 < this.length) {
+            if (block2 != null && block2 != Blocks.air) {
+               int idFromBlock = Block.getIdFromBlock(block2);
+               long key2 = SchematicEditorState.SceneItem.key(value, value2, value3);
+               if (!this.cells.containsKey(key2)) {
                   this.blockCount++;
                }
 
-               this.cells.put(var8, new SchematicEditorState.BlockCell(var7, var5, var6));
+               this.cells.put(key2, new SchematicEditorState.BlockCell(idFromBlock, value4, nbtTagCompound));
             } else {
-               if (this.cells.remove(SchematicEditorState.SceneItem.key(var1, var2, var3)) != null) {
+               if (this.cells.remove(SchematicEditorState.SceneItem.key(value, value2, value3)) != null) {
                   this.blockCount--;
                }
             }
@@ -785,28 +785,28 @@ public class GtnhPresets {
       }
 
       public Schematic toISchematic() {
-         Schematic var1 = new Schematic(new ItemStack(Blocks.iron_block), this.width, this.height, this.length);
+         Schematic schematic2 = new Schematic(new ItemStack(Blocks.iron_block), this.width, this.height, this.length);
 
-         for (Entry var3 : this.cells.entrySet()) {
-            long var4 = (Long)var3.getKey();
-            int var6 = (int)(var4 >> 40 & 1048575L);
-            int var7 = (int)(var4 >> 20 & 1048575L);
-            int var8 = (int)(var4 & 1048575L);
-            SchematicEditorState.BlockCell var9 = (SchematicEditorState.BlockCell)var3.getValue();
-            Block var10 = Block.getBlockById(var9.blockId);
-            if (var10 != null) {
-               var1.setBlock(var6, var7, var8, var10, var9.meta);
-               GtnhPresets.attachTileEntity(var1, var6, var7, var8, var10, var9.meta, var9.tileNbt);
+         for (Entry entry : this.cells.entrySet()) {
+            long key2 = (Long)entry.getKey();
+            int value = (int)(key2 >> 40 & 1048575L);
+            int value2 = (int)(key2 >> 20 & 1048575L);
+            int value3 = (int)(key2 & 1048575L);
+            SchematicEditorState.BlockCell blockCell = (SchematicEditorState.BlockCell)entry.getValue();
+            Block block2 = Block.getBlockById(blockCell.blockId);
+            if (block2 != null) {
+               schematic2.setBlock(value, value2, value3, block2, blockCell.meta);
+               GtnhPresets.attachTileEntity(schematic2, value, value2, value3, block2, blockCell.meta, blockCell.tileNbt);
             }
          }
 
-         return var1;
+         return schematic2;
       }
 
-      public SchematicEditorState.SceneItem toSceneItem(int var1, int var2, int var3) {
-         SchematicEditorState.SceneItem var4 = new SchematicEditorState.SceneItem(this.name, var1, var2, var3, this.width, this.height, this.length);
-         var4.blocks.putAll(this.cells);
-         return var4;
+      public SchematicEditorState.SceneItem toSceneItem(int value, int value2, int value3) {
+         SchematicEditorState.SceneItem sceneItem = new SchematicEditorState.SceneItem(this.name, value, value2, value3, this.width, this.height, this.length);
+         sceneItem.blocks.putAll(this.cells);
+         return sceneItem;
       }
    }
 

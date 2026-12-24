@@ -20,9 +20,9 @@ public final class GuiSharedEditors extends GuiScreen {
    private int h;
    private String status = "";
 
-   public GuiSharedEditors(GuiScreen var1, ClientPublicCache.PublicItem var2) {
-      this.parent = var1;
-      this.entry = var2;
+   public GuiSharedEditors(GuiScreen guiScreen, ClientPublicCache.PublicItem publicItem) {
+      this.parent = guiScreen;
+      this.entry = publicItem;
    }
 
    public void initGui() {
@@ -31,19 +31,19 @@ public final class GuiSharedEditors extends GuiScreen {
       this.x = (this.width - this.w) / 2;
       this.y = (this.height - this.h) / 2;
       this.buttonList.clear();
-      String var1 = this.names == null ? String.join(",", this.entry.editors) : this.names.getText();
+      String text = this.names == null ? String.join(",", this.entry.editors) : this.names.getText();
       this.names = new GuiTextField(this.fontRendererObj, this.x + 12, this.y + 53, this.w - 111, 20);
       this.names.setMaxStringLength(700);
-      this.names.setText(var1);
+      this.names.setText(text);
       buttonList.add(new DarkPurpleStyle.StyledButton(8,x+w-94,y+53,82,20,"Гравці",true));
-      int var2 = (this.w - 30) / 2;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.x + 12, this.y + this.h - 29, var2, 20, "Зберегти", true));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.x + 18 + var2, this.y + this.h - 29, var2, 20, "Назад", false));
+      int value = (this.w - 30) / 2;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.x + 12, this.y + this.h - 29, value, 20, "Зберегти", true));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.x + 18 + value, this.y + this.h - 29, value, 20, "Назад", false));
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.id == 8) {mc.displayGuiScreen(new PlayerPicker(this,names)); return;}
-      if (var1.id == 1) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 8) {mc.displayGuiScreen(new PlayerPicker(this,names)); return;}
+      if (guiButton.id == 1) {
          PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(3, this.entry.id, 0, this.names.getText()));
          this.status = "Запит надіслано. Результат у чаті.";
       } else {
@@ -51,7 +51,7 @@ public final class GuiSharedEditors extends GuiScreen {
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
       this.drawCenteredString(this.fontRendererObj, "Командні редактори • v" + this.entry.revision, this.x + this.w / 2, this.y + 10, -1906448);
       this.fontRendererObj.drawString("Імена онлайн або UUID, через кому", this.x + 12, this.y + 27, -7035976);
@@ -60,19 +60,19 @@ public final class GuiSharedEditors extends GuiScreen {
       this.fontRendererObj
          .drawString(this.fontRendererObj.trimStringToWidth("Порожній список = ніхто. Редактори не змінюють ACL.", this.w - 24), this.x + 12, this.y + 79, -7035976);
       this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(this.status, this.w - 24), this.x + 12, this.y + 94, -1906448);
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
-      this.names.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      this.names.mouseClicked(value, value2, value3);
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 != 1 && this.names.isFocused()) {
-         this.names.textboxKeyTyped(var1, var2);
+   protected void keyTyped(char character, int value) {
+      if (value != 1 && this.names.isFocused()) {
+         this.names.textboxKeyTyped(character, value);
       } else {
-         super.keyTyped(var1, var2);
+         super.keyTyped(character, value);
       }
    }
 

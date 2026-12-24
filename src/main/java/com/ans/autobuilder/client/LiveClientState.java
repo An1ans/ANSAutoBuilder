@@ -11,42 +11,42 @@ public final class LiveClientState {
    private static String activeId;
    private static boolean overflow;
 
-   public static synchronized void open(String var0) {
-      activeId = var0;
+   public static synchronized void open(String text) {
+      activeId = text;
       queue.clear();
       overflow = false;
    }
 
-   public static synchronized void close(String var0) {
-      if (var0.equals(activeId)) {
+   public static synchronized void close(String text) {
+      if (text.equals(activeId)) {
          activeId = null;
          queue.clear();
          overflow = false;
       }
    }
 
-   public static synchronized void receive(PacketLiveState var0) {
-      if (activeId != null && activeId.equals(var0.id)) {
+   public static synchronized void receive(PacketLiveState packetLiveState) {
+      if (activeId != null && activeId.equals(packetLiveState.id)) {
          if (queue.size() >= 512) {
             queue.clear();
             overflow = true;
          } else {
             if (!overflow) {
-               queue.addLast(var0);
+               queue.addLast(packetLiveState);
             }
          }
       }
    }
 
-   public static synchronized void drain(LiveClientState.Session var0) {
-      if (var0.id.equals(activeId)) {
+   public static synchronized void drain(LiveClientState.Session session) {
+      if (session.id.equals(activeId)) {
          if (overflow) {
             queue.clear();
             overflow = false;
-            var0.needResync("Забагато повідомлень; потрібна синхронізація");
+            session.needResync("Забагато повідомлень; потрібна синхронізація");
          } else {
             while (!queue.isEmpty()) {
-               var0.accept(queue.removeFirst());
+               session.accept(queue.removeFirst());
             }
          }
       }
@@ -62,12 +62,12 @@ public final class LiveClientState {
       final long version;
       final boolean undo;
 
-      Edit(int var1, int var2, int var3, long var4, boolean var6) {
-         this.index = var1;
-         this.before = var2;
-         this.after = var3;
-         this.version = var4;
-         this.undo = var6;
+      Edit(int value2, int value3, int value4, long value5, boolean flag) {
+         this.index = value2;
+         this.before = value3;
+         this.after = value4;
+         this.version = value5;
+         this.undo = flag;
       }
    }
 
@@ -96,38 +96,38 @@ public final class LiveClientState {
       public long pendingSince;
       private final ArrayDeque<LiveClientState.Edit> undo = new ArrayDeque<>();
 
-      public Session(String var1, String var2) {
-         this.id = var1;
-         this.actor = var2;
+      public Session(String text, String text2) {
+         this.id = text;
+         this.actor = text2;
       }
 
-      public int index(int var1, int var2, int var3) {
-         return var1 >= 0 && var2 >= 0 && var3 >= 0 && var1 < this.width && var2 < this.height && var3 < this.length
-            ? var1 + var3 * this.width + var2 * this.width * this.length
+      public int index(int value2, int value3, int value4) {
+         return value2 >= 0 && value3 >= 0 && value4 >= 0 && value2 < this.width && value3 < this.height && value4 < this.length
+            ? value2 + value4 * this.width + value3 * this.width * this.length
             : -1;
       }
 
-      public int value(int var1, int var2, int var3) {
-         int var4 = this.index(var1, var2, var3);
-         return this.cells != null && var4 >= 0 ? this.cells[var4] : 0;
+      public int value(int value2, int value3, int value4) {
+         int index2 = this.index(value2, value3, value4);
+         return this.cells != null && index2 >= 0 ? this.cells[index2] : 0;
       }
 
       public boolean editable() {
          return this.ready && this.canEdit && !this.closed && this.pending == null && !this.pendingSave;
       }
 
-      private static boolean validCell(int var0) {
-         return var0 >= 0 && var0 <= 1048575;
+      private static boolean validCell(int value2) {
+         return value2 >= 0 && value2 <= 1048575;
       }
 
-      public void needResync(String var1) {
+      public void needResync(String text) {
          this.ready = false;
          this.resync = true;
          this.pending = null;
          this.pendingSave = false;
          this.staged = null;
          this.undo.clear();
-         this.status = var1;
+         this.status = text;
       }
 
       public void requestResync() {
@@ -140,20 +140,20 @@ public final class LiveClientState {
          this.status = "Синхронізація…";
       }
 
-      public LiveClientState.Edit begin(int var1, int var2, int var3, int var4) {
-         if (this.editable() && validCell(var4)) {
-            int var5 = this.index(var1, var2, var3);
-            return var5 >= 0 && this.cells[var5] != var4 ? this.start(new LiveClientState.Edit(var5, this.cells[var5], var4, this.version, false)) : null;
+      public LiveClientState.Edit begin(int value2, int value3, int value4, int value5) {
+         if (this.editable() && validCell(value5)) {
+            int index2 = this.index(value2, value3, value4);
+            return index2 >= 0 && this.cells[index2] != value5 ? this.start(new LiveClientState.Edit(index2, this.cells[index2], value5, this.version, false)) : null;
          } else {
             return null;
          }
       }
 
-      private LiveClientState.Edit start(LiveClientState.Edit var1) {
-         this.pending = var1;
+      private LiveClientState.Edit start(LiveClientState.Edit edit) {
+         this.pending = edit;
          this.pendingSince = System.currentTimeMillis();
          this.status = "Очікування підтвердження сервера…";
-         return var1;
+         return edit;
       }
 
       public boolean canUndo() {
@@ -164,8 +164,8 @@ public final class LiveClientState {
          if (!this.canUndo()) {
             return null;
          } else {
-            LiveClientState.Edit var1 = this.undo.peekLast();
-            return this.start(new LiveClientState.Edit(var1.index, var1.after, var1.before, this.version, true));
+            LiveClientState.Edit edit = this.undo.peekLast();
+            return this.start(new LiveClientState.Edit(edit.index, edit.after, edit.before, this.version, true));
          }
       }
 
@@ -177,24 +177,24 @@ public final class LiveClientState {
          }
       }
 
-      public boolean timedOut(long var1) {
-         return (this.pending != null || this.pendingSave) && var1 - this.pendingSince > 10000L;
+      public boolean timedOut(long value2) {
+         return (this.pending != null || this.pendingSave) && value2 - this.pendingSince > 10000L;
       }
 
-      public void accept(PacketLiveState var1) {
-         if (this.id.equals(var1.id) && !this.closed) {
-            this.viewers = Math.max(0, var1.viewers);
-            this.canEdit = var1.canEdit;
-            switch (var1.kind) {
+      public void accept(PacketLiveState packetLiveState) {
+         if (this.id.equals(packetLiveState.id) && !this.closed) {
+            this.viewers = Math.max(0, packetLiveState.viewers);
+            this.canEdit = packetLiveState.canEdit;
+            switch (packetLiveState.kind) {
                case 0:
-                  if (var1.width < 1
-                     || var1.height < 1
-                     || var1.length < 1
-                     || var1.width > 512
-                     || var1.height > 512
-                     || var1.length > 512
-                     || (long)var1.width * var1.height * var1.length > 250000L
-                     || var1.version < 0L) {
+                  if (packetLiveState.width < 1
+                     || packetLiveState.height < 1
+                     || packetLiveState.length < 1
+                     || packetLiveState.width > 512
+                     || packetLiveState.height > 512
+                     || packetLiveState.length > 512
+                     || (long)packetLiveState.width * packetLiveState.height * packetLiveState.length > 250000L
+                     || packetLiveState.version < 0L) {
                      this.needResync("Некоректний розмір сервера");
                      return;
                   }
@@ -204,39 +204,39 @@ public final class LiveClientState {
                   this.pending = null;
                   this.pendingSave = false;
                   this.undo.clear();
-                  this.sw = var1.width;
-                  this.sh = var1.height;
-                  this.sl = var1.length;
-                  this.stagedVersion = var1.version;
+                  this.sw = packetLiveState.width;
+                  this.sh = packetLiveState.height;
+                  this.sl = packetLiveState.length;
+                  this.stagedVersion = packetLiveState.version;
                   this.staged = new int[this.sw * this.sh * this.sl];
                   this.stagedAt = 0;
                   this.status = "Завантаження моделі…";
                   break;
                case 1:
                   if (this.staged == null
-                     || var1.version != this.stagedVersion
-                     || var1.cells == null
-                     || var1.cells.length < 1
-                     || var1.cells.length > 2048
-                     || var1.offset != this.stagedAt
-                     || var1.cells.length > this.staged.length - this.stagedAt) {
+                     || packetLiveState.version != this.stagedVersion
+                     || packetLiveState.cells == null
+                     || packetLiveState.cells.length < 1
+                     || packetLiveState.cells.length > 2048
+                     || packetLiveState.offset != this.stagedAt
+                     || packetLiveState.cells.length > this.staged.length - this.stagedAt) {
                      this.needResync("Пошкоджена частина моделі");
                      return;
                   }
 
-                  for (int var11 : var1.cells) {
-                     if (!validCell(var11)) {
+                  for (int index2 : packetLiveState.cells) {
+                     if (!validCell(index2)) {
                         this.needResync("Некоректний ID блока");
                         return;
                      }
                   }
 
-                  System.arraycopy(var1.cells, 0, this.staged, this.stagedAt, var1.cells.length);
-                  this.stagedAt = this.stagedAt + var1.cells.length;
+                  System.arraycopy(packetLiveState.cells, 0, this.staged, this.stagedAt, packetLiveState.cells.length);
+                  this.stagedAt = this.stagedAt + packetLiveState.cells.length;
                   this.status = "Модель: " + this.stagedAt * 100 / this.staged.length + "%";
                   break;
                case 2:
-                  if (this.staged == null || this.stagedAt != this.staged.length || var1.version != this.stagedVersion) {
+                  if (this.staged == null || this.stagedAt != this.staged.length || packetLiveState.version != this.stagedVersion) {
                      this.needResync("Неповний знімок");
                      return;
                   }
@@ -252,36 +252,36 @@ public final class LiveClientState {
                   this.status = this.canEdit ? "Синхронізовано" : "Лише перегляд";
                   break;
                case 3:
-                  if (!this.ready || var1.version != this.version + 1L || var1.meta < 0 || var1.meta > 15 || var1.blockId < 0 || var1.blockId > 65535) {
+                  if (!this.ready || packetLiveState.version != this.version + 1L || packetLiveState.meta < 0 || packetLiveState.meta > 15 || packetLiveState.blockId < 0 || packetLiveState.blockId > 65535) {
                      this.needResync("Конфлікт версій");
                      return;
                   }
 
-                  int var2 = this.index(var1.x, var1.y, var1.z);
-                  if (var2 < 0) {
+                  int index3 = this.index(packetLiveState.x, packetLiveState.y, packetLiveState.z);
+                  if (index3 < 0) {
                      this.needResync("Блок поза моделлю");
                      return;
                   }
 
-                  int var3 = var1.blockId << 4 | var1.meta;
-                  boolean var4 = this.actor.equals(var1.message);
-                  boolean var5 = var4
+                  int value2 = packetLiveState.blockId << 4 | packetLiveState.meta;
+                  boolean equals2 = this.actor.equals(packetLiveState.message);
+                  boolean flag = equals2
                      && this.pending != null
-                     && this.pending.index == var2
-                     && this.pending.after == var3
+                     && this.pending.index == index3
+                     && this.pending.after == value2
                      && this.pending.version == this.version;
-                  int var6 = this.cells[var2];
-                  this.cells[var2] = var3;
-                  this.version = var1.version;
-                  if (var5) {
-                     LiveClientState.Edit var7 = this.pending;
+                  int value3 = this.cells[index3];
+                  this.cells[index3] = value2;
+                  this.version = packetLiveState.version;
+                  if (flag) {
+                     LiveClientState.Edit edit = this.pending;
                      this.pending = null;
-                     if (var7.undo) {
+                     if (edit.undo) {
                         if (!this.undo.isEmpty()) {
                            this.undo.removeLast();
                         }
                      } else {
-                        this.undo.addLast(new LiveClientState.Edit(var2, var6, var3, this.version, false));
+                        this.undo.addLast(new LiveClientState.Edit(index3, value3, value2, this.version, false));
 
                         while (this.undo.size() > 64) {
                            this.undo.removeFirst();
@@ -290,11 +290,11 @@ public final class LiveClientState {
 
                      this.status = "Підтверджено сервером";
                   } else {
-                     Iterator var12 = this.undo.iterator();
+                     Iterator iterator2 = this.undo.iterator();
 
-                     while (var12.hasNext()) {
-                        if (((LiveClientState.Edit)var12.next()).index == var2) {
-                           var12.remove();
+                     while (iterator2.hasNext()) {
+                        if (((LiveClientState.Edit)iterator2.next()).index == index3) {
+                           iterator2.remove();
                         }
                      }
 
@@ -304,8 +304,8 @@ public final class LiveClientState {
                case 4:
                   this.pending = null;
                   this.pendingSave = false;
-                  this.status = var1.message == null ? "Повідомлення сервера" : var1.message;
-                  if (this.ready && var1.version != this.version) {
+                  this.status = packetLiveState.message == null ? "Повідомлення сервера" : packetLiveState.message;
+                  if (this.ready && packetLiveState.version != this.version) {
                      this.needResync(this.status);
                   }
                   break;
@@ -317,14 +317,14 @@ public final class LiveClientState {
                   this.staged = null;
                   this.cells = null;
                   this.undo.clear();
-                  this.status = var1.message == null ? "Сесію закрито" : var1.message;
+                  this.status = packetLiveState.message == null ? "Сесію закрито" : packetLiveState.message;
                   break;
                case 6:
                   if (this.pending == null && !this.pendingSave && this.ready) {
                      this.status = this.canEdit ? "Синхронізовано · учасників " + this.viewers : "Лише перегляд · учасників " + this.viewers;
                   }
 
-                  if (this.ready && var1.version != this.version) {
+                  if (this.ready && packetLiveState.version != this.version) {
                      this.needResync("Версія сервера змінилась");
                   }
                   break;

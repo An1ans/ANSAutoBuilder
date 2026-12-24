@@ -64,9 +64,9 @@ public final class GuiLiveEditor extends GuiScreen {
    private int mouseLastY;
    private String inputStatus = "";
 
-   public GuiLiveEditor(GuiScreen var1, ClientPublicCache.PublicItem var2) {
-      this.parent = var1;
-      this.entry = var2;
+   public GuiLiveEditor(GuiScreen guiScreen, ClientPublicCache.PublicItem publicItem) {
+      this.parent = guiScreen;
+      this.entry = publicItem;
       this.viewport.showHandles = false;
       this.viewport.grid = false;
    }
@@ -86,10 +86,10 @@ public final class GuiLiveEditor extends GuiScreen {
       this.build();
    }
 
-   private GuiButton add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      DarkPurpleStyle.StyledButton var7 = new DarkPurpleStyle.StyledButton(var1, var2, var3, Math.max(1, var4), 18, var5, var6);
-      this.buttonList.add(var7);
-      return var7;
+   private GuiButton add(int value2, int value3, int value4, int value5, String text2, boolean flag) {
+      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(value2, value3, value4, Math.max(1, value5), 18, text2, flag);
+      this.buttonList.add(styledButton);
+      return styledButton;
    }
 
    private void build() {
@@ -98,21 +98,21 @@ public final class GuiLiveEditor extends GuiScreen {
       this.gy = 84;
       this.gw = this.width - 18;
       this.gh = Math.max(12, this.height - this.gy - 56);
-      int var1 = (this.width - 24) / 5;
-      this.add(1, 8, 24, var1, "Назад", false);
-      this.add(2, 12 + var1, 24, var1, "Синхрон.", false);
-      this.toggle = this.add(3, 16 + 2 * var1, 24, var1, this.threeD ? "2D шари" : "3D огляд", false);
-      this.undo = this.add(4, 20 + 3 * var1, 24, var1, "Скасувати", false);
-      this.save = this.add(5, 24 + 4 * var1, 24, var1, this.confirmSave ? "Точно зберегти?" : "Зберегти версію", true);
-      int var2 = (this.width - 28) / 4;
-      this.layerDown = this.add(6, 9, 45, var2, "Шар –", false);
-      this.layerUp = this.add(7, 13 + var2, 45, var2, "Шар +", false);
-      this.add(8, 17 + 2 * var2, 45, var2, "Зум –", false);
-      this.add(9, 21 + 3 * var2, 45, var2, "Зум +", false);
-      String var3 = this.material == null ? "minecraft:stone" : this.material.getText();
+      int value2 = (this.width - 24) / 5;
+      this.add(1, 8, 24, value2, "Назад", false);
+      this.add(2, 12 + value2, 24, value2, "Синхрон.", false);
+      this.toggle = this.add(3, 16 + 2 * value2, 24, value2, this.threeD ? "2D шари" : "3D огляд", false);
+      this.undo = this.add(4, 20 + 3 * value2, 24, value2, "Скасувати", false);
+      this.save = this.add(5, 24 + 4 * value2, 24, value2, this.confirmSave ? "Точно зберегти?" : "Зберегти версію", true);
+      int value3 = (this.width - 28) / 4;
+      this.layerDown = this.add(6, 9, 45, value3, "Шар –", false);
+      this.layerUp = this.add(7, 13 + value3, 45, value3, "Шар +", false);
+      this.add(8, 17 + 2 * value3, 45, value3, "Зум –", false);
+      this.add(9, 21 + 3 * value3, 45, value3, "Зум +", false);
+      String text2 = this.material == null ? "minecraft:stone" : this.material.getText();
       this.material = new GuiTextField(this.fontRendererObj, 9, 66, Math.max(40, this.width - 198), 16);
       this.material.setMaxStringLength(128);
-      this.material.setText(var3);
+      this.material.setText(text2);
       this.add(10, this.width - 185, 65, 58, "Блок", false);
       this.add(11, this.width - 123, 65, 56, "Гумка", false);
       this.add(12, this.width - 63, 65, 54, "Копія", false);
@@ -131,76 +131,76 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   private void send(int var1, int var2, int var3, int var4, int var5, int var6) {
+   private void send(int value2, int value3, int value4, int value5, int value6, int value7) {
       if (this.mc.thePlayer != null) {
          PacketHandler.INSTANCE
-            .sendToServer(new PacketLiveAction(var1, this.entry.id, this.state == null ? 0L : this.state.version, var2, var3, var4, var5, var6));
+            .sendToServer(new PacketLiveAction(value2, this.entry.id, this.state == null ? 0L : this.state.version, value3, value4, value5, value6, value7));
       }
    }
 
-   private void sendEdit(LiveClientState.Edit var1) {
-      if (var1 != null) {
-         int var2 = var1.index % this.state.width;
-         int var3 = var1.index / this.state.width % this.state.length;
-         int var4 = var1.index / (this.state.width * this.state.length);
-         this.send(3, var2, var4, var3, var1.after >>> 4, var1.after & 15);
+   private void sendEdit(LiveClientState.Edit edit) {
+      if (edit != null) {
+         int value2 = edit.index % this.state.width;
+         int value3 = edit.index / this.state.width % this.state.length;
+         int value4 = edit.index / (this.state.width * this.state.length);
+         this.send(3, value2, value4, value3, edit.after >>> 4, edit.after & 15);
       }
    }
 
-   private BlockEntry block(int var1) {
-      BlockEntry var2 = this.blockCache.get(var1);
-      if (var2 != null) {
-         return var2;
+   private BlockEntry block(int value2) {
+      BlockEntry blockEntry = this.blockCache.get(value2);
+      if (blockEntry != null) {
+         return blockEntry;
       } else {
-         int var3 = var1 >>> 4;
-         if (var3 == 0) {
-            var2 = BlockEntry.AIR;
+         int value3 = value2 >>> 4;
+         if (value3 == 0) {
+            blockEntry = BlockEntry.AIR;
          } else {
-            Block var4 = Block.getBlockById(var3);
-            if (var4 != null && var4 != Blocks.air) {
-               var2 = new BlockEntry(var4, var1 & 15);
+            Block block2 = Block.getBlockById(value3);
+            if (block2 != null && block2 != Blocks.air) {
+               blockEntry = new BlockEntry(block2, value2 & 15);
             } else {
-               var2 = new BlockEntry(Blocks.wool, 2);
+               blockEntry = new BlockEntry(Blocks.wool, 2);
             }
          }
 
-         this.blockCache.put(var1, var2);
-         return var2;
+         this.blockCache.put(value2, blockEntry);
+         return blockEntry;
       }
    }
 
-   private boolean exact(int var1) {
-      return var1 >>> 4 == 0 || Block.getBlockById(var1 >>> 4) != null && Block.getBlockById(var1 >>> 4) != Blocks.air;
+   private boolean exact(int value2) {
+      return value2 >>> 4 == 0 || Block.getBlockById(value2 >>> 4) != null && Block.getBlockById(value2 >>> 4) != Blocks.air;
    }
 
    private boolean parseMaterial() {
-      String var1 = this.material.getText().trim();
-      int var2 = 0;
-      int var3 = var1.lastIndexOf(58);
-      String var4 = var1;
-      if (var3 > var1.indexOf(58) && var3 > 0) {
+      String text2 = this.material.getText().trim();
+      int value2 = 0;
+      int lastIndexOf2 = text2.lastIndexOf(58);
+      String text3 = text2;
+      if (lastIndexOf2 > text2.indexOf(58) && lastIndexOf2 > 0) {
          try {
-            var2 = Integer.parseInt(var1.substring(var3 + 1));
-            var4 = var1.substring(0, var3);
-         } catch (NumberFormatException var7) {
+            value2 = Integer.parseInt(text2.substring(lastIndexOf2 + 1));
+            text3 = text2.substring(0, lastIndexOf2);
+         } catch (NumberFormatException numberFormatException) {
             this.inputStatus = "Формат mod:block:meta";
             return false;
          }
       }
 
-      if (!var4.contains(":")) {
-         var4 = "minecraft:" + var4;
+      if (!text3.contains(":")) {
+         text3 = "minecraft:" + text3;
       }
 
-      Block var5 = (Block)GameData.getBlockRegistry().getObject(var4);
-      if (var5 == null || var5 == Blocks.air) {
-         var5 = Block.getBlockFromName(var4);
+      Block block2 = (Block)GameData.getBlockRegistry().getObject(text3);
+      if (block2 == null || block2 == Blocks.air) {
+         block2 = Block.getBlockFromName(text3);
       }
 
-      if (var2 >= 0 && var2 <= 15 && var5 != null && (var5 != Blocks.air || var4.equals("minecraft:air"))) {
-         int var6 = Block.getIdFromBlock(var5);
-         if (var6 >= 0 && var6 <= 65535) {
-            this.brush = var6 == 0 ? 0 : var6 << 4 | var2;
+      if (value2 >= 0 && value2 <= 15 && block2 != null && (block2 != Blocks.air || text3.equals("minecraft:air"))) {
+         int idFromBlock = Block.getIdFromBlock(block2);
+         if (idFromBlock >= 0 && idFromBlock <= 65535) {
+            this.brush = idFromBlock == 0 ? 0 : idFromBlock << 4 | value2;
             this.inputStatus = "Пензель: " + this.material.getText();
             return true;
          } else {
@@ -224,16 +224,16 @@ public final class GuiLiveEditor extends GuiScreen {
          }
 
          if (this.previewVersion != this.state.version) {
-            for (int var1 = 0; var1 < this.state.cells.length; var1++) {
-               if (this.previous[var1] != this.state.cells[var1]) {
+            for (int index2 = 0; index2 < this.state.cells.length; index2++) {
+               if (this.previous[index2] != this.state.cells[index2]) {
                   this.preview
                      .setBlockRaw(
-                        var1 % this.state.width,
-                        var1 / (this.state.width * this.state.length),
-                        var1 / this.state.width % this.state.length,
-                        this.block(this.state.cells[var1])
+                        index2 % this.state.width,
+                        index2 / (this.state.width * this.state.length),
+                        index2 / this.state.width % this.state.length,
+                        this.block(this.state.cells[index2])
                      );
-                  this.previous[var1] = this.state.cells[var1];
+                  this.previous[index2] = this.state.cells[index2];
                }
             }
 
@@ -246,12 +246,12 @@ public final class GuiLiveEditor extends GuiScreen {
       if (this.state != null) {
          this.material.updateCursorCounter();
          LiveClientState.drain(this.state);
-         long var1 = System.currentTimeMillis();
-         if (this.state.timedOut(var1)) {
+         long currentTimeMillis2 = System.currentTimeMillis();
+         if (this.state.timedOut(currentTimeMillis2)) {
             this.state.needResync("Відповіді сервера немає; синхронізуємо");
          }
 
-         if (this.state.resync && !this.state.closed && var1 - this.lastRequest > 1000L) {
+         if (this.state.resync && !this.state.closed && currentTimeMillis2 - this.lastRequest > 1000L) {
             this.resync();
          }
 
@@ -259,12 +259,12 @@ public final class GuiLiveEditor extends GuiScreen {
             this.retries = 0;
          }
 
-         if (!this.state.ready && !this.state.closed && !this.state.resync && var1 - this.lastRequest > 3500L && this.retries < 3) {
+         if (!this.state.ready && !this.state.closed && !this.state.resync && currentTimeMillis2 - this.lastRequest > 3500L && this.retries < 3) {
             this.retries++;
             this.resync();
          }
 
-         if (!this.state.ready && !this.state.closed && !this.state.resync && var1 - this.lastRequest > 15000L) {
+         if (!this.state.ready && !this.state.closed && !this.state.resync && currentTimeMillis2 - this.lastRequest > 15000L) {
             this.state.status = "Немає відповіді сервера. Спробуйте Синхрон.";
          }
 
@@ -293,35 +293,35 @@ public final class GuiLiveEditor extends GuiScreen {
 
    private void copyToStudio() {
       if (this.state.ready && this.state.cells != null) {
-         StudioDocument var1 = new StudioDocument(this.entry.name + " (копія)", this.state.width, this.state.height, this.state.length);
+         StudioDocument studioDocument = new StudioDocument(this.entry.name + " (копія)", this.state.width, this.state.height, this.state.length);
 
-         for (int var2 = 0; var2 < this.state.cells.length; var2++) {
-            int var3 = this.state.cells[var2];
-            if (!this.exact(var3)) {
+         for (int index2 = 0; index2 < this.state.cells.length; index2++) {
+            int value2 = this.state.cells[index2];
+            if (!this.exact(value2)) {
                this.inputStatus = "Неможливо скопіювати відсутні блоки";
                return;
             }
 
-            var1.setBlockRaw(
-               var2 % this.state.width, var2 / (this.state.width * this.state.length), var2 / this.state.width % this.state.length, this.block(var3)
+            studioDocument.setBlockRaw(
+               index2 % this.state.width, index2 / (this.state.width * this.state.length), index2 / this.state.width % this.state.length, this.block(value2)
             );
          }
 
-         StudioDocument var4 = ClientProxy.getActiveDocument();
-         var4.acceptGenerated(var1);
-         this.mc.displayGuiScreen(new GuiAnsStudio(var4, 0));
+         StudioDocument studioDocument2 = ClientProxy.getActiveDocument();
+         studioDocument2.acceptGenerated(studioDocument);
+         this.mc.displayGuiScreen(new GuiAnsStudio(studioDocument2, 0));
       } else {
          this.inputStatus = "Дочекайтесь синхронізації";
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.enabled) {
-         if (var1.id != 5) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         if (guiButton.id != 5) {
             this.confirmSave = false;
          }
 
-         switch (var1.id) {
+         switch (guiButton.id) {
             case 1:
                this.mc.displayGuiScreen(this.parent);
                break;
@@ -387,23 +387,23 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   private boolean inGrid(int var1, int var2) {
-      return var1 >= this.gx && var2 >= this.gy && var1 < this.gx + this.gw && var2 < this.gy + this.gh;
+   private boolean inGrid(int value2, int value3) {
+      return value2 >= this.gx && value3 >= this.gy && value2 < this.gx + this.gw && value3 < this.gy + this.gh;
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      this.material.mouseClicked(var1, var2, var3);
-      super.mouseClicked(var1, var2, var3);
-      if (this.inGrid(var1, var2) && this.state.ready) {
+   protected void mouseClicked(int value2, int value3, int value4) {
+      this.material.mouseClicked(value2, value3, value4);
+      super.mouseClicked(value2, value3, value4);
+      if (this.inGrid(value2, value3) && this.state.ready) {
          this.confirmSave = false;
          if (!this.threeD) {
-            int var4 = (var1 - this.gx) / this.cell;
-            int var5 = (var2 - this.gy) / this.cell;
-            if (var4 < this.nx && var5 < this.nz) {
-               int var6 = this.ox + var4;
-               int var7 = this.oz + var5;
-               if (var3 == 1) {
-                  this.brush = this.state.value(var6, this.layer, var7);
+            int value5 = (value2 - this.gx) / this.cell;
+            int value6 = (value3 - this.gy) / this.cell;
+            if (value5 < this.nx && value6 < this.nz) {
+               int value7 = this.ox + value5;
+               int value8 = this.oz + value6;
+               if (value4 == 1) {
+                  this.brush = this.state.value(value7, this.layer, value8);
                   if (this.exact(this.brush)) {
                      this.material.setText(this.block(this.brush).getSpec());
                      this.inputStatus = "Піпетка";
@@ -412,68 +412,68 @@ public final class GuiLiveEditor extends GuiScreen {
                      this.material.setText("minecraft:air");
                      this.inputStatus = "Відсутній блок, піпетка недоступна";
                   }
-               } else if (var3 == 0 && this.state.editable()) {
-                  this.sendEdit(this.state.begin(var6, this.layer, var7, this.brush));
+               } else if (value4 == 0 && this.state.editable()) {
+                  this.sendEdit(this.state.begin(value7, this.layer, value8, this.brush));
                }
             }
          } else {
-            if (var3 == 0 || var3 == 1) {
+            if (value4 == 0 || value4 == 1) {
                this.dragging = true;
-               this.mouseLastX = var1;
-               this.mouseLastY = var2;
+               this.mouseLastX = value2;
+               this.mouseLastY = value3;
             }
          }
       }
    }
 
-   protected void mouseClickMove(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int value2, int value3, int value4, long value5) {
       if (this.threeD && this.dragging) {
-         this.viewport.yaw = this.viewport.yaw + (var1 - this.mouseLastX) * 0.8F;
-         this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (var2 - this.mouseLastY) * 0.8F));
-         this.mouseLastX = var1;
-         this.mouseLastY = var2;
+         this.viewport.yaw = this.viewport.yaw + (value2 - this.mouseLastX) * 0.8F;
+         this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (value3 - this.mouseLastY) * 0.8F));
+         this.mouseLastX = value2;
+         this.mouseLastY = value3;
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char character, int value2) {
+      if (value2 == 1) {
          this.mc.displayGuiScreen(this.parent);
-      } else if (this.material.isFocused() && var2 == 28) {
+      } else if (this.material.isFocused() && value2 == 28) {
          this.parseMaterial();
          this.material.setFocused(false);
-      } else if (!this.material.textboxKeyTyped(var1, var2)) {
+      } else if (!this.material.textboxKeyTyped(character, value2)) {
          if (this.threeD) {
-            if (var2 == 203) {
+            if (value2 == 203) {
                this.viewport.yaw -= 10.0F;
             }
 
-            if (var2 == 205) {
+            if (value2 == 205) {
                this.viewport.yaw += 10.0F;
             }
 
-            if (var2 == 200) {
+            if (value2 == 200) {
                this.viewport.pitch = Math.min(89.0F, this.viewport.pitch + 10.0F);
             }
 
-            if (var2 == 208) {
+            if (value2 == 208) {
                this.viewport.pitch = Math.max(-89.0F, this.viewport.pitch - 10.0F);
             }
          } else {
-            int var3 = GuiScreen.isShiftKeyDown() ? 10 : 1;
-            if (var2 == 203) {
-               this.ox -= var3;
+            int shiftKeyDown = GuiScreen.isShiftKeyDown() ? 10 : 1;
+            if (value2 == 203) {
+               this.ox -= shiftKeyDown;
             }
 
-            if (var2 == 205) {
-               this.ox += var3;
+            if (value2 == 205) {
+               this.ox += shiftKeyDown;
             }
 
-            if (var2 == 200) {
-               this.oz -= var3;
+            if (value2 == 200) {
+               this.oz -= shiftKeyDown;
             }
 
-            if (var2 == 208) {
-               this.oz += var3;
+            if (value2 == 208) {
+               this.oz += shiftKeyDown;
             }
 
             this.geometry();
@@ -483,61 +483,61 @@ public final class GuiLiveEditor extends GuiScreen {
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0 && this.state.ready) {
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0 && this.state.ready) {
          if (this.threeD) {
-            this.viewport.zoom = Math.max(0.2F, Math.min(5.0F, this.viewport.zoom * (var1 > 0 ? 1.1F : 0.9F)));
+            this.viewport.zoom = Math.max(0.2F, Math.min(5.0F, this.viewport.zoom * (eventDWheel > 0 ? 1.1F : 0.9F)));
          } else {
-            this.layer += var1 > 0 ? 1 : -1;
+            this.layer += eventDWheel > 0 ? 1 : -1;
             this.geometry();
          }
       }
    }
 
-   private void drawGrid(int var1, int var2) {
+   private void drawGrid(int value2, int value3) {
       drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
       if (this.state.ready) {
          GL11.glDisable(3553);
-         Tessellator var3 = Tessellator.instance;
-         var3.startDrawingQuads();
+         Tessellator tessellator = Tessellator.instance;
+         tessellator.startDrawingQuads();
 
-         for (int var4 = 0; var4 < this.nz; var4++) {
-            for (int var5 = 0; var5 < this.nx; var5++) {
-               int var6 = this.state.value(this.ox + var5, this.layer, this.oz + var4);
-               int var7 = var6 == 0 ? 2696244 : this.block(var6).getColorRGB();
+         for (int index2 = 0; index2 < this.nz; index2++) {
+            for (int index3 = 0; index3 < this.nx; index3++) {
+               int value4 = this.state.value(this.ox + index3, this.layer, this.oz + index2);
+               int colorRGB = value4 == 0 ? 2696244 : this.block(value4).getColorRGB();
                if (this.cell > 3) {
-                  int var8 = this.gy + var4 * this.cell;
-                  int var9 = this.gx + var5 * this.cell;
-                  quad(var3, var7, var9 + 1, var8 + 1, var9 + this.cell, var8 + this.cell);
+                  int value5 = this.gy + index2 * this.cell;
+                  int value6 = this.gx + index3 * this.cell;
+                  quad(tessellator, colorRGB, value6 + 1, value5 + 1, value6 + this.cell, value5 + this.cell);
                } else {
-                  int var13 = this.gy + var4 * this.cell;
-                  int var14 = this.gx + var5 * this.cell;
-                  quad(var3, var7, var14, var13, var14 + this.cell, var13 + this.cell);
+                  int value7 = this.gy + index2 * this.cell;
+                  int value8 = this.gx + index3 * this.cell;
+                  quad(tessellator, colorRGB, value8, value7, value8 + this.cell, value7 + this.cell);
                }
             }
          }
 
-         var3.draw();
+         tessellator.draw();
          GL11.glEnable(3553);
          GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-         if (this.inGrid(var1, var2)) {
-            int var10 = (var1 - this.gx) / this.cell;
-            int var11 = (var2 - this.gy) / this.cell;
-            if (var10 < this.nx && var11 < this.nz) {
-               drawRect(this.gx + var10 * this.cell, this.gy + var11 * this.cell, this.gx + (var10 + 1) * this.cell, this.gy + var11 * this.cell + 1, -1);
+         if (this.inGrid(value2, value3)) {
+            int value9 = (value2 - this.gx) / this.cell;
+            int value10 = (value3 - this.gy) / this.cell;
+            if (value9 < this.nx && value10 < this.nz) {
+               drawRect(this.gx + value9 * this.cell, this.gy + value10 * this.cell, this.gx + (value9 + 1) * this.cell, this.gy + value10 * this.cell + 1, -1);
                drawRect(
-                  this.gx + var10 * this.cell, this.gy + (var11 + 1) * this.cell - 1, this.gx + (var10 + 1) * this.cell, this.gy + (var11 + 1) * this.cell, -1
+                  this.gx + value9 * this.cell, this.gy + (value10 + 1) * this.cell - 1, this.gx + (value9 + 1) * this.cell, this.gy + (value10 + 1) * this.cell, -1
                );
-               int var12 = this.state.value(this.ox + var10, this.layer, this.oz + var11);
+               int value11 = this.state.value(this.ox + value9, this.layer, this.oz + value10);
                this.text(
                   "X "
-                     + (this.ox + var10)
+                     + (this.ox + value9)
                      + " Y "
                      + this.layer
                      + " Z "
-                     + (this.oz + var11)
+                     + (this.oz + value10)
                      + " | "
-                     + (this.exact(var12) ? this.block(var12).getSpec() : "Невідомий ID " + (var12 >>> 4)),
+                     + (this.exact(value11) ? this.block(value11).getSpec() : "Невідомий ID " + (value11 >>> 4)),
                   9,
                   this.height - 47,
                   -1906448
@@ -547,19 +547,19 @@ public final class GuiLiveEditor extends GuiScreen {
       }
    }
 
-   private static void quad(Tessellator var0, int var1, int var2, int var3, int var4, int var5) {
-      var0.setColorOpaque_I(var1 & 16777215);
-      var0.addVertex(var2, var5, 0.0);
-      var0.addVertex(var4, var5, 0.0);
-      var0.addVertex(var4, var3, 0.0);
-      var0.addVertex(var2, var3, 0.0);
+   private static void quad(Tessellator tessellator, int value2, int value3, int value4, int value5, int value6) {
+      tessellator.setColorOpaque_I(value2 & 16777215);
+      tessellator.addVertex(value3, value6, 0.0);
+      tessellator.addVertex(value5, value6, 0.0);
+      tessellator.addVertex(value5, value4, 0.0);
+      tessellator.addVertex(value3, value4, 0.0);
    }
 
-   private void text(String var1, int var2, int var3, int var4) {
-      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, Math.max(1, this.width - var2 - 7)), var2, var3, var4);
+   private void text(String text2, int value2, int value3, int value4) {
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(text2, Math.max(1, this.width - value2 - 7)), value2, value3, value4);
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value2, int value3, float amount) {
       DarkPurpleStyle.drawOrnatePanel(5, 5, this.width - 10, this.height - 10);
       this.text(
          this.entry.name
@@ -582,7 +582,7 @@ public final class GuiLiveEditor extends GuiScreen {
 
          this.text("3D перегляд; перейдіть у 2D для редагування", 9, this.height - 47, -7035976);
       } else {
-         this.drawGrid(var1, var2);
+         this.drawGrid(value2, value3);
       }
 
       this.text(
@@ -595,7 +595,7 @@ public final class GuiLiveEditor extends GuiScreen {
       );
       this.text(this.state.status + " | " + this.inputStatus, 9, this.height - 24, -1906448);
       this.text("Зміни в RAM до «Зберегти версію»; копія лише блоків, без NBT.", 9, this.height - 13, -7035976);
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value2, value3, amount);
    }
 
    public void onGuiClosed() {

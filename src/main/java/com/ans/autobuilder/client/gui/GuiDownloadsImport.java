@@ -44,55 +44,55 @@ public class GuiDownloadsImport extends GuiScreen {
    private static final int BTN_ADD_ALL = 2;
    private static final int BTN_BACK = 3;
 
-   public GuiDownloadsImport(GuiMultiFormatLoad var1) {
-      this.parentScreen = var1;
+   public GuiDownloadsImport(GuiMultiFormatLoad guiMultiFormatLoad) {
+      this.parentScreen = guiMultiFormatLoad;
       this.scanDownloads();
    }
 
    private File getSchematicsDir() {
-      File var1 = new File(Minecraft.getMinecraft().mcDataDir, "schematics");
-      if (!var1.exists()) {
-         var1.mkdirs();
+      File file2 = new File(Minecraft.getMinecraft().mcDataDir, "schematics");
+      if (!file2.exists()) {
+         file2.mkdirs();
       }
 
-      return var1;
+      return file2;
    }
 
    private void scanDownloads() {
       this.found.clear();
-      String var1 = System.getProperty("user.home");
-      ArrayList<File> var2 = new ArrayList<>();
-      var2.add(new File(var1, "Downloads"));
-      var2.add(new File(var1, "Загрузки"));
-      var2.add(new File(var1, "Завантаження"));
-      File var3 = this.getSchematicsDir();
-      SimpleDateFormat var4 = new SimpleDateFormat("dd.MM.yyyy HH:mm");
+      String text2 = System.getProperty("user.home");
+      ArrayList<File> fileList = new ArrayList<>();
+      fileList.add(new File(text2, "Downloads"));
+      fileList.add(new File(text2, "Загрузки"));
+      fileList.add(new File(text2, "Завантаження"));
+      File file2 = this.getSchematicsDir();
+      SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm");
 
-      for (File var6 : var2) {
-         if (var6.exists() && var6.isDirectory()) {
-            File[] var7 = var6.listFiles();
-            if (var7 != null) {
-               for (File var11 : var7) {
-                  if (var11.isFile()) {
-                     String var12 = var11.getName().toLowerCase();
-                     if (var12.endsWith(".schematic")
-                        || var12.endsWith(".schem")
-                        || var12.endsWith(".litematic")
-                        || var12.endsWith(".nbt")
-                        || var12.endsWith(".schemplus")
-                        || var12.endsWith(".bp")) {
-                        long var13 = var11.lastModified();
+      for (File file3 : fileList) {
+         if (file3.exists() && file3.isDirectory()) {
+            File[] fileArray = file3.listFiles();
+            if (fileArray != null) {
+               for (File file4 : fileArray) {
+                  if (file4.isFile()) {
+                     String text3 = file4.getName().toLowerCase();
+                     if (text3.endsWith(".schematic")
+                        || text3.endsWith(".schem")
+                        || text3.endsWith(".litematic")
+                        || text3.endsWith(".nbt")
+                        || text3.endsWith(".schemplus")
+                        || text3.endsWith(".bp")) {
+                        long lastModified2 = file4.lastModified();
 
                         try {
-                           BasicFileAttributes var15 = Files.readAttributes(var11.toPath(), BasicFileAttributes.class);
-                           if (var15.creationTime() != null && var15.creationTime().toMillis() > 0L) {
-                              var13 = var15.creationTime().toMillis();
+                           BasicFileAttributes basicFileAttributes = Files.readAttributes(file4.toPath(), BasicFileAttributes.class);
+                           if (basicFileAttributes.creationTime() != null && basicFileAttributes.creationTime().toMillis() > 0L) {
+                              lastModified2 = basicFileAttributes.creationTime().toMillis();
                            }
-                        } catch (Throwable var16) {
+                        } catch (Throwable throwable) {
                         }
 
-                        boolean var17 = new File(var3, var11.getName()).exists();
-                        this.found.add(new GuiDownloadsImport.FoundEntry(var11, var13, var4.format(new Date(var13)), var17));
+                        boolean file5 = new File(file2, file4.getName()).exists();
+                        this.found.add(new GuiDownloadsImport.FoundEntry(file4, lastModified2, simpleDateFormat.format(new Date(lastModified2)), file5));
                      }
                   }
                }
@@ -107,11 +107,11 @@ public class GuiDownloadsImport extends GuiScreen {
       Collections.sort(
          this.found,
          new Comparator<GuiDownloadsImport.FoundEntry>() {
-            public int compare(GuiDownloadsImport.FoundEntry var1, GuiDownloadsImport.FoundEntry var2) {
-               int var3 = GuiDownloadsImport.this.sortMode == GuiDownloadsImport.SortMode.DATE
-                  ? Long.compare(var1.timestamp, var2.timestamp)
-                  : var1.name.compareToIgnoreCase(var2.name);
-               return GuiDownloadsImport.this.sortAsc ? var3 : -var3;
+            public int compare(GuiDownloadsImport.FoundEntry foundEntry, GuiDownloadsImport.FoundEntry foundEntry2) {
+               int compareToIgnoreCase2 = GuiDownloadsImport.this.sortMode == GuiDownloadsImport.SortMode.DATE
+                  ? Long.compare(foundEntry.timestamp, foundEntry2.timestamp)
+                  : foundEntry.name.compareToIgnoreCase(foundEntry2.name);
+               return GuiDownloadsImport.this.sortAsc ? compareToIgnoreCase2 : -compareToIgnoreCase2;
             }
          }
       );
@@ -128,12 +128,12 @@ public class GuiDownloadsImport extends GuiScreen {
       this.listW = this.panelW - 32;
       this.listH = this.panelH - 102;
       this.visibleRows = Math.max(4, (this.listH - 6) / 20);
-      int var1 = this.panelY + this.panelH - 32;
-      this.btnAddSelected = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, var1, 172, 22, "Додати обрану до списку", true);
-      this.btnAddAll = new DarkPurpleStyle.StyledButton(2, this.panelX + 194, var1, 198, 22, "Завантажити всі в список", false);
+      int value = this.panelY + this.panelH - 32;
+      this.btnAddSelected = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value, 172, 22, "Додати обрану до списку", true);
+      this.btnAddAll = new DarkPurpleStyle.StyledButton(2, this.panelX + 194, value, 198, 22, "Завантажити всі в список", false);
       this.buttonList.add(this.btnAddSelected);
       this.buttonList.add(this.btnAddAll);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(3, this.panelX + this.panelW - 140, var1, 124, 22, "Назад", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(3, this.panelX + this.panelW - 140, value, 124, 22, "Назад", false));
       this.updateButtons();
    }
 
@@ -142,46 +142,46 @@ public class GuiDownloadsImport extends GuiScreen {
       this.btnAddAll.enabled = !this.found.isEmpty();
    }
 
-   private boolean copyToSchematics(GuiDownloadsImport.FoundEntry var1) {
+   private boolean copyToSchematics(GuiDownloadsImport.FoundEntry foundEntry) {
       try {
-         File var2 = new File(this.getSchematicsDir(), var1.name);
-         Files.copy(var1.file.toPath(), var2.toPath(), StandardCopyOption.REPLACE_EXISTING);
-         var1.alreadyExists = true;
+         File file2 = new File(this.getSchematicsDir(), foundEntry.name);
+         Files.copy(foundEntry.file.toPath(), file2.toPath(), StandardCopyOption.REPLACE_EXISTING);
+         foundEntry.alreadyExists = true;
          return true;
-      } catch (Throwable var3) {
+      } catch (Throwable throwable) {
          return false;
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.id == 3) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 3) {
          this.parentScreen.refreshFiles();
          this.mc.displayGuiScreen(this.parentScreen);
-      } else if (var1.id == 1 && this.selectedIndex >= 0 && this.selectedIndex < this.found.size()) {
-         GuiDownloadsImport.FoundEntry var5 = this.found.get(this.selectedIndex);
-         if (this.copyToSchematics(var5)) {
-            this.statusMsg = "§aДодано: §e" + var5.name;
+      } else if (guiButton.id == 1 && this.selectedIndex >= 0 && this.selectedIndex < this.found.size()) {
+         GuiDownloadsImport.FoundEntry foundEntry = this.found.get(this.selectedIndex);
+         if (this.copyToSchematics(foundEntry)) {
+            this.statusMsg = "§aДодано: §e" + foundEntry.name;
             if (this.mc.thePlayer != null) {
                this.mc
                   .thePlayer
-                  .addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Схему §e" + var5.name + "§f скопійовано в папку schematics/."));
+                  .addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Схему §e" + foundEntry.name + "§f скопійовано в папку schematics/."));
             }
 
             this.parentScreen.refreshFiles();
          } else {
             this.statusMsg = "§cПомилка копіювання файлу!";
          }
-      } else if (var1.id == 2 && !this.found.isEmpty()) {
-         int var2 = 0;
+      } else if (guiButton.id == 2 && !this.found.isEmpty()) {
+         int value = 0;
 
-         for (GuiDownloadsImport.FoundEntry var4 : this.found) {
-            if (this.copyToSchematics(var4)) {
-               var2++;
+         for (GuiDownloadsImport.FoundEntry foundEntry2 : this.found) {
+            if (this.copyToSchematics(foundEntry2)) {
+               value++;
             }
          }
 
          if (this.mc.thePlayer != null) {
-            this.mc.thePlayer.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Додано схем до списку: §e" + var2 + "§f."));
+            this.mc.thePlayer.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Додано схем до списку: §e" + value + "§f."));
          }
 
          this.parentScreen.refreshFiles();
@@ -189,10 +189,10 @@ public class GuiDownloadsImport extends GuiScreen {
       }
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
-      if (var3 == 0 && var2 >= this.listY - 14 && var2 <= this.listY - 1) {
-         if (var1 >= this.listX + 86 && var1 <= this.listX + 260) {
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      if (value3 == 0 && value2 >= this.listY - 14 && value2 <= this.listY - 1) {
+         if (value >= this.listX + 86 && value <= this.listX + 260) {
             if (this.sortMode == GuiDownloadsImport.SortMode.NAME) {
                this.sortAsc = !this.sortAsc;
             } else {
@@ -204,7 +204,7 @@ public class GuiDownloadsImport extends GuiScreen {
             return;
          }
 
-         if (var1 >= this.listX + this.listW - 120 && var1 <= this.listX + this.listW) {
+         if (value >= this.listX + this.listW - 120 && value <= this.listX + this.listW) {
             if (this.sortMode == GuiDownloadsImport.SortMode.DATE) {
                this.sortAsc = !this.sortAsc;
             } else {
@@ -217,11 +217,11 @@ public class GuiDownloadsImport extends GuiScreen {
          }
       }
 
-      if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
-         int var4 = (var2 - this.listY - 4) / 20;
-         int var5 = this.scrollOffset + var4;
-         if (var5 >= 0 && var5 < this.found.size()) {
-            this.selectedIndex = var5;
+      if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
+         int value4 = (value2 - this.listY - 4) / 20;
+         int value5 = this.scrollOffset + value4;
+         if (value5 >= 0 && value5 < this.found.size()) {
+            this.selectedIndex = value5;
             this.updateButtons();
          }
       }
@@ -229,20 +229,20 @@ public class GuiDownloadsImport extends GuiScreen {
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, this.found.size() - this.visibleRows);
-         if (var1 > 0 && this.scrollOffset > 0) {
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, this.found.size() - this.visibleRows);
+         if (eventDWheel > 0 && this.scrollOffset > 0) {
             this.scrollOffset--;
          }
 
-         if (var1 < 0 && this.scrollOffset < var2) {
+         if (eventDWheel < 0 && this.scrollOffset < max2) {
             this.scrollOffset++;
          }
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       this.drawCenteredString(this.fontRendererObj, "§lПошук схем у папці Завантаження (Downloads)", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
       this.drawCenteredString(
@@ -252,12 +252,12 @@ public class GuiDownloadsImport extends GuiScreen {
          this.panelY + 25,
          -7035976
       );
-      String var4 = this.sortMode == GuiDownloadsImport.SortMode.NAME ? (this.sortAsc ? " §d▲" : " §d▼") : "";
-      String var5 = this.sortMode == GuiDownloadsImport.SortMode.DATE ? (this.sortAsc ? " §d▲" : " §d▼") : "";
+      String text2 = this.sortMode == GuiDownloadsImport.SortMode.NAME ? (this.sortAsc ? " §d▲" : " §d▼") : "";
+      String text3 = this.sortMode == GuiDownloadsImport.SortMode.DATE ? (this.sortAsc ? " §d▲" : " §d▼") : "";
       this.fontRendererObj.drawString("§7Тип", this.listX + 8, this.listY - 12, -7035976);
-      this.fontRendererObj.drawString("§7Назва схеми" + var4, this.listX + 92, this.listY - 12, -7035976);
-      String var6 = "§7Дата" + var5;
-      this.fontRendererObj.drawString(var6, this.listX + this.listW - this.fontRendererObj.getStringWidth(var6) - 8, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString("§7Назва схеми" + text2, this.listX + 92, this.listY - 12, -7035976);
+      String text4 = "§7Дата" + text3;
+      this.fontRendererObj.drawString(text4, this.listX + this.listW - this.fontRendererObj.getStringWidth(text4) - 8, this.listY - 12, -7035976);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
@@ -266,26 +266,26 @@ public class GuiDownloadsImport extends GuiScreen {
             this.fontRendererObj, "Нових схем у папці Завантаження не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
          );
       } else {
-         for (int var7 = 0; var7 < this.visibleRows; var7++) {
-            int var8 = this.scrollOffset + var7;
-            if (var8 >= this.found.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value3 = this.scrollOffset + index;
+            if (value3 >= this.found.size()) {
                break;
             }
 
-            GuiDownloadsImport.FoundEntry var9 = this.found.get(var8);
-            int var10 = this.listY + 4 + var7 * 20;
-            boolean var11 = var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= var10 - 1 && var2 <= var10 + 20 - 3;
-            if (var8 == this.selectedIndex) {
-               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, -1435686695);
-            } else if (var11) {
-               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, 1144730455);
+            GuiDownloadsImport.FoundEntry foundEntry = this.found.get(value3);
+            int value4 = this.listY + 4 + index * 20;
+            boolean flag = value >= this.listX && value <= this.listX + this.listW && value2 >= value4 - 1 && value2 <= value4 + 20 - 3;
+            if (value3 == this.selectedIndex) {
+               Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, -1435686695);
+            } else if (flag) {
+               Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, 1144730455);
             }
 
-            this.fontRendererObj.drawString(var9.badge, this.listX + 6, var10 + 4, -1906448);
-            String var12 = var9.alreadyExists ? " §a(вже в списку)" : "";
-            this.fontRendererObj.drawString(var9.nameColor + var9.name + var12, this.listX + 92, var10 + 4, -1906448);
-            int var13 = this.fontRendererObj.getStringWidth(var9.dateStr);
-            this.fontRendererObj.drawString("§7" + var9.dateStr, this.listX + this.listW - var13 - 8, var10 + 4, -7035976);
+            this.fontRendererObj.drawString(foundEntry.badge, this.listX + 6, value4 + 4, -1906448);
+            String text5 = foundEntry.alreadyExists ? " §a(вже в списку)" : "";
+            this.fontRendererObj.drawString(foundEntry.nameColor + foundEntry.name + text5, this.listX + 92, value4 + 4, -1906448);
+            int stringWidth = this.fontRendererObj.getStringWidth(foundEntry.dateStr);
+            this.fontRendererObj.drawString("§7" + foundEntry.dateStr, this.listX + this.listW - stringWidth - 8, value4 + 4, -7035976);
          }
       }
 
@@ -293,7 +293,7 @@ public class GuiDownloadsImport extends GuiScreen {
          this.drawCenteredString(this.fontRendererObj, this.statusMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
       }
 
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
    public boolean doesGuiPauseGame() {
@@ -309,26 +309,26 @@ public class GuiDownloadsImport extends GuiScreen {
       final String dateStr;
       boolean alreadyExists;
 
-      FoundEntry(File var1, long var2, String var4, boolean var5) {
-         this.file = var1;
-         this.name = var1.getName();
-         this.timestamp = var2;
-         this.dateStr = var4;
-         this.alreadyExists = var5;
-         String var6 = this.name.toLowerCase();
-         if (var6.endsWith(".schematic")) {
+      FoundEntry(File file2, long value, String text2, boolean flag) {
+         this.file = file2;
+         this.name = file2.getName();
+         this.timestamp = value;
+         this.dateStr = text2;
+         this.alreadyExists = flag;
+         String text3 = this.name.toLowerCase();
+         if (text3.endsWith(".schematic")) {
             this.badge = "§a[SCHEMATIC]";
             this.nameColor = "§a";
-         } else if (var6.endsWith(".litematic")) {
+         } else if (text3.endsWith(".litematic")) {
             this.badge = "§b[LITEMATIC]";
             this.nameColor = "§b";
-         } else if (var6.endsWith(".schem")) {
+         } else if (text3.endsWith(".schem")) {
             this.badge = "§d[SCHEM]";
             this.nameColor = "§d";
-         } else if (var6.endsWith(".bp")) {
+         } else if (text3.endsWith(".bp")) {
             this.badge = "§6[BP]";
             this.nameColor = "§6";
-         } else if (var6.endsWith(".nbt")) {
+         } else if (text3.endsWith(".nbt")) {
             this.badge = "§e[NBT]";
             this.nameColor = "§e";
          } else {

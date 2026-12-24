@@ -22,20 +22,20 @@ public class ClientHooks extends SideHooks {
    private final ClientProxy studio = new ClientProxy();
 
    @Override
-   public void prepare(FMLPreInitializationEvent var1) {
-      StudioConfig.load(new File(var1.getModConfigurationDirectory(), "ans_ai_studio.cfg"));
-      DarkPurpleStyle.load(var1.getModConfigurationDirectory());
-      this.studio.preInit(var1);
+   public void prepare(FMLPreInitializationEvent fmlPreInitializationEvent) {
+      StudioConfig.load(new File(fmlPreInitializationEvent.getModConfigurationDirectory(), "ans_ai_studio.cfg"));
+      DarkPurpleStyle.load(fmlPreInitializationEvent.getModConfigurationDirectory());
+      this.studio.preInit(fmlPreInitializationEvent);
    }
 
    @Override
-   public void setup(FMLInitializationEvent var1) {
+   public void setup(FMLInitializationEvent fmlInitializationEvent) {
       KeybindHandler.init();
       FMLCommonHandler.instance().bus().register(new KeybindHandler());
-      ClientEventHandler var2 = new ClientEventHandler();
-      FMLCommonHandler.instance().bus().register(var2);
-      MinecraftForge.EVENT_BUS.register(var2);
-      this.studio.init(var1);
+      ClientEventHandler clientEventHandler = new ClientEventHandler();
+      FMLCommonHandler.instance().bus().register(clientEventHandler);
+      MinecraftForge.EVENT_BUS.register(clientEventHandler);
+      this.studio.init(fmlInitializationEvent);
    }
 
    @Override
@@ -43,25 +43,25 @@ public class ClientHooks extends SideHooks {
       Minecraft.getMinecraft().func_152344_a(() -> applyProgress(message));
    }
 
-      private static void applyProgress(PacketSyncBuildProgress var1) {
-      boolean var3 = ClientStatusCache.buildActive;
-      ClientStatusCache.buildActive = var1.active;
-      if (var1.active != var3) {
+      private static void applyProgress(PacketSyncBuildProgress packetSyncBuildProgress) {
+      boolean flag = ClientStatusCache.buildActive;
+      ClientStatusCache.buildActive = packetSyncBuildProgress.active;
+      if (packetSyncBuildProgress.active != flag) {
          try {
             SchematicEditorState.exitEditorVisuals();
             MultiblockHighlighter.invalidate();
-         } catch (Throwable var5) {
+         } catch (Throwable throwable) {
          }
       }
 
-      ClientStatusCache.buildPaused = var1.paused;
-      ClientStatusCache.buildWaitingCraft = var1.waitingCraft;
-      ClientStatusCache.buildProjectName = var1.projectName;
-      ClientStatusCache.buildPlaced = var1.placed;
-      ClientStatusCache.buildTotal = var1.total;
-      ClientStatusCache.buildEtaSeconds = var1.etaSeconds;
-      if (var1.completedNow) {
-         ClientStatusCache.completionNoticeText = var1.completionText;
+      ClientStatusCache.buildPaused = packetSyncBuildProgress.paused;
+      ClientStatusCache.buildWaitingCraft = packetSyncBuildProgress.waitingCraft;
+      ClientStatusCache.buildProjectName = packetSyncBuildProgress.projectName;
+      ClientStatusCache.buildPlaced = packetSyncBuildProgress.placed;
+      ClientStatusCache.buildTotal = packetSyncBuildProgress.total;
+      ClientStatusCache.buildEtaSeconds = packetSyncBuildProgress.etaSeconds;
+      if (packetSyncBuildProgress.completedNow) {
+         ClientStatusCache.completionNoticeText = packetSyncBuildProgress.completionText;
          ClientStatusCache.completionNoticeUntilMs = System.currentTimeMillis() + 5500L;
       }
    }
@@ -78,7 +78,7 @@ public class ClientHooks extends SideHooks {
 
 
    @Override
-   public void ready(FMLPostInitializationEvent var1) {
-      this.studio.postInit(var1);
+   public void ready(FMLPostInitializationEvent fmlPostInitializationEvent) {
+      this.studio.postInit(fmlPostInitializationEvent);
    }
 }

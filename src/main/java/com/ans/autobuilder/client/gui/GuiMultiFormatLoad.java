@@ -85,7 +85,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
    private static final Map<String, GuiMultiFormatLoad.PreviewData> PREVIEW_CACHE = Collections.synchronizedMap(
       new LinkedHashMap<String, GuiMultiFormatLoad.PreviewData>(24, 0.75F, true) {
          @Override
-         protected boolean removeEldestEntry(Entry<String, GuiMultiFormatLoad.PreviewData> var1) {
+         protected boolean removeEldestEntry(Entry<String, GuiMultiFormatLoad.PreviewData> entry) {
             return this.size() > 24;
          }
       }
@@ -93,10 +93,10 @@ public class GuiMultiFormatLoad extends GuiScreen {
    private static final Set<String> LOADING_KEYS = Collections.synchronizedSet(new HashSet<>());
    public static final ExecutorService PREVIEW_EXECUTOR = Executors.newSingleThreadExecutor(new ThreadFactory() {
       @Override
-      public Thread newThread(Runnable var1) {
-         Thread var2 = new Thread(var1, "ANS-PreviewLoader");
-         var2.setDaemon(true);
-         return var2;
+      public Thread newThread(Runnable runnable) {
+         Thread thread = new Thread(runnable, "ANS-PreviewLoader");
+         thread.setDaemon(true);
+         return thread;
       }
    });
    public static final GuiMultiFormatLoad.PreviewData LOADING_SENTINEL = new GuiMultiFormatLoad.PreviewData(
@@ -114,8 +114,8 @@ public class GuiMultiFormatLoad extends GuiScreen {
    private static final int BTN_PUBLIC_SCHEMS = 9;
    private static final int BTN_PUBLISH = 10;
 
-   public GuiMultiFormatLoad(GuiScreen var1) {
-      this.parentScreen = var1;
+   public GuiMultiFormatLoad(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
       this.scanSchematicsDir();
    }
 
@@ -128,34 +128,34 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    private void scanSchematicsDir() {
       this.allFiles.clear();
-      File var1 = new File(Minecraft.getMinecraft().mcDataDir, "schematics");
-      if (!var1.exists()) {
-         var1.mkdirs();
+      File file2 = new File(Minecraft.getMinecraft().mcDataDir, "schematics");
+      if (!file2.exists()) {
+         file2.mkdirs();
       }
 
-      File[] var2 = var1.listFiles();
-      if (var2 != null) {
-         for (File var6 : var2) {
-            if (var6.isFile()) {
-               String var7 = var6.getName().toLowerCase();
-               if (var7.endsWith(".schematic")
-                  || var7.endsWith(".schem")
-                  || var7.endsWith(".litematic")
-                  || var7.endsWith(".nbt")
-                  || var7.endsWith(".schemplus")
-                  || var7.endsWith(".bp")) {
-                  long var8 = var6.lastModified();
+      File[] fileArray = file2.listFiles();
+      if (fileArray != null) {
+         for (File file3 : fileArray) {
+            if (file3.isFile()) {
+               String text2 = file3.getName().toLowerCase();
+               if (text2.endsWith(".schematic")
+                  || text2.endsWith(".schem")
+                  || text2.endsWith(".litematic")
+                  || text2.endsWith(".nbt")
+                  || text2.endsWith(".schemplus")
+                  || text2.endsWith(".bp")) {
+                  long lastModified2 = file3.lastModified();
 
                   try {
-                     BasicFileAttributes var10 = Files.readAttributes(var6.toPath(), BasicFileAttributes.class);
-                     if (var10.creationTime() != null && var10.creationTime().toMillis() > 0L) {
-                        var8 = var10.creationTime().toMillis();
+                     BasicFileAttributes basicFileAttributes = Files.readAttributes(file3.toPath(), BasicFileAttributes.class);
+                     if (basicFileAttributes.creationTime() != null && basicFileAttributes.creationTime().toMillis() > 0L) {
+                        lastModified2 = basicFileAttributes.creationTime().toMillis();
                      }
-                  } catch (Throwable var11) {
+                  } catch (Throwable throwable) {
                   }
 
                   this.allFiles
-                     .add(new GuiMultiFormatLoad.FileEntry(var6, var8, DATE_FMT.format(new Date(var8)), ModConfig.getSchematicAuthor(var6.getName())));
+                     .add(new GuiMultiFormatLoad.FileEntry(file3, lastModified2, DATE_FMT.format(new Date(lastModified2)), ModConfig.getSchematicAuthor(file3.getName())));
                }
             }
          }
@@ -165,45 +165,45 @@ public class GuiMultiFormatLoad extends GuiScreen {
    }
 
    private void applyFilterAndSort() {
-      String var1 = this.selectedIndex >= 0 && this.selectedIndex < this.files.size() ? this.files.get(this.selectedIndex).name : null;
+      String text2 = this.selectedIndex >= 0 && this.selectedIndex < this.files.size() ? this.files.get(this.selectedIndex).name : null;
       this.files.clear();
-      String var2 = this.searchQuery == null ? "" : this.searchQuery.trim().toLowerCase();
+      String text3 = this.searchQuery == null ? "" : this.searchQuery.trim().toLowerCase();
 
-      for (int var3 = 0; var3 < this.allFiles.size(); var3++) {
-         GuiMultiFormatLoad.FileEntry var4 = this.allFiles.get(var3);
-         if (!var2.isEmpty()) {
-            boolean var5 = var4.name.toLowerCase().contains(var2);
-            boolean var6 = var4.takenAuthor != null && var4.takenAuthor.toLowerCase().contains(var2);
-            if (!var5 && !var6) {
+      for (int index = 0; index < this.allFiles.size(); index++) {
+         GuiMultiFormatLoad.FileEntry fileEntry = this.allFiles.get(index);
+         if (!text3.isEmpty()) {
+            boolean contains2 = fileEntry.name.toLowerCase().contains(text3);
+            boolean contains3 = fileEntry.takenAuthor != null && fileEntry.takenAuthor.toLowerCase().contains(text3);
+            if (!contains2 && !contains3) {
                continue;
             }
          }
 
-         this.files.add(var4);
+         this.files.add(fileEntry);
       }
 
       Collections.sort(this.files, new Comparator<GuiMultiFormatLoad.FileEntry>() {
-         public int compare(GuiMultiFormatLoad.FileEntry var1, GuiMultiFormatLoad.FileEntry var2x) {
-            int var3;
+         public int compare(GuiMultiFormatLoad.FileEntry text2, GuiMultiFormatLoad.FileEntry fileEntry2) {
+            int index;
             if (GuiMultiFormatLoad.this.sortMode == GuiMultiFormatLoad.SortMode.DATE) {
-               var3 = Long.compare(var1.timestamp, var2x.timestamp);
+               index = Long.compare(text2.timestamp, fileEntry2.timestamp);
             } else if (GuiMultiFormatLoad.this.sortMode == GuiMultiFormatLoad.SortMode.TYPE) {
-               var3 = var1.ext.compareToIgnoreCase(var2x.ext);
-               if (var3 == 0) {
-                  var3 = var1.name.compareToIgnoreCase(var2x.name);
+               index = text2.ext.compareToIgnoreCase(fileEntry2.ext);
+               if (index == 0) {
+                  index = text2.name.compareToIgnoreCase(fileEntry2.name);
                }
             } else {
-               var3 = var1.name.compareToIgnoreCase(var2x.name);
+               index = text2.name.compareToIgnoreCase(fileEntry2.name);
             }
 
-            return GuiMultiFormatLoad.this.sortAsc ? var3 : -var3;
+            return GuiMultiFormatLoad.this.sortAsc ? index : -index;
          }
       });
       this.selectedIndex = -1;
-      if (var1 != null) {
-         for (int var7 = 0; var7 < this.files.size(); var7++) {
-            if (this.files.get(var7).name.equals(var1)) {
-               this.selectedIndex = var7;
+      if (text2 != null) {
+         for (int index2 = 0; index2 < this.files.size(); index2++) {
+            if (this.files.get(index2).name.equals(text2)) {
+               this.selectedIndex = index2;
                break;
             }
          }
@@ -233,34 +233,34 @@ public class GuiMultiFormatLoad extends GuiScreen {
       this.listW = this.panelW - 32;
       this.listH = this.panelH - 138;
       this.visibleRows = Math.max(4, (this.listH - 6) / 20);
-      int var1 = this.panelY + this.panelH - 32;
-      this.btnLoad = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, var1, 134, 22, "Завантажити", true);
-      this.btnPublish = new DarkPurpleStyle.StyledButton(10, this.panelX + 156, var1, 110, 22, "Опублікувати", false);
-      this.btnRename = new DarkPurpleStyle.StyledButton(2, this.panelX + 272, var1, 106, 22, "Перейменувати", false);
-      this.btnDelete = new DarkPurpleStyle.StyledButton(3, this.panelX + 384, var1, 96, 22, "Видалити", false);
+      int value = this.panelY + this.panelH - 32;
+      this.btnLoad = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value, 134, 22, "Завантажити", true);
+      this.btnPublish = new DarkPurpleStyle.StyledButton(10, this.panelX + 156, value, 110, 22, "Опублікувати", false);
+      this.btnRename = new DarkPurpleStyle.StyledButton(2, this.panelX + 272, value, 106, 22, "Перейменувати", false);
+      this.btnDelete = new DarkPurpleStyle.StyledButton(3, this.panelX + 384, value, 96, 22, "Видалити", false);
       this.buttonList.add(this.btnLoad);
       this.buttonList.add(this.btnPublish);
       this.buttonList.add(this.btnRename);
       this.buttonList.add(this.btnDelete);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + this.panelW - 108, var1, 92, 22, "Назад", false));
-      short var2 = 280;
-      int var3 = this.panelX + (this.panelW - var2) / 2;
-      int var4 = this.panelY + (this.panelH - 86) / 2;
-      this.tfRename = new GuiTextField(this.fontRendererObj, var3 + 14, var4 + 30, var2 - 28, 18);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + this.panelW - 108, value, 92, 22, "Назад", false));
+      short value2 = 280;
+      int value3 = this.panelX + (this.panelW - value2) / 2;
+      int value4 = this.panelY + (this.panelH - 86) / 2;
+      this.tfRename = new GuiTextField(this.fontRendererObj, value3 + 14, value4 + 30, value2 - 28, 18);
       this.tfRename.setMaxStringLength(80);
-      this.btnConfirmRename = new DarkPurpleStyle.StyledButton(5, var3 + 14, var4 + 56, 120, 20, "Зберегти", true);
-      this.btnCancelRename = new DarkPurpleStyle.StyledButton(6, var3 + var2 - 134, var4 + 56, 120, 20, "Скасувати", false);
+      this.btnConfirmRename = new DarkPurpleStyle.StyledButton(5, value3 + 14, value4 + 56, 120, 20, "Зберегти", true);
+      this.btnCancelRename = new DarkPurpleStyle.StyledButton(6, value3 + value2 - 134, value4 + 56, 120, 20, "Скасувати", false);
       this.buttonList.add(this.btnConfirmRename);
       this.buttonList.add(this.btnCancelRename);
       this.updateButtonsState();
    }
 
    private void updateButtonsState() {
-      boolean var1 = this.selectedIndex >= 0 && this.selectedIndex < this.files.size();
-      this.btnLoad.enabled = !this.renameMode && var1;
-      this.btnPublish.enabled = !this.renameMode && var1;
-      this.btnRename.enabled = !this.renameMode && var1;
-      this.btnDelete.enabled = !this.renameMode && var1;
+      boolean size2 = this.selectedIndex >= 0 && this.selectedIndex < this.files.size();
+      this.btnLoad.enabled = !this.renameMode && size2;
+      this.btnPublish.enabled = !this.renameMode && size2;
+      this.btnRename.enabled = !this.renameMode && size2;
+      this.btnDelete.enabled = !this.renameMode && size2;
       this.btnDelete.displayString = this.confirmDelete ? "§cПідтвердити?" : "Видалити";
       this.btnConfirmRename.visible = this.renameMode;
       this.btnCancelRename.visible = this.renameMode;
@@ -270,54 +270,54 @@ public class GuiMultiFormatLoad extends GuiScreen {
       this.btnDelete.visible = !this.renameMode;
    }
 
-   private void toggleSort(GuiMultiFormatLoad.SortMode var1) {
-      if (this.sortMode == var1) {
+   private void toggleSort(GuiMultiFormatLoad.SortMode sortMode2) {
+      if (this.sortMode == sortMode2) {
          this.sortAsc = !this.sortAsc;
       } else {
-         this.sortMode = var1;
-         this.sortAsc = var1 != GuiMultiFormatLoad.SortMode.DATE;
+         this.sortMode = sortMode2;
+         this.sortAsc = sortMode2 != GuiMultiFormatLoad.SortMode.DATE;
       }
 
       this.applyFilterAndSort();
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
       if (this.renameMode) {
-         this.tfRename.mouseClicked(var1, var2, var3);
+         this.tfRename.mouseClicked(value, value2, value3);
       } else {
-         this.tfSearch.mouseClicked(var1, var2, var3);
-         if (var3 == 0 && var2 >= this.listY - 14 && var2 <= this.listY - 1) {
-            if (var1 >= this.listX + 4 && var1 <= this.listX + 76) {
+         this.tfSearch.mouseClicked(value, value2, value3);
+         if (value3 == 0 && value2 >= this.listY - 14 && value2 <= this.listY - 1) {
+            if (value >= this.listX + 4 && value <= this.listX + 76) {
                this.toggleSort(GuiMultiFormatLoad.SortMode.TYPE);
                return;
             }
 
-            if (var1 >= this.listX + 84 && var1 <= this.listX + 300) {
+            if (value >= this.listX + 84 && value <= this.listX + 300) {
                this.toggleSort(GuiMultiFormatLoad.SortMode.NAME);
                return;
             }
 
-            if (var1 >= this.listX + this.listW - 140 && var1 <= this.listX + this.listW) {
+            if (value >= this.listX + this.listW - 140 && value <= this.listX + this.listW) {
                this.toggleSort(GuiMultiFormatLoad.SortMode.DATE);
                return;
             }
          }
 
-         if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
-            int var4 = (var2 - this.listY - 4) / 20;
-            int var5 = this.scrollOffset + var4;
-            if (var5 >= 0 && var5 < this.files.size()) {
-               long var6 = System.currentTimeMillis();
-               if (var5 == this.lastClickedIndex && var6 - this.lastClickTime < 350L) {
-                  this.selectedIndex = var5;
+         if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
+            int value4 = (value2 - this.listY - 4) / 20;
+            int value5 = this.scrollOffset + value4;
+            if (value5 >= 0 && value5 < this.files.size()) {
+               long currentTimeMillis2 = System.currentTimeMillis();
+               if (value5 == this.lastClickedIndex && currentTimeMillis2 - this.lastClickTime < 350L) {
+                  this.selectedIndex = value5;
                   this.loadSelectedSchematic();
                   return;
                }
 
-               this.selectedIndex = var5;
-               this.lastClickedIndex = var5;
-               this.lastClickTime = var6;
+               this.selectedIndex = value5;
+               this.lastClickedIndex = value5;
+               this.lastClickTime = currentTimeMillis2;
                this.confirmDelete = false;
                this.updateButtonsState();
             }
@@ -325,18 +325,18 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
+   protected void keyTyped(char character, int value) {
       if (this.renameMode) {
-         if (var2 == 28) {
+         if (value == 28) {
             this.performRename();
-         } else if (var2 == 1) {
+         } else if (value == 1) {
             this.renameMode = false;
             this.updateButtonsState();
          } else {
-            this.tfRename.textboxKeyTyped(var1, var2);
+            this.tfRename.textboxKeyTyped(character, value);
          }
       } else if (this.tfSearch.isFocused()) {
-         if (var2 == 1) {
+         if (value == 1) {
             if (!this.tfSearch.getText().isEmpty()) {
                this.tfSearch.setText("");
                this.searchQuery = "";
@@ -345,29 +345,29 @@ public class GuiMultiFormatLoad extends GuiScreen {
                this.tfSearch.setFocused(false);
             }
          } else {
-            this.tfSearch.textboxKeyTyped(var1, var2);
-            String var3 = this.tfSearch.getText();
-            if (!var3.equals(this.searchQuery)) {
-               this.searchQuery = var3;
+            this.tfSearch.textboxKeyTyped(character, value);
+            String text2 = this.tfSearch.getText();
+            if (!text2.equals(this.searchQuery)) {
+               this.searchQuery = text2;
                this.applyFilterAndSort();
             }
          }
       } else {
-         super.keyTyped(var1, var2);
+         super.keyTyped(character, value);
       }
    }
 
    public void handleMouseInput() {
       super.handleMouseInput();
       if (!this.renameMode) {
-         int var1 = Mouse.getEventDWheel();
-         if (var1 != 0) {
-            int var2 = Math.max(0, this.files.size() - this.visibleRows);
-            if (var1 > 0 && this.scrollOffset > 0) {
+         int eventDWheel = Mouse.getEventDWheel();
+         if (eventDWheel != 0) {
+            int max2 = Math.max(0, this.files.size() - this.visibleRows);
+            if (eventDWheel > 0 && this.scrollOffset > 0) {
                this.scrollOffset--;
             }
 
-            if (var1 < 0 && this.scrollOffset < var2) {
+            if (eventDWheel < 0 && this.scrollOffset < max2) {
                this.scrollOffset++;
             }
          }
@@ -376,43 +376,43 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    private void loadSelectedSchematic() {
       if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
-         File var1 = this.files.get(this.selectedIndex).file;
+         File file2 = this.files.get(this.selectedIndex).file;
 
          try {
-            MultiFormatLoader.LoadResult var2 = MultiFormatLoader.load(var1);
-            SchematicWorld var3 = new SchematicWorld(var2.schematic, var1.getName());
-            var3.isRendering = true;
+            MultiFormatLoader.LoadResult loadResult = MultiFormatLoader.load(file2);
+            SchematicWorld schematicWorld = new SchematicWorld(loadResult.schematic, file2.getName());
+            schematicWorld.isRendering = true;
             SchematicEditorState.clearScene();
-            ClientProxy.schematic = var3;
-            if (net.minecraft.client.gui.GuiScreen.isShiftKeyDown() && ModConfig.getSavedSchematicCoords(var1.getName()) != null) {
-            int[] var4 = ModConfig.getSavedSchematicCoords(var1.getName());
-            String var5 = ModConfig.getSavedSchematicTransforms(var1.getName());
-            if (var5 != null && !var5.isEmpty()) {
-               String[] var6 = var5.split(";");
+            ClientProxy.schematic = schematicWorld;
+            if (net.minecraft.client.gui.GuiScreen.isShiftKeyDown() && ModConfig.getSavedSchematicCoords(file2.getName()) != null) {
+            int[] intArray = ModConfig.getSavedSchematicCoords(file2.getName());
+            String text2 = ModConfig.getSavedSchematicTransforms(file2.getName());
+            if (text2 != null && !text2.isEmpty()) {
+               String[] textArray = text2.split(";");
 
-               for (int var7 = 0; var7 < var6.length; var7++) {
-                  String var8 = var6[var7].trim();
-                  if ("FX".equals(var8)) {
-                     var3.flip(ForgeDirection.EAST);
-                  } else if ("FY".equals(var8)) {
-                     var3.flip(ForgeDirection.UP);
-                  } else if ("FZ".equals(var8)) {
-                     var3.flip(ForgeDirection.SOUTH);
-                  } else if ("RX".equals(var8)) {
-                     var3.rotate(ForgeDirection.EAST);
-                  } else if ("RY".equals(var8)) {
-                     var3.rotate(ForgeDirection.UP);
-                  } else if ("RZ".equals(var8)) {
-                     var3.rotate(ForgeDirection.SOUTH);
+               for (int index = 0; index < textArray.length; index++) {
+                  String text3 = textArray[index].trim();
+                  if ("FX".equals(text3)) {
+                     schematicWorld.flip(ForgeDirection.EAST);
+                  } else if ("FY".equals(text3)) {
+                     schematicWorld.flip(ForgeDirection.UP);
+                  } else if ("FZ".equals(text3)) {
+                     schematicWorld.flip(ForgeDirection.SOUTH);
+                  } else if ("RX".equals(text3)) {
+                     schematicWorld.rotate(ForgeDirection.EAST);
+                  } else if ("RY".equals(text3)) {
+                     schematicWorld.rotate(ForgeDirection.UP);
+                  } else if ("RZ".equals(text3)) {
+                     schematicWorld.rotate(ForgeDirection.SOUTH);
                   }
                }
             }
 
-            GuiStyledControl.setActiveTransforms(var3, var5);
-            if (var4 != null) {
-               var3.position.set(var4[0], var4[1], var4[2]);
+            GuiStyledControl.setActiveTransforms(schematicWorld, text2);
+            if (intArray != null) {
+               schematicWorld.position.set(intArray[0], intArray[1], intArray[2]);
             } else {
-               ClientProxy.moveSchematicToPlayer(var3);
+               ClientProxy.moveSchematicToPlayer(schematicWorld);
             }
 
             
@@ -421,12 +421,12 @@ public class GuiMultiFormatLoad extends GuiScreen {
             int facing = Math.floorMod((int)Math.floor(player.rotationYaw / 90.0 + 0.5), 4);
             StringBuilder transforms = new StringBuilder();
             for (int turn = 0; turn < facing; turn++) {
-               var3.rotate(ForgeDirection.UP);
+               schematicWorld.rotate(ForgeDirection.UP);
                if (turn > 0) transforms.append(';');
                transforms.append("RY");
             }
-            GuiStyledControl.setActiveTransforms(var3, transforms.toString());
-            int w = var3.getWidth(), l = var3.getLength();
+            GuiStyledControl.setActiveTransforms(schematicWorld, transforms.toString());
+            int w = schematicWorld.getWidth(), l = schematicWorld.getLength();
             int x = (int)Math.round(player.posX - w * 0.5);
             int z = (int)Math.round(player.posZ - l * 0.5);
             int px = (int)Math.floor(player.posX), pz = (int)Math.floor(player.posZ);
@@ -434,57 +434,57 @@ public class GuiMultiFormatLoad extends GuiScreen {
             if (facing == 1) x = px - w;
             if (facing == 2) z = pz - l;
             if (facing == 3) x = px + 1;
-            var3.position.set(x, (int)Math.floor(player.boundingBox.minY), z);
+            schematicWorld.position.set(x, (int)Math.floor(player.boundingBox.minY), z);
             }
-            ModTileCompat.initClientSchematicWorld(var3);
+            ModTileCompat.initClientSchematicWorld(schematicWorld);
             com.ans.autobuilder.network.ClientStatusCache.gizmoEnabled = true;
-            RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var3);
-            SchematicPrinter.INSTANCE.setSchematic(var3);
+            RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
+            SchematicPrinter.INSTANCE.setSchematic(schematicWorld);
             SchematicPrinter.INSTANCE.refresh();
             if (this.mc.thePlayer != null) {
-               String var10 = "§a[ANS AutoBuilder]§f Завантажено §e" + var1.getName() + "§f.";
-               if (var2.approximatedCount > 0) {
-                  var10 = var10 + " §7(Замінено нових блоків 1.13+ на аналоги 1.7.10: " + var2.approximatedCount + ")";
+               String text4 = "§a[ANS AutoBuilder]§f Завантажено §e" + file2.getName() + "§f.";
+               if (loadResult.approximatedCount > 0) {
+                  text4 = text4 + " §7(Замінено нових блоків 1.13+ на аналоги 1.7.10: " + loadResult.approximatedCount + ")";
                }
 
-               this.mc.thePlayer.addChatMessage(new ChatComponentText(var10));
+               this.mc.thePlayer.addChatMessage(new ChatComponentText(text4));
             }
 
             this.mc.displayGuiScreen(BuilderHub.open());
-         } catch (Throwable var9) {
-            this.errorMessage = "Помилка: " + var9.getMessage();
+         } catch (Throwable throwable) {
+            this.errorMessage = "Помилка: " + throwable.getMessage();
          }
       }
    }
 
    private void performRename() {
       if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
-         GuiMultiFormatLoad.FileEntry var1 = this.files.get(this.selectedIndex);
-         String var2 = this.tfRename.getText().trim();
-         if (var2.isEmpty()) {
+         GuiMultiFormatLoad.FileEntry fileEntry = this.files.get(this.selectedIndex);
+         String text2 = this.tfRename.getText().trim();
+         if (text2.isEmpty()) {
             this.errorMessage = "Введіть нову назву файлу.";
          } else {
-            String var3 = var2.toLowerCase().endsWith(var1.ext) ? var2 : var2 + var1.ext;
-            File var4 = new File(var1.file.getParentFile(), var3);
-            if (var4.exists() && !var4.equals(var1.file)) {
+            String text3 = text2.toLowerCase().endsWith(fileEntry.ext) ? text2 : text2 + fileEntry.ext;
+            File file2 = new File(fileEntry.file.getParentFile(), text3);
+            if (file2.exists() && !file2.equals(fileEntry.file)) {
                this.errorMessage = "Файл з такою назвою вже існує!";
             } else {
-               if (var1.file.renameTo(var4)) {
-                  int[] var5 = ModConfig.getSavedSchematicCoords(var1.name);
-                  if (var5 != null) {
-                     String var6 = ModConfig.getSavedSchematicTransforms(var1.name);
-                     ModConfig.clearSchematicCoords(var1.name);
-                     ModConfig.saveSchematicCoords(var3, var5[0], var5[1], var5[2], var6);
+               if (fileEntry.file.renameTo(file2)) {
+                  int[] intArray = ModConfig.getSavedSchematicCoords(fileEntry.name);
+                  if (intArray != null) {
+                     String text4 = ModConfig.getSavedSchematicTransforms(fileEntry.name);
+                     ModConfig.clearSchematicCoords(fileEntry.name);
+                     ModConfig.saveSchematicCoords(text3, intArray[0], intArray[1], intArray[2], text4);
                   }
 
-                  String var8 = ModConfig.getSchematicAuthor(var1.name);
-                  if (var8 != null) {
-                     ModConfig.clearSchematicAuthor(var1.name);
-                     ModConfig.saveSchematicAuthor(var3, var8);
+                  String text5 = ModConfig.getSchematicAuthor(fileEntry.name);
+                  if (text5 != null) {
+                     ModConfig.clearSchematicAuthor(fileEntry.name);
+                     ModConfig.saveSchematicAuthor(text3, text5);
                   }
 
-                  if (ClientProxy.schematic != null && var1.name.equals(ClientProxy.schematic.name)) {
-                     ClientProxy.schematic.name = var3;
+                  if (ClientProxy.schematic != null && fileEntry.name.equals(ClientProxy.schematic.name)) {
+                     ClientProxy.schematic.name = text3;
                   }
 
                   PREVIEW_CACHE.clear();
@@ -492,9 +492,9 @@ public class GuiMultiFormatLoad extends GuiScreen {
                   this.renameMode = false;
                   this.scanSchematicsDir();
 
-                  for (int var7 = 0; var7 < this.files.size(); var7++) {
-                     if (this.files.get(var7).name.equals(var3)) {
-                        this.selectedIndex = var7;
+                  for (int index = 0; index < this.files.size(); index++) {
+                     if (this.files.get(index).name.equals(text3)) {
+                        this.selectedIndex = index;
                         break;
                      }
                   }
@@ -513,19 +513,19 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    private void performDelete() {
       if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
-         GuiMultiFormatLoad.FileEntry var1 = this.files.get(this.selectedIndex);
+         GuiMultiFormatLoad.FileEntry fileEntry = this.files.get(this.selectedIndex);
          if (!this.confirmDelete) {
             this.confirmDelete = true;
             this.updateButtonsState();
          } else {
-            if (var1.file.delete()) {
-               ModConfig.clearSchematicCoords(var1.name);
-               ModConfig.clearSchematicAuthor(var1.name);
+            if (fileEntry.file.delete()) {
+               ModConfig.clearSchematicCoords(fileEntry.name);
+               ModConfig.clearSchematicAuthor(fileEntry.name);
                PREVIEW_CACHE.clear();
                this.confirmDelete = false;
                this.errorMessage = null;
                if (this.mc.thePlayer != null) {
-                  this.mc.thePlayer.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Схему §c" + var1.name + "§f видалено з папки."));
+                  this.mc.thePlayer.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Схему §c" + fileEntry.name + "§f видалено з папки."));
                }
 
                this.scanSchematicsDir();
@@ -539,20 +539,20 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      switch (var1.id) {
+   protected void actionPerformed(GuiButton guiButton) {
+      switch (guiButton.id) {
          case 1:
             this.loadSelectedSchematic();
             break;
          case 2:
             if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
-               GuiMultiFormatLoad.FileEntry var2 = this.files.get(this.selectedIndex);
-               String var3 = var2.name;
-               if (var3.toLowerCase().endsWith(var2.ext)) {
-                  var3 = var3.substring(0, var3.length() - var2.ext.length());
+               GuiMultiFormatLoad.FileEntry fileEntry = this.files.get(this.selectedIndex);
+               String text2 = fileEntry.name;
+               if (text2.toLowerCase().endsWith(fileEntry.ext)) {
+                  text2 = text2.substring(0, text2.length() - fileEntry.ext.length());
                }
 
-               this.tfRename.setText(var3);
+               this.tfRename.setText(text2);
                this.tfRename.setFocused(true);
                this.renameMode = true;
                this.confirmDelete = false;
@@ -590,10 +590,10 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   private static boolean isOpaqueAt(ISchematic var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      if (var1 >= 0 && var2 >= 0 && var3 >= 0 && var1 < var4 && var2 < var5 && var3 < var6) {
-         Block var7 = var0.getBlock(var1, var2, var3);
-         return var7 != null && var7 != Blocks.air && var7.isOpaqueCube();
+   private static boolean isOpaqueAt(ISchematic iSchematic, int value, int value2, int value3, int value4, int value5, int value6) {
+      if (value >= 0 && value2 >= 0 && value3 >= 0 && value < value4 && value2 < value5 && value3 < value6) {
+         Block block2 = iSchematic.getBlock(value, value2, value3);
+         return block2 != null && block2 != Blocks.air && block2.isOpaqueCube();
       } else {
          return false;
       }
@@ -601,24 +601,24 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    private void openSchematicsFolder() {
       try {
-         File var1 = new File(this.mc.mcDataDir, "schematics");
-         if (!var1.exists()) {
-            var1.mkdirs();
+         File file2 = new File(this.mc.mcDataDir, "schematics");
+         if (!file2.exists()) {
+            file2.mkdirs();
          }
 
          if (Desktop.isDesktopSupported()) {
-            Desktop.getDesktop().open(var1);
+            Desktop.getDesktop().open(file2);
          }
-      } catch (Throwable var2) {
-         this.errorMessage = "Не вдалося відкрити папку: " + var2.getMessage();
+      } catch (Throwable throwable) {
+         this.errorMessage = "Не вдалося відкрити папку: " + throwable.getMessage();
       }
    }
 
    private GuiMultiFormatLoad.PreviewData getOrLoadPreview(final GuiMultiFormatLoad.FileEntry var1) {
       final String var2 = var1.file.getAbsolutePath() + ":" + var1.file.lastModified();
-      GuiMultiFormatLoad.PreviewData var3 = PREVIEW_CACHE.get(var2);
-      if (var3 != null) {
-         return var3;
+      GuiMultiFormatLoad.PreviewData previewData = PREVIEW_CACHE.get(var2);
+      if (previewData != null) {
+         return previewData;
       } else {
          if (LOADING_KEYS.add(var2)) {
             PREVIEW_EXECUTOR.submit(
@@ -626,9 +626,9 @@ public class GuiMultiFormatLoad extends GuiScreen {
                   @Override
                   public void run() {
                      try {
-                        GuiMultiFormatLoad.PreviewData var1x = GuiMultiFormatLoad.buildPreviewData(var1.file);
-                        GuiMultiFormatLoad.PREVIEW_CACHE.put(var2, var1x);
-                     } catch (Throwable var5) {
+                        GuiMultiFormatLoad.PreviewData previewData2 = GuiMultiFormatLoad.buildPreviewData(var1.file);
+                        GuiMultiFormatLoad.PREVIEW_CACHE.put(var2, previewData2);
+                     } catch (Throwable throwable) {
                         GuiMultiFormatLoad.PREVIEW_CACHE
                            .put(
                               var2,
@@ -646,329 +646,329 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   public static GuiMultiFormatLoad.PreviewData buildPreviewDataFromBytes(String var0, byte[] var1) throws Exception {
-      String var2 = var0 != null ? var0.toLowerCase() : "";
-      String var3 = ".schematic";
-      if (var2.endsWith(".litematic")) {
-         var3 = ".litematic";
-      } else if (var2.endsWith(".schem")) {
-         var3 = ".schem";
-      } else if (var2.endsWith(".nbt")) {
-         var3 = ".nbt";
-      } else if (var2.endsWith(".bp")) {
-         var3 = ".bp";
-      } else if (var2.endsWith(".schemplus")) {
-         var3 = ".schemplus";
+   public static GuiMultiFormatLoad.PreviewData buildPreviewDataFromBytes(String text2, byte[] byteArray) throws Exception {
+      String text3 = text2 != null ? text2.toLowerCase() : "";
+      String text4 = ".schematic";
+      if (text3.endsWith(".litematic")) {
+         text4 = ".litematic";
+      } else if (text3.endsWith(".schem")) {
+         text4 = ".schem";
+      } else if (text3.endsWith(".nbt")) {
+         text4 = ".nbt";
+      } else if (text3.endsWith(".bp")) {
+         text4 = ".bp";
+      } else if (text3.endsWith(".schemplus")) {
+         text4 = ".schemplus";
       }
 
-      File var4 = File.createTempFile("ans_prev_", var3);
+      File file2 = File.createTempFile("ans_prev_", text4);
 
-      GuiMultiFormatLoad.PreviewData var6;
+      GuiMultiFormatLoad.PreviewData previewData;
       try {
-         FileOutputStream var5 = new FileOutputStream(var4);
+         FileOutputStream fileOutputStream = new FileOutputStream(file2);
 
          try {
-            var5.write(var1);
+            fileOutputStream.write(byteArray);
          } finally {
-            var5.close();
+            fileOutputStream.close();
          }
 
-         var6 = buildPreviewData(var4);
+         previewData = buildPreviewData(file2);
       } finally {
-         var4.delete();
+         file2.delete();
       }
 
-      return var6;
+      return previewData;
    }
 
-   public static GuiMultiFormatLoad.PreviewData buildPreviewData(File var0) throws Exception {
-      MultiFormatLoader.LoadResult var1 = MultiFormatLoader.load(var0);
-      ISchematic var2 = var1.schematic;
-      int var3 = var2.getWidth();
-      int var4 = var2.getHeight();
-      int var5 = var2.getLength();
-      byte var6 = 1;
-      int var7 = var3 * var4 * var5;
-      if (var7 > 600000) {
-         var6 = 3;
-      } else if (var7 > 120000) {
-         var6 = 2;
+   public static GuiMultiFormatLoad.PreviewData buildPreviewData(File file2) throws Exception {
+      MultiFormatLoader.LoadResult loadResult = MultiFormatLoader.load(file2);
+      ISchematic iSchematic = loadResult.schematic;
+      int width2 = iSchematic.getWidth();
+      int height2 = iSchematic.getHeight();
+      int length2 = iSchematic.getLength();
+      byte value = 1;
+      int value2 = width2 * height2 * length2;
+      if (value2 > 600000) {
+         value = 3;
+      } else if (value2 > 120000) {
+         value = 2;
       }
 
-      int var8 = 0;
-      ArrayList var9 = new ArrayList();
-      float var10 = (var3 - 1) * 0.5F;
-      float var11 = (var4 - 1) * 0.5F;
-      float var12 = (var5 - 1) * 0.5F;
-      short var13 = 12000;
+      int value3 = 0;
+      ArrayList arrayList = new ArrayList();
+      float amount = (width2 - 1) * 0.5F;
+      float amount2 = (height2 - 1) * 0.5F;
+      float amount3 = (length2 - 1) * 0.5F;
+      short value4 = 12000;
 
-      for (int var14 = 0; var14 < var4; var14 += var6) {
-         for (int var15 = 0; var15 < var3; var15 += var6) {
-            for (int var16 = 0; var16 < var5; var16 += var6) {
-               Block var17 = null;
-               int var18 = var15;
-               int var19 = var14;
-               int var20 = var16;
-               if (var6 == 1) {
-                  var17 = var2.getBlock(var15, var14, var16);
-                  if (var17 == null || var17 == Blocks.air) {
+      for (int index = 0; index < height2; index += value) {
+         for (int index2 = 0; index2 < width2; index2 += value) {
+            for (int index3 = 0; index3 < length2; index3 += value) {
+               Block block2 = null;
+               int value5 = index2;
+               int value6 = index;
+               int value7 = index3;
+               if (value == 1) {
+                  block2 = iSchematic.getBlock(index2, index, index3);
+                  if (block2 == null || block2 == Blocks.air) {
                      continue;
                   }
 
-                  var8++;
-                  if (var9.size() >= var13
-                     || isOpaqueAt(var2, var15 + 1, var14, var16, var3, var4, var5)
-                        && isOpaqueAt(var2, var15 - 1, var14, var16, var3, var4, var5)
-                        && isOpaqueAt(var2, var15, var14 + 1, var16, var3, var4, var5)
-                        && isOpaqueAt(var2, var15, var14 - 1, var16, var3, var4, var5)
-                        && isOpaqueAt(var2, var15, var14, var16 + 1, var3, var4, var5)
-                        && isOpaqueAt(var2, var15, var14, var16 - 1, var3, var4, var5)) {
+                  value3++;
+                  if (arrayList.size() >= value4
+                     || isOpaqueAt(iSchematic, index2 + 1, index, index3, width2, height2, length2)
+                        && isOpaqueAt(iSchematic, index2 - 1, index, index3, width2, height2, length2)
+                        && isOpaqueAt(iSchematic, index2, index + 1, index3, width2, height2, length2)
+                        && isOpaqueAt(iSchematic, index2, index - 1, index3, width2, height2, length2)
+                        && isOpaqueAt(iSchematic, index2, index, index3 + 1, width2, height2, length2)
+                        && isOpaqueAt(iSchematic, index2, index, index3 - 1, width2, height2, length2)) {
                      continue;
                   }
                } else {
-                  for (int var21 = 0; var21 < var6 && var14 + var21 < var4; var21++) {
-                     for (int var22 = 0; var22 < var6 && var15 + var22 < var3; var22++) {
-                        for (int var23 = 0; var23 < var6 && var16 + var23 < var5; var23++) {
-                           Block var24 = var2.getBlock(var15 + var22, var14 + var21, var16 + var23);
-                           if (var24 != null && var24 != Blocks.air) {
-                              var8++;
-                              if (var17 == null) {
-                                 var17 = var24;
-                                 var18 = var15 + var22;
-                                 var19 = var14 + var21;
-                                 var20 = var16 + var23;
+                  for (int index4 = 0; index4 < value && index + index4 < height2; index4++) {
+                     for (int index5 = 0; index5 < value && index2 + index5 < width2; index5++) {
+                        for (int index6 = 0; index6 < value && index3 + index6 < length2; index6++) {
+                           Block block3 = iSchematic.getBlock(index2 + index5, index + index4, index3 + index6);
+                           if (block3 != null && block3 != Blocks.air) {
+                              value3++;
+                              if (block2 == null) {
+                                 block2 = block3;
+                                 value5 = index2 + index5;
+                                 value6 = index + index4;
+                                 value7 = index3 + index6;
                               }
                            }
                         }
                      }
                   }
 
-                  if (var17 == null || var9.size() >= var13) {
+                  if (block2 == null || arrayList.size() >= value4) {
                      continue;
                   }
                }
 
-               int var30 = var2.getBlockMetadata(var18, var19, var20) & 15;
-               IIcon[] var31 = new IIcon[6];
-               boolean var32 = false;
+               int blockMetadata = iSchematic.getBlockMetadata(value5, value6, value7) & 15;
+               IIcon[] iIconArray = new IIcon[6];
+               boolean flag = false;
 
-               for (int var33 = 0; var33 < 6; var33++) {
+               for (int index7 = 0; index7 < 6; index7++) {
                   try {
-                     IIcon var25 = var17.getIcon(var33, var30);
-                     if (var25 != null) {
-                        var31[var33] = var25;
-                        var32 = true;
+                     IIcon iIcon = block2.getIcon(index7, blockMetadata);
+                     if (iIcon != null) {
+                        iIconArray[index7] = iIcon;
+                        flag = true;
                      }
-                  } catch (Throwable var29) {
+                  } catch (Throwable throwable) {
                   }
                }
 
-               int var34 = 16777215;
+               int value8 = 16777215;
 
                try {
-                  var34 = var17.getRenderColor(var30);
-                  if (!var32) {
-                     var34 = var17.getMapColor(var30).colorValue;
+                  value8 = block2.getRenderColor(blockMetadata);
+                  if (!flag) {
+                     value8 = block2.getMapColor(blockMetadata).colorValue;
                   }
-               } catch (Throwable var28) {
+               } catch (Throwable throwable2) {
                }
 
-               float var35 = var6 == 1 ? var15 - var10 : var15 + var6 * 0.5F - 0.5F - var10;
-               float var26 = var6 == 1 ? var14 - var11 : var14 + var6 * 0.5F - 0.5F - var11;
-               float var27 = var6 == 1 ? var16 - var12 : var16 + var6 * 0.5F - 0.5F - var12;
-               var9.add(new GuiMultiFormatLoad.BlockVoxel(var35, var26, var27, var31, var34, var32));
+               float amount4 = value == 1 ? index2 - amount : index2 + value * 0.5F - 0.5F - amount;
+               float amount5 = value == 1 ? index - amount2 : index + value * 0.5F - 0.5F - amount2;
+               float amount6 = value == 1 ? index3 - amount3 : index3 + value * 0.5F - 0.5F - amount3;
+               arrayList.add(new GuiMultiFormatLoad.BlockVoxel(amount4, amount5, amount6, iIconArray, value8, flag));
             }
          }
       }
 
-      return new GuiMultiFormatLoad.PreviewData(var3, var4, var5, var8, var6 * 0.5F, (BlockVoxel[]) var9.toArray(new BlockVoxel[0]), null);
+      return new GuiMultiFormatLoad.PreviewData(width2, height2, length2, value3, value * 0.5F, (BlockVoxel[]) arrayList.toArray(new BlockVoxel[0]), null);
    }
 
-   private static void addTexturedCube(Tessellator var0, float var1, float var2, float var3, float var4, IIcon[] var5, int var6) {
-      float var7 = var1 - var4;
-      float var8 = var1 + var4;
-      float var9 = var2 - var4;
-      float var10 = var2 + var4;
-      float var11 = var3 - var4;
-      float var12 = var3 + var4;
-      float var13 = (var6 >> 16 & 0xFF) / 255.0F;
-      float var14 = (var6 >> 8 & 0xFF) / 255.0F;
-      float var15 = (var6 & 0xFF) / 255.0F;
-      IIcon var16 = var5[1] != null ? var5[1] : var5[0];
-      if (var16 != null) {
-         var0.setColorOpaque_F(var13, var14, var15);
-         var0.setNormal(0.0F, 1.0F, 0.0F);
-         var0.addVertexWithUV(var7, var10, var12, var16.getMinU(), var16.getMaxV());
-         var0.addVertexWithUV(var8, var10, var12, var16.getMaxU(), var16.getMaxV());
-         var0.addVertexWithUV(var8, var10, var11, var16.getMaxU(), var16.getMinV());
-         var0.addVertexWithUV(var7, var10, var11, var16.getMinU(), var16.getMinV());
+   private static void addTexturedCube(Tessellator tessellator, float amount, float amount2, float amount3, float amount4, IIcon[] iIconArray, int value) {
+      float amount5 = amount - amount4;
+      float amount6 = amount + amount4;
+      float amount7 = amount2 - amount4;
+      float amount8 = amount2 + amount4;
+      float amount9 = amount3 - amount4;
+      float amount10 = amount3 + amount4;
+      float amount11 = (value >> 16 & 0xFF) / 255.0F;
+      float amount12 = (value >> 8 & 0xFF) / 255.0F;
+      float amount13 = (value & 0xFF) / 255.0F;
+      IIcon iIcon = iIconArray[1] != null ? iIconArray[1] : iIconArray[0];
+      if (iIcon != null) {
+         tessellator.setColorOpaque_F(amount11, amount12, amount13);
+         tessellator.setNormal(0.0F, 1.0F, 0.0F);
+         tessellator.addVertexWithUV(amount5, amount8, amount10, iIcon.getMinU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount6, amount8, amount10, iIcon.getMaxU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount6, amount8, amount9, iIcon.getMaxU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount5, amount8, amount9, iIcon.getMinU(), iIcon.getMinV());
       }
 
-      var16 = var5[0] != null ? var5[0] : var5[1];
-      if (var16 != null) {
-         var0.setColorOpaque_F(var13 * 0.65F, var14 * 0.65F, var15 * 0.65F);
-         var0.setNormal(0.0F, -1.0F, 0.0F);
-         var0.addVertexWithUV(var7, var9, var11, var16.getMinU(), var16.getMinV());
-         var0.addVertexWithUV(var8, var9, var11, var16.getMaxU(), var16.getMinV());
-         var0.addVertexWithUV(var8, var9, var12, var16.getMaxU(), var16.getMaxV());
-         var0.addVertexWithUV(var7, var9, var12, var16.getMinU(), var16.getMaxV());
+      iIcon = iIconArray[0] != null ? iIconArray[0] : iIconArray[1];
+      if (iIcon != null) {
+         tessellator.setColorOpaque_F(amount11 * 0.65F, amount12 * 0.65F, amount13 * 0.65F);
+         tessellator.setNormal(0.0F, -1.0F, 0.0F);
+         tessellator.addVertexWithUV(amount5, amount7, amount9, iIcon.getMinU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount6, amount7, amount9, iIcon.getMaxU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount6, amount7, amount10, iIcon.getMaxU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount5, amount7, amount10, iIcon.getMinU(), iIcon.getMaxV());
       }
 
-      var16 = var5[2] != null ? var5[2] : var5[1];
-      if (var16 != null) {
-         var0.setColorOpaque_F(var13 * 0.82F, var14 * 0.82F, var15 * 0.82F);
-         var0.setNormal(0.0F, 0.0F, -1.0F);
-         var0.addVertexWithUV(var8, var10, var11, var16.getMinU(), var16.getMinV());
-         var0.addVertexWithUV(var8, var9, var11, var16.getMinU(), var16.getMaxV());
-         var0.addVertexWithUV(var7, var9, var11, var16.getMaxU(), var16.getMaxV());
-         var0.addVertexWithUV(var7, var10, var11, var16.getMaxU(), var16.getMinV());
+      iIcon = iIconArray[2] != null ? iIconArray[2] : iIconArray[1];
+      if (iIcon != null) {
+         tessellator.setColorOpaque_F(amount11 * 0.82F, amount12 * 0.82F, amount13 * 0.82F);
+         tessellator.setNormal(0.0F, 0.0F, -1.0F);
+         tessellator.addVertexWithUV(amount6, amount8, amount9, iIcon.getMinU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount6, amount7, amount9, iIcon.getMinU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount5, amount7, amount9, iIcon.getMaxU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount5, amount8, amount9, iIcon.getMaxU(), iIcon.getMinV());
       }
 
-      var16 = var5[3] != null ? var5[3] : var5[2];
-      if (var16 != null) {
-         var0.setColorOpaque_F(var13 * 0.9F, var14 * 0.9F, var15 * 0.9F);
-         var0.setNormal(0.0F, 0.0F, 1.0F);
-         var0.addVertexWithUV(var7, var10, var12, var16.getMinU(), var16.getMinV());
-         var0.addVertexWithUV(var7, var9, var12, var16.getMinU(), var16.getMaxV());
-         var0.addVertexWithUV(var8, var9, var12, var16.getMaxU(), var16.getMaxV());
-         var0.addVertexWithUV(var8, var10, var12, var16.getMaxU(), var16.getMinV());
+      iIcon = iIconArray[3] != null ? iIconArray[3] : iIconArray[2];
+      if (iIcon != null) {
+         tessellator.setColorOpaque_F(amount11 * 0.9F, amount12 * 0.9F, amount13 * 0.9F);
+         tessellator.setNormal(0.0F, 0.0F, 1.0F);
+         tessellator.addVertexWithUV(amount5, amount8, amount10, iIcon.getMinU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount5, amount7, amount10, iIcon.getMinU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount6, amount7, amount10, iIcon.getMaxU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount6, amount8, amount10, iIcon.getMaxU(), iIcon.getMinV());
       }
 
-      var16 = var5[4] != null ? var5[4] : var5[2];
-      if (var16 != null) {
-         var0.setColorOpaque_F(var13 * 0.75F, var14 * 0.75F, var15 * 0.75F);
-         var0.setNormal(-1.0F, 0.0F, 0.0F);
-         var0.addVertexWithUV(var7, var10, var11, var16.getMinU(), var16.getMinV());
-         var0.addVertexWithUV(var7, var9, var11, var16.getMinU(), var16.getMaxV());
-         var0.addVertexWithUV(var7, var9, var12, var16.getMaxU(), var16.getMaxV());
-         var0.addVertexWithUV(var7, var10, var12, var16.getMaxU(), var16.getMinV());
+      iIcon = iIconArray[4] != null ? iIconArray[4] : iIconArray[2];
+      if (iIcon != null) {
+         tessellator.setColorOpaque_F(amount11 * 0.75F, amount12 * 0.75F, amount13 * 0.75F);
+         tessellator.setNormal(-1.0F, 0.0F, 0.0F);
+         tessellator.addVertexWithUV(amount5, amount8, amount9, iIcon.getMinU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount5, amount7, amount9, iIcon.getMinU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount5, amount7, amount10, iIcon.getMaxU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount5, amount8, amount10, iIcon.getMaxU(), iIcon.getMinV());
       }
 
-      var16 = var5[5] != null ? var5[5] : var5[2];
-      if (var16 != null) {
-         var0.setColorOpaque_F(var13 * 0.86F, var14 * 0.86F, var15 * 0.86F);
-         var0.setNormal(1.0F, 0.0F, 0.0F);
-         var0.addVertexWithUV(var8, var10, var12, var16.getMinU(), var16.getMinV());
-         var0.addVertexWithUV(var8, var9, var12, var16.getMinU(), var16.getMaxV());
-         var0.addVertexWithUV(var8, var9, var11, var16.getMaxU(), var16.getMaxV());
-         var0.addVertexWithUV(var8, var10, var11, var16.getMaxU(), var16.getMinV());
+      iIcon = iIconArray[5] != null ? iIconArray[5] : iIconArray[2];
+      if (iIcon != null) {
+         tessellator.setColorOpaque_F(amount11 * 0.86F, amount12 * 0.86F, amount13 * 0.86F);
+         tessellator.setNormal(1.0F, 0.0F, 0.0F);
+         tessellator.addVertexWithUV(amount6, amount8, amount10, iIcon.getMinU(), iIcon.getMinV());
+         tessellator.addVertexWithUV(amount6, amount7, amount10, iIcon.getMinU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount6, amount7, amount9, iIcon.getMaxU(), iIcon.getMaxV());
+         tessellator.addVertexWithUV(amount6, amount8, amount9, iIcon.getMaxU(), iIcon.getMinV());
       }
    }
 
-   private static void addColoredCube(Tessellator var0, float var1, float var2, float var3, float var4, int var5) {
-      float var6 = var1 - var4;
-      float var7 = var1 + var4;
-      float var8 = var2 - var4;
-      float var9 = var2 + var4;
-      float var10 = var3 - var4;
-      float var11 = var3 + var4;
-      float var12 = (var5 >> 16 & 0xFF) / 255.0F;
-      float var13 = (var5 >> 8 & 0xFF) / 255.0F;
-      float var14 = (var5 & 0xFF) / 255.0F;
-      var0.setColorOpaque_F(var12, var13, var14);
-      var0.addVertex(var6, var9, var11);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var7, var9, var10);
-      var0.addVertex(var6, var9, var10);
-      var0.setColorOpaque_F(var12 * 0.65F, var13 * 0.65F, var14 * 0.65F);
-      var0.addVertex(var6, var8, var10);
-      var0.addVertex(var7, var8, var10);
-      var0.addVertex(var7, var8, var11);
-      var0.addVertex(var6, var8, var11);
-      var0.setColorOpaque_F(var12 * 0.82F, var13 * 0.82F, var14 * 0.82F);
-      var0.addVertex(var7, var9, var10);
-      var0.addVertex(var7, var8, var10);
-      var0.addVertex(var6, var8, var10);
-      var0.addVertex(var6, var9, var10);
-      var0.setColorOpaque_F(var12 * 0.9F, var13 * 0.9F, var14 * 0.9F);
-      var0.addVertex(var6, var9, var11);
-      var0.addVertex(var6, var8, var11);
-      var0.addVertex(var7, var8, var11);
-      var0.addVertex(var7, var9, var11);
-      var0.setColorOpaque_F(var12 * 0.75F, var13 * 0.75F, var14 * 0.75F);
-      var0.addVertex(var6, var9, var10);
-      var0.addVertex(var6, var8, var10);
-      var0.addVertex(var6, var8, var11);
-      var0.addVertex(var6, var9, var11);
-      var0.setColorOpaque_F(var12 * 0.86F, var13 * 0.86F, var14 * 0.86F);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var7, var8, var11);
-      var0.addVertex(var7, var8, var10);
-      var0.addVertex(var7, var9, var10);
+   private static void addColoredCube(Tessellator tessellator, float amount, float amount2, float amount3, float amount4, int value) {
+      float amount5 = amount - amount4;
+      float amount6 = amount + amount4;
+      float amount7 = amount2 - amount4;
+      float amount8 = amount2 + amount4;
+      float amount9 = amount3 - amount4;
+      float amount10 = amount3 + amount4;
+      float amount11 = (value >> 16 & 0xFF) / 255.0F;
+      float amount12 = (value >> 8 & 0xFF) / 255.0F;
+      float amount13 = (value & 0xFF) / 255.0F;
+      tessellator.setColorOpaque_F(amount11, amount12, amount13);
+      tessellator.addVertex(amount5, amount8, amount10);
+      tessellator.addVertex(amount6, amount8, amount10);
+      tessellator.addVertex(amount6, amount8, amount9);
+      tessellator.addVertex(amount5, amount8, amount9);
+      tessellator.setColorOpaque_F(amount11 * 0.65F, amount12 * 0.65F, amount13 * 0.65F);
+      tessellator.addVertex(amount5, amount7, amount9);
+      tessellator.addVertex(amount6, amount7, amount9);
+      tessellator.addVertex(amount6, amount7, amount10);
+      tessellator.addVertex(amount5, amount7, amount10);
+      tessellator.setColorOpaque_F(amount11 * 0.82F, amount12 * 0.82F, amount13 * 0.82F);
+      tessellator.addVertex(amount6, amount8, amount9);
+      tessellator.addVertex(amount6, amount7, amount9);
+      tessellator.addVertex(amount5, amount7, amount9);
+      tessellator.addVertex(amount5, amount8, amount9);
+      tessellator.setColorOpaque_F(amount11 * 0.9F, amount12 * 0.9F, amount13 * 0.9F);
+      tessellator.addVertex(amount5, amount8, amount10);
+      tessellator.addVertex(amount5, amount7, amount10);
+      tessellator.addVertex(amount6, amount7, amount10);
+      tessellator.addVertex(amount6, amount8, amount10);
+      tessellator.setColorOpaque_F(amount11 * 0.75F, amount12 * 0.75F, amount13 * 0.75F);
+      tessellator.addVertex(amount5, amount8, amount9);
+      tessellator.addVertex(amount5, amount7, amount9);
+      tessellator.addVertex(amount5, amount7, amount10);
+      tessellator.addVertex(amount5, amount8, amount10);
+      tessellator.setColorOpaque_F(amount11 * 0.86F, amount12 * 0.86F, amount13 * 0.86F);
+      tessellator.addVertex(amount6, amount8, amount10);
+      tessellator.addVertex(amount6, amount7, amount10);
+      tessellator.addVertex(amount6, amount7, amount9);
+      tessellator.addVertex(amount6, amount8, amount9);
    }
 
-   private void drawSchematicPreview(GuiMultiFormatLoad.FileEntry var1, int var2, int var3) {
-      renderPreviewPopup(this.getOrLoadPreview(var1), this, var2, var3, this.cachedScaleFactor);
+   private void drawSchematicPreview(GuiMultiFormatLoad.FileEntry fileEntry, int value, int value2) {
+      renderPreviewPopup(this.getOrLoadPreview(fileEntry), this, value, value2, this.cachedScaleFactor);
    }
 
-   public static void renderPreviewPopup(GuiMultiFormatLoad.PreviewData var0, GuiScreen var1, int var2, int var3, int var4) {
-      Minecraft var5 = Minecraft.getMinecraft();
-      FontRenderer var6 = var5.fontRenderer;
-      short var7 = 192;
-      short var8 = 192;
-      int var9 = Math.min(var2 + 14, var1.width - var7 - 6);
-      int var10 = Math.max(6, Math.min(var3 - 24, var1.height - var8 - 6));
-      DarkPurpleStyle.drawOrnatePanel(var9, var10, var7, var8, -300872167, DarkPurpleStyle.BORDER_PURPLE);
-      var1.drawCenteredString(var6, "§dПрев'ю схеми", var9 + var7 / 2, var10 + 6, -1906448);
-      if (var0 == LOADING_SENTINEL) {
-         var1.drawCenteredString(var6, "§7Завантаження прев'ю...", var9 + var7 / 2, var10 + var8 / 2, -7035976);
-      } else if (var0.error != null) {
-         var1.drawCenteredString(var6, "§c" + var0.error, var9 + var7 / 2, var10 + var8 / 2, -43691);
+   public static void renderPreviewPopup(GuiMultiFormatLoad.PreviewData previewData, GuiScreen guiScreen, int value, int value2, int value3) {
+      Minecraft minecraft2 = Minecraft.getMinecraft();
+      FontRenderer fontRenderer2 = minecraft2.fontRenderer;
+      short value4 = 192;
+      short value5 = 192;
+      int min2 = Math.min(value + 14, guiScreen.width - value4 - 6);
+      int max2 = Math.max(6, Math.min(value2 - 24, guiScreen.height - value5 - 6));
+      DarkPurpleStyle.drawOrnatePanel(min2, max2, value4, value5, -300872167, DarkPurpleStyle.BORDER_PURPLE);
+      guiScreen.drawCenteredString(fontRenderer2, "§dПрев'ю схеми", min2 + value4 / 2, max2 + 6, -1906448);
+      if (previewData == LOADING_SENTINEL) {
+         guiScreen.drawCenteredString(fontRenderer2, "§7Завантаження прев'ю...", min2 + value4 / 2, max2 + value5 / 2, -7035976);
+      } else if (previewData.error != null) {
+         guiScreen.drawCenteredString(fontRenderer2, "§c" + previewData.error, min2 + value4 / 2, max2 + value5 / 2, -43691);
       } else {
-         String var11 = "§7" + var0.w + "x" + var0.h + "x" + var0.l + "  |  " + var0.totalBlocks + " бл.";
-         var1.drawCenteredString(var6, var11, var9 + var7 / 2, var10 + 18, -7035976);
-         float var12 = (var0.w + var0.l) * 0.72F;
-         float var13 = var0.h * 0.92F + (var0.w + var0.l) * 0.25F;
-         float var14 = Math.min(138.0F / Math.max(1.0F, var12), 124.0F / Math.max(1.0F, var13));
-         float var15 = (float)(System.currentTimeMillis() % 10000L / 10000.0 * 360.0);
-         int var16 = Math.max(1, var4);
-         int var17 = (var9 + 2) * var16;
-         int var18 = var5.displayHeight - (var10 + var8 - 2) * var16;
-         int var19 = (var7 - 4) * var16;
-         int var20 = (var8 - 30) * var16;
+         String text2 = "§7" + previewData.w + "x" + previewData.h + "x" + previewData.l + "  |  " + previewData.totalBlocks + " бл.";
+         guiScreen.drawCenteredString(fontRenderer2, text2, min2 + value4 / 2, max2 + 18, -7035976);
+         float amount = (previewData.w + previewData.l) * 0.72F;
+         float amount2 = previewData.h * 0.92F + (previewData.w + previewData.l) * 0.25F;
+         float min3 = Math.min(138.0F / Math.max(1.0F, amount), 124.0F / Math.max(1.0F, amount2));
+         float amount3 = (float)(System.currentTimeMillis() % 10000L / 10000.0 * 360.0);
+         int max3 = Math.max(1, value3);
+         int value6 = (min2 + 2) * max3;
+         int value7 = minecraft2.displayHeight - (max2 + value5 - 2) * max3;
+         int value8 = (value4 - 4) * max3;
+         int value9 = (value5 - 30) * max3;
          GL11.glPushMatrix();
          GL11.glPushAttrib(24832);
 
          try {
             GL11.glEnable(3089);
-            GL11.glScissor(var17, var18, Math.max(1, var19), Math.max(1, var20));
+            GL11.glScissor(value6, value7, Math.max(1, value8), Math.max(1, value9));
             GL11.glClear(256);
             GL11.glEnable(2929);
             GL11.glDepthMask(true);
             GL11.glDisable(2896);
             GL11.glEnable(32826);
-            GL11.glTranslatef(var9 + var7 * 0.5F, var10 + 108.0F, 220.0F);
-            GL11.glScalef(var14, -var14, var14);
+            GL11.glTranslatef(min2 + value4 * 0.5F, max2 + 108.0F, 220.0F);
+            GL11.glScalef(min3, -min3, min3);
             GL11.glRotatef(26.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glRotatef(var15, 0.0F, 1.0F, 0.0F);
-            var5.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
+            GL11.glRotatef(amount3, 0.0F, 1.0F, 0.0F);
+            minecraft2.getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
             GL11.glEnable(3553);
-            Tessellator var21 = Tessellator.instance;
-            var21.startDrawingQuads();
-            boolean var22 = false;
+            Tessellator tessellator = Tessellator.instance;
+            tessellator.startDrawingQuads();
+            boolean flag = false;
 
-            for (int var23 = 0; var23 < var0.blocks.length; var23++) {
-               GuiMultiFormatLoad.BlockVoxel var24 = var0.blocks[var23];
-               if (var24.hasIcons) {
-                  addTexturedCube(var21, var24.x, var24.y, var24.z, var0.voxelHalf, var24.icons, var24.color);
+            for (int index = 0; index < previewData.blocks.length; index++) {
+               GuiMultiFormatLoad.BlockVoxel blockVoxel = previewData.blocks[index];
+               if (blockVoxel.hasIcons) {
+                  addTexturedCube(tessellator, blockVoxel.x, blockVoxel.y, blockVoxel.z, previewData.voxelHalf, blockVoxel.icons, blockVoxel.color);
                } else {
-                  var22 = true;
+                  flag = true;
                }
             }
 
-            var21.draw();
-            if (var22) {
+            tessellator.draw();
+            if (flag) {
                GL11.glDisable(3553);
-               var21.startDrawingQuads();
+               tessellator.startDrawingQuads();
 
-               for (int var28 = 0; var28 < var0.blocks.length; var28++) {
-                  GuiMultiFormatLoad.BlockVoxel var29 = var0.blocks[var28];
-                  if (!var29.hasIcons) {
-                     addColoredCube(var21, var29.x, var29.y, var29.z, var0.voxelHalf, var29.color);
+               for (int index2 = 0; index2 < previewData.blocks.length; index2++) {
+                  GuiMultiFormatLoad.BlockVoxel blockVoxel2 = previewData.blocks[index2];
+                  if (!blockVoxel2.hasIcons) {
+                     addColoredCube(tessellator, blockVoxel2.x, blockVoxel2.y, blockVoxel2.z, previewData.voxelHalf, blockVoxel2.color);
                   }
                }
 
-               var21.draw();
+               tessellator.draw();
                GL11.glEnable(3553);
             }
          } finally {
@@ -981,15 +981,15 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
    }
 
-   private String sortArrow(GuiMultiFormatLoad.SortMode var1) {
-      if (this.sortMode != var1) {
+   private String sortArrow(GuiMultiFormatLoad.SortMode sortMode2) {
+      if (this.sortMode != sortMode2) {
          return "";
       } else {
          return this.sortAsc ? " §d▲" : " §d▼";
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       this.drawCenteredString(
          this.fontRendererObj, "§lВибір схеми (.schematic / .litematic / .schem / .bp / .nbt)", this.panelX + this.panelW / 2, this.panelY + 10, -1906448
@@ -1006,54 +1006,54 @@ public class GuiMultiFormatLoad extends GuiScreen {
          this.fontRendererObj.drawString("§8Пошук за назвою або автором...", this.panelX + 21, this.panelY + 62, -7035976);
       }
 
-      String var4 = "§7Сорт: "
+      String text2 = "§7Сорт: "
          + (this.sortMode == GuiMultiFormatLoad.SortMode.NAME ? "Назва" : (this.sortMode == GuiMultiFormatLoad.SortMode.DATE ? "Дата" : "Тип"))
          + (this.sortAsc ? " ▲" : " ▼");
-      this.fontRendererObj.drawString(var4, this.panelX + 278, this.panelY + 62, -7035976);
+      this.fontRendererObj.drawString(text2, this.panelX + 278, this.panelY + 62, -7035976);
       this.fontRendererObj.drawString("§7Тип" + this.sortArrow(GuiMultiFormatLoad.SortMode.TYPE), this.listX + 8, this.listY - 12, -7035976);
       this.fontRendererObj.drawString("§7Назва схеми" + this.sortArrow(GuiMultiFormatLoad.SortMode.NAME), this.listX + 88, this.listY - 12, -7035976);
       this.fontRendererObj.drawString("§7Взято у (Автор)", this.listX + 320, this.listY - 12, -7035976);
-      String var5 = "§7Дата створення" + this.sortArrow(GuiMultiFormatLoad.SortMode.DATE);
-      this.fontRendererObj.drawString(var5, this.listX + this.listW - this.fontRendererObj.getStringWidth(var5) - 8, this.listY - 12, -7035976);
+      String text3 = "§7Дата створення" + this.sortArrow(GuiMultiFormatLoad.SortMode.DATE);
+      this.fontRendererObj.drawString(text3, this.listX + this.listW - this.fontRendererObj.getStringWidth(text3) - 8, this.listY - 12, -7035976);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
-      int var6 = -1;
+      int value3 = -1;
       if (this.files.isEmpty()) {
-         String var7 = this.allFiles.isEmpty() ? "Файлів не знайдено в папці schematics/" : "За вашим запитом схем не знайдено";
-         this.drawCenteredString(this.fontRendererObj, var7, this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
+         String text4 = this.allFiles.isEmpty() ? "Файлів не знайдено в папці schematics/" : "За вашим запитом схем не знайдено";
+         this.drawCenteredString(this.fontRendererObj, text4, this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
       } else {
-         for (int var16 = 0; var16 < this.visibleRows; var16++) {
-            int var8 = this.scrollOffset + var16;
-            if (var8 >= this.files.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value4 = this.scrollOffset + index;
+            if (value4 >= this.files.size()) {
                break;
             }
 
-            GuiMultiFormatLoad.FileEntry var9 = this.files.get(var8);
-            int var10 = this.listY + 4 + var16 * 20;
-            boolean var11 = !this.renameMode && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= var10 - 1 && var2 <= var10 + 20 - 3;
-            if (var11) {
-               var6 = var8;
+            GuiMultiFormatLoad.FileEntry fileEntry = this.files.get(value4);
+            int value5 = this.listY + 4 + index * 20;
+            boolean flag = !this.renameMode && value >= this.listX && value <= this.listX + this.listW && value2 >= value5 - 1 && value2 <= value5 + 20 - 3;
+            if (flag) {
+               value3 = value4;
             }
 
-            if (var8 == this.selectedIndex) {
-               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, -1435686695);
-            } else if (var11) {
-               Gui.drawRect(this.listX + 2, var10 - 1, this.listX + this.listW - 2, var10 + 20 - 3, 1144730455);
+            if (value4 == this.selectedIndex) {
+               Gui.drawRect(this.listX + 2, value5 - 1, this.listX + this.listW - 2, value5 + 20 - 3, -1435686695);
+            } else if (flag) {
+               Gui.drawRect(this.listX + 2, value5 - 1, this.listX + this.listW - 2, value5 + 20 - 3, 1144730455);
             }
 
-            this.fontRendererObj.drawString(var9.badge, this.listX + 6, var10 + 4, -1906448);
-            int var12 = this.fontRendererObj.getStringWidth(var9.dateStr);
-            short var13 = 224;
-            String var14 = var9.name;
-            if (this.fontRendererObj.getStringWidth(var14) > var13) {
-               var14 = this.fontRendererObj.trimStringToWidth(var14, var13 - 8) + "...";
+            this.fontRendererObj.drawString(fileEntry.badge, this.listX + 6, value5 + 4, -1906448);
+            int stringWidth = this.fontRendererObj.getStringWidth(fileEntry.dateStr);
+            short value6 = 224;
+            String text5 = fileEntry.name;
+            if (this.fontRendererObj.getStringWidth(text5) > value6) {
+               text5 = this.fontRendererObj.trimStringToWidth(text5, value6 - 8) + "...";
             }
 
-            this.fontRendererObj.drawString(var9.nameColor + var14, this.listX + 88, var10 + 4, -1906448);
-            String var15 = var9.takenAuthor != null ? "§d" + var9.takenAuthor : "§8—";
-            this.fontRendererObj.drawString(var15, this.listX + 320, var10 + 4, -7035976);
-            this.fontRendererObj.drawString("§7" + var9.dateStr, this.listX + this.listW - var12 - 8, var10 + 4, -7035976);
+            this.fontRendererObj.drawString(fileEntry.nameColor + text5, this.listX + 88, value5 + 4, -1906448);
+            String text6 = fileEntry.takenAuthor != null ? "§d" + fileEntry.takenAuthor : "§8—";
+            this.fontRendererObj.drawString(text6, this.listX + 320, value5 + 4, -7035976);
+            this.fontRendererObj.drawString("§7" + fileEntry.dateStr, this.listX + this.listW - stringWidth - 8, value5 + 4, -7035976);
          }
       }
 
@@ -1062,19 +1062,19 @@ public class GuiMultiFormatLoad extends GuiScreen {
       }
 
       if (this.renameMode) {
-         short var17 = 280;
-         byte var18 = 86;
-         int var19 = this.panelX + (this.panelW - var17) / 2;
-         int var20 = this.panelY + (this.panelH - var18) / 2;
+         short value7 = 280;
+         byte value8 = 86;
+         int value9 = this.panelX + (this.panelW - value7) / 2;
+         int value10 = this.panelY + (this.panelH - value8) / 2;
          Gui.drawRect(this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + this.panelH, -2013265920);
-         DarkPurpleStyle.drawOrnatePanel(var19, var20, var17, var18, -300411868, DarkPurpleStyle.BORDER_PURPLE);
-         this.drawCenteredString(this.fontRendererObj, "§lПерейменувати схему", var19 + var17 / 2, var20 + 10, -1906448);
+         DarkPurpleStyle.drawOrnatePanel(value9, value10, value7, value8, -300411868, DarkPurpleStyle.BORDER_PURPLE);
+         this.drawCenteredString(this.fontRendererObj, "§lПерейменувати схему", value9 + value7 / 2, value10 + 10, -1906448);
          this.tfRename.drawTextBox();
       }
 
-      super.drawScreen(var1, var2, var3);
-      if (!this.renameMode && var6 >= 0 && var6 < this.files.size()) {
-         this.drawSchematicPreview(this.files.get(var6), var1, var2);
+      super.drawScreen(value, value2, amount);
+      if (!this.renameMode && value3 >= 0 && value3 < this.files.size()) {
+         this.drawSchematicPreview(this.files.get(value3), value, value2);
       }
    }
 
@@ -1090,13 +1090,13 @@ public class GuiMultiFormatLoad extends GuiScreen {
       final int color;
       final boolean hasIcons;
 
-      BlockVoxel(float var1, float var2, float var3, IIcon[] var4, int var5, boolean var6) {
-         this.x = var1;
-         this.y = var2;
-         this.z = var3;
-         this.icons = var4;
-         this.color = var5;
-         this.hasIcons = var6;
+      BlockVoxel(float amount, float amount2, float amount3, IIcon[] iIconArray, int value, boolean flag) {
+         this.x = amount;
+         this.y = amount2;
+         this.z = amount3;
+         this.icons = iIconArray;
+         this.color = value;
+         this.hasIcons = flag;
       }
    }
 
@@ -1110,27 +1110,27 @@ public class GuiMultiFormatLoad extends GuiScreen {
       final String dateStr;
       final String takenAuthor;
 
-      FileEntry(File var1, long var2, String var4, String var5) {
-         this.file = var1;
-         this.name = var1.getName();
-         String var6 = this.name.toLowerCase();
-         if (var6.endsWith(".schematic")) {
+      FileEntry(File file2, long value, String text2, String text3) {
+         this.file = file2;
+         this.name = file2.getName();
+         String text4 = this.name.toLowerCase();
+         if (text4.endsWith(".schematic")) {
             this.ext = ".schematic";
             this.badge = "§a[SCHEMATIC]";
             this.nameColor = "§a";
-         } else if (var6.endsWith(".litematic")) {
+         } else if (text4.endsWith(".litematic")) {
             this.ext = ".litematic";
             this.badge = "§b[LITEMATIC]";
             this.nameColor = "§b";
-         } else if (var6.endsWith(".schem")) {
+         } else if (text4.endsWith(".schem")) {
             this.ext = ".schem";
             this.badge = "§d[SCHEM]";
             this.nameColor = "§d";
-         } else if (var6.endsWith(".bp")) {
+         } else if (text4.endsWith(".bp")) {
             this.ext = ".bp";
             this.badge = "§6[BP]";
             this.nameColor = "§6";
-         } else if (var6.endsWith(".nbt")) {
+         } else if (text4.endsWith(".nbt")) {
             this.ext = ".nbt";
             this.badge = "§e[NBT]";
             this.nameColor = "§e";
@@ -1140,9 +1140,9 @@ public class GuiMultiFormatLoad extends GuiScreen {
             this.nameColor = "§9";
          }
 
-         this.timestamp = var2;
-         this.dateStr = var4;
-         this.takenAuthor = var5;
+         this.timestamp = value;
+         this.dateStr = text2;
+         this.takenAuthor = text3;
       }
    }
 
@@ -1155,14 +1155,14 @@ public class GuiMultiFormatLoad extends GuiScreen {
       final GuiMultiFormatLoad.BlockVoxel[] blocks;
       final String error;
 
-      PreviewData(int var1, int var2, int var3, int var4, float var5, GuiMultiFormatLoad.BlockVoxel[] var6, String var7) {
-         this.w = var1;
-         this.h = var2;
-         this.l = var3;
-         this.totalBlocks = var4;
-         this.voxelHalf = var5;
-         this.blocks = var6;
-         this.error = var7;
+      PreviewData(int value, int value2, int value3, int value4, float amount, GuiMultiFormatLoad.BlockVoxel[] blockVoxelArray, String text2) {
+         this.w = value;
+         this.h = value2;
+         this.l = value3;
+         this.totalBlocks = value4;
+         this.voxelHalf = amount;
+         this.blocks = blockVoxelArray;
+         this.error = text2;
       }
    }
 

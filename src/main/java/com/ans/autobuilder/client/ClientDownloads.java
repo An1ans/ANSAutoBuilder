@@ -16,55 +16,55 @@ import net.minecraft.client.Minecraft;
 
 /** Assembles downloaded schematics and previews on the client. */
 final class ClientDownloads {
-   static void receive(PacketPublicDownloadChunk var1) {
-      if (SchematicGuard.validateFilename(var1.fileName) != null || var1.data == null || var1.data.length > 65536) {
+   static void receive(PacketPublicDownloadChunk packetPublicDownloadChunk) {
+      if (SchematicGuard.validateFilename(packetPublicDownloadChunk.fileName) != null || packetPublicDownloadChunk.data == null || packetPublicDownloadChunk.data.length > 65536) {
          return;
-      } else if (var1.previewId == null || var1.previewId.isEmpty()) {
+      } else if (packetPublicDownloadChunk.previewId == null || packetPublicDownloadChunk.previewId.isEmpty()) {
          synchronized (ClientPublicCache.DOWNLOAD_LOCK) {
-            if (var1.isFirst) {
+            if (packetPublicDownloadChunk.isFirst) {
                ClientPublicCache.downloadBuffer = new ByteArrayOutputStream();
-               ClientPublicCache.downloadFileName = var1.fileName;
-               ClientPublicCache.downloadAuthor = var1.authorName;
+               ClientPublicCache.downloadFileName = packetPublicDownloadChunk.fileName;
+               ClientPublicCache.downloadAuthor = packetPublicDownloadChunk.authorName;
                ClientPublicCache.lastDownloadError = null;
             }
 
-            ByteArrayOutputStream var20 = ClientPublicCache.downloadBuffer;
-            if (var20 == null || !var1.fileName.equals(ClientPublicCache.downloadFileName)) {
+            ByteArrayOutputStream byteArrayOutputStream = ClientPublicCache.downloadBuffer;
+            if (byteArrayOutputStream == null || !packetPublicDownloadChunk.fileName.equals(ClientPublicCache.downloadFileName)) {
                return;
-            } else if (var1.data.length > 4194304 - var20.size()) {
+            } else if (packetPublicDownloadChunk.data.length > 4194304 - byteArrayOutputStream.size()) {
                ClientPublicCache.downloadBuffer = null;
                ClientPublicCache.lastDownloadError = "Файл перевищує ліміт";
                return;
             } else {
-               var20.write(var1.data, 0, var1.data.length);
-               if (var1.isLast) {
+               byteArrayOutputStream.write(packetPublicDownloadChunk.data, 0, packetPublicDownloadChunk.data.length);
+               if (packetPublicDownloadChunk.isLast) {
                   ClientPublicCache.downloadBuffer = null;
 
                   try {
-                     byte[] var21 = var20.toByteArray();
-                     SchematicGuard.validate(var1.fileName, var21);
-                     Path var23 = new File(Minecraft.getMinecraft().mcDataDir, "schematics").toPath();
-                     Files.createDirectories(var23);
-                     String var24 = var1.fileName;
-                     int var8 = var24.lastIndexOf(46);
+                     byte[] byteArray = byteArrayOutputStream.toByteArray();
+                     SchematicGuard.validate(packetPublicDownloadChunk.fileName, byteArray);
+                     Path path = new File(Minecraft.getMinecraft().mcDataDir, "schematics").toPath();
+                     Files.createDirectories(path);
+                     String text = packetPublicDownloadChunk.fileName;
+                     int lastIndexOf2 = text.lastIndexOf(46);
 
-                     for (int var9 = 1; var9 <= 1000; var9++) {
-                        String var10 = var9 == 1 ? var24 : var24.substring(0, var8) + " (" + var9 + ")" + var24.substring(var8);
-                        Path var11 = var23.resolve(var10);
+                     for (int index = 1; index <= 1000; index++) {
+                        String text2 = index == 1 ? text : text.substring(0, lastIndexOf2) + " (" + index + ")" + text.substring(lastIndexOf2);
+                        Path path2 = path.resolve(text2);
 
                         try {
-                           Files.write(var11, var21, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-                           ModConfig.saveSchematicAuthor(var10, PublicSchematicManager.plain(var1.authorName, 32));
-                           ClientPublicCache.lastDownloadedFile = var10;
-                           ClientPublicCache.lastDownloadedAuthor = var1.authorName;
+                           Files.write(path2, byteArray, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+                           ModConfig.saveSchematicAuthor(text2, PublicSchematicManager.plain(packetPublicDownloadChunk.authorName, 32));
+                           ClientPublicCache.lastDownloadedFile = text2;
+                           ClientPublicCache.lastDownloadedAuthor = packetPublicDownloadChunk.authorName;
                            ClientPublicCache.lastDownloadCompletedMs = System.currentTimeMillis();
                            return;
-                        } catch (FileAlreadyExistsException var16) {
+                        } catch (FileAlreadyExistsException fileAlreadyExistsException) {
                         }
                      }
 
                      ClientPublicCache.lastDownloadError = "Немає вільного імені файлу";
-                  } catch (Exception var17) {
+                  } catch (Exception exception) {
                      ClientPublicCache.lastDownloadError = "Не вдалося зберегти схему";
                   }
                }
@@ -72,42 +72,42 @@ final class ClientDownloads {
                return;
             }
          }
-      } else if (!PublicSchematicManager.validId(var1.previewId)) {
+      } else if (!PublicSchematicManager.validId(packetPublicDownloadChunk.previewId)) {
          return;
       } else {
          synchronized (ClientPublicCache.PREVIEW_LOCK) {
-            if (var1.isFirst) {
+            if (packetPublicDownloadChunk.isFirst) {
                ClientPublicCache.previewBuffer = new ByteArrayOutputStream();
-               ClientPublicCache.previewBufferId = var1.previewId;
+               ClientPublicCache.previewBufferId = packetPublicDownloadChunk.previewId;
             }
 
-            ByteArrayOutputStream var4 = ClientPublicCache.previewBuffer;
-            if (var4 == null || !var1.previewId.equals(ClientPublicCache.previewBufferId)) {
+            ByteArrayOutputStream byteArrayOutputStream2 = ClientPublicCache.previewBuffer;
+            if (byteArrayOutputStream2 == null || !packetPublicDownloadChunk.previewId.equals(ClientPublicCache.previewBufferId)) {
                return;
-            } else if (var1.data.length > 4194304 - var4.size()) {
+            } else if (packetPublicDownloadChunk.data.length > 4194304 - byteArrayOutputStream2.size()) {
                ClientPublicCache.previewBuffer = null;
                ClientPublicCache.previewBufferId = null;
                return;
             } else {
-               var4.write(var1.data, 0, var1.data.length);
-               if (var1.isLast) {
+               byteArrayOutputStream2.write(packetPublicDownloadChunk.data, 0, packetPublicDownloadChunk.data.length);
+               if (packetPublicDownloadChunk.isLast) {
                   ClientPublicCache.previewBuffer = null;
                   ClientPublicCache.previewBufferId = null;
-                  boolean var5 = false;
+                  boolean flag = false;
 
-                  for (ClientPublicCache.PublicItem var7 : ClientPublicCache.items) {
-                     if (var1.previewId.equals(var7.id)) {
-                        var5 = true;
+                  for (ClientPublicCache.PublicItem publicItem : ClientPublicCache.items) {
+                     if (packetPublicDownloadChunk.previewId.equals(publicItem.id)) {
+                        flag = true;
                         break;
                      }
                   }
 
-                  if (var5) {
+                  if (flag) {
                      try {
-                        byte[] var22 = var4.toByteArray();
-                        SchematicGuard.validate(var1.fileName, var22);
-                        ClientPublicCache.putPreviewBytes(var1.previewId, var22);
-                     } catch (IOException var14) {
+                        byte[] byteArray2 = byteArrayOutputStream2.toByteArray();
+                        SchematicGuard.validate(packetPublicDownloadChunk.fileName, byteArray2);
+                        ClientPublicCache.putPreviewBytes(packetPublicDownloadChunk.previewId, byteArray2);
+                     } catch (IOException ioException) {
                      }
                   }
                }

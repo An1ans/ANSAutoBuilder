@@ -53,18 +53,18 @@ public class MultiblockHighlighter {
          return cachedMtes;
       } else {
          mtesLookedUp = true;
-         String[] var0 = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
+         String[] textArray = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
 
-         for (int var1 = 0; var1 < var0.length; var1++) {
+         for (int index = 0; index < textArray.length; index++) {
             try {
-               Class var2 = Class.forName(var0[var1]);
-               Field var3 = var2.getField("METATILEENTITIES");
-               Object var4 = var3.get(null);
-               if (var4 instanceof Object[]) {
-                  cachedMtes = (Object[])var4;
+               Class class2 = Class.forName(textArray[index]);
+               Field field = class2.getField("METATILEENTITIES");
+               Object get2 = field.get(null);
+               if (get2 instanceof Object[]) {
+                  cachedMtes = (Object[])get2;
                   return cachedMtes;
                }
-            } catch (Throwable var5) {
+            } catch (Throwable throwable) {
             }
          }
 
@@ -72,14 +72,14 @@ public class MultiblockHighlighter {
       }
    }
 
-   private static boolean isControllerClass(Class<?> var0) {
-      for (Class var1 = var0; var1 != null && var1 != Object.class; var1 = var1.getSuperclass()) {
-         String var2 = var1.getSimpleName();
-         if (var2.contains("MultiBlockBase")
-            || var2.contains("MultiblockBase")
-            || var2.contains("MTEMultiBlockBase")
-            || var2.contains("EnhancedMultiBlockBase")
-            || var2.contains("ExtendedPowerMultiBlockBase")) {
+   private static boolean isControllerClass(Class<?> class2) {
+      for (Class class3 = class2; class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
+         String text = class3.getSimpleName();
+         if (text.contains("MultiBlockBase")
+            || text.contains("MultiblockBase")
+            || text.contains("MTEMultiBlockBase")
+            || text.contains("EnhancedMultiBlockBase")
+            || text.contains("ExtendedPowerMultiBlockBase")) {
             return true;
          }
       }
@@ -87,102 +87,102 @@ public class MultiblockHighlighter {
       return false;
    }
 
-   private static MultiblockHighlighter.Role classifyBlock(SchematicWorld var0, int var1, int var2, int var3, Block var4, int var5) {
-      if (var4 != null && var4 != Blocks.air) {
-         String var6 = "";
+   private static MultiblockHighlighter.Role classifyBlock(SchematicWorld schematicWorld, int value, int value2, int value3, Block block2, int value4) {
+      if (block2 != null && block2 != Blocks.air) {
+         String text = "";
 
          try {
-            var6 = var4.getUnlocalizedName();
-            if (var6 == null) {
-               var6 = "";
+            text = block2.getUnlocalizedName();
+            if (text == null) {
+               text = "";
             }
-         } catch (Throwable var16) {
+         } catch (Throwable throwable) {
          }
 
-         String var7 = var6.toLowerCase();
-         if (var7.contains("gt.blockmachines")) {
-            TileEntity var8 = null;
+         String text2 = text.toLowerCase();
+         if (text2.contains("gt.blockmachines")) {
+            TileEntity tileEntity = null;
 
             try {
-               var8 = var0.getTileEntity(var1, var2, var3);
-            } catch (Throwable var15) {
+               tileEntity = schematicWorld.getTileEntity(value, value2, value3);
+            } catch (Throwable throwable2) {
             }
 
-            if (var8 != null) {
-               NBTTagCompound var9 = new NBTTagCompound();
+            if (tileEntity != null) {
+               NBTTagCompound nbtTagCompound = new NBTTagCompound();
 
                try {
-                  var8.writeToNBT(var9);
-               } catch (Throwable var14) {
+                  tileEntity.writeToNBT(nbtTagCompound);
+               } catch (Throwable throwable3) {
                }
 
-               if (var9.hasKey("mID")) {
-                  int var10 = var9.getShort("mID") & '\uffff';
-                  Object[] var11 = getMtes();
-                  if (var11 != null && var10 < var11.length && var11[var10] != null) {
-                     Class var12 = var11[var10].getClass();
-                     String var13 = var12.getSimpleName().toLowerCase();
-                     if (var13.contains("catalyst")) {
+               if (nbtTagCompound.hasKey("mID")) {
+                  int short2 = nbtTagCompound.getShort("mID") & '\uffff';
+                  Object[] mtesArray = getMtes();
+                  if (mtesArray != null && short2 < mtesArray.length && mtesArray[short2] != null) {
+                     Class class2 = mtesArray[short2].getClass();
+                     String text3 = class2.getSimpleName().toLowerCase();
+                     if (text3.contains("catalyst")) {
                         return MultiblockHighlighter.Role.CATALYST;
                      }
 
-                     if (var13.contains("maintenance") || var13.contains("drone") || var13.contains("autotap")) {
+                     if (text3.contains("maintenance") || text3.contains("drone") || text3.contains("autotap")) {
                         return MultiblockHighlighter.Role.MAINT;
                      }
 
-                     if (var13.contains("muffler")) {
+                     if (text3.contains("muffler")) {
                         return MultiblockHighlighter.Role.MUFFLER;
                      }
 
-                     if (var13.contains("dynamo") || var13.contains("lasersource")) {
+                     if (text3.contains("dynamo") || text3.contains("lasersource")) {
                         return MultiblockHighlighter.Role.DYNAMO;
                      }
 
-                     if (var13.contains("energy") || var13.contains("lasertarget")) {
+                     if (text3.contains("energy") || text3.contains("lasertarget")) {
                         return MultiblockHighlighter.Role.ENERGY;
                      }
 
-                     if (var13.contains("inputbus") || var13.contains("bus") && (var13.contains("input") || var13.contains("stocking"))) {
+                     if (text3.contains("inputbus") || text3.contains("bus") && (text3.contains("input") || text3.contains("stocking"))) {
                         return MultiblockHighlighter.Role.INPUT_BUS;
                      }
 
-                     if (var13.contains("outputbus") || var13.contains("bus") && var13.contains("output")) {
+                     if (text3.contains("outputbus") || text3.contains("bus") && text3.contains("output")) {
                         return MultiblockHighlighter.Role.OUTPUT_BUS;
                      }
 
-                     if (var13.contains("hatchinput") || var13.contains("input") && var13.contains("hatch") && !var13.contains("bus")) {
+                     if (text3.contains("hatchinput") || text3.contains("input") && text3.contains("hatch") && !text3.contains("bus")) {
                         return MultiblockHighlighter.Role.INPUT_HATCH;
                      }
 
-                     if (var13.contains("hatchoutput") || var13.contains("output") && var13.contains("hatch") && !var13.contains("bus")) {
+                     if (text3.contains("hatchoutput") || text3.contains("output") && text3.contains("hatch") && !text3.contains("bus")) {
                         return MultiblockHighlighter.Role.OUTPUT_HATCH;
                      }
 
-                     if (var13.contains("dataaccess") || var13.contains("data") && var13.contains("hatch") || var13.contains("optical")) {
+                     if (text3.contains("dataaccess") || text3.contains("data") && text3.contains("hatch") || text3.contains("optical")) {
                         return MultiblockHighlighter.Role.DATA_ACCESS;
                      }
 
-                     if (var13.contains("param") || var13.contains("rack") || var13.contains("overclock")) {
+                     if (text3.contains("param") || text3.contains("rack") || text3.contains("overclock")) {
                         return MultiblockHighlighter.Role.PARAM_HATCH;
                      }
 
-                     if (var13.contains("rotor") || var13.contains("turbine") && var13.contains("hatch")) {
+                     if (text3.contains("rotor") || text3.contains("turbine") && text3.contains("hatch")) {
                         return MultiblockHighlighter.Role.ROTOR;
                      }
 
-                     if (var13.contains("hatch")
-                        || var13.contains("bus")
-                        || var13.contains("uncertainty")
-                        || var13.contains("sensor")
-                        || var13.contains("radio")
-                        || var13.contains("accelerator")
-                        || var13.contains("essentia")
-                        || var13.contains("parallel")
-                        || var13.contains("wireless")) {
+                     if (text3.contains("hatch")
+                        || text3.contains("bus")
+                        || text3.contains("uncertainty")
+                        || text3.contains("sensor")
+                        || text3.contains("radio")
+                        || text3.contains("accelerator")
+                        || text3.contains("essentia")
+                        || text3.contains("parallel")
+                        || text3.contains("wireless")) {
                         return MultiblockHighlighter.Role.TIER_HATCH;
                      }
 
-                     if (isControllerClass(var12)) {
+                     if (isControllerClass(class2)) {
                         return MultiblockHighlighter.Role.CONTROLLER;
                      }
                   }
@@ -190,39 +190,39 @@ public class MultiblockHighlighter {
             }
 
             return null;
-         } else if (var7.contains("catalyst")) {
+         } else if (text2.contains("catalyst")) {
             return MultiblockHighlighter.Role.CATALYST;
-         } else if (!var7.contains("gt.blockcasings5") && !var7.contains("coil") && !var7.contains("solenoid")) {
-            if (var7.contains("bw.glas")
-               || var7.contains("borosilicate")
-               || var7.contains("reinforced") && var7.contains("glas")
-               || var7.contains("optical") && var7.contains("glas")
-               || var7.contains("laminate") && var7.contains("glas")
-               || var7.contains("warded")) {
+         } else if (!text2.contains("gt.blockcasings5") && !text2.contains("coil") && !text2.contains("solenoid")) {
+            if (text2.contains("bw.glas")
+               || text2.contains("borosilicate")
+               || text2.contains("reinforced") && text2.contains("glas")
+               || text2.contains("optical") && text2.contains("glas")
+               || text2.contains("laminate") && text2.contains("glas")
+               || text2.contains("warded")) {
                return MultiblockHighlighter.Role.GLASS;
-            } else if (!var7.contains("capacitor")
-               && !var7.contains("lapotronic")
-               && !var7.contains("tfft")
-               && !var7.contains("energycell")
-               && !var7.contains("field.storage")) {
-               if (!var7.contains("pipe") || !var7.contains("casing") && !var7.contains("box") && !var7.contains("block")) {
-                  if (var7.contains("unit_casing")
-                     || var7.contains("component_casing")
-                     || var7.contains("gt.blockcasings8")
-                     || var7.contains("chassis")
-                     || var7.contains("motor")
-                     || var7.contains("accelerator_track")) {
+            } else if (!text2.contains("capacitor")
+               && !text2.contains("lapotronic")
+               && !text2.contains("tfft")
+               && !text2.contains("energycell")
+               && !text2.contains("field.storage")) {
+               if (!text2.contains("pipe") || !text2.contains("casing") && !text2.contains("box") && !text2.contains("block")) {
+                  if (text2.contains("unit_casing")
+                     || text2.contains("component_casing")
+                     || text2.contains("gt.blockcasings8")
+                     || text2.contains("chassis")
+                     || text2.contains("motor")
+                     || text2.contains("accelerator_track")) {
                      return MultiblockHighlighter.Role.UNIT_CASING;
-                  } else if (var7.contains("manipulator")
-                     || var7.contains("shielding")
-                     || var7.contains("spacetime")
-                     || var7.contains("dilation")
-                     || var7.contains("stabilis")) {
+                  } else if (text2.contains("manipulator")
+                     || text2.contains("shielding")
+                     || text2.contains("spacetime")
+                     || text2.contains("dilation")
+                     || text2.contains("stabilis")) {
                      return MultiblockHighlighter.Role.MANIPULATOR;
-                  } else if (var7.contains("piston_block") || var7.contains("protective") || var7.contains("super_chest")) {
+                  } else if (text2.contains("piston_block") || text2.contains("protective") || text2.contains("super_chest")) {
                      return MultiblockHighlighter.Role.PISTON;
                   } else {
-                     return !var7.contains("essentia") && !var7.contains("alchem") ? null : MultiblockHighlighter.Role.ESSENTIA;
+                     return !text2.contains("essentia") && !text2.contains("alchem") ? null : MultiblockHighlighter.Role.ESSENTIA;
                   }
                } else {
                   return MultiblockHighlighter.Role.PIPE_CASING;
@@ -238,35 +238,35 @@ public class MultiblockHighlighter {
       }
    }
 
-   private static void rebuildIfNeeded(SchematicWorld var0) {
-      if (var0 == null) {
+   private static void rebuildIfNeeded(SchematicWorld schematicWorld) {
+      if (schematicWorld == null) {
          invalidate();
-      } else if (var0 != lastSchematic || var0.position.x != lastOriginX || var0.position.y != lastOriginY || var0.position.z != lastOriginZ) {
-         lastSchematic = var0;
-         lastOriginX = var0.position.x;
-         lastOriginY = var0.position.y;
-         lastOriginZ = var0.position.z;
+      } else if (schematicWorld != lastSchematic || schematicWorld.position.x != lastOriginX || schematicWorld.position.y != lastOriginY || schematicWorld.position.z != lastOriginZ) {
+         lastSchematic = schematicWorld;
+         lastOriginX = schematicWorld.position.x;
+         lastOriginY = schematicWorld.position.y;
+         lastOriginZ = schematicWorld.position.z;
          markers.clear();
          totalCounts.clear();
          missingCounts.clear();
          hasMultiblockContent = false;
-         int var1 = var0.getWidth();
-         int var2 = var0.getHeight();
-         int var3 = var0.getLength();
-         if (var1 > 0 && var2 > 0 && var3 > 0 && (long)var1 * var2 * var3 <= 200000L) {
-            for (int var4 = 0; var4 < var2; var4++) {
-               for (int var5 = 0; var5 < var3; var5++) {
-                  for (int var6 = 0; var6 < var1; var6++) {
-                     Block var7 = var0.getBlock(var6, var4, var5);
-                     if (var7 != null && var7 != Blocks.air) {
-                        int var8 = var0.getBlockMetadata(var6, var4, var5);
-                        MultiblockHighlighter.Role var9 = classifyBlock(var0, var6, var4, var5, var7, var8);
-                        if (var9 != null) {
+         int width = schematicWorld.getWidth();
+         int height = schematicWorld.getHeight();
+         int length2 = schematicWorld.getLength();
+         if (width > 0 && height > 0 && length2 > 0 && (long)width * height * length2 <= 200000L) {
+            for (int index = 0; index < height; index++) {
+               for (int index2 = 0; index2 < length2; index2++) {
+                  for (int index3 = 0; index3 < width; index3++) {
+                     Block block2 = schematicWorld.getBlock(index3, index, index2);
+                     if (block2 != null && block2 != Blocks.air) {
+                        int blockMetadata = schematicWorld.getBlockMetadata(index3, index, index2);
+                        MultiblockHighlighter.Role role2 = classifyBlock(schematicWorld, index3, index, index2, block2, blockMetadata);
+                        if (role2 != null) {
                            if (markers.size() < 800) {
-                              markers.add(new MultiblockHighlighter.Marker(var6, var4, var5, var7, var8, var9));
+                              markers.add(new MultiblockHighlighter.Marker(index3, index, index2, block2, blockMetadata, role2));
                            }
 
-                           totalCounts.put(var9, (totalCounts.containsKey(var9) ? totalCounts.get(var9) : 0) + 1);
+                           totalCounts.put(role2, (totalCounts.containsKey(role2) ? totalCounts.get(role2) : 0) + 1);
                            hasMultiblockContent = true;
                         }
                      }
@@ -274,50 +274,50 @@ public class MultiblockHighlighter {
                }
             }
 
-            boolean var14 = totalCounts.containsKey(MultiblockHighlighter.Role.ENERGY)
+            boolean containsKey2 = totalCounts.containsKey(MultiblockHighlighter.Role.ENERGY)
                || totalCounts.containsKey(MultiblockHighlighter.Role.INPUT_BUS)
                || totalCounts.containsKey(MultiblockHighlighter.Role.OUTPUT_BUS)
                || totalCounts.containsKey(MultiblockHighlighter.Role.INPUT_HATCH)
                || totalCounts.containsKey(MultiblockHighlighter.Role.OUTPUT_HATCH)
                || totalCounts.containsKey(MultiblockHighlighter.Role.MAINT)
                || totalCounts.containsKey(MultiblockHighlighter.Role.MUFFLER);
-            if (totalCounts.containsKey(MultiblockHighlighter.Role.CONTROLLER) && !var14) {
-               int var15 = 0;
+            if (totalCounts.containsKey(MultiblockHighlighter.Role.CONTROLLER) && !containsKey2) {
+               int value = 0;
 
-               for (int var16 = 0; var16 < var2 && var15 < 160 && markers.size() < 800; var16++) {
-                  for (int var17 = 0; var17 < var3 && var15 < 160 && markers.size() < 800; var17++) {
-                     for (int var18 = 0; var18 < var1 && var15 < 160 && markers.size() < 800; var18++) {
-                        Block var19 = var0.getBlock(var18, var16, var17);
-                        if (var19 != null && var19 != Blocks.air) {
-                           String var10 = "";
+               for (int index4 = 0; index4 < height && value < 160 && markers.size() < 800; index4++) {
+                  for (int index5 = 0; index5 < length2 && value < 160 && markers.size() < 800; index5++) {
+                     for (int index6 = 0; index6 < width && value < 160 && markers.size() < 800; index6++) {
+                        Block block3 = schematicWorld.getBlock(index6, index4, index5);
+                        if (block3 != null && block3 != Blocks.air) {
+                           String text = "";
 
                            try {
-                              var10 = var19.getUnlocalizedName();
-                           } catch (Throwable var13) {
+                              text = block3.getUnlocalizedName();
+                           } catch (Throwable throwable) {
                            }
 
-                           if (var10 != null) {
-                              String var11 = var10.toLowerCase();
-                              if (var11.contains("casing")) {
-                                 boolean var12 = var18 == 0
-                                    || var18 == var1 - 1
-                                    || var16 == 0
-                                    || var16 == var2 - 1
-                                    || var17 == 0
-                                    || var17 == var3 - 1
-                                    || var0.isAirBlock(var18 + 1, var16, var17)
-                                    || var0.isAirBlock(var18 - 1, var16, var17)
-                                    || var0.isAirBlock(var18, var16 + 1, var17)
-                                    || var0.isAirBlock(var18, var16 - 1, var17)
-                                    || var0.isAirBlock(var18, var16, var17 + 1)
-                                    || var0.isAirBlock(var18, var16, var17 - 1);
-                                 if (var12) {
+                           if (text != null) {
+                              String text2 = text.toLowerCase();
+                              if (text2.contains("casing")) {
+                                 boolean airBlock = index6 == 0
+                                    || index6 == width - 1
+                                    || index4 == 0
+                                    || index4 == height - 1
+                                    || index5 == 0
+                                    || index5 == length2 - 1
+                                    || schematicWorld.isAirBlock(index6 + 1, index4, index5)
+                                    || schematicWorld.isAirBlock(index6 - 1, index4, index5)
+                                    || schematicWorld.isAirBlock(index6, index4 + 1, index5)
+                                    || schematicWorld.isAirBlock(index6, index4 - 1, index5)
+                                    || schematicWorld.isAirBlock(index6, index4, index5 + 1)
+                                    || schematicWorld.isAirBlock(index6, index4, index5 - 1);
+                                 if (airBlock) {
                                     markers.add(
                                        new MultiblockHighlighter.Marker(
-                                          var18, var16, var17, var19, var0.getBlockMetadata(var18, var16, var17), MultiblockHighlighter.Role.ANY_HATCH
+                                          index6, index4, index5, block3, schematicWorld.getBlockMetadata(index6, index4, index5), MultiblockHighlighter.Role.ANY_HATCH
                                        )
                                     );
-                                    var15++;
+                                    value++;
                                  }
                               }
                            }
@@ -326,8 +326,8 @@ public class MultiblockHighlighter {
                   }
                }
 
-               if (var15 > 0) {
-                  totalCounts.put(MultiblockHighlighter.Role.ANY_HATCH, var15);
+               if (value > 0) {
+                  totalCounts.put(MultiblockHighlighter.Role.ANY_HATCH, value);
                   hasMultiblockContent = true;
                }
             }
@@ -337,42 +337,42 @@ public class MultiblockHighlighter {
       }
    }
 
-   private static void refreshPlacement(SchematicWorld var0, World var1, int var2) {
-      if (var1 != null && !markers.isEmpty()) {
-         if (Math.abs(var2 - lastTickCheck) >= 10) {
-            lastTickCheck = var2;
+   private static void refreshPlacement(SchematicWorld schematicWorld, World world2, int value) {
+      if (world2 != null && !markers.isEmpty()) {
+         if (Math.abs(value - lastTickCheck) >= 10) {
+            lastTickCheck = value;
             missingCounts.clear();
 
-            for (int var3 = 0; var3 < markers.size(); var3++) {
-               MultiblockHighlighter.Marker var4 = markers.get(var3);
-               int var5 = var0.position.x + var4.lx;
-               int var6 = var0.position.y + var4.ly;
-               int var7 = var0.position.z + var4.lz;
-               Block var8 = var1.getBlock(var5, var6, var7);
-               boolean var9 = var8 == var4.expectedBlock;
-               var4.placed = var9;
-               if (!var9) {
-                  missingCounts.put(var4.role, (missingCounts.containsKey(var4.role) ? missingCounts.get(var4.role) : 0) + 1);
+            for (int index = 0; index < markers.size(); index++) {
+               MultiblockHighlighter.Marker marker = markers.get(index);
+               int value2 = schematicWorld.position.x + marker.lx;
+               int value3 = schematicWorld.position.y + marker.ly;
+               int value4 = schematicWorld.position.z + marker.lz;
+               Block block2 = world2.getBlock(value2, value3, value4);
+               boolean flag = block2 == marker.expectedBlock;
+               marker.placed = flag;
+               if (!flag) {
+                  missingCounts.put(marker.role, (missingCounts.containsKey(marker.role) ? missingCounts.get(marker.role) : 0) + 1);
                }
             }
          }
       }
    }
 
-   public static void renderWorld(float var0) {
+   public static void renderWorld(float amount) {
       if (enabled) {
-         Minecraft var1 = Minecraft.getMinecraft();
-         if (var1 != null && var1.thePlayer != null && var1.theWorld != null) {
-            SchematicWorld var2 = ClientProxy.schematic;
-            if (var2 == null) {
+         Minecraft minecraft2 = Minecraft.getMinecraft();
+         if (minecraft2 != null && minecraft2.thePlayer != null && minecraft2.theWorld != null) {
+            SchematicWorld schematicWorld = ClientProxy.schematic;
+            if (schematicWorld == null) {
                invalidate();
-            } else if (var2.isRendering) {
-               rebuildIfNeeded(var2);
+            } else if (schematicWorld.isRendering) {
+               rebuildIfNeeded(schematicWorld);
                if (hasMultiblockContent && !markers.isEmpty()) {
-                  refreshPlacement(var2, var1.theWorld, var1.thePlayer.ticksExisted);
-                  double var3 = var1.thePlayer.lastTickPosX + (var1.thePlayer.posX - var1.thePlayer.lastTickPosX) * var0;
-                  double var5 = var1.thePlayer.lastTickPosY + (var1.thePlayer.posY - var1.thePlayer.lastTickPosY) * var0;
-                  double var7 = var1.thePlayer.lastTickPosZ + (var1.thePlayer.posZ - var1.thePlayer.lastTickPosZ) * var0;
+                  refreshPlacement(schematicWorld, minecraft2.theWorld, minecraft2.thePlayer.ticksExisted);
+                  double amount2 = minecraft2.thePlayer.lastTickPosX + (minecraft2.thePlayer.posX - minecraft2.thePlayer.lastTickPosX) * amount;
+                  double amount3 = minecraft2.thePlayer.lastTickPosY + (minecraft2.thePlayer.posY - minecraft2.thePlayer.lastTickPosY) * amount;
+                  double amount4 = minecraft2.thePlayer.lastTickPosZ + (minecraft2.thePlayer.posZ - minecraft2.thePlayer.lastTickPosZ) * amount;
                   GL11.glPushAttrib(24836);
                   GL11.glDisable(3553);
                   GL11.glDisable(2896);
@@ -382,33 +382,33 @@ public class MultiblockHighlighter {
                   GL11.glDepthMask(false);
                   GL11.glDisable(2929);
                   GL11.glLineWidth(1.5F);
-                  float var9 = Math.max(0.1F, Math.min(2.0F, ModConfig.highlightBrightness));
-                  float var10 = Math.max(0.05F, Math.min(1.0F, 0.48F * var9));
-                  float var11 = Math.max(0.03F, Math.min(0.85F, 0.26F * var9));
-                  float var12 = (float)(System.currentTimeMillis() % 3000L) / 3000.0F;
-                  Tessellator var13 = Tessellator.instance;
+                  float max2 = Math.max(0.1F, Math.min(2.0F, ModConfig.highlightBrightness));
+                  float max3 = Math.max(0.05F, Math.min(1.0F, 0.48F * max2));
+                  float max4 = Math.max(0.03F, Math.min(0.85F, 0.26F * max2));
+                  float amount5 = (float)(System.currentTimeMillis() % 3000L) / 3000.0F;
+                  Tessellator tessellator = Tessellator.instance;
 
-                  for (int var14 = 0; var14 < markers.size(); var14++) {
-                     MultiblockHighlighter.Marker var15 = markers.get(var14);
-                     if (!var15.placed) {
-                        double var16 = var2.position.x + var15.lx - var3;
-                        double var18 = var2.position.y + var15.ly - var5;
-                        double var20 = var2.position.z + var15.lz - var7;
-                        float var22 = var15.role.r;
-                        float var23 = var15.role.g;
-                        float var24 = var15.role.b;
-                        if (var15.role == MultiblockHighlighter.Role.ANY_HATCH) {
-                           float var25 = (var12 + (var15.lx + var15.ly + var15.lz) * 0.04F) % 1.0F;
-                           int var26 = Color.HSBtoRGB(var25, 0.78F, 1.0F);
-                           var22 = (var26 >> 16 & 0xFF) / 255.0F;
-                           var23 = (var26 >> 8 & 0xFF) / 255.0F;
-                           var24 = (var26 & 0xFF) / 255.0F;
+                  for (int index = 0; index < markers.size(); index++) {
+                     MultiblockHighlighter.Marker marker = markers.get(index);
+                     if (!marker.placed) {
+                        double amount6 = schematicWorld.position.x + marker.lx - amount2;
+                        double amount7 = schematicWorld.position.y + marker.ly - amount3;
+                        double amount8 = schematicWorld.position.z + marker.lz - amount4;
+                        float amount9 = marker.role.r;
+                        float amount10 = marker.role.g;
+                        float amount11 = marker.role.b;
+                        if (marker.role == MultiblockHighlighter.Role.ANY_HATCH) {
+                           float amount12 = (amount5 + (marker.lx + marker.ly + marker.lz) * 0.04F) % 1.0F;
+                           int hsBtoRGB = Color.HSBtoRGB(amount12, 0.78F, 1.0F);
+                           amount9 = (hsBtoRGB >> 16 & 0xFF) / 255.0F;
+                           amount10 = (hsBtoRGB >> 8 & 0xFF) / 255.0F;
+                           amount11 = (hsBtoRGB & 0xFF) / 255.0F;
                         }
 
-                        GL11.glColor4f(var22, var23, var24, var10);
-                        drawBoxEdges(var13, var16 + 0.02, var18 + 0.02, var20 + 0.02, var16 + 0.98, var18 + 0.98, var20 + 0.98);
-                        GL11.glColor4f(var22, var23, var24, var11);
-                        drawBoxFill(var13, var16 + 0.37, var18 + 0.37, var20 + 0.37, var16 + 0.63, var18 + 0.63, var20 + 0.63);
+                        GL11.glColor4f(amount9, amount10, amount11, max3);
+                        drawBoxEdges(tessellator, amount6 + 0.02, amount7 + 0.02, amount8 + 0.02, amount6 + 0.98, amount7 + 0.98, amount8 + 0.98);
+                        GL11.glColor4f(amount9, amount10, amount11, max4);
+                        drawBoxFill(tessellator, amount6 + 0.37, amount7 + 0.37, amount8 + 0.37, amount6 + 0.63, amount7 + 0.63, amount8 + 0.63);
                      }
                   }
 
@@ -421,66 +421,66 @@ public class MultiblockHighlighter {
       }
    }
 
-   public static void renderHud(int var0, int var1) {
+   public static void renderHud(int value, int value2) {
       if (enabled) {
-         Minecraft var2 = Minecraft.getMinecraft();
-         if (var2 != null && var2.thePlayer != null && var2.theWorld != null) {
-            if (var2.currentScreen == null) {
-               SchematicWorld var3 = ClientProxy.schematic;
-               if (var3 != null && var3.isRendering) {
-                  rebuildIfNeeded(var3);
+         Minecraft minecraft2 = Minecraft.getMinecraft();
+         if (minecraft2 != null && minecraft2.thePlayer != null && minecraft2.theWorld != null) {
+            if (minecraft2.currentScreen == null) {
+               SchematicWorld schematicWorld = ClientProxy.schematic;
+               if (schematicWorld != null && schematicWorld.isRendering) {
+                  rebuildIfNeeded(schematicWorld);
                   if (hasMultiblockContent && !totalCounts.isEmpty()) {
-                     refreshPlacement(var3, var2.theWorld, var2.thePlayer.ticksExisted);
-                     FontRenderer var4 = var2.fontRenderer;
+                     refreshPlacement(schematicWorld, minecraft2.theWorld, minecraft2.thePlayer.ticksExisted);
+                     FontRenderer fontRenderer2 = minecraft2.fontRenderer;
                      HUD_ROWS.clear();
-                     List var5 = HUD_ROWS;
-                     MultiblockHighlighter.Role[] var6 = MultiblockHighlighter.Role.values();
+                     List list = HUD_ROWS;
+                     MultiblockHighlighter.Role[] roleArray = MultiblockHighlighter.Role.values();
 
-                     for (int var7 = 0; var7 < var6.length; var7++) {
-                        if (totalCounts.containsKey(var6[var7])) {
-                           var5.add(var6[var7]);
+                     for (int index = 0; index < roleArray.length; index++) {
+                        if (totalCounts.containsKey(roleArray[index])) {
+                           list.add(roleArray[index]);
                         }
                      }
 
-                     if (!var5.isEmpty()) {
-                        float var22 = 0.78F;
-                        byte var8 = 6;
-                        int var9 = (int)(var1 * 0.65F / var22);
-                        short var10 = 148;
-                        byte var11 = 11;
+                     if (!list.isEmpty()) {
+                        float amount = 0.78F;
+                        byte value3 = 6;
+                        int value4 = (int)(value2 * 0.65F / amount);
+                        short value5 = 148;
+                        byte value6 = 11;
                         GL11.glPushMatrix();
-                        GL11.glScalef(var22, var22, 1.0F);
+                        GL11.glScalef(amount, amount, 1.0F);
                         if (collapsed) {
-                           byte var23 = 16;
-                           Gui.drawRect(var8, var9, var8 + 108, var9 + var23, -1474948828);
-                           Gui.drawRect(var8, var9, var8 + 108, var9 + 1, -7447322);
-                           var4.drawStringWithShadow("§dПозиції §7(Alt+H [+])", var8 + 5, var9 + 4, -1);
+                           byte value7 = 16;
+                           Gui.drawRect(value3, value4, value3 + 108, value4 + value7, -1474948828);
+                           Gui.drawRect(value3, value4, value3 + 108, value4 + 1, -7447322);
+                           fontRenderer2.drawStringWithShadow("§dПозиції §7(Alt+H [+])", value3 + 5, value4 + 4, -1);
                            GL11.glPopMatrix();
                         } else {
-                           int var12 = Math.min(var5.size(), Math.max(4, (int)((var1 - 48) / var22 - var9) / var11));
-                           int var13 = 17 + var12 * var11 + 4;
-                           Gui.drawRect(var8, var9, var8 + var10, var9 + var13, -1474948828);
-                           Gui.drawRect(var8, var9, var8 + var10, var9 + 1, -7447322);
-                           Gui.drawRect(var8, var9 + var13 - 1, var8 + var10, var9 + var13, -11915654);
-                           var4.drawStringWithShadow("§dПозиції §7(Alt+H)", var8 + 5, var9 + 4, -1);
-                           int var14 = var9 + 16;
+                           int min2 = Math.min(list.size(), Math.max(4, (int)((value2 - 48) / amount - value4) / value6));
+                           int value8 = 17 + min2 * value6 + 4;
+                           Gui.drawRect(value3, value4, value3 + value5, value4 + value8, -1474948828);
+                           Gui.drawRect(value3, value4, value3 + value5, value4 + 1, -7447322);
+                           Gui.drawRect(value3, value4 + value8 - 1, value3 + value5, value4 + value8, -11915654);
+                           fontRenderer2.drawStringWithShadow("§dПозиції §7(Alt+H)", value3 + 5, value4 + 4, -1);
+                           int value9 = value4 + 16;
 
-                           for (int var15 = 0; var15 < var12; var15++) {
-                              MultiblockHighlighter.Role var16 = (MultiblockHighlighter.Role)var5.get(var15);
-                              int var17 = totalCounts.containsKey(var16) ? totalCounts.get(var16) : 0;
-                              int var18 = missingCounts.containsKey(var16) ? missingCounts.get(var16) : 0;
-                              int var19 = var16.argb;
-                              if (var16 == MultiblockHighlighter.Role.ANY_HATCH) {
-                                 float var20 = (float)(System.currentTimeMillis() % 3000L) / 3000.0F;
-                                 var19 = 0xFF000000 | Color.HSBtoRGB(var20, 0.8F, 1.0F) & 16777215;
+                           for (int index2 = 0; index2 < min2; index2++) {
+                              MultiblockHighlighter.Role role2 = (MultiblockHighlighter.Role)list.get(index2);
+                              int get2 = totalCounts.containsKey(role2) ? totalCounts.get(role2) : 0;
+                              int get3 = missingCounts.containsKey(role2) ? missingCounts.get(role2) : 0;
+                              int value10 = role2.argb;
+                              if (role2 == MultiblockHighlighter.Role.ANY_HATCH) {
+                                 float amount2 = (float)(System.currentTimeMillis() % 3000L) / 3000.0F;
+                                 value10 = 0xFF000000 | Color.HSBtoRGB(amount2, 0.8F, 1.0F) & 16777215;
                               }
 
-                              Gui.drawRect(var8 + 5, var14 + 1, var8 + 12, var14 + 8, var19);
-                              var4.drawStringWithShadow(var16.label, var8 + 16, var14, var18 > 0 ? -1315856 : -6693462);
-                              String var24 = var18 > 0 ? "§c" + var18 + "§7/" + var17 : "§a✓";
-                              int var21 = var4.getStringWidth(var24);
-                              var4.drawStringWithShadow(var24, var8 + var10 - 5 - var21, var14, -1);
-                              var14 += var11;
+                              Gui.drawRect(value3 + 5, value9 + 1, value3 + 12, value9 + 8, value10);
+                              fontRenderer2.drawStringWithShadow(role2.label, value3 + 16, value9, get3 > 0 ? -1315856 : -6693462);
+                              String text = get3 > 0 ? "§c" + get3 + "§7/" + get2 : "§a✓";
+                              int stringWidth = fontRenderer2.getStringWidth(text);
+                              fontRenderer2.drawStringWithShadow(text, value3 + value5 - 5 - stringWidth, value9, -1);
+                              value9 += value6;
                            }
 
                            GL11.glPopMatrix();
@@ -493,62 +493,62 @@ public class MultiblockHighlighter {
       }
    }
 
-   private static void drawBoxFill(Tessellator var0, double var1, double var3, double var5, double var7, double var9, double var11) {
-      var0.startDrawingQuads();
-      var0.addVertex(var1, var3, var5);
-      var0.addVertex(var7, var3, var5);
-      var0.addVertex(var7, var3, var11);
-      var0.addVertex(var1, var3, var11);
-      var0.addVertex(var1, var9, var5);
-      var0.addVertex(var1, var9, var11);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var7, var9, var5);
-      var0.addVertex(var1, var3, var5);
-      var0.addVertex(var1, var9, var5);
-      var0.addVertex(var7, var9, var5);
-      var0.addVertex(var7, var3, var5);
-      var0.addVertex(var1, var3, var11);
-      var0.addVertex(var7, var3, var11);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var1, var9, var11);
-      var0.addVertex(var1, var3, var5);
-      var0.addVertex(var1, var3, var11);
-      var0.addVertex(var1, var9, var11);
-      var0.addVertex(var1, var9, var5);
-      var0.addVertex(var7, var3, var5);
-      var0.addVertex(var7, var9, var5);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var7, var3, var11);
-      var0.draw();
+   private static void drawBoxFill(Tessellator tessellator, double amount, double amount2, double amount3, double amount4, double amount5, double amount6) {
+      tessellator.startDrawingQuads();
+      tessellator.addVertex(amount, amount2, amount3);
+      tessellator.addVertex(amount4, amount2, amount3);
+      tessellator.addVertex(amount4, amount2, amount6);
+      tessellator.addVertex(amount, amount2, amount6);
+      tessellator.addVertex(amount, amount5, amount3);
+      tessellator.addVertex(amount, amount5, amount6);
+      tessellator.addVertex(amount4, amount5, amount6);
+      tessellator.addVertex(amount4, amount5, amount3);
+      tessellator.addVertex(amount, amount2, amount3);
+      tessellator.addVertex(amount, amount5, amount3);
+      tessellator.addVertex(amount4, amount5, amount3);
+      tessellator.addVertex(amount4, amount2, amount3);
+      tessellator.addVertex(amount, amount2, amount6);
+      tessellator.addVertex(amount4, amount2, amount6);
+      tessellator.addVertex(amount4, amount5, amount6);
+      tessellator.addVertex(amount, amount5, amount6);
+      tessellator.addVertex(amount, amount2, amount3);
+      tessellator.addVertex(amount, amount2, amount6);
+      tessellator.addVertex(amount, amount5, amount6);
+      tessellator.addVertex(amount, amount5, amount3);
+      tessellator.addVertex(amount4, amount2, amount3);
+      tessellator.addVertex(amount4, amount5, amount3);
+      tessellator.addVertex(amount4, amount5, amount6);
+      tessellator.addVertex(amount4, amount2, amount6);
+      tessellator.draw();
    }
 
-   private static void drawBoxEdges(Tessellator var0, double var1, double var3, double var5, double var7, double var9, double var11) {
-      var0.startDrawing(1);
-      var0.addVertex(var1, var3, var5);
-      var0.addVertex(var7, var3, var5);
-      var0.addVertex(var7, var3, var5);
-      var0.addVertex(var7, var3, var11);
-      var0.addVertex(var7, var3, var11);
-      var0.addVertex(var1, var3, var11);
-      var0.addVertex(var1, var3, var11);
-      var0.addVertex(var1, var3, var5);
-      var0.addVertex(var1, var9, var5);
-      var0.addVertex(var7, var9, var5);
-      var0.addVertex(var7, var9, var5);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var1, var9, var11);
-      var0.addVertex(var1, var9, var11);
-      var0.addVertex(var1, var9, var5);
-      var0.addVertex(var1, var3, var5);
-      var0.addVertex(var1, var9, var5);
-      var0.addVertex(var7, var3, var5);
-      var0.addVertex(var7, var9, var5);
-      var0.addVertex(var7, var3, var11);
-      var0.addVertex(var7, var9, var11);
-      var0.addVertex(var1, var3, var11);
-      var0.addVertex(var1, var9, var11);
-      var0.draw();
+   private static void drawBoxEdges(Tessellator tessellator, double amount, double amount2, double amount3, double amount4, double amount5, double amount6) {
+      tessellator.startDrawing(1);
+      tessellator.addVertex(amount, amount2, amount3);
+      tessellator.addVertex(amount4, amount2, amount3);
+      tessellator.addVertex(amount4, amount2, amount3);
+      tessellator.addVertex(amount4, amount2, amount6);
+      tessellator.addVertex(amount4, amount2, amount6);
+      tessellator.addVertex(amount, amount2, amount6);
+      tessellator.addVertex(amount, amount2, amount6);
+      tessellator.addVertex(amount, amount2, amount3);
+      tessellator.addVertex(amount, amount5, amount3);
+      tessellator.addVertex(amount4, amount5, amount3);
+      tessellator.addVertex(amount4, amount5, amount3);
+      tessellator.addVertex(amount4, amount5, amount6);
+      tessellator.addVertex(amount4, amount5, amount6);
+      tessellator.addVertex(amount, amount5, amount6);
+      tessellator.addVertex(amount, amount5, amount6);
+      tessellator.addVertex(amount, amount5, amount3);
+      tessellator.addVertex(amount, amount2, amount3);
+      tessellator.addVertex(amount, amount5, amount3);
+      tessellator.addVertex(amount4, amount2, amount3);
+      tessellator.addVertex(amount4, amount5, amount3);
+      tessellator.addVertex(amount4, amount2, amount6);
+      tessellator.addVertex(amount4, amount5, amount6);
+      tessellator.addVertex(amount, amount2, amount6);
+      tessellator.addVertex(amount, amount5, amount6);
+      tessellator.draw();
    }
 
    private static class Marker {
@@ -560,13 +560,13 @@ public class MultiblockHighlighter {
       final MultiblockHighlighter.Role role;
       boolean placed;
 
-      Marker(int var1, int var2, int var3, Block var4, int var5, MultiblockHighlighter.Role var6) {
-         this.lx = var1;
-         this.ly = var2;
-         this.lz = var3;
-         this.expectedBlock = var4;
-         this.expectedMeta = var5;
-         this.role = var6;
+      Marker(int value, int value2, int value3, Block block2, int value4, MultiblockHighlighter.Role role2) {
+         this.lx = value;
+         this.ly = value2;
+         this.lz = value3;
+         this.expectedBlock = block2;
+         this.expectedMeta = value4;
+         this.role = role2;
       }
    }
 

@@ -38,8 +38,8 @@ public class GuiTaskManager extends GuiScreen {
    private int ticks;
    private String selection;
 
-   public GuiTaskManager(GuiScreen var1) {
-      this.parentScreen = var1;
+   public GuiTaskManager(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
    }
 
    public void initGui() {
@@ -53,25 +53,25 @@ public class GuiTaskManager extends GuiScreen {
       this.listW = this.panelW - 32;
       this.listH = this.panelH - 102;
       this.visibleRows = Math.max(3, (this.listH - 4) / 34);
-      int var1 = (this.panelW - 44) / 3;
-      int var2 = this.panelY + this.panelH - 54;
-      this.btnPauseResume = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, var2, var1, 20, "Пауза / Продовж.", true);
-      this.btnMoveUp = new DarkPurpleStyle.StyledButton(2, this.panelX + 22 + var1, var2, var1, 20, "Підняти в черзі", false);
-      this.btnCancelTask = new DarkPurpleStyle.StyledButton(3, this.panelX + 28 + 2 * var1, var2, var1, 20, "Скасувати", false);
+      int value = (this.panelW - 44) / 3;
+      int value2 = this.panelY + this.panelH - 54;
+      this.btnPauseResume = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value2, value, 20, "Пауза / Продовж.", true);
+      this.btnMoveUp = new DarkPurpleStyle.StyledButton(2, this.panelX + 22 + value, value2, value, 20, "Підняти в черзі", false);
+      this.btnCancelTask = new DarkPurpleStyle.StyledButton(3, this.panelX + 28 + 2 * value, value2, value, 20, "Скасувати", false);
       this.buttonList.add(this.btnPauseResume);
       this.buttonList.add(this.btnMoveUp);
       this.buttonList.add(this.btnCancelTask);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + 16, this.panelY + this.panelH - 28, var1, 20, "Оновити", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + 16, this.panelY + this.panelH - 28, value, 20, "Оновити", false));
       this.buttonList
-         .add(new DarkPurpleStyle.StyledButton(5, this.panelX + this.panelW - 16 - var1, this.panelY + this.panelH - 28, var1, 20, "Назад", false));
+         .add(new DarkPurpleStyle.StyledButton(5, this.panelX + this.panelW - 16 - value, this.panelY + this.panelH - 28, value, 20, "Назад", false));
       PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(3, ""));
       this.updateButtons();
    }
 
    public static ClientStatusCache.TaskInfo active() {
-      for (ClientStatusCache.TaskInfo var1 : ClientStatusCache.tasks) {
-         if (var1.status == 0 || var1.status == 1) {
-            return var1;
+      for (ClientStatusCache.TaskInfo taskInfo : ClientStatusCache.tasks) {
+         if (taskInfo.status == 0 || taskInfo.status == 1) {
+            return taskInfo;
          }
       }
 
@@ -79,10 +79,10 @@ public class GuiTaskManager extends GuiScreen {
    }
 
    public static void quickPause() {
-      ClientStatusCache.TaskInfo var0 = active();
-      if (var0 != null || ClientStatusCache.buildActive) {
-         boolean var1 = var0 == null ? ClientStatusCache.buildPaused : var0.status == 1;
-         PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(var1 ? 5 : 4, var0 == null ? "" : var0.taskId));
+      ClientStatusCache.TaskInfo taskInfo = active();
+      if (taskInfo != null || ClientStatusCache.buildActive) {
+         boolean flag = taskInfo == null ? ClientStatusCache.buildPaused : taskInfo.status == 1;
+         PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(flag ? 5 : 4, taskInfo == null ? "" : taskInfo.taskId));
       }
    }
 
@@ -96,49 +96,49 @@ public class GuiTaskManager extends GuiScreen {
    }
 
    private void updateButtons() {
-      List var1 = ClientStatusCache.tasks;
+      List list = ClientStatusCache.tasks;
       this.selectedIdx = -1;
 
-      for (int var2 = 0; var2 < var1.size(); var2++) {
-         if (((ClientStatusCache.TaskInfo)var1.get(var2)).taskId.equals(this.selection)) {
-            this.selectedIdx = var2;
+      for (int index = 0; index < list.size(); index++) {
+         if (((ClientStatusCache.TaskInfo)list.get(index)).taskId.equals(this.selection)) {
+            this.selectedIdx = index;
             break;
          }
       }
 
-      if (this.selectedIdx < 0 && !var1.isEmpty() && ((ClientStatusCache.TaskInfo)var1.get(0)).status != 2) {
+      if (this.selectedIdx < 0 && !list.isEmpty() && ((ClientStatusCache.TaskInfo)list.get(0)).status != 2) {
          this.selectedIdx = 0;
-         this.selection = ((ClientStatusCache.TaskInfo)var1.get(0)).taskId;
+         this.selection = ((ClientStatusCache.TaskInfo)list.get(0)).taskId;
       }
 
-      this.scrollOffset = Math.max(0, Math.min(this.scrollOffset, var1.size() - this.visibleRows));
-      boolean var4 = this.selectedIdx >= 0 && this.selectedIdx < var1.size();
-      ClientStatusCache.TaskInfo var3 = active();
-      this.btnPauseResume.enabled = var3 != null || ClientStatusCache.buildActive;
-      this.btnPauseResume.displayString = (var3 == null ? !ClientStatusCache.buildPaused : var3.status != 1) ? "Пауза" : "Продовжити";
-      this.btnMoveUp.enabled = var4 && ((ClientStatusCache.TaskInfo)var1.get(this.selectedIdx)).status == 2 && this.selectedIdx > 1;
-      this.btnCancelTask.enabled = var4;
+      this.scrollOffset = Math.max(0, Math.min(this.scrollOffset, list.size() - this.visibleRows));
+      boolean size2 = this.selectedIdx >= 0 && this.selectedIdx < list.size();
+      ClientStatusCache.TaskInfo taskInfo = active();
+      this.btnPauseResume.enabled = taskInfo != null || ClientStatusCache.buildActive;
+      this.btnPauseResume.displayString = (taskInfo == null ? !ClientStatusCache.buildPaused : taskInfo.status != 1) ? "Пауза" : "Продовжити";
+      this.btnMoveUp.enabled = size2 && ((ClientStatusCache.TaskInfo)list.get(this.selectedIdx)).status == 2 && this.selectedIdx > 1;
+      this.btnCancelTask.enabled = size2;
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      List var2 = ClientStatusCache.tasks;
-      ClientStatusCache.TaskInfo var3 = this.selectedIdx >= 0
-            && this.selectedIdx < var2.size()
-            && ((ClientStatusCache.TaskInfo)var2.get(this.selectedIdx)).taskId.equals(this.selection)
-         ? (ClientStatusCache.TaskInfo)var2.get(this.selectedIdx)
+   protected void actionPerformed(GuiButton guiButton) {
+      List list = ClientStatusCache.tasks;
+      ClientStatusCache.TaskInfo taskInfo = this.selectedIdx >= 0
+            && this.selectedIdx < list.size()
+            && ((ClientStatusCache.TaskInfo)list.get(this.selectedIdx)).taskId.equals(this.selection)
+         ? (ClientStatusCache.TaskInfo)list.get(this.selectedIdx)
          : null;
-      switch (var1.id) {
+      switch (guiButton.id) {
          case 1:
             quickPause();
             break;
          case 2:
-            if (var3 != null) {
-               PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(2, var3.taskId));
+            if (taskInfo != null) {
+               PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(2, taskInfo.taskId));
             }
             break;
          case 3:
-            if (var3 != null) {
-               PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(1, var3.taskId));
+            if (taskInfo != null) {
+               PacketHandler.INSTANCE.sendToServer(new PacketTaskAction(1, taskInfo.taskId));
                this.selectedIdx = -1;
             }
             break;
@@ -152,15 +152,15 @@ public class GuiTaskManager extends GuiScreen {
       this.updateButtons();
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
-      if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
-         int var4 = (var2 - this.listY - 2) / 34;
-         int var5 = this.scrollOffset + var4;
-         List var6 = ClientStatusCache.tasks;
-         if (var4 < this.visibleRows && var5 >= 0 && var5 < var6.size()) {
-            this.selectedIdx = var5;
-            this.selection = ((ClientStatusCache.TaskInfo)var6.get(var5)).taskId;
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
+         int value4 = (value2 - this.listY - 2) / 34;
+         int value5 = this.scrollOffset + value4;
+         List list = ClientStatusCache.tasks;
+         if (value4 < this.visibleRows && value5 >= 0 && value5 < list.size()) {
+            this.selectedIdx = value5;
+            this.selection = ((ClientStatusCache.TaskInfo)list.get(value5)).taskId;
             this.updateButtons();
          }
       }
@@ -168,25 +168,25 @@ public class GuiTaskManager extends GuiScreen {
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, ClientStatusCache.tasks.size() - this.visibleRows);
-         if (var1 > 0 && this.scrollOffset > 0) {
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, ClientStatusCache.tasks.size() - this.visibleRows);
+         if (eventDWheel > 0 && this.scrollOffset > 0) {
             this.scrollOffset--;
          }
 
-         if (var1 < 0 && this.scrollOffset < var2) {
+         if (eventDWheel < 0 && this.scrollOffset < max2) {
             this.scrollOffset++;
          }
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       this.drawCenteredString(this.fontRendererObj, "§lПроєкти та менеджер завдань", this.panelX + this.panelW / 2, this.panelY + 14, -1906448);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      List var4 = ClientStatusCache.tasks;
-      if (var4.isEmpty()) {
+      List list = ClientStatusCache.tasks;
+      if (list.isEmpty()) {
          this.drawCenteredString(
             this.fontRendererObj,
             ClientStatusCache.buildActive ? "Оновлення стану будівництва…" : "Черга порожня",
@@ -195,36 +195,36 @@ public class GuiTaskManager extends GuiScreen {
             -7035976
          );
       } else {
-         for (int var5 = 0; var5 < this.visibleRows; var5++) {
-            int var6 = this.scrollOffset + var5;
-            if (var6 >= var4.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value3 = this.scrollOffset + index;
+            if (value3 >= list.size()) {
                break;
             }
 
-            ClientStatusCache.TaskInfo var7 = (ClientStatusCache.TaskInfo)var4.get(var6);
-            int var8 = this.listY + 2 + var5 * 34;
-            boolean var9 = var6 == this.selectedIdx;
-            Gui.drawRect(this.listX + 2, var8, this.listX + this.listW - 2, var8 + 34 - 2, var9 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
-            if (var7.total > 0) {
+            ClientStatusCache.TaskInfo taskInfo = (ClientStatusCache.TaskInfo)list.get(value3);
+            int value4 = this.listY + 2 + index * 34;
+            boolean flag = value3 == this.selectedIdx;
+            Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 34 - 2, flag ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
+            if (taskInfo.total > 0) {
                Gui.drawRect(
                   this.listX + 3,
-                  var8 + 34 - 4,
-                  this.listX + 3 + (int)((this.listW - 6) * Math.min(1.0, (double)var7.placed / var7.total)),
-                  var8 + 34 - 2,
+                  value4 + 34 - 4,
+                  this.listX + 3 + (int)((this.listW - 6) * Math.min(1.0, (double)taskInfo.placed / taskInfo.total)),
+                  value4 + 34 - 2,
                   DarkPurpleStyle.ACCENT_GLOW
                );
             }
 
-            String var10 = var7.status == 0 ? "§a[АКТИВНЕ]" : (var7.status == 1 ? "§e[ПАУЗА]" : "§b[ЧЕРГА]");
+            String text = taskInfo.status == 0 ? "§a[АКТИВНЕ]" : (taskInfo.status == 1 ? "§e[ПАУЗА]" : "§b[ЧЕРГА]");
             this.fontRendererObj
-               .drawString(this.fontRendererObj.trimStringToWidth(var10 + " §f" + var7.projectName, this.listW - 18), this.listX + 8, var8 + 5, -1906448);
-            String var11 = "Прогрес: §6" + var7.placed + "/" + var7.total + " §7| Порядок: §b" + BuildOrder.fromOrdinal(var7.buildOrder).displayName;
-            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(var11, this.listW - 18), this.listX + 8, var8 + 18, -7035976);
+               .drawString(this.fontRendererObj.trimStringToWidth(text + " §f" + taskInfo.projectName, this.listW - 18), this.listX + 8, value4 + 5, -1906448);
+            String text2 = "Прогрес: §6" + taskInfo.placed + "/" + taskInfo.total + " §7| Порядок: §b" + BuildOrder.fromOrdinal(taskInfo.buildOrder).displayName;
+            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(text2, this.listW - 18), this.listX + 8, value4 + 18, -7035976);
          }
       }
 
       this.updateButtons();
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
    public boolean doesGuiPauseGame() {

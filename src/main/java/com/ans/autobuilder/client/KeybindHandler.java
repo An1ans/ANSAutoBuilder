@@ -79,45 +79,45 @@ public class KeybindHandler {
       keyStopBuild = register(0, "Зупинити автобудівництво");
    }
 
-   private static KeyBinding register(int var0, String var1) {
-      KeyBinding var2 = new KeyBinding(var1, var0, "ANS AutoBuilder");
-      ClientRegistry.registerKeyBinding(var2);
-      ALL_KEYS.add(var2);
-      return var2;
+   private static KeyBinding register(int value, String text) {
+      KeyBinding keyBinding = new KeyBinding(text, value, "ANS AutoBuilder");
+      ClientRegistry.registerKeyBinding(keyBinding);
+      ALL_KEYS.add(keyBinding);
+      return keyBinding;
    }
 
    @SubscribeEvent
-   public void onKeyInput(KeyInputEvent var1) {
-      Minecraft var2 = Minecraft.getMinecraft();
-      if (var2.currentScreen == null && var2.thePlayer != null) {
-         SchematicWorld var3 = ClientProxy.schematic;
+   public void onKeyInput(KeyInputEvent keyInputEvent) {
+      Minecraft minecraft2 = Minecraft.getMinecraft();
+      if (minecraft2.currentScreen == null && minecraft2.thePlayer != null) {
+         SchematicWorld schematicWorld = ClientProxy.schematic;
          if (keyOpenControl.isPressed()) {
             PacketHandler.INSTANCE.sendToServer(new PacketRequestStatus());
-            var2.displayGuiScreen(BuilderHub.open());
+            minecraft2.displayGuiScreen(BuilderHub.open());
          } else if (keyToggleGizmo.isPressed()) {
             ClientStatusCache.gizmoEnabled = !ClientStatusCache.gizmoEnabled;
-            say(var2, "§d[Гізмо]§f " + (ClientStatusCache.gizmoEnabled ? "§aУВІМК." : "§cВИМК."));
+            say(minecraft2, "§d[Гізмо]§f " + (ClientStatusCache.gizmoEnabled ? "§aУВІМК." : "§cВИМК."));
          } else if (keyOpenEditor.isPressed()) {
-            var2.displayGuiScreen(new GuiSchematicEditor(null));
+            minecraft2.displayGuiScreen(new GuiSchematicEditor(null));
          } else if (keyOpenSettings.isPressed()) {
-            var2.displayGuiScreen(new GuiSettings(null));
+            minecraft2.displayGuiScreen(new GuiSettings(null));
          } else if (keyOpenMaterials.isPressed()) {
-            var2.displayGuiScreen(new GuiStyledMaterials(null));
+            minecraft2.displayGuiScreen(new GuiStyledMaterials(null));
          } else if (keyOpenTasks.isPressed()) {
-            var2.displayGuiScreen(new GuiTaskManager(null));
+            minecraft2.displayGuiScreen(new GuiTaskManager(null));
          } else if (keyOpenPresets.isPressed()) {
-            var2.displayGuiScreen(new GuiGtnhPresets(null));
+            minecraft2.displayGuiScreen(new GuiGtnhPresets(null));
          } else if (keyOpenCableTiers.isPressed()) {
-            var2.displayGuiScreen(new GuiCableTierSwap(null, false));
+            minecraft2.displayGuiScreen(new GuiCableTierSwap(null, false));
          } else if (keyUndo.isPressed()) {
             if (SchematicEditorState.editorMode && SchematicEditorState.undo()) {
                SchematicEditorState.syncToActiveHologram();
-               say(var2, "§d[Редактор]§f Undo виконано.");
+               say(minecraft2, "§d[Редактор]§f Undo виконано.");
             }
          } else if (keyRedo.isPressed()) {
             if (SchematicEditorState.editorMode && SchematicEditorState.redo()) {
                SchematicEditorState.syncToActiveHologram();
-               say(var2, "§d[Редактор]§f Redo виконано.");
+               say(minecraft2, "§d[Редактор]§f Redo виконано.");
             }
          } else if (keyToggleHighlight.isPressed()) {
             if (MultiblockHighlighter.enabled && !MultiblockHighlighter.collapsed) {
@@ -129,64 +129,64 @@ public class KeybindHandler {
                MultiblockHighlighter.collapsed = false;
             }
 
-            String var4 = !MultiblockHighlighter.enabled ? "§cВИМК." : (MultiblockHighlighter.collapsed ? "§eЗгорнуто" : "§aУВІМК.");
-            say(var2, "§d[Позиції]§f " + var4);
-         } else if (keyToggleVisible.isPressed() && var3 != null) {
-            var3.toggleRendering();
-            say(var2, "§d[Голограма]§f " + (var3.isRendering ? "§aПоказано" : "§7Сховано"));
-         } else if (keyMoveHere.isPressed() && var3 != null) {
-            ClientProxy.moveSchematicToPlayer(var3);
+            String text = !MultiblockHighlighter.enabled ? "§cВИМК." : (MultiblockHighlighter.collapsed ? "§eЗгорнуто" : "§aУВІМК.");
+            say(minecraft2, "§d[Позиції]§f " + text);
+         } else if (keyToggleVisible.isPressed() && schematicWorld != null) {
+            schematicWorld.toggleRendering();
+            say(minecraft2, "§d[Голограма]§f " + (schematicWorld.isRendering ? "§aПоказано" : "§7Сховано"));
+         } else if (keyMoveHere.isPressed() && schematicWorld != null) {
+            ClientProxy.moveSchematicToPlayer(schematicWorld);
             RendererSchematicGlobal.INSTANCE.refresh();
             SchematicPrinter.INSTANCE.refresh();
-            say(var2, "§d[Схема]§f Пересунуто до вас.");
-         } else if (keyLayerToggle.isPressed() && var3 != null) {
-            var3.isRenderingLayer = !var3.isRenderingLayer;
+            say(minecraft2, "§d[Схема]§f Пересунуто до вас.");
+         } else if (keyLayerToggle.isPressed() && schematicWorld != null) {
+            schematicWorld.isRenderingLayer = !schematicWorld.isRenderingLayer;
             RendererSchematicGlobal.INSTANCE.refresh();
             SchematicPrinter.INSTANCE.refresh();
-            say(var2, "§d[Шар]§f " + (var3.isRenderingLayer ? "Лише шар §e" + var3.renderingLayer : "§aУсі шари"));
-         } else if (keyLayerUp.isPressed() && var3 != null) {
-            var3.isRenderingLayer = true;
-            var3.renderingLayer = Math.min(Math.max(0, var3.getHeight() - 1), var3.renderingLayer + 1);
+            say(minecraft2, "§d[Шар]§f " + (schematicWorld.isRenderingLayer ? "Лише шар §e" + schematicWorld.renderingLayer : "§aУсі шари"));
+         } else if (keyLayerUp.isPressed() && schematicWorld != null) {
+            schematicWorld.isRenderingLayer = true;
+            schematicWorld.renderingLayer = Math.min(Math.max(0, schematicWorld.getHeight() - 1), schematicWorld.renderingLayer + 1);
             RendererSchematicGlobal.INSTANCE.refresh();
-            say(var2, "§d[Шар]§f §e" + var3.renderingLayer);
-         } else if (keyLayerDown.isPressed() && var3 != null) {
-            var3.isRenderingLayer = true;
-            var3.renderingLayer = Math.max(0, var3.renderingLayer - 1);
+            say(minecraft2, "§d[Шар]§f §e" + schematicWorld.renderingLayer);
+         } else if (keyLayerDown.isPressed() && schematicWorld != null) {
+            schematicWorld.isRenderingLayer = true;
+            schematicWorld.renderingLayer = Math.max(0, schematicWorld.renderingLayer - 1);
             RendererSchematicGlobal.INSTANCE.refresh();
-            say(var2, "§d[Шар]§f §e" + var3.renderingLayer);
-         } else if (keyRotateY.isPressed() && var3 != null) {
+            say(minecraft2, "§d[Шар]§f §e" + schematicWorld.renderingLayer);
+         } else if (keyRotateY.isPressed() && schematicWorld != null) {
             if (SchematicEditorState.sceneItems.size() > 1 && SchematicEditorState.getSelected() != null) {
                SchematicEditorState.rotateSelected(ForgeDirection.UP);
-               say(var2, "§d[Схема]§f Повернуто вибрану схему навколо Y.");
+               say(minecraft2, "§d[Схема]§f Повернуто вибрану схему навколо Y.");
             } else {
-               var3.rotate(ForgeDirection.UP);
-               RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var3);
+               schematicWorld.rotate(ForgeDirection.UP);
+               RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
                SchematicPrinter.INSTANCE.refresh();
-               say(var2, "§d[Схема]§f Повернуто навколо Y.");
+               say(minecraft2, "§d[Схема]§f Повернуто навколо Y.");
             }
-         } else if (keyMirrorX.isPressed() && var3 != null) {
+         } else if (keyMirrorX.isPressed() && schematicWorld != null) {
             if (SchematicEditorState.sceneItems.size() > 1 && SchematicEditorState.getSelected() != null) {
                SchematicEditorState.flipSelected(ForgeDirection.EAST);
-               say(var2, "§d[Схема]§f Віддзеркалено вибрану схему по X.");
+               say(minecraft2, "§d[Схема]§f Віддзеркалено вибрану схему по X.");
             } else {
-               var3.flip(ForgeDirection.EAST);
-               RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var3);
+               schematicWorld.flip(ForgeDirection.EAST);
+               RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
                SchematicPrinter.INSTANCE.refresh();
-               say(var2, "§d[Схема]§f Віддзеркалено по X.");
+               say(minecraft2, "§d[Схема]§f Віддзеркалено по X.");
             }
-         } else if (keySaveCoords.isPressed() && var3 != null) {
-            ModConfig.saveSchematicCoords(var3.name, var3.position.x, var3.position.y, var3.position.z, "");
-            say(var2, "§a[Схема]§f Координати збережено.");
+         } else if (keySaveCoords.isPressed() && schematicWorld != null) {
+            ModConfig.saveSchematicCoords(schematicWorld.name, schematicWorld.position.x, schematicWorld.position.y, schematicWorld.position.z, "");
+            say(minecraft2, "§a[Схема]§f Координати збережено.");
          } else if (keyStopBuild.isPressed()) {
             PacketHandler.INSTANCE.sendToServer(new PacketStopAutoBuild());
-            say(var2, "§e[Автобудівництво]§f Надіслано запит зупинки.");
+            say(minecraft2, "§e[Автобудівництво]§f Надіслано запит зупинки.");
          }
       }
    }
 
-   private static void say(Minecraft var0, String var1) {
-      if (var0.thePlayer != null) {
-         var0.thePlayer.addChatMessage(new ChatComponentText(var1));
+   private static void say(Minecraft minecraft2, String text) {
+      if (minecraft2.thePlayer != null) {
+         minecraft2.thePlayer.addChatMessage(new ChatComponentText(text));
       }
    }
 }

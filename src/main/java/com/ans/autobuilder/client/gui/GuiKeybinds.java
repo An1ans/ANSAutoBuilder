@@ -36,8 +36,8 @@ public class GuiKeybinds extends GuiScreen {
    private int visibleRows;
    private final List<KeyBinding> filtered = new ArrayList<>();
 
-   public GuiKeybinds(GuiScreen var1) {
-      this.parentScreen = var1;
+   public GuiKeybinds(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
    }
 
    public void initGui() {
@@ -60,75 +60,75 @@ public class GuiKeybinds extends GuiScreen {
    }
 
    private List<KeyBinding> combinedKeys() {
-      ArrayList var1 = new ArrayList<>(KeybindHandler.ALL_KEYS);
+      ArrayList arrayList = new ArrayList<>(KeybindHandler.ALL_KEYS);
 
-      for (KeyBinding var5 : new KeyBinding[]{
+      for (KeyBinding keyBinding : new KeyBinding[]{
          ClientProxy.keyOpenStudio, ClientProxy.keyOpenAi, ClientProxy.keyOpenReplace, ClientProxy.keyToggleOverlay, ClientProxy.keyQuickPush
       }) {
-         if (var5 != null && !var1.contains(var5)) {
-            var1.add(var5);
+         if (keyBinding != null && !arrayList.contains(keyBinding)) {
+            arrayList.add(keyBinding);
          }
       }
 
-      return var1;
+      return arrayList;
    }
 
-   private String titleFor(KeyBinding var1) {
-      String var2 = var1.getKeyDescription();
-      if ("key.ans_ai_studio.open".equals(var2)) {
+   private String titleFor(KeyBinding keyBinding) {
+      String text = keyBinding.getKeyDescription();
+      if ("key.ans_ai_studio.open".equals(text)) {
          return "Studio: редактор";
-      } else if ("key.ans_ai_studio.open_ai".equals(var2)) {
+      } else if ("key.ans_ai_studio.open_ai".equals(text)) {
          return "Studio: AI чат";
-      } else if ("key.ans_ai_studio.open_replace".equals(var2)) {
+      } else if ("key.ans_ai_studio.open_replace".equals(text)) {
          return "Studio: пресети";
-      } else if ("key.ans_ai_studio.toggle_overlay".equals(var2)) {
+      } else if ("key.ans_ai_studio.toggle_overlay".equals(text)) {
          return "Studio: оверлей";
       } else {
-         return "key.ans_ai_studio.quick_push".equals(var2) ? "Studio: передати в Schematica" : var2;
+         return "key.ans_ai_studio.quick_push".equals(text) ? "Studio: передати в Schematica" : text;
       }
    }
 
    private void rebuildFiltered() {
       this.filtered.clear();
-      String var1 = this.searchText == null ? "" : this.searchText.trim().toLowerCase();
+      String text = this.searchText == null ? "" : this.searchText.trim().toLowerCase();
 
-      for (KeyBinding var3 : this.combinedKeys()) {
-         String var4 = this.titleFor(var3).toLowerCase(Locale.ROOT);
-         String var5 = this.getKeyName(var3.getKeyCode()).toLowerCase();
-         if (var1.isEmpty() || var4.contains(var1) || var5.contains(var1)) {
-            this.filtered.add(var3);
+      for (KeyBinding keyBinding : this.combinedKeys()) {
+         String text2 = this.titleFor(keyBinding).toLowerCase(Locale.ROOT);
+         String text3 = this.getKeyName(keyBinding.getKeyCode()).toLowerCase();
+         if (text.isEmpty() || text2.contains(text) || text3.contains(text)) {
+            this.filtered.add(keyBinding);
          }
       }
 
-      int var6 = Math.max(0, this.filtered.size() - this.visibleRows);
-      if (this.scrollOffset > var6) {
-         this.scrollOffset = var6;
+      int max2 = Math.max(0, this.filtered.size() - this.visibleRows);
+      if (this.scrollOffset > max2) {
+         this.scrollOffset = max2;
       }
    }
 
-   private String getKeyName(int var1) {
-      if (var1 != 0 && var1 != 0) {
+   private String getKeyName(int value) {
+      if (value != 0 && value != 0) {
          try {
-            String var2 = Keyboard.getKeyName(var1);
-            return var2 != null ? var2 : "KEY_" + var1;
-         } catch (Throwable var3) {
-            return "KEY_" + var1;
+            String text = Keyboard.getKeyName(value);
+            return text != null ? text : "KEY_" + value;
+         } catch (Throwable throwable) {
+            return "KEY_" + value;
          }
       } else {
          return "Немає";
       }
    }
 
-   private String findConflict(KeyBinding var1) {
-      int var2 = var1.getKeyCode();
-      if (var2 != 0 && var2 != 0) {
+   private String findConflict(KeyBinding keyBinding) {
+      int keyCode = keyBinding.getKeyCode();
+      if (keyCode != 0 && keyCode != 0) {
          if (this.mc != null && this.mc.gameSettings != null && this.mc.gameSettings.keyBindings != null) {
-            KeyBinding[] var3 = this.mc.gameSettings.keyBindings;
+            KeyBinding[] keyBindingArray = this.mc.gameSettings.keyBindings;
 
-            for (int var4 = 0; var4 < var3.length; var4++) {
-               KeyBinding var5 = var3[var4];
-               if (var5 != var1 && var5.getKeyCode() == var2) {
-                  return var5.getKeyDescription();
+            for (int index = 0; index < keyBindingArray.length; index++) {
+               KeyBinding keyBinding2 = keyBindingArray[index];
+               if (keyBinding2 != keyBinding && keyBinding2.getKeyCode() == keyCode) {
+                  return keyBinding2.getKeyDescription();
                }
             }
 
@@ -141,15 +141,15 @@ public class GuiKeybinds extends GuiScreen {
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.id == 2) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 2) {
          this.waitingForKey = null;
          this.mc.displayGuiScreen(this.parentScreen);
-      } else if (var1.id == 1) {
+      } else if (guiButton.id == 1) {
          this.waitingForKey = null;
 
-         for (KeyBinding var3 : this.combinedKeys()) {
-            var3.setKeyCode(var3.getKeyCodeDefault());
+         for (KeyBinding keyBinding : this.combinedKeys()) {
+            keyBinding.setKeyCode(keyBinding.getKeyCodeDefault());
          }
 
          KeyBinding.resetKeyBindingArrayAndHash();
@@ -158,12 +158,12 @@ public class GuiKeybinds extends GuiScreen {
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
+   protected void keyTyped(char character, int value) {
       if (this.waitingForKey != null) {
-         if (var2 == 1) {
+         if (value == 1) {
             this.waitingForKey.setKeyCode(0);
          } else {
-            this.waitingForKey.setKeyCode(var2);
+            this.waitingForKey.setKeyCode(value);
          }
 
          KeyBinding.resetKeyBindingArrayAndHash();
@@ -171,47 +171,47 @@ public class GuiKeybinds extends GuiScreen {
          this.waitingForKey = null;
          this.rebuildFiltered();
       } else if (this.tfSearch != null && this.tfSearch.isFocused()) {
-         this.tfSearch.textboxKeyTyped(var1, var2);
+         this.tfSearch.textboxKeyTyped(character, value);
          this.searchText = this.tfSearch.getText();
          this.scrollOffset = 0;
          this.rebuildFiltered();
       } else {
-         super.keyTyped(var1, var2);
+         super.keyTyped(character, value);
       }
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
+   protected void mouseClicked(int value, int value2, int value3) {
       if (this.waitingForKey != null) {
          this.waitingForKey = null;
       } else {
-         super.mouseClicked(var1, var2, var3);
+         super.mouseClicked(value, value2, value3);
          if (this.tfSearch != null) {
-            this.tfSearch.mouseClicked(var1, var2, var3);
+            this.tfSearch.mouseClicked(value, value2, value3);
          }
 
-         if (var3 == 0) {
-            byte var4 = 54;
-            byte var5 = 92;
-            int var6 = this.listX + this.listW - var4 - 6;
-            int var7 = var6 - var5 - 6;
+         if (value3 == 0) {
+            byte value4 = 54;
+            byte value5 = 92;
+            int value6 = this.listX + this.listW - value4 - 6;
+            int value7 = value6 - value5 - 6;
 
-            for (int var8 = 0; var8 < this.visibleRows; var8++) {
-               int var9 = this.scrollOffset + var8;
-               if (var9 >= this.filtered.size()) {
+            for (int index = 0; index < this.visibleRows; index++) {
+               int value8 = this.scrollOffset + index;
+               if (value8 >= this.filtered.size()) {
                   break;
                }
 
-               KeyBinding var10 = this.filtered.get(var9);
-               int var11 = this.listY + 2 + var8 * 24;
-               int var12 = var11 + 3;
-               byte var13 = 18;
-               if (var1 >= var7 && var1 <= var7 + var5 && var2 >= var12 && var2 <= var12 + var13) {
-                  this.waitingForKey = var10;
+               KeyBinding keyBinding = this.filtered.get(value8);
+               int value9 = this.listY + 2 + index * 24;
+               int value10 = value9 + 3;
+               byte value11 = 18;
+               if (value >= value7 && value <= value7 + value5 && value2 >= value10 && value2 <= value10 + value11) {
+                  this.waitingForKey = keyBinding;
                   return;
                }
 
-               if (var1 >= var6 && var1 <= var6 + var4 && var2 >= var12 && var2 <= var12 + var13) {
-                  var10.setKeyCode(var10.getKeyCodeDefault());
+               if (value >= value6 && value <= value6 + value4 && value2 >= value10 && value2 <= value10 + value11) {
+                  keyBinding.setKeyCode(keyBinding.getKeyCodeDefault());
                   KeyBinding.resetKeyBindingArrayAndHash();
                   this.mc.gameSettings.saveOptions();
                   this.rebuildFiltered();
@@ -224,20 +224,20 @@ public class GuiKeybinds extends GuiScreen {
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, this.filtered.size() - this.visibleRows);
-         if (var1 > 0 && this.scrollOffset > 0) {
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, this.filtered.size() - this.visibleRows);
+         if (eventDWheel > 0 && this.scrollOffset > 0) {
             this.scrollOffset--;
          }
 
-         if (var1 < 0 && this.scrollOffset < var2) {
+         if (eventDWheel < 0 && this.scrollOffset < max2) {
             this.scrollOffset++;
          }
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       this.drawCenteredString(this.fontRendererObj, "§lГарячі клавіші ANS AutoBuilder", this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
       this.drawCenteredString(
@@ -257,41 +257,41 @@ public class GuiKeybinds extends GuiScreen {
       if (this.filtered.isEmpty()) {
          this.drawCenteredString(this.fontRendererObj, "Нічого не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
       } else {
-         byte var4 = 54;
-         byte var5 = 92;
-         int var6 = this.listX + this.listW - var4 - 6;
-         int var7 = var6 - var5 - 6;
+         byte value3 = 54;
+         byte value4 = 92;
+         int value5 = this.listX + this.listW - value3 - 6;
+         int value6 = value5 - value4 - 6;
 
-         for (int var8 = 0; var8 < this.visibleRows; var8++) {
-            int var9 = this.scrollOffset + var8;
-            if (var9 >= this.filtered.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value7 = this.scrollOffset + index;
+            if (value7 >= this.filtered.size()) {
                break;
             }
 
-            KeyBinding var10 = this.filtered.get(var9);
-            int var11 = this.listY + 2 + var8 * 24;
-            String var12 = this.findConflict(var10);
-            String var13 = this.fontRendererObj.trimStringToWidth(this.titleFor(var10), Math.max(20, var7 - this.listX - 14));
-            this.fontRendererObj.drawString(var13, this.listX + 8, var11 + 4, -1906448);
-            if (var12 != null) {
+            KeyBinding keyBinding = this.filtered.get(value7);
+            int value8 = this.listY + 2 + index * 24;
+            String text = this.findConflict(keyBinding);
+            String text2 = this.fontRendererObj.trimStringToWidth(this.titleFor(keyBinding), Math.max(20, value6 - this.listX - 14));
+            this.fontRendererObj.drawString(text2, this.listX + 8, value8 + 4, -1906448);
+            if (text != null) {
                this.fontRendererObj
                   .drawString(
-                     this.fontRendererObj.trimStringToWidth("§c⚠ Конфлікт: §f" + var12, Math.max(20, var7 - this.listX - 14)), this.listX + 8, var11 + 14, -34936
+                     this.fontRendererObj.trimStringToWidth("§c⚠ Конфлікт: §f" + text, Math.max(20, value6 - this.listX - 14)), this.listX + 8, value8 + 14, -34936
                   );
             }
 
-            int var14 = var11 + 3;
-            byte var15 = 18;
-            boolean var16 = this.waitingForKey == var10;
-            boolean var17 = var1 >= var7 && var1 <= var7 + var5 && var2 >= var14 && var2 <= var14 + var15;
-            int var18 = var16 ? -866440318 : (var17 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
-            int var19 = var16 ? -1726149 : (var12 != null ? -43674 : DarkPurpleStyle.BORDER_PURPLE);
-            this.drawBorderedRect(var7, var14, var5, var15, var18, var19);
-            String var20 = var16 ? "§e> ? <" : (var12 != null ? "§c" : "§f") + this.getKeyName(var10.getKeyCode());
-            this.drawCenteredString(this.fontRendererObj, var20, var7 + var5 / 2, var14 + 5, 16777215);
-            boolean var21 = var1 >= var6 && var1 <= var6 + var4 && var2 >= var14 && var2 <= var14 + var15;
-            this.drawBorderedRect(var6, var14, var4, var15, var21 ? -868537766 : -1725883856, DarkPurpleStyle.BORDER_MUTED);
-            this.drawCenteredString(this.fontRendererObj, "Скинути", var6 + var4 / 2, var14 + 5, -7035976);
+            int value9 = value8 + 3;
+            byte value10 = 18;
+            boolean flag = this.waitingForKey == keyBinding;
+            boolean flag2 = value >= value6 && value <= value6 + value4 && value2 >= value9 && value2 <= value9 + value10;
+            int value11 = flag ? -866440318 : (flag2 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
+            int value12 = flag ? -1726149 : (text != null ? -43674 : DarkPurpleStyle.BORDER_PURPLE);
+            this.drawBorderedRect(value6, value9, value4, value10, value11, value12);
+            String text3 = flag ? "§e> ? <" : (text != null ? "§c" : "§f") + this.getKeyName(keyBinding.getKeyCode());
+            this.drawCenteredString(this.fontRendererObj, text3, value6 + value4 / 2, value9 + 5, 16777215);
+            boolean flag3 = value >= value5 && value <= value5 + value3 && value2 >= value9 && value2 <= value9 + value10;
+            this.drawBorderedRect(value5, value9, value3, value10, flag3 ? -868537766 : -1725883856, DarkPurpleStyle.BORDER_MUTED);
+            this.drawCenteredString(this.fontRendererObj, "Скинути", value5 + value3 / 2, value9 + 5, -7035976);
          }
       }
 
@@ -302,15 +302,15 @@ public class GuiKeybinds extends GuiScreen {
          this.panelY + this.panelH - 42,
          -7035976
       );
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
-   private void drawBorderedRect(int var1, int var2, int var3, int var4, int var5, int var6) {
-      Gui.drawRect(var1, var2, var1 + var3, var2 + var4, var5);
-      Gui.drawRect(var1, var2, var1 + var3, var2 + 1, var6);
-      Gui.drawRect(var1, var2 + var4 - 1, var1 + var3, var2 + var4, var6);
-      Gui.drawRect(var1, var2, var1 + 1, var2 + var4, var6);
-      Gui.drawRect(var1 + var3 - 1, var2, var1 + var3, var2 + var4, var6);
+   private void drawBorderedRect(int value, int value2, int value3, int value4, int value5, int value6) {
+      Gui.drawRect(value, value2, value + value3, value2 + value4, value5);
+      Gui.drawRect(value, value2, value + value3, value2 + 1, value6);
+      Gui.drawRect(value, value2 + value4 - 1, value + value3, value2 + value4, value6);
+      Gui.drawRect(value, value2, value + 1, value2 + value4, value6);
+      Gui.drawRect(value + value3 - 1, value2, value + value3, value2 + value4, value6);
    }
 
    public boolean doesGuiPauseGame() {

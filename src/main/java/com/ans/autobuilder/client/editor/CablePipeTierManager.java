@@ -49,152 +49,152 @@ public class CablePipeTierManager {
    private static final int[] ITEM_BASE_IDS = new int[]{5600, 5610, 5620, 5630, 5640};
    private static final String[] TIER_SHORT = new String[]{"ULV", "LV", "MV", "HV", "EV", "IV", "LuV", "ZPM", "UV", "UHV"};
 
-   public static List<CablePipeTierManager.Entry> scanActive(boolean var0) {
-      LinkedHashMap var1 = new LinkedHashMap();
-      if (var0 && SchematicEditorState.editorMode) {
-         SchematicEditorState.SceneItem var2 = SchematicEditorState.getSelected();
-         if (var2 != null) {
-            for (SchematicEditorState.BlockCell var19 : var2.blocks.values()) {
-               Block var20 = Block.getBlockById(var19.blockId);
-               if (var20 != null && var20 != Blocks.air) {
-                  int var21 = extractGtMid(var19.tileNbt);
-                  inspectBlock(var1, var20, var19.meta, var21);
+   public static List<CablePipeTierManager.Entry> scanActive(boolean flag) {
+      LinkedHashMap map = new LinkedHashMap();
+      if (flag && SchematicEditorState.editorMode) {
+         SchematicEditorState.SceneItem sceneItem = SchematicEditorState.getSelected();
+         if (sceneItem != null) {
+            for (SchematicEditorState.BlockCell blockCell : sceneItem.blocks.values()) {
+               Block block2 = Block.getBlockById(blockCell.blockId);
+               if (block2 != null && block2 != Blocks.air) {
+                  int extractGtMid2 = extractGtMid(blockCell.tileNbt);
+                  inspectBlock(map, block2, blockCell.meta, extractGtMid2);
                }
             }
 
-            return new ArrayList<>(var1.values());
+            return new ArrayList<>(map.values());
          }
       }
 
-      SchematicWorld var17 = ClientProxy.schematic;
-      ISchematic var3 = SchematicaHelper.getUnderlyingSchematic(var17);
-      if (var3 == null) {
+      SchematicWorld schematicWorld = ClientProxy.schematic;
+      ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+      if (iSchematic == null) {
          return new ArrayList<>();
       } else {
-         int var4 = var3.getWidth();
-         int var5 = var3.getHeight();
-         int var6 = var3.getLength();
+         int width = iSchematic.getWidth();
+         int height = iSchematic.getHeight();
+         int length2 = iSchematic.getLength();
 
-         for (int var7 = 0; var7 < var5; var7++) {
-            for (int var8 = 0; var8 < var4; var8++) {
-               for (int var9 = 0; var9 < var6; var9++) {
-                  Block var10 = var3.getBlock(var8, var7, var9);
-                  if (var10 != null && var10 != Blocks.air) {
-                     int var11 = var3.getBlockMetadata(var8, var7, var9);
-                     TileEntity var12 = var3.getTileEntity(var8, var7, var9);
-                     int var13 = -1;
-                     if (var12 != null) {
-                        NBTTagCompound var14 = new NBTTagCompound();
+         for (int index = 0; index < height; index++) {
+            for (int index2 = 0; index2 < width; index2++) {
+               for (int index3 = 0; index3 < length2; index3++) {
+                  Block block3 = iSchematic.getBlock(index2, index, index3);
+                  if (block3 != null && block3 != Blocks.air) {
+                     int blockMetadata = iSchematic.getBlockMetadata(index2, index, index3);
+                     TileEntity tileEntity = iSchematic.getTileEntity(index2, index, index3);
+                     int value = -1;
+                     if (tileEntity != null) {
+                        NBTTagCompound nbtTagCompound = new NBTTagCompound();
 
                         try {
-                           var12.writeToNBT(var14);
-                           var13 = extractGtMid(var14);
-                        } catch (Throwable var16) {
+                           tileEntity.writeToNBT(nbtTagCompound);
+                           value = extractGtMid(nbtTagCompound);
+                        } catch (Throwable throwable) {
                         }
                      }
 
-                     inspectBlock(var1, var10, var11, var13);
+                     inspectBlock(map, block3, blockMetadata, value);
                   }
                }
             }
          }
 
-         return new ArrayList<>(var1.values());
+         return new ArrayList<>(map.values());
       }
    }
 
-   private static int extractGtMid(NBTTagCompound var0) {
-      if (var0 == null) {
+   private static int extractGtMid(NBTTagCompound nbtTagCompound) {
+      if (nbtTagCompound == null) {
          return -1;
       } else {
-         return var0.hasKey("mID") ? var0.getShort("mID") & 65535 : -1;
+         return nbtTagCompound.hasKey("mID") ? nbtTagCompound.getShort("mID") & 65535 : -1;
       }
    }
 
-   private static void inspectBlock(Map<String, CablePipeTierManager.Entry> var0, Block var1, int var2, int var3) {
-      int var4 = Block.getIdFromBlock(var1);
-      String var5 = "";
+   private static void inspectBlock(Map<String, CablePipeTierManager.Entry> map, Block block2, int value, int value2) {
+      int idFromBlock = Block.getIdFromBlock(block2);
+      String text = "";
 
       try {
-         UniqueIdentifier var6 = GameRegistry.findUniqueIdentifierFor(var1);
-         if (var6 != null) {
-            var5 = (var6.modId + ":" + var6.name).toLowerCase();
+         UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(block2);
+         if (uniqueIdentifier != null) {
+            text = (uniqueIdentifier.modId + ":" + uniqueIdentifier.name).toLowerCase();
          }
-      } catch (Throwable var12) {
+      } catch (Throwable throwable) {
       }
 
-      if (var3 >= 0) {
-         for (int var13 = 0; var13 < WIRE_BASE_IDS.length; var13++) {
-            if (var3 >= WIRE_BASE_IDS[var13] && var3 < WIRE_BASE_IDS[var13] + 6) {
-               int var17 = var3 - WIRE_BASE_IDS[var13];
-               String var21 = "gt:" + var3;
-               CablePipeTierManager.Entry var25 = (CablePipeTierManager.Entry)var0.get(var21);
-               if (var25 != null) {
-                  var25.count++;
+      if (value2 >= 0) {
+         for (int index = 0; index < WIRE_BASE_IDS.length; index++) {
+            if (value2 >= WIRE_BASE_IDS[index] && value2 < WIRE_BASE_IDS[index] + 6) {
+               int value3 = value2 - WIRE_BASE_IDS[index];
+               String text2 = "gt:" + value2;
+               CablePipeTierManager.Entry entry = (CablePipeTierManager.Entry)map.get(text2);
+               if (entry != null) {
+                  entry.count++;
                   return;
                }
 
-               String var29 = CABLE_TIER_LABELS[var13] + " Wire " + THICK_LABELS[var17];
-               var0.put(
-                  var21,
-                  new CablePipeTierManager.Entry(var21, CablePipeTierManager.Kind.WIRE, var29, TIER_SHORT[var13], var3, var4, var2, var17, var13, false, 1)
+               String text3 = CABLE_TIER_LABELS[index] + " Wire " + THICK_LABELS[value3];
+               map.put(
+                  text2,
+                  new CablePipeTierManager.Entry(text2, CablePipeTierManager.Kind.WIRE, text3, TIER_SHORT[index], value2, idFromBlock, value, value3, index, false, 1)
                );
                return;
             }
 
-            if (var3 >= CABLE_BASE_IDS[var13] && var3 < CABLE_BASE_IDS[var13] + 6) {
-               int var7 = var3 - CABLE_BASE_IDS[var13];
-               String var8 = "gt:" + var3;
-               CablePipeTierManager.Entry var9 = (CablePipeTierManager.Entry)var0.get(var8);
-               if (var9 != null) {
-                  var9.count++;
+            if (value2 >= CABLE_BASE_IDS[index] && value2 < CABLE_BASE_IDS[index] + 6) {
+               int value4 = value2 - CABLE_BASE_IDS[index];
+               String text4 = "gt:" + value2;
+               CablePipeTierManager.Entry entry2 = (CablePipeTierManager.Entry)map.get(text4);
+               if (entry2 != null) {
+                  entry2.count++;
                   return;
                }
 
-               String var10 = CABLE_TIER_LABELS[var13] + " Cable " + THICK_LABELS[var7];
-               var0.put(
-                  var8, new CablePipeTierManager.Entry(var8, CablePipeTierManager.Kind.CABLE, var10, TIER_SHORT[var13], var3, var4, var2, var7, var13, true, 1)
+               String text5 = CABLE_TIER_LABELS[index] + " Cable " + THICK_LABELS[value4];
+               map.put(
+                  text4, new CablePipeTierManager.Entry(text4, CablePipeTierManager.Kind.CABLE, text5, TIER_SHORT[index], value2, idFromBlock, value, value4, index, true, 1)
                );
                return;
             }
          }
 
-         for (int var14 = 0; var14 < FLUID_BASE_IDS.length; var14++) {
-            if (var3 >= FLUID_BASE_IDS[var14] && var3 < FLUID_BASE_IDS[var14] + 8) {
-               int var18 = var3 - FLUID_BASE_IDS[var14];
-               String var22 = "gt:" + var3;
-               CablePipeTierManager.Entry var26 = (CablePipeTierManager.Entry)var0.get(var22);
-               if (var26 != null) {
-                  var26.count++;
+         for (int index2 = 0; index2 < FLUID_BASE_IDS.length; index2++) {
+            if (value2 >= FLUID_BASE_IDS[index2] && value2 < FLUID_BASE_IDS[index2] + 8) {
+               int value5 = value2 - FLUID_BASE_IDS[index2];
+               String text6 = "gt:" + value2;
+               CablePipeTierManager.Entry entry3 = (CablePipeTierManager.Entry)map.get(text6);
+               if (entry3 != null) {
+                  entry3.count++;
                   return;
                }
 
-               String var30 = FLUID_TIER_LABELS[var14] + " Fluid Pipe (#" + var18 + ")";
-               var0.put(
-                  var22,
+               String text7 = FLUID_TIER_LABELS[index2] + " Fluid Pipe (#" + value5 + ")";
+               map.put(
+                  text6,
                   new CablePipeTierManager.Entry(
-                     var22, CablePipeTierManager.Kind.FLUID_PIPE, var30, FLUID_TIER_LABELS[var14], var3, var4, var2, var18, var14, false, 1
+                     text6, CablePipeTierManager.Kind.FLUID_PIPE, text7, FLUID_TIER_LABELS[index2], value2, idFromBlock, value, value5, index2, false, 1
                   )
                );
                return;
             }
          }
 
-         for (int var15 = 0; var15 < ITEM_BASE_IDS.length; var15++) {
-            if (var3 >= ITEM_BASE_IDS[var15] && var3 < ITEM_BASE_IDS[var15] + 8) {
-               int var19 = var3 - ITEM_BASE_IDS[var15];
-               String var23 = "gt:" + var3;
-               CablePipeTierManager.Entry var27 = (CablePipeTierManager.Entry)var0.get(var23);
-               if (var27 != null) {
-                  var27.count++;
+         for (int index3 = 0; index3 < ITEM_BASE_IDS.length; index3++) {
+            if (value2 >= ITEM_BASE_IDS[index3] && value2 < ITEM_BASE_IDS[index3] + 8) {
+               int value6 = value2 - ITEM_BASE_IDS[index3];
+               String text8 = "gt:" + value2;
+               CablePipeTierManager.Entry entry4 = (CablePipeTierManager.Entry)map.get(text8);
+               if (entry4 != null) {
+                  entry4.count++;
                   return;
                }
 
-               String var31 = ITEM_TIER_LABELS[var15] + " Item Pipe (#" + var19 + ")";
-               var0.put(
-                  var23,
+               String text9 = ITEM_TIER_LABELS[index3] + " Item Pipe (#" + value6 + ")";
+               map.put(
+                  text8,
                   new CablePipeTierManager.Entry(
-                     var23, CablePipeTierManager.Kind.ITEM_PIPE, var31, ITEM_TIER_LABELS[var15], var3, var4, var2, var19, var15, false, 1
+                     text8, CablePipeTierManager.Kind.ITEM_PIPE, text9, ITEM_TIER_LABELS[index3], value2, idFromBlock, value, value6, index3, false, 1
                   )
                );
                return;
@@ -202,177 +202,177 @@ public class CablePipeTierManager {
          }
       }
 
-      String var16 = var3 >= 0 ? resolveGtDisplayName(var1, var3, var2) : resolveDisplayName(var1, var2);
-      String var20 = var3 >= 0 ? "gt:" + var3 : "blk:" + var4 + ":" + var2 + ":-1";
-      String var24 = (var16 + " " + var5).toLowerCase();
-      boolean var28 = TRACKED_CUSTOM_KEYS.contains(var20);
-      if (var28
-         || var24.contains("cable")
-         || var24.contains("wire")
-         || var24.contains("pipe")
-         || var24.contains("conduit")
-         || var24.contains("кабел")
-         || var24.contains("труб")
-         || var24.contains("провід")
-         || var24.contains("провод")) {
-         CablePipeTierManager.Kind var32 = CablePipeTierManager.Kind.OTHER_PIPE;
-         if (var24.contains("fluid") || var24.contains("рідин") || var24.contains("жидк")) {
-            var32 = CablePipeTierManager.Kind.FLUID_PIPE;
-         } else if (var24.contains("item") || var24.contains("предмет")) {
-            var32 = CablePipeTierManager.Kind.ITEM_PIPE;
-         } else if (var24.contains("wire") || var24.contains("провід") || var24.contains("провод")) {
-            var32 = CablePipeTierManager.Kind.WIRE;
-         } else if (var24.contains("cable") || var24.contains("кабел")) {
-            var32 = CablePipeTierManager.Kind.CABLE;
+      String text10 = value2 >= 0 ? resolveGtDisplayName(block2, value2, value) : resolveDisplayName(block2, value);
+      String text11 = value2 >= 0 ? "gt:" + value2 : "blk:" + idFromBlock + ":" + value + ":-1";
+      String text12 = (text10 + " " + text).toLowerCase();
+      boolean contains2 = TRACKED_CUSTOM_KEYS.contains(text11);
+      if (contains2
+         || text12.contains("cable")
+         || text12.contains("wire")
+         || text12.contains("pipe")
+         || text12.contains("conduit")
+         || text12.contains("кабел")
+         || text12.contains("труб")
+         || text12.contains("провід")
+         || text12.contains("провод")) {
+         CablePipeTierManager.Kind kind2 = CablePipeTierManager.Kind.OTHER_PIPE;
+         if (text12.contains("fluid") || text12.contains("рідин") || text12.contains("жидк")) {
+            kind2 = CablePipeTierManager.Kind.FLUID_PIPE;
+         } else if (text12.contains("item") || text12.contains("предмет")) {
+            kind2 = CablePipeTierManager.Kind.ITEM_PIPE;
+         } else if (text12.contains("wire") || text12.contains("провід") || text12.contains("провод")) {
+            kind2 = CablePipeTierManager.Kind.WIRE;
+         } else if (text12.contains("cable") || text12.contains("кабел")) {
+            kind2 = CablePipeTierManager.Kind.CABLE;
          }
 
-         CablePipeTierManager.Entry var11 = (CablePipeTierManager.Entry)var0.get(var20);
-         if (var11 != null) {
-            var11.count++;
+         CablePipeTierManager.Entry entry5 = (CablePipeTierManager.Entry)map.get(text11);
+         if (entry5 != null) {
+            entry5.count++;
             return;
          }
 
-         var0.put(
-            var20,
+         map.put(
+            text11,
             new CablePipeTierManager.Entry(
-               var20, var32, var16, var3 >= 0 ? "mID " + var3 : "—", var3, var4, var2, 0, -1, var32 == CablePipeTierManager.Kind.CABLE, 1
+               text11, kind2, text10, value2 >= 0 ? "mID " + value2 : "—", value2, idFromBlock, value, 0, -1, kind2 == CablePipeTierManager.Kind.CABLE, 1
             )
          );
       }
    }
 
-   private static String resolveGtDisplayName(Block var0, int var1, int var2) {
+   private static String resolveGtDisplayName(Block block2, int value, int value2) {
       try {
-         Item var3 = Item.getItemFromBlock(var0);
-         if (var3 != null) {
-            String var4 = new ItemStack(var3, 1, var1).getDisplayName();
-            if (var4 != null && !var4.isEmpty() && !var4.startsWith("tile.null")) {
-               return var4;
+         Item item2 = Item.getItemFromBlock(block2);
+         if (item2 != null) {
+            String text = new ItemStack(item2, 1, value).getDisplayName();
+            if (text != null && !text.isEmpty() && !text.startsWith("tile.null")) {
+               return text;
             }
          }
-      } catch (Throwable var5) {
+      } catch (Throwable throwable) {
       }
 
-      return resolveDisplayName(var0, var2);
+      return resolveDisplayName(block2, value2);
    }
 
-   private static String resolveDisplayName(Block var0, int var1) {
+   private static String resolveDisplayName(Block block2, int value) {
       try {
-         Item var2 = Item.getItemFromBlock(var0);
-         return var2 != null ? new ItemStack(var2, 1, var0.damageDropped(var1)).getDisplayName() : var0.getLocalizedName();
-      } catch (Throwable var3) {
-         return var0.getUnlocalizedName();
+         Item item2 = Item.getItemFromBlock(block2);
+         return item2 != null ? new ItemStack(item2, 1, block2.damageDropped(value)).getDisplayName() : block2.getLocalizedName();
+      } catch (Throwable throwable) {
+         return block2.getUnlocalizedName();
       }
    }
 
-   private static int computeNewMid(int var0, int var1, boolean var2, boolean var3) {
-      if (var2) {
-         for (int var4 = 0; var4 < WIRE_BASE_IDS.length; var4++) {
-            if (var0 >= WIRE_BASE_IDS[var4] && var0 < WIRE_BASE_IDS[var4] + 6) {
-               int var9 = var0 - WIRE_BASE_IDS[var4];
-               int var12 = Math.max(0, Math.min(5, var9 + var1));
-               return WIRE_BASE_IDS[var4] + var12;
+   private static int computeNewMid(int value, int value2, boolean flag, boolean flag2) {
+      if (flag) {
+         for (int index = 0; index < WIRE_BASE_IDS.length; index++) {
+            if (value >= WIRE_BASE_IDS[index] && value < WIRE_BASE_IDS[index] + 6) {
+               int value3 = value - WIRE_BASE_IDS[index];
+               int max2 = Math.max(0, Math.min(5, value3 + value2));
+               return WIRE_BASE_IDS[index] + max2;
             }
 
-            if (var0 >= CABLE_BASE_IDS[var4] && var0 < CABLE_BASE_IDS[var4] + 6) {
-               int var5 = var0 - CABLE_BASE_IDS[var4];
-               int var6 = Math.max(0, Math.min(5, var5 + var1));
-               return CABLE_BASE_IDS[var4] + var6;
+            if (value >= CABLE_BASE_IDS[index] && value < CABLE_BASE_IDS[index] + 6) {
+               int value4 = value - CABLE_BASE_IDS[index];
+               int max3 = Math.max(0, Math.min(5, value4 + value2));
+               return CABLE_BASE_IDS[index] + max3;
             }
          }
       }
 
-      if (var3) {
-         for (int var7 = 0; var7 < FLUID_BASE_IDS.length; var7++) {
-            if (var0 >= FLUID_BASE_IDS[var7] && var0 < FLUID_BASE_IDS[var7] + 8) {
-               int var10 = Math.max(0, Math.min(FLUID_BASE_IDS.length - 1, var7 + var1));
-               if (var10 == var7) {
-                  return var0;
+      if (flag2) {
+         for (int index2 = 0; index2 < FLUID_BASE_IDS.length; index2++) {
+            if (value >= FLUID_BASE_IDS[index2] && value < FLUID_BASE_IDS[index2] + 8) {
+               int max4 = Math.max(0, Math.min(FLUID_BASE_IDS.length - 1, index2 + value2));
+               if (max4 == index2) {
+                  return value;
                }
 
-               return FLUID_BASE_IDS[var10] + (var0 - FLUID_BASE_IDS[var7]);
+               return FLUID_BASE_IDS[max4] + (value - FLUID_BASE_IDS[index2]);
             }
          }
 
-         for (int var8 = 0; var8 < ITEM_BASE_IDS.length; var8++) {
-            if (var0 >= ITEM_BASE_IDS[var8] && var0 < ITEM_BASE_IDS[var8] + 8) {
-               int var11 = Math.max(0, Math.min(ITEM_BASE_IDS.length - 1, var8 + var1));
-               if (var11 == var8) {
-                  return var0;
+         for (int index3 = 0; index3 < ITEM_BASE_IDS.length; index3++) {
+            if (value >= ITEM_BASE_IDS[index3] && value < ITEM_BASE_IDS[index3] + 8) {
+               int max5 = Math.max(0, Math.min(ITEM_BASE_IDS.length - 1, index3 + value2));
+               if (max5 == index3) {
+                  return value;
                }
 
-               return ITEM_BASE_IDS[var11] + (var0 - ITEM_BASE_IDS[var8]);
+               return ITEM_BASE_IDS[max5] + (value - ITEM_BASE_IDS[index3]);
             }
          }
       }
 
-      return var0;
+      return value;
    }
 
-   public static int applyTierShift(boolean var0, String var1, int var2, boolean var3, boolean var4) {
-      if (var2 == 0) {
+   public static int applyTierShift(boolean flag, String text, int value, boolean flag2, boolean flag3) {
+      if (value == 0) {
          return 0;
       } else {
-         int var5 = 0;
-         if (var0 && SchematicEditorState.editorMode) {
-            SchematicEditorState.SceneItem var19 = SchematicEditorState.getSelected();
-            if (var19 == null) {
+         int value2 = 0;
+         if (flag && SchematicEditorState.editorMode) {
+            SchematicEditorState.SceneItem sceneItem = SchematicEditorState.getSelected();
+            if (sceneItem == null) {
                return 0;
             } else {
                SchematicEditorState.pushUndo();
 
-               for (SchematicEditorState.BlockCell var21 : var19.blocks.values()) {
-                  int var22 = extractGtMid(var21.tileNbt);
-                  if (var22 >= 0 && (var1 == null || var1.equals("gt:" + var22))) {
-                     int var23 = computeNewMid(var22, var2, var3, var4);
-                     if (var23 != var22 && var21.tileNbt != null) {
-                        var21.tileNbt.setShort("mID", (short)var23);
-                        var5++;
+               for (SchematicEditorState.BlockCell blockCell : sceneItem.blocks.values()) {
+                  int extractGtMid2 = extractGtMid(blockCell.tileNbt);
+                  if (extractGtMid2 >= 0 && (text == null || text.equals("gt:" + extractGtMid2))) {
+                     int computeNewMid2 = computeNewMid(extractGtMid2, value, flag2, flag3);
+                     if (computeNewMid2 != extractGtMid2 && blockCell.tileNbt != null) {
+                        blockCell.tileNbt.setShort("mID", (short)computeNewMid2);
+                        value2++;
                      }
                   }
                }
 
-               return var5;
+               return value2;
             }
          } else {
-            SchematicWorld var6 = ClientProxy.schematic;
-            ISchematic var7 = SchematicaHelper.getUnderlyingSchematic(var6);
-            if (var6 != null && var7 != null) {
-               int var8 = var7.getWidth();
-               int var9 = var7.getHeight();
-               int var10 = var7.getLength();
+            SchematicWorld schematicWorld = ClientProxy.schematic;
+            ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+            if (schematicWorld != null && iSchematic != null) {
+               int width = iSchematic.getWidth();
+               int height = iSchematic.getHeight();
+               int length2 = iSchematic.getLength();
 
-               for (int var11 = 0; var11 < var9; var11++) {
-                  for (int var12 = 0; var12 < var8; var12++) {
-                     for (int var13 = 0; var13 < var10; var13++) {
-                        TileEntity var14 = var7.getTileEntity(var12, var11, var13);
-                        if (var14 != null) {
-                           NBTTagCompound var15 = new NBTTagCompound();
+               for (int index = 0; index < height; index++) {
+                  for (int index2 = 0; index2 < width; index2++) {
+                     for (int index3 = 0; index3 < length2; index3++) {
+                        TileEntity tileEntity = iSchematic.getTileEntity(index2, index, index3);
+                        if (tileEntity != null) {
+                           NBTTagCompound nbtTagCompound = new NBTTagCompound();
 
                            try {
-                              var14.writeToNBT(var15);
-                              int var16 = extractGtMid(var15);
-                              if (var16 >= 0 && (var1 == null || var1.equals("gt:" + var16))) {
-                                 int var17 = computeNewMid(var16, var2, var3, var4);
-                                 if (var17 != var16) {
-                                    var15.setShort("mID", (short)var17);
-                                    var14.readFromNBT(var15);
-                                    var5++;
+                              tileEntity.writeToNBT(nbtTagCompound);
+                              int extractGtMid3 = extractGtMid(nbtTagCompound);
+                              if (extractGtMid3 >= 0 && (text == null || text.equals("gt:" + extractGtMid3))) {
+                                 int computeNewMid3 = computeNewMid(extractGtMid3, value, flag2, flag3);
+                                 if (computeNewMid3 != extractGtMid3) {
+                                    nbtTagCompound.setShort("mID", (short)computeNewMid3);
+                                    tileEntity.readFromNBT(nbtTagCompound);
+                                    value2++;
                                  }
                               }
-                           } catch (Throwable var18) {
+                           } catch (Throwable throwable) {
                            }
                         }
                      }
                   }
                }
 
-               if (var5 > 0) {
-                  RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var6);
+               if (value2 > 0) {
+                  RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
                   SchematicPrinter.INSTANCE.refresh();
                }
 
-               return var5;
+               return value2;
             } else {
                return 0;
             }
@@ -380,101 +380,101 @@ public class CablePipeTierManager {
       }
    }
 
-   public static int replaceEntryWithPicked(boolean var0, CablePipeTierManager.Entry var1, GuiRegistryBlockPicker.PickResult var2) {
-      if (var1 != null && var2 != null && var2.block != null) {
-         int var3 = 0;
-         int var4 = Block.getIdFromBlock(var2.block);
-         String var5 = var2.gtMid >= 0 ? "gt:" + var2.gtMid : "blk:" + var4 + ":" + var2.meta + ":-1";
-         TRACKED_CUSTOM_KEYS.add(var5);
-         if (var0 && SchematicEditorState.editorMode) {
-            SchematicEditorState.SceneItem var22 = SchematicEditorState.getSelected();
-            if (var22 == null) {
+   public static int replaceEntryWithPicked(boolean flag, CablePipeTierManager.Entry entry, GuiRegistryBlockPicker.PickResult pickResult) {
+      if (entry != null && pickResult != null && pickResult.block != null) {
+         int value = 0;
+         int idFromBlock = Block.getIdFromBlock(pickResult.block);
+         String text = pickResult.gtMid >= 0 ? "gt:" + pickResult.gtMid : "blk:" + idFromBlock + ":" + pickResult.meta + ":-1";
+         TRACKED_CUSTOM_KEYS.add(text);
+         if (flag && SchematicEditorState.editorMode) {
+            SchematicEditorState.SceneItem sceneItem = SchematicEditorState.getSelected();
+            if (sceneItem == null) {
                return 0;
             } else {
                SchematicEditorState.pushUndo();
 
-               for (Map.Entry var24 : var22.blocks.entrySet()) {
-                  SchematicEditorState.BlockCell var25 = (SchematicEditorState.BlockCell)var24.getValue();
-                  int var26 = extractGtMid(var25.tileNbt);
-                  boolean var27 = var1.gtMetaId >= 0 ? var26 == var1.gtMetaId : var25.blockId == var1.blockId && var25.meta == var1.blockMeta;
-                  if (var27) {
-                     NBTTagCompound var28 = var25.tileNbt != null ? (NBTTagCompound)var25.tileNbt.copy() : null;
-                     if (var2.gtMid >= 0) {
-                        if (var28 == null) {
-                           var28 = new NBTTagCompound();
-                           var28.setString("id", "BaseMetaTileEntity");
+               for (Map.Entry entry2 : sceneItem.blocks.entrySet()) {
+                  SchematicEditorState.BlockCell blockCell = (SchematicEditorState.BlockCell)entry2.getValue();
+                  int extractGtMid2 = extractGtMid(blockCell.tileNbt);
+                  boolean flag2 = entry.gtMetaId >= 0 ? extractGtMid2 == entry.gtMetaId : blockCell.blockId == entry.blockId && blockCell.meta == entry.blockMeta;
+                  if (flag2) {
+                     NBTTagCompound nbtTagCompound = blockCell.tileNbt != null ? (NBTTagCompound)blockCell.tileNbt.copy() : null;
+                     if (pickResult.gtMid >= 0) {
+                        if (nbtTagCompound == null) {
+                           nbtTagCompound = new NBTTagCompound();
+                           nbtTagCompound.setString("id", "BaseMetaTileEntity");
                         }
 
-                        var28.setShort("mID", (short)var2.gtMid);
+                        nbtTagCompound.setShort("mID", (short)pickResult.gtMid);
                      }
 
-                     var24.setValue(new SchematicEditorState.BlockCell(var4, var2.meta, var28));
-                     var3++;
+                     entry2.setValue(new SchematicEditorState.BlockCell(idFromBlock, pickResult.meta, nbtTagCompound));
+                     value++;
                   }
                }
 
-               if (var3 > 0) {
+               if (value > 0) {
                   SchematicEditorState.syncToActiveHologram();
                }
 
-               return var3;
+               return value;
             }
          } else {
-            SchematicWorld var6 = ClientProxy.schematic;
-            ISchematic var7 = SchematicaHelper.getUnderlyingSchematic(var6);
-            if (var6 != null && var7 != null) {
-               int var8 = var7.getWidth();
-               int var9 = var7.getHeight();
-               int var10 = var7.getLength();
+            SchematicWorld schematicWorld = ClientProxy.schematic;
+            ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+            if (schematicWorld != null && iSchematic != null) {
+               int width = iSchematic.getWidth();
+               int height = iSchematic.getHeight();
+               int length2 = iSchematic.getLength();
 
-               for (int var11 = 0; var11 < var9; var11++) {
-                  for (int var12 = 0; var12 < var8; var12++) {
-                     for (int var13 = 0; var13 < var10; var13++) {
-                        Block var14 = var7.getBlock(var12, var11, var13);
-                        if (var14 != null && var14 != Blocks.air) {
-                           int var15 = Block.getIdFromBlock(var14);
-                           int var16 = var7.getBlockMetadata(var12, var11, var13);
-                           TileEntity var17 = var7.getTileEntity(var12, var11, var13);
-                           int var18 = -1;
-                           NBTTagCompound var19 = null;
-                           if (var17 != null) {
-                              var19 = new NBTTagCompound();
+               for (int index = 0; index < height; index++) {
+                  for (int index2 = 0; index2 < width; index2++) {
+                     for (int index3 = 0; index3 < length2; index3++) {
+                        Block block2 = iSchematic.getBlock(index2, index, index3);
+                        if (block2 != null && block2 != Blocks.air) {
+                           int idFromBlock2 = Block.getIdFromBlock(block2);
+                           int blockMetadata = iSchematic.getBlockMetadata(index2, index, index3);
+                           TileEntity tileEntity = iSchematic.getTileEntity(index2, index, index3);
+                           int value2 = -1;
+                           NBTTagCompound nbtTagCompound2 = null;
+                           if (tileEntity != null) {
+                              nbtTagCompound2 = new NBTTagCompound();
 
                               try {
-                                 var17.writeToNBT(var19);
-                                 var18 = extractGtMid(var19);
-                              } catch (Throwable var21) {
+                                 tileEntity.writeToNBT(nbtTagCompound2);
+                                 value2 = extractGtMid(nbtTagCompound2);
+                              } catch (Throwable throwable) {
                               }
                            }
 
-                           boolean var20 = var1.gtMetaId >= 0 ? var18 == var1.gtMetaId : var15 == var1.blockId && var16 == var1.blockMeta;
-                           if (var20) {
-                              var7.setBlock(var12, var11, var13, var2.block, var2.meta);
-                              if (var2.gtMid >= 0) {
-                                 if (var19 == null) {
-                                    var19 = new NBTTagCompound();
-                                    var19.setString("id", "BaseMetaTileEntity");
+                           boolean flag3 = entry.gtMetaId >= 0 ? value2 == entry.gtMetaId : idFromBlock2 == entry.blockId && blockMetadata == entry.blockMeta;
+                           if (flag3) {
+                              iSchematic.setBlock(index2, index, index3, pickResult.block, pickResult.meta);
+                              if (pickResult.gtMid >= 0) {
+                                 if (nbtTagCompound2 == null) {
+                                    nbtTagCompound2 = new NBTTagCompound();
+                                    nbtTagCompound2.setString("id", "BaseMetaTileEntity");
                                  }
 
-                                 var19.setShort("mID", (short)var2.gtMid);
-                                 if (var7 instanceof Schematic) {
-                                    GtnhPresets.attachTileEntity((Schematic)var7, var12, var11, var13, var2.block, var2.meta, var19);
+                                 nbtTagCompound2.setShort("mID", (short)pickResult.gtMid);
+                                 if (iSchematic instanceof Schematic) {
+                                    GtnhPresets.attachTileEntity((Schematic)iSchematic, index2, index, index3, pickResult.block, pickResult.meta, nbtTagCompound2);
                                  }
                               }
 
-                              var3++;
+                              value++;
                            }
                         }
                      }
                   }
                }
 
-               if (var3 > 0) {
-                  RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var6);
+               if (value > 0) {
+                  RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
                   SchematicPrinter.INSTANCE.refresh();
                }
 
-               return var3;
+               return value;
             } else {
                return 0;
             }
@@ -498,19 +498,19 @@ public class CablePipeTierManager {
       public int count;
 
       public Entry(
-         String var1, CablePipeTierManager.Kind var2, String var3, String var4, int var5, int var6, int var7, int var8, int var9, boolean var10, int var11
+         String text, CablePipeTierManager.Kind kind2, String text2, String text3, int value, int value2, int value3, int value4, int value5, boolean flag, int value6
       ) {
-         this.key = var1;
-         this.kind = var2;
-         this.displayName = var3;
-         this.tierName = var4;
-         this.gtMetaId = var5;
-         this.blockId = var6;
-         this.blockMeta = var7;
-         this.thicknessIdx = var8;
-         this.tierIdx = var9;
-         this.insulated = var10;
-         this.count = var11;
+         this.key = text;
+         this.kind = kind2;
+         this.displayName = text2;
+         this.tierName = text3;
+         this.gtMetaId = value;
+         this.blockId = value2;
+         this.blockMeta = value3;
+         this.thicknessIdx = value4;
+         this.tierIdx = value5;
+         this.insulated = flag;
+         this.count = value6;
       }
 
       public boolean isCableOrWire() {

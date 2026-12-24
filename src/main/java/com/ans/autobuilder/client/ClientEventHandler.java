@@ -49,7 +49,7 @@ public class ClientEventHandler {
       mc.thePlayer.addChatMessage(new net.minecraft.util.ChatComponentText("Порожня рука: ЛКМ — A, ПКМ — B. Після обох точок меню відкриється автоматично. Esc — скасувати."));
    }
    @SubscribeEvent
-   public void onClientDisconnect(ClientDisconnectionFromServerEvent var1) {
+   public void onClientDisconnect(ClientDisconnectionFromServerEvent clientDisconnectionFromServerEvent) {
       selecting = null; ClientStatusCache.reset();
       ClientPublicCache.reset();
       SchematicEditorState.resetOnDisconnect();
@@ -57,31 +57,31 @@ public class ClientEventHandler {
    }
 
    @SubscribeEvent
-   public void onGuiOpen(GuiOpenEvent var1) {
-      if (var1.gui != null) { selecting = null;
-         Class var2 = var1.gui.getClass();
-         if (ModConfig.useStyledMenu && var2 == GuiSchematicControl.class) {
+   public void onGuiOpen(GuiOpenEvent guiOpenEvent) {
+      if (guiOpenEvent.gui != null) { selecting = null;
+         Class class2 = guiOpenEvent.gui.getClass();
+         if (ModConfig.useStyledMenu && class2 == GuiSchematicControl.class) {
             PacketHandler.INSTANCE.sendToServer(new PacketRequestStatus());
-            var1.gui = BuilderHub.open();
-         } else if (var2 == GuiSchematicLoad.class) {
-            var1.gui = new GuiMultiFormatLoad(null);
-         } else if (ModConfig.useStyledMenu && var2 == GuiSchematicSave.class) {
-            var1.gui = new GuiStyledSave(null);
-         } else if (ModConfig.useStyledMenu && var2 == GuiSchematicMaterials.class) {
-            var1.gui = new GuiStyledMaterials(null);
+            guiOpenEvent.gui = BuilderHub.open();
+         } else if (class2 == GuiSchematicLoad.class) {
+            guiOpenEvent.gui = new GuiMultiFormatLoad(null);
+         } else if (ModConfig.useStyledMenu && class2 == GuiSchematicSave.class) {
+            guiOpenEvent.gui = new GuiStyledSave(null);
+         } else if (ModConfig.useStyledMenu && class2 == GuiSchematicMaterials.class) {
+            guiOpenEvent.gui = new GuiStyledMaterials(null);
          }
       }
    }
 
    @SubscribeEvent
-   public void onMouseInput(MouseEvent var1) {
+   public void onMouseInput(MouseEvent mouseEvent) {
       Minecraft mc = Minecraft.getMinecraft();
       if (selecting != null && mc.currentScreen == null && mc.thePlayer != null
-            && mc.thePlayer.getCurrentEquippedItem() == null && (var1.button == 0 || var1.button == 1) && var1.buttonstate) {
-         var1.setCanceled(true);
+            && mc.thePlayer.getCurrentEquippedItem() == null && (mouseEvent.button == 0 || mouseEvent.button == 1) && mouseEvent.buttonstate) {
+         mouseEvent.setCanceled(true);
          net.minecraft.util.MovingObjectPosition hit = mc.objectMouseOver;
          if (hit == null || hit.typeOfHit != net.minecraft.util.MovingObjectPosition.MovingObjectType.BLOCK) return;
-         boolean a = var1.button == 0;
+         boolean a = mouseEvent.button == 0;
          (a ? ClientProxy.pointA : ClientProxy.pointB).set(hit.blockX, hit.blockY, hit.blockZ);
          ClientProxy.updatePoints();
          selected |= a ? 1 : 2;
@@ -89,8 +89,8 @@ public class ClientEventHandler {
          if (selected == 3) mc.displayGuiScreen(selecting);
          return;
       }
-      if (var1.button == 0
-         && var1.buttonstate
+      if (mouseEvent.button == 0
+         && mouseEvent.buttonstate
          && !SchematicEditorState.blockEditMode
          && ClientProxy.schematic != null
          && ClientProxy.schematic.isRendering
@@ -103,79 +103,79 @@ public class ClientEventHandler {
       }
 
       if (!SchematicEditorState.blockEditMode) {
-         GizmoHandler.handleMouse(var1);
+         GizmoHandler.handleMouse(mouseEvent);
       }
 
-      if (!var1.isCanceled()) {
-         EditorRenderer.handleMouse(var1);
+      if (!mouseEvent.isCanceled()) {
+         EditorRenderer.handleMouse(mouseEvent);
       }
    }
 
    @SubscribeEvent
-   public void onRenderWorldLast(RenderWorldLastEvent var1) {
-      EditorRenderer.renderAll(var1.partialTicks);
-      GizmoHandler.renderGizmo(var1.partialTicks);
-      this.renderProblemBlockHighlight(var1.partialTicks);
-      MultiblockHighlighter.renderWorld(var1.partialTicks);
+   public void onRenderWorldLast(RenderWorldLastEvent renderWorldLastEvent) {
+      EditorRenderer.renderAll(renderWorldLastEvent.partialTicks);
+      GizmoHandler.renderGizmo(renderWorldLastEvent.partialTicks);
+      this.renderProblemBlockHighlight(renderWorldLastEvent.partialTicks);
+      MultiblockHighlighter.renderWorld(renderWorldLastEvent.partialTicks);
    }
 
-   private void renderProblemBlockHighlight(float var1) {
+   private void renderProblemBlockHighlight(float amount) {
       if (ClientStatusCache.hasHighlight) {
-         long var2 = System.currentTimeMillis();
-         if (var2 > ClientStatusCache.highlightUntilMs) {
+         long currentTimeMillis2 = System.currentTimeMillis();
+         if (currentTimeMillis2 > ClientStatusCache.highlightUntilMs) {
             ClientStatusCache.hasHighlight = false;
          } else {
-            Minecraft var4 = Minecraft.getMinecraft();
-            EntityClientPlayerMP var5 = var4.thePlayer;
-            if (var5 != null && var4.theWorld != null) {
-               if (var4.theWorld.provider.dimensionId == ClientStatusCache.highlightDim) {
-                  boolean var6 = var2 / 250L % 2L == 0L;
-                  float var7 = var6 ? 0.95F : 0.25F;
-                  double var8 = var5.lastTickPosX + (var5.posX - var5.lastTickPosX) * var1;
-                  double var10 = var5.lastTickPosY + (var5.posY - var5.lastTickPosY) * var1;
-                  double var12 = var5.lastTickPosZ + (var5.posZ - var5.lastTickPosZ) * var1;
-                  double var14 = ClientStatusCache.highlightX - 0.02;
-                  double var16 = ClientStatusCache.highlightY - 0.02;
-                  double var18 = ClientStatusCache.highlightZ - 0.02;
-                  double var20 = ClientStatusCache.highlightX + 1.02;
-                  double var22 = ClientStatusCache.highlightY + 1.02;
-                  double var24 = ClientStatusCache.highlightZ + 1.02;
+            Minecraft minecraft2 = Minecraft.getMinecraft();
+            EntityClientPlayerMP entityClientPlayerMP = minecraft2.thePlayer;
+            if (entityClientPlayerMP != null && minecraft2.theWorld != null) {
+               if (minecraft2.theWorld.provider.dimensionId == ClientStatusCache.highlightDim) {
+                  boolean flag = currentTimeMillis2 / 250L % 2L == 0L;
+                  float amount2 = flag ? 0.95F : 0.25F;
+                  double amount3 = entityClientPlayerMP.lastTickPosX + (entityClientPlayerMP.posX - entityClientPlayerMP.lastTickPosX) * amount;
+                  double amount4 = entityClientPlayerMP.lastTickPosY + (entityClientPlayerMP.posY - entityClientPlayerMP.lastTickPosY) * amount;
+                  double amount5 = entityClientPlayerMP.lastTickPosZ + (entityClientPlayerMP.posZ - entityClientPlayerMP.lastTickPosZ) * amount;
+                  double amount6 = ClientStatusCache.highlightX - 0.02;
+                  double amount7 = ClientStatusCache.highlightY - 0.02;
+                  double amount8 = ClientStatusCache.highlightZ - 0.02;
+                  double amount9 = ClientStatusCache.highlightX + 1.02;
+                  double amount10 = ClientStatusCache.highlightY + 1.02;
+                  double amount11 = ClientStatusCache.highlightZ + 1.02;
                   GL11.glPushMatrix();
-                  GL11.glTranslated(-var8, -var10, -var12);
+                  GL11.glTranslated(-amount3, -amount4, -amount5);
                   GL11.glDisable(3553);
                   GL11.glDisable(2896);
                   GL11.glDisable(2929);
                   GL11.glEnable(3042);
                   GL11.glBlendFunc(770, 771);
                   GL11.glLineWidth(3.5F);
-                  Tessellator var26 = Tessellator.instance;
-                  var26.startDrawing(1);
-                  var26.setColorRGBA_F(1.0F, 0.12F, 0.12F, var7);
-                  var26.addVertex(var14, var16, var18);
-                  var26.addVertex(var20, var16, var18);
-                  var26.addVertex(var20, var16, var18);
-                  var26.addVertex(var20, var16, var24);
-                  var26.addVertex(var20, var16, var24);
-                  var26.addVertex(var14, var16, var24);
-                  var26.addVertex(var14, var16, var24);
-                  var26.addVertex(var14, var16, var18);
-                  var26.addVertex(var14, var22, var18);
-                  var26.addVertex(var20, var22, var18);
-                  var26.addVertex(var20, var22, var18);
-                  var26.addVertex(var20, var22, var24);
-                  var26.addVertex(var20, var22, var24);
-                  var26.addVertex(var14, var22, var24);
-                  var26.addVertex(var14, var22, var24);
-                  var26.addVertex(var14, var22, var18);
-                  var26.addVertex(var14, var16, var18);
-                  var26.addVertex(var14, var22, var18);
-                  var26.addVertex(var20, var16, var18);
-                  var26.addVertex(var20, var22, var18);
-                  var26.addVertex(var20, var16, var24);
-                  var26.addVertex(var20, var22, var24);
-                  var26.addVertex(var14, var16, var24);
-                  var26.addVertex(var14, var22, var24);
-                  var26.draw();
+                  Tessellator tessellator = Tessellator.instance;
+                  tessellator.startDrawing(1);
+                  tessellator.setColorRGBA_F(1.0F, 0.12F, 0.12F, amount2);
+                  tessellator.addVertex(amount6, amount7, amount8);
+                  tessellator.addVertex(amount9, amount7, amount8);
+                  tessellator.addVertex(amount9, amount7, amount8);
+                  tessellator.addVertex(amount9, amount7, amount11);
+                  tessellator.addVertex(amount9, amount7, amount11);
+                  tessellator.addVertex(amount6, amount7, amount11);
+                  tessellator.addVertex(amount6, amount7, amount11);
+                  tessellator.addVertex(amount6, amount7, amount8);
+                  tessellator.addVertex(amount6, amount10, amount8);
+                  tessellator.addVertex(amount9, amount10, amount8);
+                  tessellator.addVertex(amount9, amount10, amount8);
+                  tessellator.addVertex(amount9, amount10, amount11);
+                  tessellator.addVertex(amount9, amount10, amount11);
+                  tessellator.addVertex(amount6, amount10, amount11);
+                  tessellator.addVertex(amount6, amount10, amount11);
+                  tessellator.addVertex(amount6, amount10, amount8);
+                  tessellator.addVertex(amount6, amount7, amount8);
+                  tessellator.addVertex(amount6, amount10, amount8);
+                  tessellator.addVertex(amount9, amount7, amount8);
+                  tessellator.addVertex(amount9, amount10, amount8);
+                  tessellator.addVertex(amount9, amount7, amount11);
+                  tessellator.addVertex(amount9, amount10, amount11);
+                  tessellator.addVertex(amount6, amount7, amount11);
+                  tessellator.addVertex(amount6, amount10, amount11);
+                  tessellator.draw();
                   GL11.glLineWidth(1.0F);
                   GL11.glDisable(3042);
                   GL11.glEnable(2929);
@@ -188,149 +188,149 @@ public class ClientEventHandler {
    }
 
    @SubscribeEvent
-   public void onRenderOverlay(Post var1) {
-      if (var1.type == ElementType.ALL) {
-         Minecraft var2 = Minecraft.getMinecraft();
-         if (var2.thePlayer != null) {
-            ScaledResolution var3 = new ScaledResolution(var2, var2.displayWidth, var2.displayHeight);
-            int var4 = var3.getScaledWidth();
-            int var5 = var3.getScaledHeight();
-            MultiblockHighlighter.renderHud(var4, var5);
-            if (ClientProxy.schematic != null && ClientProxy.schematic.isRendering && var2.currentScreen == null && !SchematicEditorState.blockEditMode) {
-               boolean var6 = Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
-               String var7 = var6 ? "§a[Ctrl]§f Клік §eЛКМ§f по блоку схеми — заміна" : "§7Ctrl + ЛКМ по блоку — швидка заміна";
-               float var8 = 0.85F;
-               int var9 = var2.fontRenderer.getStringWidth(var7) + 10;
-               int var10 = (int)((var4 / var8 - var9) / 2.0F);
-               int var11 = (int)((var5 - 56) / var8);
+   public void onRenderOverlay(Post post) {
+      if (post.type == ElementType.ALL) {
+         Minecraft minecraft2 = Minecraft.getMinecraft();
+         if (minecraft2.thePlayer != null) {
+            ScaledResolution scaledResolution = new ScaledResolution(minecraft2, minecraft2.displayWidth, minecraft2.displayHeight);
+            int scaledWidth = scaledResolution.getScaledWidth();
+            int scaledHeight = scaledResolution.getScaledHeight();
+            MultiblockHighlighter.renderHud(scaledWidth, scaledHeight);
+            if (ClientProxy.schematic != null && ClientProxy.schematic.isRendering && minecraft2.currentScreen == null && !SchematicEditorState.blockEditMode) {
+               boolean keyDown = Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
+               String text = keyDown ? "§a[Ctrl]§f Клік §eЛКМ§f по блоку схеми — заміна" : "§7Ctrl + ЛКМ по блоку — швидка заміна";
+               float amount = 0.85F;
+               int stringWidth = minecraft2.fontRenderer.getStringWidth(text) + 10;
+               int value = (int)((scaledWidth / amount - stringWidth) / 2.0F);
+               int value2 = (int)((scaledHeight - 56) / amount);
                GL11.glPushMatrix();
-               GL11.glScalef(var8, var8, 1.0F);
-               Gui.drawRect(var10, var11, var10 + var9, var11 + 13, var6 ? -870434268 : -1441394396);
-               Gui.drawRect(var10, var11, var10 + var9, var11 + 1, var6 ? -13318311 : -9554504);
-               var2.fontRenderer.drawStringWithShadow(var7, var10 + 5, var11 + 3, 16777215);
+               GL11.glScalef(amount, amount, 1.0F);
+               Gui.drawRect(value, value2, value + stringWidth, value2 + 13, keyDown ? -870434268 : -1441394396);
+               Gui.drawRect(value, value2, value + stringWidth, value2 + 1, keyDown ? -13318311 : -9554504);
+               minecraft2.fontRenderer.drawStringWithShadow(text, value + 5, value2 + 3, 16777215);
                GL11.glPopMatrix();
             }
 
-            if (SchematicEditorState.editorMode && SchematicEditorState.blockEditMode && var2.currentScreen == null) {
-               String var26 = SchematicEditorState.hasPendingBlockEdit
+            if (SchematicEditorState.editorMode && SchematicEditorState.blockEditMode && minecraft2.currentScreen == null) {
+               String text2 = SchematicEditorState.hasPendingBlockEdit
                   ? "§d[Заміна блока]§f §e"
                      + SchematicEditorState.editDisplayName
                      + " §7| Поворот: §a"
                      + SchematicEditorState.getFacingLabel(SchematicEditorState.editFacing)
                      + " §7| Колесо/ПКМ: поворот | Клік повз: застосувати"
                   : "§d[Заміна блока]§f Наведіть на блок у схемі і натисніть §eЛКМ§f (NEI) | Клік повз: вихід";
-               int var32 = var2.fontRenderer.getStringWidth(var26) + 12;
-               Gui.drawRect(6, 6, 6 + var32, 20, -1156181724);
-               var2.fontRenderer.drawStringWithShadow(var26, 12, 9, 16777215);
-            } else if (ClientStatusCache.saveGizmoTarget != 0 && var2.currentScreen == null) {
-               String var25 = ClientStatusCache.saveGizmoTarget == 1 ? "§cТочка A" : (ClientStatusCache.saveGizmoTarget == 2 ? "§9Точка B" : "§dОбласть A-B");
-               String var31 = "§d[Гізмо точок]§f " + var25 + " §7| Затисни ЛКМ: тягнути | Колесо: ±1";
-               int var35 = var2.fontRenderer.getStringWidth(var31) + 12;
-               Gui.drawRect(6, 6, 6 + var35, 20, -1156181724);
-               var2.fontRenderer.drawStringWithShadow(var31, 12, 9, 16777215);
+               int stringWidth2 = minecraft2.fontRenderer.getStringWidth(text2) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth2, 20, -1156181724);
+               minecraft2.fontRenderer.drawStringWithShadow(text2, 12, 9, 16777215);
+            } else if (ClientStatusCache.saveGizmoTarget != 0 && minecraft2.currentScreen == null) {
+               String text3 = ClientStatusCache.saveGizmoTarget == 1 ? "§cТочка A" : (ClientStatusCache.saveGizmoTarget == 2 ? "§9Точка B" : "§dОбласть A-B");
+               String text4 = "§d[Гізмо точок]§f " + text3 + " §7| Затисни ЛКМ: тягнути | Колесо: ±1";
+               int stringWidth3 = minecraft2.fontRenderer.getStringWidth(text4) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth3, 20, -1156181724);
+               minecraft2.fontRenderer.drawStringWithShadow(text4, 12, 9, 16777215);
             } else if (SchematicEditorState.editorMode
                && SchematicEditorState.getSelected() != null
                && ClientStatusCache.gizmoEnabled
-               && var2.currentScreen == null) {
-               String var24 = SchematicEditorState.arrayStepGizmo
+               && minecraft2.currentScreen == null) {
+               String text5 = SchematicEditorState.arrayStepGizmo
                   ? "§d[Гізмо масиву]§f Тягніть осі для кроку повторення | Колесо: ±1"
                   : "§d[Гізмо редактора]§f Тягніть лише виділену схему: §e" + SchematicEditorState.getSelected().name;
-               int var30 = var2.fontRenderer.getStringWidth(var24) + 12;
-               Gui.drawRect(6, 6, 6 + var30, 20, -1156181724);
-               var2.fontRenderer.drawStringWithShadow(var24, 12, 9, 16777215);
-            } else if (ClientStatusCache.gizmoEnabled && ClientProxy.schematic != null && var2.currentScreen == null) {
-               int var23 = GizmoHandler.getHoveredAxis();
-               String var29 = var23 == 7 ? "§eЦентр (вільно)" : (var23 == 1 ? "§cX" : (var23 == 2 ? "§aY" : (var23 == 3 ? "§9Z" : "§7—")));
-               String var34 = "§d[Гізмо]§f " + var29 + " §7| Затисни ЛКМ: тягнути | ПКМ: поворот | Колесо: ±1";
-               int var38 = var2.fontRenderer.getStringWidth(var34) + 12;
-               Gui.drawRect(6, 6, 6 + var38, 20, -1156181724);
-               var2.fontRenderer.drawStringWithShadow(var34, 12, 9, 16777215);
+               int stringWidth4 = minecraft2.fontRenderer.getStringWidth(text5) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth4, 20, -1156181724);
+               minecraft2.fontRenderer.drawStringWithShadow(text5, 12, 9, 16777215);
+            } else if (ClientStatusCache.gizmoEnabled && ClientProxy.schematic != null && minecraft2.currentScreen == null) {
+               int hoveredAxis = GizmoHandler.getHoveredAxis();
+               String text6 = hoveredAxis == 7 ? "§eЦентр (вільно)" : (hoveredAxis == 1 ? "§cX" : (hoveredAxis == 2 ? "§aY" : (hoveredAxis == 3 ? "§9Z" : "§7—")));
+               String text7 = "§d[Гізмо]§f " + text6 + " §7| Затисни ЛКМ: тягнути | ПКМ: поворот | Колесо: ±1";
+               int stringWidth5 = minecraft2.fontRenderer.getStringWidth(text7) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth5, 20, -1156181724);
+               minecraft2.fontRenderer.drawStringWithShadow(text7, 12, 9, 16777215);
             }
 
             if (ClientStatusCache.buildActive && ClientStatusCache.buildTotal > 0) {
-               float var27 = 0.72F;
-               short var33 = 186;
-               byte var36 = 22;
-               int var39 = (int)((var4 / var27 - var33) / 2.0F);
-               byte var41 = 6;
-               int var43 = ClientStatusCache.buildPlaced;
-               int var12 = ClientStatusCache.buildTotal;
-               float var13 = Math.min(1.0F, Math.max(0.0F, (float)var43 / var12));
-               String var14;
+               float amount2 = 0.72F;
+               short value3 = 186;
+               byte value4 = 22;
+               int value5 = (int)((scaledWidth / amount2 - value3) / 2.0F);
+               byte value6 = 6;
+               int value7 = ClientStatusCache.buildPlaced;
+               int value8 = ClientStatusCache.buildTotal;
+               float min2 = Math.min(1.0F, Math.max(0.0F, (float)value7 / value8));
+               String text8;
                if (ClientStatusCache.buildPaused) {
-                  var14 = "§e[ПАУЗА]";
+                  text8 = "§e[ПАУЗА]";
                } else if (ClientStatusCache.buildWaitingCraft) {
-                  var14 = "§b[Крафт...]";
+                  text8 = "§b[Крафт...]";
                } else {
-                  var14 = formatEta(ClientStatusCache.buildEtaSeconds);
+                  text8 = formatEta(ClientStatusCache.buildEtaSeconds);
                }
 
                GL11.glPushMatrix();
-               GL11.glScalef(var27, var27, 1.0F);
-               Gui.drawRect(var39, var41, var39 + var33, var41 + var36, -1726869732);
-               Gui.drawRect(var39, var41, var39 + var33, var41 + 1, -1433510682);
-               Gui.drawRect(var39, var41 + var36 - 1, var39 + var33, var41 + var36, -2008404358);
-               String var15 = "§f" + trimText(ClientStatusCache.buildProjectName, 14) + " §7" + var43 + "/" + var12 + " " + var14;
-               var2.fontRenderer.drawStringWithShadow(var15, var39 + 6, var41 + 3, 16777215);
-               int var16 = var39 + 6;
-               int var17 = var41 + 14;
-               int var18 = var33 - 12;
-               byte var19 = 4;
-               Gui.drawRect(var16, var17, var16 + var18, var17 + var19, -1156773356);
-               int var20 = (int)(var18 * var13);
-               if (var20 > 0) {
-                  int var21 = ClientStatusCache.buildPaused ? -1722293 : -862105891;
-                  Gui.drawRect(var16, var17, var16 + var20, var17 + var19, var21);
+               GL11.glScalef(amount2, amount2, 1.0F);
+               Gui.drawRect(value5, value6, value5 + value3, value6 + value4, -1726869732);
+               Gui.drawRect(value5, value6, value5 + value3, value6 + 1, -1433510682);
+               Gui.drawRect(value5, value6 + value4 - 1, value5 + value3, value6 + value4, -2008404358);
+               String text9 = "§f" + trimText(ClientStatusCache.buildProjectName, 14) + " §7" + value7 + "/" + value8 + " " + text8;
+               minecraft2.fontRenderer.drawStringWithShadow(text9, value5 + 6, value6 + 3, 16777215);
+               int value9 = value5 + 6;
+               int value10 = value6 + 14;
+               int value11 = value3 - 12;
+               byte value12 = 4;
+               Gui.drawRect(value9, value10, value9 + value11, value10 + value12, -1156773356);
+               int value13 = (int)(value11 * min2);
+               if (value13 > 0) {
+                  int value14 = ClientStatusCache.buildPaused ? -1722293 : -862105891;
+                  Gui.drawRect(value9, value10, value9 + value13, value10 + value12, value14);
                }
 
-               String var46 = String.format("%.0f%%", var13 * 100.0F);
-               int var22 = var2.fontRenderer.getStringWidth(var46);
-               var2.fontRenderer.drawStringWithShadow(var46, var39 + var33 - var22 - 6, var41 + 3, -2043649);
+               String text10 = String.format("%.0f%%", min2 * 100.0F);
+               int stringWidth6 = minecraft2.fontRenderer.getStringWidth(text10);
+               minecraft2.fontRenderer.drawStringWithShadow(text10, value5 + value3 - stringWidth6 - 6, value6 + 3, -2043649);
                GL11.glPopMatrix();
             }
 
-            long var28 = System.currentTimeMillis();
-            if (var28 < ClientStatusCache.completionNoticeUntilMs && !ClientStatusCache.completionNoticeText.isEmpty()) {
-               float var37 = 0.78F;
-               String var40 = "§a✔ " + ClientStatusCache.completionNoticeText;
-               int var42 = Math.max(150, var2.fontRenderer.getStringWidth(var40) + 16);
-               int var44 = (int)((var4 / var37 - var42) / 2.0F);
-               int var45 = ClientStatusCache.buildActive ? 32 : 10;
+            long currentTimeMillis2 = System.currentTimeMillis();
+            if (currentTimeMillis2 < ClientStatusCache.completionNoticeUntilMs && !ClientStatusCache.completionNoticeText.isEmpty()) {
+               float amount3 = 0.78F;
+               String text11 = "§a✔ " + ClientStatusCache.completionNoticeText;
+               int max2 = Math.max(150, minecraft2.fontRenderer.getStringWidth(text11) + 16);
+               int value15 = (int)((scaledWidth / amount3 - max2) / 2.0F);
+               int value16 = ClientStatusCache.buildActive ? 32 : 10;
                GL11.glPushMatrix();
-               GL11.glScalef(var37, var37, 1.0F);
-               Gui.drawRect(var44, var45, var44 + var42, var45 + 16, -1156181724);
-               Gui.drawRect(var44, var45, var44 + var42, var45 + 1, -13318311);
-               var2.fontRenderer.drawStringWithShadow(var40, var44 + (var42 - var2.fontRenderer.getStringWidth(var40)) / 2, var45 + 4, 16777215);
+               GL11.glScalef(amount3, amount3, 1.0F);
+               Gui.drawRect(value15, value16, value15 + max2, value16 + 16, -1156181724);
+               Gui.drawRect(value15, value16, value15 + max2, value16 + 1, -13318311);
+               minecraft2.fontRenderer.drawStringWithShadow(text11, value15 + (max2 - minecraft2.fontRenderer.getStringWidth(text11)) / 2, value16 + 4, 16777215);
                GL11.glPopMatrix();
             }
          }
       }
    }
 
-   private static String formatEta(int var0) {
-      if (var0 < 0) {
+   private static String formatEta(int value) {
+      if (value < 0) {
          return "§7...";
-      } else if (var0 < 60) {
-         return "§a~" + var0 + "с";
+      } else if (value < 60) {
+         return "§a~" + value + "с";
       } else {
-         int var1 = var0 / 60;
-         int var2 = var0 % 60;
-         return "§a~" + var1 + "хв " + var2 + "с";
+         int value2 = value / 60;
+         int value3 = value % 60;
+         return "§a~" + value2 + "хв " + value3 + "с";
       }
    }
 
-   private static String trimText(String var0, int var1) {
-      if (var0 == null) {
+   private static String trimText(String text, int value) {
+      if (text == null) {
          return "";
       } else {
-         return var0.length() > var1 ? var0.substring(0, var1 - 1) + "…" : var0;
+         return text.length() > value ? text.substring(0, value - 1) + "…" : text;
       }
    }
 
    @SubscribeEvent
-   public void onKeyInput(KeyInputEvent var1) {
-      Minecraft var2 = Minecraft.getMinecraft();
-      if (var2 != null && var2.currentScreen == null) {
+   public void onKeyInput(KeyInputEvent keyInputEvent) {
+      Minecraft minecraft2 = Minecraft.getMinecraft();
+      if (minecraft2 != null && minecraft2.currentScreen == null) {
          if (Keyboard.getEventKey() == 35 && Keyboard.getEventKeyState() && (Keyboard.isKeyDown(56) || Keyboard.isKeyDown(184))) {
             if (MultiblockHighlighter.enabled && !MultiblockHighlighter.collapsed) {
                MultiblockHighlighter.collapsed = true;

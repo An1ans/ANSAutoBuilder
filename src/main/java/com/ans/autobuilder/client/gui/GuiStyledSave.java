@@ -44,8 +44,8 @@ public class GuiStyledSave extends GuiScreenBase {
    private static final int BTN_FORMAT = 6;
    private static final int BTN_SAVE_GIZMO = 7;
 
-   public GuiStyledSave(GuiScreen var1) {
-      super(var1);
+   public GuiStyledSave(GuiScreen guiScreen) {
+      super(guiScreen);
    }
 
    public void initGui() {
@@ -56,21 +56,21 @@ public class GuiStyledSave extends GuiScreenBase {
       this.menuScale = Math.min(1f,Math.min(width/370f,height/282f));
       this.panelX = ((int)(this.width/menuScale) - this.panelW) / 2;
       this.panelY = ((int)(this.height/menuScale) - this.panelH) / 2;
-      int var1 = this.panelX + 20;
-      int var2 = this.panelX + 190;
+      int value = this.panelX + 20;
+      int value2 = this.panelX + 190;
       this.buttonList.add(new DarkPurpleStyle.StyledButton(8, this.panelX + 20, this.panelY + 22, this.panelW - 40, 19, "Порожня рука   ·   ЛКМ — A   /   ПКМ — B", true));
-      int var3 = this.panelY + 48;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, var1, var3, 150, 20, "§cТочка A (сюди)", false));
-      this.numAX = this.createNumField(9101, var1 + 20, var3 + 26, ClientProxy.pointA.x);
-      this.numAY = this.createNumField(9102, var1 + 20, var3 + 48, ClientProxy.pointA.y);
-      this.numAZ = this.createNumField(9103, var1 + 20, var3 + 70, ClientProxy.pointA.z);
+      int value3 = this.panelY + 48;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, value, value3, 150, 20, "§cТочка A (сюди)", false));
+      this.numAX = this.createNumField(9101, value + 20, value3 + 26, ClientProxy.pointA.x);
+      this.numAY = this.createNumField(9102, value + 20, value3 + 48, ClientProxy.pointA.y);
+      this.numAZ = this.createNumField(9103, value + 20, value3 + 70, ClientProxy.pointA.z);
       this.buttonList.add(this.numAX);
       this.buttonList.add(this.numAY);
       this.buttonList.add(this.numAZ);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, var2, var3, 150, 20, "§9Точка B (сюди)", false));
-      this.numBX = this.createNumField(9104, var2 + 20, var3 + 26, ClientProxy.pointB.x);
-      this.numBY = this.createNumField(9105, var2 + 20, var3 + 48, ClientProxy.pointB.y);
-      this.numBZ = this.createNumField(9106, var2 + 20, var3 + 70, ClientProxy.pointB.z);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, value2, value3, 150, 20, "§9Точка B (сюди)", false));
+      this.numBX = this.createNumField(9104, value2 + 20, value3 + 26, ClientProxy.pointB.x);
+      this.numBY = this.createNumField(9105, value2 + 20, value3 + 48, ClientProxy.pointB.y);
+      this.numBZ = this.createNumField(9106, value2 + 20, value3 + 70, ClientProxy.pointB.z);
       this.buttonList.add(this.numBX);
       this.buttonList.add(this.numBY);
       this.buttonList.add(this.numBZ);
@@ -84,21 +84,21 @@ public class GuiStyledSave extends GuiScreenBase {
          6, this.panelX + 190, this.panelY + 174, 150, 20, "Формат: " + this.selectedFormat.label + (this.formatDropdownOpen ? " ▲" : " ▼"), false
       );
       this.buttonList.add(this.btnFormat);
-      String var4 = this.tfFilename != null ? this.tfFilename.getText() : "new_schematic";
+      String text = this.tfFilename != null ? this.tfFilename.getText() : "new_schematic";
       this.tfFilename = new GuiTextField(this.fontRendererObj, this.panelX + 20, this.panelY + 214, this.panelW - 40, 18);
       this.tfFilename.setMaxStringLength(64);
-      this.tfFilename.setText(var4);
+      this.tfFilename.setText(text);
       this.btnSave = new DarkPurpleStyle.StyledButton(4, this.panelX + 20, this.panelY + this.panelH - 32, 160, 22, "Зберегти схему", true);
       this.buttonList.add(this.btnSave);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(5, this.panelX + this.panelW - 150, this.panelY + this.panelH - 32, 130, 22, "Назад", false));
    }
 
-   private GuiNumericField createNumField(int var1, int var2, int var3, int var4) {
-      GuiNumericField var5 = new GuiNumericField(this.fontRendererObj, var1, var2, var3, 130, 18);
-      var5.setMinimum(-30000000);
-      var5.setMaximum(30000000);
-      var5.setValue(var4);
-      return var5;
+   private GuiNumericField createNumField(int value, int value2, int value3, int value4) {
+      GuiNumericField guiNumericField = new GuiNumericField(this.fontRendererObj, value, value2, value3, 130, 18);
+      guiNumericField.setMinimum(-30000000);
+      guiNumericField.setMaximum(30000000);
+      guiNumericField.setValue(value4);
+      return guiNumericField;
    }
 
    private void syncPointsFromFields() {
@@ -114,11 +114,11 @@ public class GuiStyledSave extends GuiScreenBase {
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.id >= 9101 && var1.id <= 9106) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id >= 9101 && guiButton.id <= 9106) {
          this.syncPointsFromFields();
       } else {
-         switch (var1.id) {
+         switch (guiButton.id) {
             case 8:
                syncPointsFromFields();
                com.ans.autobuilder.client.ClientEventHandler.beginSelection(this);
@@ -157,26 +157,26 @@ public class GuiStyledSave extends GuiScreenBase {
                break;
             case 4:
                this.syncPointsFromFields();
-               String var2 = this.tfFilename.getText().trim();
-               if (var2.isEmpty()) {
-                  var2 = "new_schematic";
+               String text = this.tfFilename.getText().trim();
+               if (text.isEmpty()) {
+                  text = "new_schematic";
                }
 
-               String var3 = stripKnownExt(var2);
-               String var4 = var3 + this.selectedFormat.ext;
-               File var5 = ConfigurationHandler.schematicDirectory;
-               if (var5 == null) {
-                  var5 = new File(this.mc.mcDataDir, "schematics");
+               String text2 = stripKnownExt(text);
+               String text3 = text2 + this.selectedFormat.ext;
+               File file = ConfigurationHandler.schematicDirectory;
+               if (file == null) {
+                  file = new File(this.mc.mcDataDir, "schematics");
                }
 
-               if (!var5.exists()) {
-                  var5.mkdirs();
+               if (!file.exists()) {
+                  file.mkdirs();
                }
 
-               boolean var6 = MultiFormatSaver.save(
+               boolean save2 = MultiFormatSaver.save(
                   this.mc.thePlayer,
-                  var5,
-                  var4,
+                  file,
+                  text3,
                   this.selectedFormat,
                   this.mc.theWorld,
                   ClientProxy.pointMin,
@@ -186,11 +186,11 @@ public class GuiStyledSave extends GuiScreenBase {
                   this.mc
                      .thePlayer
                      .addChatMessage(
-                        new ChatComponentText(var6 ? "§a[ANS AutoBuilder]§f Схему збережено як §e" + var4 : "§c[ANS AutoBuilder]§f Не вдалося зберегти схему!")
+                        new ChatComponentText(save2 ? "§a[ANS AutoBuilder]§f Схему збережено як §e" + text3 : "§c[ANS AutoBuilder]§f Не вдалося зберегти схему!")
                      );
                }
 
-               if (var6) {
+               if (save2) {
                   this.mc.displayGuiScreen(this.parentScreen);
                }
                break;
@@ -217,35 +217,35 @@ public class GuiStyledSave extends GuiScreenBase {
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1 && this.formatDropdownOpen) {
+   protected void keyTyped(char character, int value) {
+      if (value == 1 && this.formatDropdownOpen) {
          this.formatDropdownOpen = false;
          this.btnFormat.displayString = "Формат: " + this.selectedFormat.label + " ▼";
       } else if (this.tfFilename.isFocused()) {
-         if (var2 == 1) {
-            super.keyTyped(var1, var2);
+         if (value == 1) {
+            super.keyTyped(character, value);
          } else {
-            this.tfFilename.textboxKeyTyped(var1, var2);
+            this.tfFilename.textboxKeyTyped(character, value);
          }
       } else {
-         super.keyTyped(var1, var2);
+         super.keyTyped(character, value);
          this.syncPointsFromFields();
       }
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      var1=(int)(var1/menuScale); var2=(int)(var2/menuScale);
-      if (this.formatDropdownOpen && var3 == 0) {
-         MultiFormatSaver.Format[] var4 = MultiFormatSaver.Format.values();
-         int var5 = this.btnFormat.xPosition;
-         int var6 = this.btnFormat.yPosition + this.btnFormat.height + 2;
-         int var7 = this.btnFormat.width;
-         byte var8 = 16;
-         int var9 = var4.length * var8 + 6;
-         if (var1 >= var5 && var1 <= var5 + var7 && var2 >= var6 && var2 <= var6 + var9) {
-            int var10 = (var2 - var6 - 3) / var8;
-            if (var10 >= 0 && var10 < var4.length) {
-               this.selectedFormat = var4[var10];
+   protected void mouseClicked(int value, int value2, int value3) {
+      value=(int)(value/menuScale); value2=(int)(value2/menuScale);
+      if (this.formatDropdownOpen && value3 == 0) {
+         MultiFormatSaver.Format[] formatArray = MultiFormatSaver.Format.values();
+         int value4 = this.btnFormat.xPosition;
+         int value5 = this.btnFormat.yPosition + this.btnFormat.height + 2;
+         int value6 = this.btnFormat.width;
+         byte value7 = 16;
+         int value8 = formatArray.length * value7 + 6;
+         if (value >= value4 && value <= value4 + value6 && value2 >= value5 && value2 <= value5 + value8) {
+            int value9 = (value2 - value5 - 3) / value7;
+            if (value9 >= 0 && value9 < formatArray.length) {
+               this.selectedFormat = formatArray[value9];
                this.formatDropdownOpen = false;
                this.btnFormat.displayString = "Формат: " + this.selectedFormat.label + " ▼";
             }
@@ -253,17 +253,17 @@ public class GuiStyledSave extends GuiScreenBase {
             return;
          }
 
-         if (var1 < this.btnFormat.xPosition
-            || var1 > this.btnFormat.xPosition + this.btnFormat.width
-            || var2 < this.btnFormat.yPosition
-            || var2 > this.btnFormat.yPosition + this.btnFormat.height) {
+         if (value < this.btnFormat.xPosition
+            || value > this.btnFormat.xPosition + this.btnFormat.width
+            || value2 < this.btnFormat.yPosition
+            || value2 > this.btnFormat.yPosition + this.btnFormat.height) {
             this.formatDropdownOpen = false;
             this.btnFormat.displayString = "Формат: " + this.selectedFormat.label + " ▼";
          }
       }
 
-      super.mouseClicked(var1, var2, var3);
-      this.tfFilename.mouseClicked(var1, var2, var3);
+      super.mouseClicked(value, value2, value3);
+      this.tfFilename.mouseClicked(value, value2, value3);
       this.syncPointsFromFields();
    }
 
@@ -275,47 +275,47 @@ public class GuiStyledSave extends GuiScreenBase {
       } finally { org.lwjgl.opengl.GL11.glPopMatrix(); }
    }
 
-   private void drawSelection(int var1, int var2, float var3) {
+   private void drawSelection(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       this.drawCenteredString(this.fontRendererObj, "§lСтворення схеми (вибір 2 точок)", this.panelX + this.panelW / 2, this.panelY + 7, -1906448);
       
-      int var4 = this.panelX + 20;
-      int var5 = this.panelX + 190;
-      int var6 = this.panelY + 48;
-      this.fontRendererObj.drawString("X:", var4 + 4, var6 + 30, -7035976);
-      this.fontRendererObj.drawString("Y:", var4 + 4, var6 + 52, -7035976);
-      this.fontRendererObj.drawString("Z:", var4 + 4, var6 + 74, -7035976);
-      this.fontRendererObj.drawString("X:", var5 + 4, var6 + 30, -7035976);
-      this.fontRendererObj.drawString("Y:", var5 + 4, var6 + 52, -7035976);
-      this.fontRendererObj.drawString("Z:", var5 + 4, var6 + 74, -7035976);
-      Vector3i var7 = ClientProxy.pointMin;
-      Vector3i var8 = ClientProxy.pointMax;
-      int var9 = Math.abs(var8.x - var7.x) + 1;
-      int var10 = Math.abs(var8.y - var7.y) + 1;
-      int var11 = Math.abs(var8.z - var7.z) + 1;
-      this.fontRendererObj.drawString("§7Розмір: §e" + var9 + " x " + var10 + " x " + var11, this.panelX + 190, this.panelY + 154, -1906448);
+      int value3 = this.panelX + 20;
+      int value4 = this.panelX + 190;
+      int value5 = this.panelY + 48;
+      this.fontRendererObj.drawString("X:", value3 + 4, value5 + 30, -7035976);
+      this.fontRendererObj.drawString("Y:", value3 + 4, value5 + 52, -7035976);
+      this.fontRendererObj.drawString("Z:", value3 + 4, value5 + 74, -7035976);
+      this.fontRendererObj.drawString("X:", value4 + 4, value5 + 30, -7035976);
+      this.fontRendererObj.drawString("Y:", value4 + 4, value5 + 52, -7035976);
+      this.fontRendererObj.drawString("Z:", value4 + 4, value5 + 74, -7035976);
+      Vector3i vector3i = ClientProxy.pointMin;
+      Vector3i vector3i2 = ClientProxy.pointMax;
+      int abs2 = Math.abs(vector3i2.x - vector3i.x) + 1;
+      int abs3 = Math.abs(vector3i2.y - vector3i.y) + 1;
+      int abs4 = Math.abs(vector3i2.z - vector3i.z) + 1;
+      this.fontRendererObj.drawString("§7Розмір: §e" + abs2 + " x " + abs3 + " x " + abs4, this.panelX + 190, this.panelY + 154, -1906448);
       this.fontRendererObj.drawString("Назва файлу (" + this.selectedFormat.ext + "):", this.panelX + 20, this.panelY + 202, -1906448);
       this.tfFilename.drawTextBox();
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
       if (this.formatDropdownOpen) {
-         MultiFormatSaver.Format[] var12 = MultiFormatSaver.Format.values();
-         int var13 = this.btnFormat.xPosition;
-         int var14 = this.btnFormat.yPosition + this.btnFormat.height + 2;
-         int var15 = this.btnFormat.width;
-         byte var16 = 16;
-         int var17 = var12.length * var16 + 6;
-         DarkPurpleStyle.drawOrnatePanel(var13, var14, var15, var17, -183234526, DarkPurpleStyle.BORDER_PURPLE);
+         MultiFormatSaver.Format[] formatArray = MultiFormatSaver.Format.values();
+         int value6 = this.btnFormat.xPosition;
+         int value7 = this.btnFormat.yPosition + this.btnFormat.height + 2;
+         int value8 = this.btnFormat.width;
+         byte value9 = 16;
+         int value10 = formatArray.length * value9 + 6;
+         DarkPurpleStyle.drawOrnatePanel(value6, value7, value8, value10, -183234526, DarkPurpleStyle.BORDER_PURPLE);
 
-         for (int var18 = 0; var18 < var12.length; var18++) {
-            int var19 = var14 + 3 + var18 * var16;
-            boolean var20 = var1 >= var13 + 2 && var1 <= var13 + var15 - 2 && var2 >= var19 && var2 < var19 + var16;
-            if (var12[var18] == this.selectedFormat) {
-               Gui.drawRect(var13 + 3, var19, var13 + var15 - 3, var19 + var16, -1435686695);
-            } else if (var20) {
-               Gui.drawRect(var13 + 3, var19, var13 + var15 - 3, var19 + var16, 1715155799);
+         for (int index = 0; index < formatArray.length; index++) {
+            int value11 = value7 + 3 + index * value9;
+            boolean flag = value >= value6 + 2 && value <= value6 + value8 - 2 && value2 >= value11 && value2 < value11 + value9;
+            if (formatArray[index] == this.selectedFormat) {
+               Gui.drawRect(value6 + 3, value11, value6 + value8 - 3, value11 + value9, -1435686695);
+            } else if (flag) {
+               Gui.drawRect(value6 + 3, value11, value6 + value8 - 3, value11 + value9, 1715155799);
             }
 
-            this.fontRendererObj.drawString(var12[var18].label, var13 + 10, var19 + 4, -1906448);
+            this.fontRendererObj.drawString(formatArray[index].label, value6 + 10, value11 + 4, -1906448);
          }
       }
    }
@@ -333,17 +333,17 @@ public class GuiStyledSave extends GuiScreenBase {
       }
    }
 
-   private static String stripKnownExt(String var0) {
-      String var1 = var0.toLowerCase();
-      String[] var2 = new String[]{".schematic", ".litematic", ".schem", ".nbt", ".bp"};
+   private static String stripKnownExt(String text) {
+      String text2 = text.toLowerCase();
+      String[] textArray = new String[]{".schematic", ".litematic", ".schem", ".nbt", ".bp"};
 
-      for (int var3 = 0; var3 < var2.length; var3++) {
-         if (var1.endsWith(var2[var3])) {
-            return var0.substring(0, var0.length() - var2[var3].length());
+      for (int index = 0; index < textArray.length; index++) {
+         if (text2.endsWith(textArray[index])) {
+            return text.substring(0, text.length() - textArray[index].length());
          }
       }
 
-      return var0;
+      return text;
    }
 
    public boolean doesGuiPauseGame() {

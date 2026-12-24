@@ -118,8 +118,8 @@ public class GuiGtnhPresets extends GuiScreen {
    private int logicalW;
    private int logicalH;
 
-   public GuiGtnhPresets(GuiScreen var1) {
-      this.parentScreen = var1;
+   public GuiGtnhPresets(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
       this.showBetaWarning = !ModConfig.gtPresetsBetaAccepted;
       this.showAllFromGame = true;
       this.allGameMbs = GtnhMultiblockCatalog.getAllMultiblocks();
@@ -132,36 +132,36 @@ public class GuiGtnhPresets extends GuiScreen {
    }
 
    private void rebuildFiltered() {
-      String var1 = this.searchText == null ? "" : this.searchText.trim().toLowerCase(java.util.Locale.ROOT);
-      String[] var2 = var1.isEmpty() ? new String[0] : var1.split("\\s+");
+      String text = this.searchText == null ? "" : this.searchText.trim().toLowerCase(java.util.Locale.ROOT);
+      String[] textArray = text.isEmpty() ? new String[0] : text.split("\\s+");
       this.filteredPresets.clear();
 
-      for (int var3 = 0; var3 < this.allPresets.size(); var3++) {
-         GtnhPresets.PresetType var4 = this.allPresets.get(var3);
-         String var5 = (var4.title + " " + var4.subtitle).toLowerCase(java.util.Locale.ROOT);
-         if (this.matchesAll(var5, var2)) {
-            this.filteredPresets.add(var4);
+      for (int index = 0; index < this.allPresets.size(); index++) {
+         GtnhPresets.PresetType presetType = this.allPresets.get(index);
+         String text2 = (presetType.title + " " + presetType.subtitle).toLowerCase(java.util.Locale.ROOT);
+         if (this.matchesAll(text2, textArray)) {
+            this.filteredPresets.add(presetType);
          }
       }
 
       this.filteredGameMbs.clear();
 
-      for (int var6 = 0; var6 < this.allGameMbs.size(); var6++) {
-         GtnhMultiblockCatalog.DiscoveredMultiblock var8 = this.allGameMbs.get(var6);
-         String var10 = (var8.displayName + " " + var8.sourceTag + " " + var8.className + " " + var8.mId).toLowerCase(java.util.Locale.ROOT);
-         if (this.matchesAll(var10, var2)) {
-            this.filteredGameMbs.add(var8);
+      for (int index2 = 0; index2 < this.allGameMbs.size(); index2++) {
+         GtnhMultiblockCatalog.DiscoveredMultiblock discoveredMultiblock = this.allGameMbs.get(index2);
+         String text3 = (discoveredMultiblock.displayName + " " + discoveredMultiblock.sourceTag + " " + discoveredMultiblock.className + " " + discoveredMultiblock.mId).toLowerCase(java.util.Locale.ROOT);
+         if (this.matchesAll(text3, textArray)) {
+            this.filteredGameMbs.add(discoveredMultiblock);
          }
       }
 
-      int var7 = this.showAllFromGame ? this.filteredGameMbs.size() : this.filteredPresets.size();
-      int var9 = Math.max(1, (this.listH - 4) / 24);
-      this.scrollOffset = Math.min(this.scrollOffset, Math.max(0, var7 - var9));
+      int size2 = this.showAllFromGame ? this.filteredGameMbs.size() : this.filteredPresets.size();
+      int max2 = Math.max(1, (this.listH - 4) / 24);
+      this.scrollOffset = Math.min(this.scrollOffset, Math.max(0, size2 - max2));
    }
 
-   private boolean matchesAll(String var1, String[] var2) {
-      for (int var3 = 0; var3 < var2.length; var3++) {
-         if (!var1.contains(var2[var3])) {
+   private boolean matchesAll(String text, String[] textArray) {
+      for (int index = 0; index < textArray.length; index++) {
+         if (!text.contains(textArray[index])) {
             return false;
          }
       }
@@ -257,168 +257,168 @@ public class GuiGtnhPresets extends GuiScreen {
       Gui.drawRect(x+fontRendererObj.getStringWidth(title)+8,y+4,panelX+panelW-12,y+5,DarkPurpleStyle.BORDER_MUTED);
    }
 
-   private String labelPick(String var1, GuiRegistryBlockPicker.PickResult var2, String var3, int var4) {
-      if (var2 == GtnhPresets.SKIP_SLOT) {
-         return var1.replace("§e", "§c").replace("§b", "§c").replace("§a", "§c").replace("§d", "§c").replace("§6", "§c").replace("§f", "§c") + "НЕМАЄ";
+   private String labelPick(String text, GuiRegistryBlockPicker.PickResult pickResult, String text2, int value) {
+      if (pickResult == GtnhPresets.SKIP_SLOT) {
+         return text.replace("§e", "§c").replace("§b", "§c").replace("§a", "§c").replace("§d", "§c").replace("§6", "§c").replace("§f", "§c") + "НЕМАЄ";
       } else {
-         String var5 = var2 != null ? this.trim(var2.displayName, var4) : var3;
-         return var1 + var5;
+         String text3 = pickResult != null ? this.trim(pickResult.displayName, value) : text2;
+         return text + text3;
       }
    }
 
-   private void updateClrBtn(DarkPurpleStyle.StyledButton var1, boolean var2, GuiRegistryBlockPicker.PickResult var3) {
-      var1.enabled = var2;
-      var1.displayString = var3 == GtnhPresets.SKIP_SLOT ? "§a↺" : "§c×";
+   private void updateClrBtn(DarkPurpleStyle.StyledButton styledButton, boolean flag, GuiRegistryBlockPicker.PickResult pickResult) {
+      styledButton.enabled = flag;
+      styledButton.displayString = pickResult == GtnhPresets.SKIP_SLOT ? "§a↺" : "§c×";
    }
 
    private void refreshButtons() {
-      for (Object var2 : this.buttonList) {
-         if (var2 instanceof GuiButton) {
-            GuiButton var3 = (GuiButton)var2;
-            if (var3.id == 22 || var3.id == 20 || var3.id == 21) {
-               var3.enabled = this.previewPreset != null && this.previewPreset.blockCount > 0;
+      for (Object value : this.buttonList) {
+         if (value instanceof GuiButton) {
+            GuiButton guiButton = (GuiButton)value;
+            if (guiButton.id == 22 || guiButton.id == 20 || guiButton.id == 21) {
+               guiButton.enabled = this.previewPreset != null && this.previewPreset.blockCount > 0;
             }
          }
       }
 
-      boolean var6 = this.showAllFromGame;
-      GtnhPresets.PresetType var7 = this.cfg.type;
-      GtnhMultiblockCatalog.MultiblockCaps var8 = this.activeCaps != null ? this.activeCaps : new GtnhMultiblockCatalog.MultiblockCaps();
-      this.btnCoil.enabled = var6 ? var8.hasCoils : var7.hasCoils;
+      boolean flag = this.showAllFromGame;
+      GtnhPresets.PresetType presetType = this.cfg.type;
+      GtnhMultiblockCatalog.MultiblockCaps multiblockCaps = this.activeCaps != null ? this.activeCaps : new GtnhMultiblockCatalog.MultiblockCaps();
+      this.btnCoil.enabled = flag ? multiblockCaps.hasCoils : presetType.hasCoils;
       this.btnCoil.displayString = this.btnCoil.enabled
-         ? this.labelPick("Котушки: §e", this.cfg.customCoil, var6 ? "авто" : GtnhPresets.COIL_NAMES[this.cfg.coilIdx], 36)
+         ? this.labelPick("Котушки: §e", this.cfg.customCoil, flag ? "авто" : GtnhPresets.COIL_NAMES[this.cfg.coilIdx], 36)
          : "Котушки: §7—";
       this.updateClrBtn(this.btnClrCoil, this.btnCoil.enabled, this.cfg.customCoil);
-      this.btnEnergy.enabled = var6 ? var8.hasEnergy : var7.hasEnergy;
+      this.btnEnergy.enabled = flag ? multiblockCaps.hasEnergy : presetType.hasEnergy;
       this.btnEnergy.displayString = this.btnEnergy.enabled
          ? this.labelPick("Енерговхід NEI: §b", this.cfg.customEnergy, "вибрати...", 18)
          : "Енерговвод: §7—";
       this.updateClrBtn(this.btnClrEnergy, this.btnEnergy.enabled, this.cfg.customEnergy);
-      this.btnInBus.enabled = var6 ? var8.hasInputBus : var7.hasIO;
+      this.btnInBus.enabled = flag ? multiblockCaps.hasInputBus : presetType.hasIO;
       this.btnInBus.displayString = this.btnInBus.enabled
          ? this.labelPick("Вх. люк (предм.): §a", this.cfg.customInputBus, "вибрати", 11)
          : "Вх. шлюз: §7—";
       this.updateClrBtn(this.btnClrInBus, this.btnInBus.enabled, this.cfg.customInputBus);
-      this.btnOutBus.enabled = var6 ? var8.hasOutputBus : var7.hasIO;
+      this.btnOutBus.enabled = flag ? multiblockCaps.hasOutputBus : presetType.hasIO;
       this.btnOutBus.displayString = this.btnOutBus.enabled
          ? this.labelPick("Вих. люк (предм.): §e", this.cfg.customOutputBus, "вибрати", 10)
          : "Вих. шлюз: §7—";
       this.updateClrBtn(this.btnClrOutBus, this.btnOutBus.enabled, this.cfg.customOutputBus);
-      this.btnInHatch.enabled = var6 ? var8.hasInputHatch : var7.hasIO;
+      this.btnInHatch.enabled = flag ? multiblockCaps.hasInputHatch : presetType.hasIO;
       this.btnInHatch.displayString = this.btnInHatch.enabled
          ? this.labelPick("Вх. шлюз (рід.): §b", this.cfg.customInputHatch, "вибрати", 11)
          : "Вх. шлюз: §7—";
       this.updateClrBtn(this.btnClrInHatch, this.btnInHatch.enabled, this.cfg.customInputHatch);
-      this.btnOutHatch.enabled = var6 ? var8.hasOutputHatch : var7.hasIO;
+      this.btnOutHatch.enabled = flag ? multiblockCaps.hasOutputHatch : presetType.hasIO;
       this.btnOutHatch.displayString = this.btnOutHatch.enabled
          ? this.labelPick("Вих. шлюз (рід.): §3", this.cfg.customOutputHatch, "вибрати", 10)
          : "Вих. шлюз: §7—";
       this.updateClrBtn(this.btnClrOutHatch, this.btnOutHatch.enabled, this.cfg.customOutputHatch);
-      this.btnMaint.enabled = var6 ? var8.hasMaint : var7.hasMaint;
+      this.btnMaint.enabled = flag ? multiblockCaps.hasMaint : presetType.hasMaint;
       this.btnMaint.displayString = this.btnMaint.enabled ? this.labelPick("Тех. люк: §d", this.cfg.customMaint, "Standard", 11) : "Тех. люк: §7—";
       this.updateClrBtn(this.btnClrMaint, this.btnMaint.enabled, this.cfg.customMaint);
-      this.btnMuffler.enabled = var6 ? var8.hasMuffler : var7.hasMuffler;
+      this.btnMuffler.enabled = flag ? multiblockCaps.hasMuffler : presetType.hasMuffler;
       this.btnMuffler.displayString = this.btnMuffler.enabled ? this.labelPick("Вихлоп: §6", this.cfg.customMuffler, "вибрати", 11) : "Вихлоп: §7—";
       this.updateClrBtn(this.btnClrMuffler, this.btnMuffler.enabled, this.cfg.customMuffler);
-      this.btnGlass.enabled = var6 ? var8.hasGlass : var7.hasGlass;
+      this.btnGlass.enabled = flag ? multiblockCaps.hasGlass : presetType.hasGlass;
       this.btnGlass.displayString = this.btnGlass.enabled
          ? this.labelPick("Спец. скло: §f", this.cfg.customGlass, "Borosilicate", 10)
          : "Спец. скло: §7—";
       this.updateClrBtn(this.btnClrGlass, this.btnGlass.enabled, this.cfg.customGlass);
-      this.btnSize.enabled = var6 ? var8.maxTier > 1 : var7.hasSizeParam;
-      if (var6) {
-         int var4 = Math.max(1, var8.maxTier);
-         int var5 = Math.max(1, Math.min(var4, this.cfg.sizeParam));
+      this.btnSize.enabled = flag ? multiblockCaps.maxTier > 1 : presetType.hasSizeParam;
+      if (flag) {
+         int max2 = Math.max(1, multiblockCaps.maxTier);
+         int max3 = Math.max(1, Math.min(max2, this.cfg.sizeParam));
          this.btnSize.displayString = this.btnSize.enabled
-            ? "Тір/Розмір: §e" + var5 + "§7/" + var4 + (this.sizeDropdownOpen ? " ▲" : " ▼")
+            ? "Тір/Розмір: §e" + max3 + "§7/" + max2 + (this.sizeDropdownOpen ? " ▲" : " ▼")
             : "Тір/Розмір: §7фікс.";
-      } else if (var7 == GtnhPresets.PresetType.CLEANROOM) {
-         int var9 = this.cfg.sizeParam <= 5 ? 5 : (this.cfg.sizeParam <= 7 ? 7 : 9);
-         this.btnSize.displayString = "Розмір: §e" + var9 + "x" + var9 + "x" + var9;
-      } else if (!var6 && var7 == GtnhPresets.PresetType.DISTILLATION) {
+      } else if (presetType == GtnhPresets.PresetType.CLEANROOM) {
+         int value2 = this.cfg.sizeParam <= 5 ? 5 : (this.cfg.sizeParam <= 7 ? 7 : 9);
+         this.btnSize.displayString = "Розмір: §e" + value2 + "x" + value2 + "x" + value2;
+      } else if (!flag && presetType == GtnhPresets.PresetType.DISTILLATION) {
          this.btnSize.displayString = "Висота: §e" + Math.max(4, Math.min(12, this.cfg.sizeParam));
-      } else if (!var6 && var7 == GtnhPresets.PresetType.ASSEMBLY_LINE) {
+      } else if (!flag && presetType == GtnhPresets.PresetType.ASSEMBLY_LINE) {
          this.btnSize.displayString = "Довжина: §e" + Math.max(5, Math.min(16, this.cfg.sizeParam));
       } else {
          this.btnSize.displayString = "Розмір: §7авто";
       }
 
-      ArrayList var10 = new ArrayList();
-      if (var6) {
-         if (var8.hasCatalyst) {
-            var10.add(1);
+      ArrayList arrayList = new ArrayList();
+      if (flag) {
+         if (multiblockCaps.hasCatalyst) {
+            arrayList.add(1);
          }
 
-         if (var8.hasData) {
-            var10.add(2);
+         if (multiblockCaps.hasData) {
+            arrayList.add(2);
          }
 
-         if (var8.hasParam) {
-            var10.add(3);
+         if (multiblockCaps.hasParam) {
+            arrayList.add(3);
          }
 
-         if (var8.hasRotor) {
-            var10.add(4);
+         if (multiblockCaps.hasRotor) {
+            arrayList.add(4);
          }
 
-         if (var8.hasCapacitor) {
-            var10.add(5);
+         if (multiblockCaps.hasCapacitor) {
+            arrayList.add(5);
          }
 
-         if (var8.hasPipeCasing) {
-            var10.add(6);
+         if (multiblockCaps.hasPipeCasing) {
+            arrayList.add(6);
          }
 
-         if (var8.hasUnitCasing) {
-            var10.add(7);
+         if (multiblockCaps.hasUnitCasing) {
+            arrayList.add(7);
          }
 
-         if (var8.hasManipulator) {
-            var10.add(8);
+         if (multiblockCaps.hasManipulator) {
+            arrayList.add(8);
          }
 
-         if (var8.hasPiston) {
-            var10.add(9);
+         if (multiblockCaps.hasPiston) {
+            arrayList.add(9);
          }
 
-         if (var8.hasEssentia) {
-            var10.add(10);
+         if (multiblockCaps.hasEssentia) {
+            arrayList.add(10);
          }
 
-         if (var8.hasCasing) {
-            var10.add(11);
+         if (multiblockCaps.hasCasing) {
+            arrayList.add(11);
          }
       }
 
-      int pages=Math.max(1,(var10.size()+1)/2);
+      int pages=Math.max(1,(arrayList.size()+1)/2);
       specPage=Math.floorMod(specPage,pages);
       int first=specPage*2;
       nextSpec.visible=pages>1;
       nextSpec.displayString="Спец. слоти  "+(specPage+1)+"/"+pages+"  >";
-      specSlot1=var10.size()>first?(Integer)var10.get(first):0;
-      specSlot2=var10.size()>first+1?(Integer)var10.get(first+1):0;
+      specSlot1=arrayList.size()>first?(Integer)arrayList.get(first):0;
+      specSlot2=arrayList.size()>first+1?(Integer)arrayList.get(first+1):0;
       this.applySpecBtn(this.btnSpec1, this.btnClrSpec1, this.specSlot1);
       this.applySpecBtn(this.btnSpec2, this.btnClrSpec2, this.specSlot2);
    }
 
-   private void applySpecBtn(DarkPurpleStyle.StyledButton var1, DarkPurpleStyle.StyledButton var2, int var3) {
-      if (var1 != null && var2 != null) {
-         if (var3 == 0) {
-            var1.enabled = false;
-            var1.displayString = "Спец.: §7—";
-            var2.enabled = false;
-            var2.displayString = "§7×";
+   private void applySpecBtn(DarkPurpleStyle.StyledButton styledButton, DarkPurpleStyle.StyledButton styledButton2, int value) {
+      if (styledButton != null && styledButton2 != null) {
+         if (value == 0) {
+            styledButton.enabled = false;
+            styledButton.displayString = "Спец.: §7—";
+            styledButton2.enabled = false;
+            styledButton2.displayString = "§7×";
          } else {
-            var1.enabled = true;
-            GuiRegistryBlockPicker.PickResult var4 = this.getSpecValue(var3);
-            var1.displayString = this.labelPick(this.getSpecPrefix(var3), var4, "вибрати", 10);
-            this.updateClrBtn(var2, true, var4);
+            styledButton.enabled = true;
+            GuiRegistryBlockPicker.PickResult pickResult = this.getSpecValue(value);
+            styledButton.displayString = this.labelPick(this.getSpecPrefix(value), pickResult, "вибрати", 10);
+            this.updateClrBtn(styledButton2, true, pickResult);
          }
       }
    }
 
-   private String getSpecPrefix(int var1) {
-      switch (var1) {
+   private String getSpecPrefix(int value) {
+      switch (value) {
          case 1:
             return "Каталіз.: §d";
          case 2:
@@ -446,8 +446,8 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   private String getSpecTitle(int var1) {
-      switch (var1) {
+   private String getSpecTitle(int value) {
+      switch (value) {
          case 1:
             return "Каталізатор (Chemical Plant / ін.)";
          case 2:
@@ -475,8 +475,8 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   private GuiRegistryBlockPicker.FilterMode getSpecFilter(int var1) {
-      switch (var1) {
+   private GuiRegistryBlockPicker.FilterMode getSpecFilter(int value) {
+      switch (value) {
          case 1:
             return GuiRegistryBlockPicker.FilterMode.CATALYST;
          case 2:
@@ -504,8 +504,8 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   private GuiRegistryBlockPicker.PickResult getSpecValue(int var1) {
-      switch (var1) {
+   private GuiRegistryBlockPicker.PickResult getSpecValue(int value) {
+      switch (value) {
          case 1:
             return this.cfg.customCatalyst;
          case 2:
@@ -533,78 +533,78 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   private void setSpecValue(int var1, GuiRegistryBlockPicker.PickResult var2) {
-      switch (var1) {
+   private void setSpecValue(int value, GuiRegistryBlockPicker.PickResult pickResult) {
+      switch (value) {
          case 1:
-            this.cfg.customCatalyst = var2;
+            this.cfg.customCatalyst = pickResult;
             break;
          case 2:
-            this.cfg.customData = var2;
+            this.cfg.customData = pickResult;
             break;
          case 3:
-            this.cfg.customParam = var2;
+            this.cfg.customParam = pickResult;
             break;
          case 4:
-            this.cfg.customRotor = var2;
+            this.cfg.customRotor = pickResult;
             break;
          case 5:
-            this.cfg.customCapacitor = var2;
+            this.cfg.customCapacitor = pickResult;
             break;
          case 6:
-            this.cfg.customPipeCasing = var2;
+            this.cfg.customPipeCasing = pickResult;
             break;
          case 7:
-            this.cfg.customUnitCasing = var2;
+            this.cfg.customUnitCasing = pickResult;
             break;
          case 8:
-            this.cfg.customManipulator = var2;
+            this.cfg.customManipulator = pickResult;
             break;
          case 9:
-            this.cfg.customPiston = var2;
+            this.cfg.customPiston = pickResult;
             break;
          case 10:
-            this.cfg.customEssentia = var2;
+            this.cfg.customEssentia = pickResult;
             break;
          case 11:
-            this.cfg.customCasing = var2;
+            this.cfg.customCasing = pickResult;
       }
    }
 
-   private void openPicker(String var1, GuiRegistryBlockPicker.FilterMode var2, String var3, final int var4) {
-      this.mc.displayGuiScreen(new GuiRegistryBlockPicker(this, var1, var2, var3, new GuiRegistryBlockPicker.Callback() {
+   private void openPicker(String text, GuiRegistryBlockPicker.FilterMode filterMode, String text2, final int var4) {
+      this.mc.displayGuiScreen(new GuiRegistryBlockPicker(this, text, filterMode, text2, new GuiRegistryBlockPicker.Callback() {
          @Override
-         public void onPicked(GuiRegistryBlockPicker.PickResult var1) {
+         public void onPicked(GuiRegistryBlockPicker.PickResult text) {
             switch (var4) {
                case 10:
-                  GuiGtnhPresets.this.cfg.customCoil = var1;
+                  GuiGtnhPresets.this.cfg.customCoil = text;
                   break;
                case 11:
-                  GuiGtnhPresets.this.cfg.customEnergy = var1;
+                  GuiGtnhPresets.this.cfg.customEnergy = text;
                   break;
                case 12:
-                  GuiGtnhPresets.this.cfg.customInputBus = var1;
+                  GuiGtnhPresets.this.cfg.customInputBus = text;
                   break;
                case 13:
-                  GuiGtnhPresets.this.cfg.customOutputBus = var1;
+                  GuiGtnhPresets.this.cfg.customOutputBus = text;
                   break;
                case 14:
-                  GuiGtnhPresets.this.cfg.customInputHatch = var1;
+                  GuiGtnhPresets.this.cfg.customInputHatch = text;
                   break;
                case 15:
-                  GuiGtnhPresets.this.cfg.customOutputHatch = var1;
+                  GuiGtnhPresets.this.cfg.customOutputHatch = text;
                   break;
                case 16:
-                  GuiGtnhPresets.this.cfg.customMaint = var1;
+                  GuiGtnhPresets.this.cfg.customMaint = text;
                   break;
                case 17:
-                  GuiGtnhPresets.this.cfg.customMuffler = var1;
+                  GuiGtnhPresets.this.cfg.customMuffler = text;
                   break;
                case 18:
-                  GuiGtnhPresets.this.cfg.customGlass = var1;
+                  GuiGtnhPresets.this.cfg.customGlass = text;
                   break;
                default:
                   if (var4 > 100) {
-                     GuiGtnhPresets.this.setSpecValue(var4 - 100, var1);
+                     GuiGtnhPresets.this.setSpecValue(var4 - 100, text);
                   }
             }
 
@@ -613,14 +613,14 @@ public class GuiGtnhPresets extends GuiScreen {
       }));
    }
 
-   protected void actionPerformed(GuiButton var1) {
+   protected void actionPerformed(GuiButton guiButton) {
       if (this.showBetaWarning) {
-         if (var1.id == 99) {
+         if (guiButton.id == 99) {
             ModConfig.saveGtPresetsBetaAccepted(true);
             this.showBetaWarning = false;
          }
       } else {
-         switch (var1.id) {
+         switch (guiButton.id) {
             case 1:
             
                this.showAllFromGame = true;
@@ -663,8 +663,8 @@ public class GuiGtnhPresets extends GuiScreen {
                if (this.showAllFromGame && this.activeCaps != null && this.activeCaps.maxTier > 1) {
                   this.sizeDropdownOpen = !this.sizeDropdownOpen;
                   if (this.sizeDropdownOpen) {
-                     int var9 = this.activeCaps.maxTier;
-                     this.ddVisible = Math.min(7, var9);
+                     int value = this.activeCaps.maxTier;
+                     this.ddVisible = Math.min(7, value);
                      this.ddW = this.btnSize.width;
                      this.ddH = this.ddVisible * 15 + 2;
                      this.ddX = this.btnSize.xPosition;
@@ -673,8 +673,8 @@ public class GuiGtnhPresets extends GuiScreen {
                         this.ddY = this.btnSize.yPosition - this.ddH - 1;
                      }
 
-                     int var12 = Math.max(1, Math.min(var9, this.cfg.sizeParam));
-                     this.sizeDropdownScroll = Math.max(0, Math.min(var9 - this.ddVisible, var12 - this.ddVisible / 2 - 1));
+                     int max2 = Math.max(1, Math.min(value, this.cfg.sizeParam));
+                     this.sizeDropdownScroll = Math.max(0, Math.min(value - this.ddVisible, max2 - this.ddVisible / 2 - 1));
                   }
 
                   this.refreshButtons();
@@ -693,37 +693,37 @@ public class GuiGtnhPresets extends GuiScreen {
                }
                break;
             case 20:
-               int var8 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
-               int var11 = (int)Math.floor(this.mc.thePlayer.posY);
-               int var14 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
-               GtnhPresets.loadAsActiveHologram(this.previewPreset, var8, var11, var14);
+               int floor2 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
+               int floor3 = (int)Math.floor(this.mc.thePlayer.posY);
+               int floor4 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
+               GtnhPresets.loadAsActiveHologram(this.previewPreset, floor2, floor3, floor4);
                MultiblockHighlighter.enabled = true;
                MultiblockHighlighter.invalidate();
                this.say("§aЗавантажено: §e" + this.previewPreset.name + " §7(" + this.previewPreset.blockCount + " блоків)");
                this.mc.displayGuiScreen(null);
                break;
             case 21:
-               int var7 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
-               int var10 = (int)Math.floor(this.mc.thePlayer.posY);
-               int var13 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
-               GtnhPresets.addToEditorScene(this.previewPreset, var7, var10, var13);
+               int floor5 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
+               int floor6 = (int)Math.floor(this.mc.thePlayer.posY);
+               int floor7 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
+               GtnhPresets.addToEditorScene(this.previewPreset, floor5, floor6, floor7);
                this.say("§aДодано в Редактор: §e" + this.previewPreset.name);
                this.mc.displayGuiScreen(new GuiSchematicEditor(this.parentScreen));
                break;
             case 22:
-               File var6 = ConfigurationHandler.schematicDirectory;
-               if (var6 == null) {
-                  var6 = new File(this.mc.mcDataDir, "schematics");
+               File file = ConfigurationHandler.schematicDirectory;
+               if (file == null) {
+                  file = new File(this.mc.mcDataDir, "schematics");
                }
 
-               if (!var6.exists()) {
-                  var6.mkdirs();
+               if (!file.exists()) {
+                  file.mkdirs();
                }
 
                String safeName = (this.previewPreset.name != null ? this.previewPreset.name : "preset").replaceAll("[^a-zA-Z0-9._-]", "_");
-               File var3 = new File(var6, safeName + ".schematic");
-               boolean var4 = GtnhPresets.savePresetToFile(this.previewPreset, var3);
-               this.say(var4 ? "§aЗбережено: §e" + var3.getName() : "§cПомилка збереження.");
+               File file2 = new File(file, safeName + ".schematic");
+               boolean savePresetToFile2 = GtnhPresets.savePresetToFile(this.previewPreset, file2);
+               this.say(savePresetToFile2 ? "§aЗбережено: §e" + file2.getName() : "§cПомилка збереження.");
                break;
             case 23:
                this.mc.displayGuiScreen(this.parentScreen);
@@ -739,8 +739,8 @@ public class GuiGtnhPresets extends GuiScreen {
                this.cfg.customMuffler = GtnhPresets.SKIP_SLOT;
                this.cfg.customGlass = GtnhPresets.SKIP_SLOT;
 
-               for (int var5 = 1; var5 <= 11; var5++) {
-                  this.setSpecValue(var5, GtnhPresets.SKIP_SLOT);
+               for (int index = 1; index <= 11; index++) {
+                  this.setSpecValue(index, GtnhPresets.SKIP_SLOT);
                }
 
                this.rebuildPreview();
@@ -760,8 +760,8 @@ public class GuiGtnhPresets extends GuiScreen {
                this.cfg.customMuffler = null;
                this.cfg.customGlass = null;
 
-               for (int var2 = 1; var2 <= 11; var2++) {
-                  this.setSpecValue(var2, null);
+               for (int index2 = 1; index2 <= 11; index2++) {
+                  this.setSpecValue(index2, null);
                }
 
                this.rebuildPreview();
@@ -841,46 +841,46 @@ public class GuiGtnhPresets extends GuiScreen {
       }
    }
 
-   private void say(String var1) {
+   private void say(String text) {
       if (this.mc.thePlayer != null) {
-         this.mc.thePlayer.addChatMessage(new ChatComponentText("§d[Мультиблоки GTNH]§f " + var1));
+         this.mc.thePlayer.addChatMessage(new ChatComponentText("§d[Мультиблоки GTNH]§f " + text));
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
+   protected void keyTyped(char character, int value) {
       if (this.showBetaWarning) {
-         if (var2 == 1) {
+         if (value == 1) {
             this.mc.displayGuiScreen(this.parentScreen);
          }
-      } else if (this.sizeDropdownOpen && var2 == 1) {
+      } else if (this.sizeDropdownOpen && value == 1) {
          this.sizeDropdownOpen = false;
          this.refreshButtons();
-      } else if (this.tfSearch != null && this.tfSearch.textboxKeyTyped(var1, var2)) {
+      } else if (this.tfSearch != null && this.tfSearch.textboxKeyTyped(character, value)) {
          this.searchText = this.tfSearch.getText(); this.sizeDropdownOpen=false;
          this.scrollOffset = 0;
          this.rebuildFiltered();
       } else {
-         super.keyTyped(var1, var2);
+         super.keyTyped(character, value);
       }
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      var1 = (int)(var1 / this.uiScale);
-      var2 = (int)(var2 / this.uiScale);
+   protected void mouseClicked(int value, int value2, int value3) {
+      value = (int)(value / this.uiScale);
+      value2 = (int)(value2 / this.uiScale);
       if (this.showBetaWarning) {
-         if (var3 == 0 && this.btnBetaAccept != null && this.btnBetaAccept.mousePressed(this.mc, var1, var2)) {
+         if (value3 == 0 && this.btnBetaAccept != null && this.btnBetaAccept.mousePressed(this.mc, value, value2)) {
             this.btnBetaAccept.func_146113_a(this.mc.getSoundHandler());
             ModConfig.saveGtPresetsBetaAccepted(true);
             this.showBetaWarning = false;
          }
       } else {
-         if (this.sizeDropdownOpen && var3 == 0) {
-            if (var1 >= this.ddX && var1 <= this.ddX + this.ddW && var2 >= this.ddY && var2 <= this.ddY + this.ddH) {
-               int var10 = (var2 - this.ddY - 1) / 15;
-               int var11 = this.sizeDropdownScroll + var10 + 1;
-               int var6 = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
-               if (var11 >= 1 && var11 <= var6) {
-                  this.cfg.sizeParam = var11;
+         if (this.sizeDropdownOpen && value3 == 0) {
+            if (value >= this.ddX && value <= this.ddX + this.ddW && value2 >= this.ddY && value2 <= this.ddY + this.ddH) {
+               int value4 = (value2 - this.ddY - 1) / 15;
+               int value5 = this.sizeDropdownScroll + value4 + 1;
+               int value6 = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
+               if (value5 >= 1 && value5 <= value6) {
+                  this.cfg.sizeParam = value5;
                   this.sizeDropdownOpen = false;
                   this.rebuildPreview();
                   this.refreshButtons();
@@ -889,37 +889,37 @@ public class GuiGtnhPresets extends GuiScreen {
                return;
             }
 
-            boolean var4 = var1 >= this.btnSize.xPosition
-               && var1 <= this.btnSize.xPosition + this.btnSize.width
-               && var2 >= this.btnSize.yPosition
-               && var2 <= this.btnSize.yPosition + this.btnSize.height;
+            boolean flag = value >= this.btnSize.xPosition
+               && value <= this.btnSize.xPosition + this.btnSize.width
+               && value2 >= this.btnSize.yPosition
+               && value2 <= this.btnSize.yPosition + this.btnSize.height;
             this.sizeDropdownOpen = false;
             this.refreshButtons();
-            if (var4) {
+            if (flag) {
                return;
             }
          }
 
-         super.mouseClicked(var1, var2, var3);
+         super.mouseClicked(value, value2, value3);
          if (this.tfSearch != null) {
-            this.tfSearch.mouseClicked(var1, var2, var3);
+            this.tfSearch.mouseClicked(value, value2, value3);
          }
 
-         if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= listY+2 && var2 < listY+2+((listH-4)/24)*24) {
-            int var9 = (var2 - this.listY - 2) / 24;
-            int var5 = this.scrollOffset + var9;
+         if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= listY+2 && value2 < listY+2+((listH-4)/24)*24) {
+            int value7 = (value2 - this.listY - 2) / 24;
+            int value8 = this.scrollOffset + value7;
             if (this.showAllFromGame) {
-               if (var5 >= 0 && var5 < this.filteredGameMbs.size()) {
-                  this.selectedGameMb = this.filteredGameMbs.get(var5);
+               if (value8 >= 0 && value8 < this.filteredGameMbs.size()) {
+                  this.selectedGameMb = this.filteredGameMbs.get(value8);
                   this.cfg = new GtnhPresets.PresetConfig(); specPage=0;
                   this.cfg.sizeParam = 1;
                   this.sizeDropdownOpen = false;
                   this.rebuildPreview();
                   this.refreshButtons();
                }
-            } else if (var5 >= 0 && var5 < this.filteredPresets.size()) {
+            } else if (value8 >= 0 && value8 < this.filteredPresets.size()) {
                this.cfg = new GtnhPresets.PresetConfig(); specPage=0;
-               this.cfg.type = this.filteredPresets.get(var5);
+               this.cfg.type = this.filteredPresets.get(value8);
                if (this.cfg.type == GtnhPresets.PresetType.CLEANROOM && this.cfg.sizeParam != 5 && this.cfg.sizeParam != 7 && this.cfg.sizeParam != 9) {
                   this.cfg.sizeParam = 5;
                } else if (this.cfg.type != GtnhPresets.PresetType.DISTILLATION || this.cfg.sizeParam >= 4 && this.cfg.sizeParam <= 12) {
@@ -940,48 +940,48 @@ public class GuiGtnhPresets extends GuiScreen {
    public void handleMouseInput() {
       super.handleMouseInput();
       if (!this.showBetaWarning) {
-         int var1 = Mouse.getEventDWheel();
-         if (var1 != 0) {
+         int eventDWheel = Mouse.getEventDWheel();
+         if (eventDWheel != 0) {
             if (this.sizeDropdownOpen) {
-               int var5 = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
-               int var6 = Math.max(0, var5 - this.ddVisible);
-               if (var1 > 0) {
+               int value = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
+               int max2 = Math.max(0, value - this.ddVisible);
+               if (eventDWheel > 0) {
                   this.sizeDropdownScroll = Math.max(0, this.sizeDropdownScroll - 1);
                }
 
-               if (var1 < 0) {
-                  this.sizeDropdownScroll = Math.min(var6, this.sizeDropdownScroll + 1);
+               if (eventDWheel < 0) {
+                  this.sizeDropdownScroll = Math.min(max2, this.sizeDropdownScroll + 1);
                }
 
                return;
             }
 
-            int var2 = Math.max(1, (this.listH - 4) / 24);
-            int var3 = this.showAllFromGame ? this.filteredGameMbs.size() : this.filteredPresets.size();
-            int var4 = Math.max(0, var3 - var2);
-            if (var1 > 0) {
+            int max3 = Math.max(1, (this.listH - 4) / 24);
+            int size2 = this.showAllFromGame ? this.filteredGameMbs.size() : this.filteredPresets.size();
+            int max4 = Math.max(0, size2 - max3);
+            if (eventDWheel > 0) {
                this.scrollOffset = Math.max(0, this.scrollOffset - 3);
             }
 
-            if (var1 < 0) {
-               this.scrollOffset = Math.min(var4, this.scrollOffset + 3);
+            if (eventDWheel < 0) {
+               this.scrollOffset = Math.min(max4, this.scrollOffset + 3);
             }
          }
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       GL11.glPushMatrix();
 
       try {
          GL11.glScalef(this.uiScale, this.uiScale, 1.0F);
-         this.renderPanel((int)(var1 / this.uiScale), (int)(var2 / this.uiScale), var3);
+         this.renderPanel((int)(value / this.uiScale), (int)(value2 / this.uiScale), amount);
       } finally {
          GL11.glPopMatrix();
       }
    }
 
-   private void renderPanel(int var1, int var2, float var3) {
+   private void renderPanel(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       int right=listX+listW+16;
       fontRendererObj.drawString("§lGTNH 2.9   /   Мультиблоки",listX,panelY+11,DarkPurpleStyle.TEXT_PRIMARY);
@@ -1002,70 +1002,70 @@ public class GuiGtnhPresets extends GuiScreen {
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
-      int var4 = Math.max(1, (this.listH - 4) / 24);
+      int max2 = Math.max(1, (this.listH - 4) / 24);
       if(count==0)fontRendererObj.drawString("Нічого не знайдено",listX+8,listY+10,DarkPurpleStyle.TEXT_MUTED);
-      if(count>var4){
-         int thumb=Math.max(12,listH*var4/count);
-         int y=listY+(listH-thumb)*scrollOffset/(count-var4);
+      if(count>max2){
+         int thumb=Math.max(12,listH*max2/count);
+         int y=listY+(listH-thumb)*scrollOffset/(count-max2);
          Gui.drawRect(listX+listW-2,y,listX+listW,y+thumb,DarkPurpleStyle.ACCENT_GLOW);
       }
       if (this.showAllFromGame) {
-         for (int var5 = 0; var5 < var4; var5++) {
-            int var6 = this.scrollOffset + var5;
-            if (var6 >= this.filteredGameMbs.size()) {
+         for (int index = 0; index < max2; index++) {
+            int value3 = this.scrollOffset + index;
+            if (value3 >= this.filteredGameMbs.size()) {
                break;
             }
 
-            GtnhMultiblockCatalog.DiscoveredMultiblock var7 = this.filteredGameMbs.get(var6);
-            int var8 = this.listY + 2 + var5 * 24;
-            boolean var9 = var7 == this.selectedGameMb;
-            if (var9) {
-               Gui.drawRect(this.listX + 2, var8, this.listX + this.listW - 2, var8 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
+            GtnhMultiblockCatalog.DiscoveredMultiblock discoveredMultiblock = this.filteredGameMbs.get(value3);
+            int value4 = this.listY + 2 + index * 24;
+            boolean flag = discoveredMultiblock == this.selectedGameMb;
+            if (flag) {
+               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
             }
 
             RenderHelper.enableGUIStandardItemLighting();
 
             try {
-               ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), var7.iconStack, this.listX + 4, var8 + 3);
-            } catch (Throwable var14) {
+               ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), discoveredMultiblock.iconStack, this.listX + 4, value4 + 3);
+            } catch (Throwable throwable) {
             }
 
             RenderHelper.disableStandardItemLighting();
             GL11.glDisable(2896);
-            this.fontRendererObj.drawString(fontRendererObj.trimStringToWidth(var7.displayName,listW-32), this.listX + 24, var8 + 3, -1906448);
-            this.fontRendererObj.drawString("§7[" + var7.sourceTag + "] mID:" + var7.mId, this.listX + 24, var8 + 13, -7035976);
+            this.fontRendererObj.drawString(fontRendererObj.trimStringToWidth(discoveredMultiblock.displayName,listW-32), this.listX + 24, value4 + 3, -1906448);
+            this.fontRendererObj.drawString("§7[" + discoveredMultiblock.sourceTag + "] mID:" + discoveredMultiblock.mId, this.listX + 24, value4 + 13, -7035976);
          }
       } else {
-         for (int var15 = 0; var15 < var4; var15++) {
-            int var17 = this.scrollOffset + var15;
-            if (var17 >= this.filteredPresets.size()) {
+         for (int index2 = 0; index2 < max2; index2++) {
+            int value5 = this.scrollOffset + index2;
+            if (value5 >= this.filteredPresets.size()) {
                break;
             }
 
-            GtnhPresets.PresetType var19 = this.filteredPresets.get(var17);
-            int var23 = this.listY + 2 + var15 * 24;
-            boolean var26 = var19 == this.cfg.type;
-            if (var26) {
-               Gui.drawRect(this.listX + 2, var23, this.listX + this.listW - 2, var23 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
+            GtnhPresets.PresetType presetType = this.filteredPresets.get(value5);
+            int value6 = this.listY + 2 + index2 * 24;
+            boolean flag2 = presetType == this.cfg.type;
+            if (flag2) {
+               Gui.drawRect(this.listX + 2, value6, this.listX + this.listW - 2, value6 + 24 - 1, DarkPurpleStyle.CARD_HOVER);
             }
 
-            this.fontRendererObj.drawString((var26 ? "§e▶ " : "§7  ") + this.trim(var19.title, 28), this.listX + 4, var23 + 3, -1906448);
-            this.fontRendererObj.drawString("§7" + this.trim(var19.subtitle, 32), this.listX + 10, var23 + 13, -7035976);
+            this.fontRendererObj.drawString((flag2 ? "§e▶ " : "§7  ") + this.trim(presetType.title, 28), this.listX + 4, value6 + 3, -1906448);
+            this.fontRendererObj.drawString("§7" + this.trim(presetType.subtitle, 32), this.listX + 10, value6 + 13, -7035976);
          }
       }
 
-      int var16 = this.listX + this.listW + 16;
-      int var18 = this.panelY + 32;
+      int value7 = this.listX + this.listW + 16;
+      int value8 = this.panelY + 32;
       if (this.previewPreset != null && !this.previewPreset.missingSlots.isEmpty()) {
          this.fontRendererObj
-            .drawString(this.fontRendererObj.trimStringToWidth("Не знайдено позицій · " + this.previewPreset.missingSlots, 316), var16 + 6, var18 + 60, -1726149);
+            .drawString(this.fontRendererObj.trimStringToWidth("Не знайдено позицій · " + this.previewPreset.missingSlots, 316), value7 + 6, value8 + 60, -1726149);
       }
 
       if (this.previewPreset != null) {
-         int var20 = this.panelX + this.panelW - 12 - var16;
-         Gui.drawRect(var16, var18, var16 + var20, var18 + 72, DarkPurpleStyle.CARD_BG);
-         Gui.drawRect(var16, var18, var16 + var20, var18 + 1, DarkPurpleStyle.BORDER_PURPLE);
-         this.fontRendererObj.drawString("§l" + this.trim(this.previewPreset.name, 30), var16 + 8, var18 + 8, -1906448);
+         int value9 = this.panelX + this.panelW - 12 - value7;
+         Gui.drawRect(value7, value8, value7 + value9, value8 + 72, DarkPurpleStyle.CARD_BG);
+         Gui.drawRect(value7, value8, value7 + value9, value8 + 1, DarkPurpleStyle.BORDER_PURPLE);
+         this.fontRendererObj.drawString("§l" + this.trim(this.previewPreset.name, 30), value7 + 8, value8 + 8, -1906448);
          this.fontRendererObj
             .drawString(
                "Розміри: §e"
@@ -1076,81 +1076,81 @@ public class GuiGtnhPresets extends GuiScreen {
                   + this.previewPreset.length
                   + " §7| Блоків: §a"
                   + this.previewPreset.blockCount,
-               var16 + 8,
-               var18 + 22,
+               value7 + 8,
+               value8 + 22,
                -7035976
             );
          if (this.showAllFromGame && this.selectedGameMb != null) {
             this.fontRendererObj
-               .drawString("Мод · " + this.selectedGameMb.sourceTag + "   /  ID " + this.selectedGameMb.mId, var16 + 8, var18 + 34, -7035976);
+               .drawString("Мод · " + this.selectedGameMb.sourceTag + "   /  ID " + this.selectedGameMb.mId, value7 + 8, value8 + 34, -7035976);
             this.fontRendererObj
-               .drawString("StructureLib · " + this.trim(StructureLibCapture.lastMethodUsed, 35), var16 + 8, var18 + 46, DarkPurpleStyle.ACCENT_GLOW);
+               .drawString("StructureLib · " + this.trim(StructureLibCapture.lastMethodUsed, 35), value7 + 8, value8 + 46, DarkPurpleStyle.ACCENT_GLOW);
          } else {
-            this.fontRendererObj.drawString("Ручний шаблон   /   " + this.trim(this.cfg.type.title, 29), var16 + 8, var18 + 42, -7035976);
+            this.fontRendererObj.drawString("Ручний шаблон   /   " + this.trim(this.cfg.type.title, 29), value7 + 8, value8 + 42, -7035976);
          }
       } else {
-         this.fontRendererObj.drawString("Немає геометрії для цього контролера", var16 + 6, var18 + 10, -1726149);
-         this.fontRendererObj.drawString("Обери інший розмір або контролер", var16 + 6, var18 + 26, -1906448);
+         this.fontRendererObj.drawString("Немає геометрії для цього контролера", value7 + 6, value8 + 10, -1726149);
+         this.fontRendererObj.drawString("Обери інший розмір або контролер", value7 + 6, value8 + 26, -1906448);
          if (StructureLibCapture.lastError != null) {
-            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(StructureLibCapture.lastError, 300), var16 + 6, var18 + 43, -7035976);
+            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(StructureLibCapture.lastError, 300), value7 + 6, value8 + 43, -7035976);
          }
       }
 
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
       if (this.sizeDropdownOpen && !this.showBetaWarning) {
-         int var21 = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
+         int value10 = this.activeCaps != null && this.activeCaps.maxTier > 1 ? this.activeCaps.maxTier : 1;
          Gui.drawRect(this.ddX, this.ddY, this.ddX + this.ddW, this.ddY + this.ddH, -266923484);
          Gui.drawRect(this.ddX, this.ddY, this.ddX + this.ddW, this.ddY + 1, DarkPurpleStyle.BORDER_PURPLE);
          Gui.drawRect(this.ddX, this.ddY + this.ddH - 1, this.ddX + this.ddW, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
          Gui.drawRect(this.ddX, this.ddY, this.ddX + 1, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
          Gui.drawRect(this.ddX + this.ddW - 1, this.ddY, this.ddX + this.ddW, this.ddY + this.ddH, DarkPurpleStyle.BORDER_PURPLE);
 
-         for (int var24 = 0; var24 < this.ddVisible; var24++) {
-            int var27 = this.sizeDropdownScroll + var24 + 1;
-            if (var27 > var21) {
+         for (int index3 = 0; index3 < this.ddVisible; index3++) {
+            int value11 = this.sizeDropdownScroll + index3 + 1;
+            if (value11 > value10) {
                break;
             }
 
-            int var10 = this.ddY + 1 + var24 * 15;
-            boolean var11 = var1 >= this.ddX && var1 <= this.ddX + this.ddW && var2 >= var10 && var2 < var10 + 15;
-            boolean var12 = var27 == this.cfg.sizeParam;
-            if (var11) {
-               Gui.drawRect(this.ddX + 1, var10, this.ddX + this.ddW - 1, var10 + 15, -865192520);
-            } else if (var12) {
-               Gui.drawRect(this.ddX + 1, var10, this.ddX + this.ddW - 1, var10 + 15, 1716135290);
+            int value12 = this.ddY + 1 + index3 * 15;
+            boolean flag3 = value >= this.ddX && value <= this.ddX + this.ddW && value2 >= value12 && value2 < value12 + 15;
+            boolean flag4 = value11 == this.cfg.sizeParam;
+            if (flag3) {
+               Gui.drawRect(this.ddX + 1, value12, this.ddX + this.ddW - 1, value12 + 15, -865192520);
+            } else if (flag4) {
+               Gui.drawRect(this.ddX + 1, value12, this.ddX + this.ddW - 1, value12 + 15, 1716135290);
             }
 
-            String var13 = (var12 ? "§e▶ Тір/Розмір: " : "§f  Тір/Розмір: ") + var27;
-            this.fontRendererObj.drawString(var13, this.ddX + 6, var10 + 4, -1906448);
+            String text = (flag4 ? "§e▶ Тір/Розмір: " : "§f  Тір/Розмір: ") + value11;
+            this.fontRendererObj.drawString(text, this.ddX + 6, value12 + 4, -1906448);
          }
       }
 
       if (this.showBetaWarning) {
          Gui.drawRect(0, 0, this.logicalW, this.logicalH, -871692270);
-         int var22 = Math.min(this.logicalW - 24, 380);
-         short var25 = 152;
-         int var28 = (this.logicalW - var22) / 2;
-         int var29 = (this.logicalH - var25) / 2;
-         DarkPurpleStyle.drawOrnatePanel(var28, var29, var22, var25);
-         Gui.drawRect(var28 + 2, var29 + 2, var28 + var22 - 2, var29 + 4, -22016);
-         this.drawCenteredString(this.fontRendererObj, "§6§l⚠ УВАГА: ПРЕСЕТИ GT (BETA)", var28 + var22 / 2, var29 + 18, -13244);
-         this.drawCenteredString(this.fontRendererObj, "§f§lЦей розділ перебуває у BETA-тестуванні.", var28 + var22 / 2, var29 + 40, -1);
-         this.drawCenteredString(this.fontRendererObj, "§e§lМожливі неточності у структурі мультиблоків,", var28 + var22 / 2, var29 + 58, -8056);
-         this.drawCenteredString(this.fontRendererObj, "§e§lпідборі блоків, котушок, люків або розмірів.", var28 + var22 / 2, var29 + 72, -8056);
-         this.drawCenteredString(this.fontRendererObj, "§f§lЗавжди перевіряйте голограму перед будівництвом!", var28 + var22 / 2, var29 + 92, -1);
+         int min2 = Math.min(this.logicalW - 24, 380);
+         short value13 = 152;
+         int value14 = (this.logicalW - min2) / 2;
+         int value15 = (this.logicalH - value13) / 2;
+         DarkPurpleStyle.drawOrnatePanel(value14, value15, min2, value13);
+         Gui.drawRect(value14 + 2, value15 + 2, value14 + min2 - 2, value15 + 4, -22016);
+         this.drawCenteredString(this.fontRendererObj, "§6§l⚠ УВАГА: ПРЕСЕТИ GT (BETA)", value14 + min2 / 2, value15 + 18, -13244);
+         this.drawCenteredString(this.fontRendererObj, "§f§lЦей розділ перебуває у BETA-тестуванні.", value14 + min2 / 2, value15 + 40, -1);
+         this.drawCenteredString(this.fontRendererObj, "§e§lМожливі неточності у структурі мультиблоків,", value14 + min2 / 2, value15 + 58, -8056);
+         this.drawCenteredString(this.fontRendererObj, "§e§lпідборі блоків, котушок, люків або розмірів.", value14 + min2 / 2, value15 + 72, -8056);
+         this.drawCenteredString(this.fontRendererObj, "§f§lЗавжди перевіряйте голограму перед будівництвом!", value14 + min2 / 2, value15 + 92, -1);
          if (this.btnBetaAccept != null) {
-            this.btnBetaAccept.xPosition = var28 + var22 / 2 - 70;
-            this.btnBetaAccept.yPosition = var29 + var25 - 36;
-            this.btnBetaAccept.drawButton(this.mc, var1, var2);
+            this.btnBetaAccept.xPosition = value14 + min2 / 2 - 70;
+            this.btnBetaAccept.yPosition = value15 + value13 - 36;
+            this.btnBetaAccept.drawButton(this.mc, value, value2);
          }
       }
    }
 
-   private String trim(String var1, int var2) {
-      if (var1 == null) {
+   private String trim(String text, int value) {
+      if (text == null) {
          return "";
       } else {
-         return var1.length() > var2 ? var1.substring(0, var2 - 1) + "…" : var1;
+         return text.length() > value ? text.substring(0, value - 1) + "…" : text;
       }
    }
 
