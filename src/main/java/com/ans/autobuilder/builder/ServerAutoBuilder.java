@@ -87,6 +87,7 @@ public class ServerAutoBuilder {
    /** Above the ~420 chunks of the largest default upload, far below the shared queue. */
    private static final int MAX_PENDING_PER_PLAYER = 1024;
    private static final ConcurrentHashMap<UUID, AtomicInteger> PENDING = new ConcurrentHashMap<>();
+   private static final Map<UUID, EntityPlayerMP> OVERFLOWED = new ConcurrentHashMap<>();
    private static final Map<UUID, Integer> STAGING_NEXT = new ConcurrentHashMap<>();
    private static final Map<UUID, Long> LAST_MATERIALS_MS = new ConcurrentHashMap<>();
    private static final ThreadLocal<SimpleDateFormat> DAY_FMT = new ThreadLocal<SimpleDateFormat>() {
@@ -111,11 +112,28 @@ public class ServerAutoBuilder {
       return (long)value << 32 | value2 & 4294967295L;
    }
 
+   /** Called on the server thread: an upload with dropped chunks would otherwise wait forever without a word. */
+   private static void abortOverflowedUploads() {
+      for (Iterator<Map.Entry<UUID, EntityPlayerMP>> it = OVERFLOWED.entrySet().iterator(); it.hasNext(); ) {
+         Map.Entry<UUID, EntityPlayerMP> entry = it.next();
+         AtomicInteger pending = PENDING.get(entry.getKey());
+         // The accepted chunks go first, otherwise they would re-create the buffer.
+         if (pending == null || pending.get() == 0) {
+            it.remove();
+            STAGING_NEXT.remove(entry.getKey());
+            if (STAGING_BUFFERS.remove(entry.getKey()) != null) {
+               entry.getValue().addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Проєкт завеликий для передачі: запуск скасовано."));
+            }
+         }
+      }
+   }
+
    public static void submit(EntityPlayerMP player, Runnable task) {
       if (player != null && !serverStopping) {
          AtomicInteger pending = PENDING.computeIfAbsent(player.getUniqueID(), k -> new AtomicInteger());
          if (pending.incrementAndGet() > MAX_PENDING_PER_PLAYER) {
             pending.decrementAndGet();
+            OVERFLOWED.put(player.getUniqueID(), player);
             return;
          }
 
@@ -128,6 +146,7 @@ public class ServerAutoBuilder {
          });
          if (!queued) {
             pending.decrementAndGet();
+            OVERFLOWED.put(player.getUniqueID(), player);
          }
       }
    }
@@ -150,6 +169,7 @@ public class ServerAutoBuilder {
       requests.clear();
       PENDING.clear();
       STAGING_NEXT.clear();
+      OVERFLOWED.clear();
       LAST_MATERIALS_MS.clear();
       PublicSchematicManager.resetTransfers();
       LiveCollaboration.reset();
@@ -184,6 +204,7 @@ public class ServerAutoBuilder {
       QUEUED_JOBS.clear();
       PENDING.clear();
       STAGING_NEXT.clear();
+      OVERFLOWED.clear();
       LAST_MATERIALS_MS.clear();
    }
 
@@ -965,6 +986,7 @@ public class ServerAutoBuilder {
             }
          }
 
+         abortOverflowedUploads();
          this.tickCounter++;
          LiveCollaboration.tick();
          if (this.tickCounter % 600 == 0 && dirty) {
@@ -1288,7 +1310,9 @@ public class ServerAutoBuilder {
          } else {
             Block block2 = world.getBlock(buildBlock.x, buildBlock.y, buildBlock.z);
             int blockMetadata = world.getBlockMetadata(buildBlock.x, buildBlock.y, buildBlock.z);
-            if (block2 == block && blockMetadata == buildBlock.meta && buildBlock.tileNbt == null) {
+            // Survival may place a smaller meta than the schematic has; that block is done too, or it is paid for again.
+            int placedMeta = player.capabilities.isCreativeMode ? buildBlock.meta : ModTileCompat.survivalMeta(block, buildBlock.meta);
+            if (block2 == block && (blockMetadata == buildBlock.meta || blockMetadata == placedMeta) && buildBlock.tileNbt == null) {
                return 0;
             } else if (block2 == Blocks.air || ModConfig.replaceSoftBlocks && block2.isReplaceable(world, buildBlock.x, buildBlock.y, buildBlock.z)) {
                if (ModTileCompat.isSupportDependent(block)) {
@@ -1741,7 +1765,8 @@ public class ServerAutoBuilder {
    }
 
    private static void backupTasksFile() {
-      File bad = new File(persistenceFile.getPath() + ".bad");
+      // One copy per broken file version, so a later corruption is kept as well.
+      File bad = new File(persistenceFile.getPath() + ".bad-" + persistenceFile.lastModified());
       if (!bad.exists()) {
          try {
             Files.copy(persistenceFile.toPath(), bad.toPath());
