@@ -129,6 +129,9 @@ tasks.register('buildAnsJars') {
     dependsOn readyZip
 }
 
+// Plain `gradlew build` must give the client, server and universal JARs too.
+tasks.named('assemble') { dependsOn 'buildAnsJars' }
+
 // tests/ holds standalone main() checks; `gradlew check` compiles and runs each one.
 sourceSets {
     test.java.srcDirs = ['tests']
