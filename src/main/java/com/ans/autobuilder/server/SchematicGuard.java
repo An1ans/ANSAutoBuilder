@@ -120,9 +120,10 @@ public final class SchematicGuard {
 
                      volume(parser.structureSize[0], parser.structureSize[1], parser.structureSize[2]);
                   } else {
-                     Map map = parser.dims.get("");
+                     // Same order as MultiFormatLoader, so the checked size is the loaded size.
+                     Map map = parser.dims.get("/Schematic");
                      if (map == null || !map.containsKey("Width")) {
-                        map = parser.dims.get("/Schematic");
+                        map = parser.dims.get("");
                      }
 
                      if (map == null) {

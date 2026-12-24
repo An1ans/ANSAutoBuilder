@@ -212,6 +212,14 @@ public final class LiveCollaboration {
             error(player, text, "Поточна версія недоступна");
          } else {
             if (room == null) {
+               // A full server drops the longest-empty room; its draft stays in the journal.
+               if (rooms.size() >= Math.min(64, ModConfig.liveMaxSessions)) {
+                  LiveCollaboration.Room idle = null;
+                  for (LiveCollaboration.Room other : rooms.values()) {
+                     if (other.viewers.isEmpty() && (idle == null || other.emptySince < idle.emptySince)) idle = other;
+                  }
+                  if (idle != null) rooms.remove(idle.id);
+               }
                if (rooms.size() >= Math.min(64, ModConfig.liveMaxSessions)) {
                   error(player, text, "Ліміт спільних сесій");
                   return;

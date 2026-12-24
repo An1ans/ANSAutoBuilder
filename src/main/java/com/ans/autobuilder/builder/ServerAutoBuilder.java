@@ -85,7 +85,7 @@ public class ServerAutoBuilder {
    private static boolean emergencyLocked = false;
    private static final ArrayBlockingQueue<Runnable> requests = new ArrayBlockingQueue<>(8192);
    /** Above the ~420 chunks of the largest default upload, far below the shared queue. */
-   private static final int MAX_PENDING_PER_PLAYER = 64;
+   private static final int MAX_PENDING_PER_PLAYER = 1024;
    private static final ConcurrentHashMap<UUID, AtomicInteger> PENDING = new ConcurrentHashMap<>();
    private static final Map<UUID, EntityPlayerMP> OVERFLOWED = new ConcurrentHashMap<>();
    private static final Map<UUID, Integer> STAGING_NEXT = new ConcurrentHashMap<>();
@@ -1832,7 +1832,7 @@ public class ServerAutoBuilder {
                      ? (Block)Block.blockRegistry.getObject(tag2.getString("blockName"))
                      : Block.getBlockById(tag2.getInteger("id"));
                   if (block != null && block != Blocks.air && validPosition(x, y, z)) {
-                     list2.add(new ServerAutoBuilder.BuildBlock(x, y, z, Block.getIdFromBlock(block), tag2.getInteger("m"), compoundTag));
+                     list2.add(new ServerAutoBuilder.BuildBlock(x, y, z, Block.getIdFromBlock(block), tag2.func_150299_b("m") == 1 ? tag2.getByte("m") & 255 : tag2.getInteger("m"), compoundTag));
                   }
                }
 
