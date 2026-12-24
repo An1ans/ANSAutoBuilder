@@ -121,7 +121,7 @@ public class PacketStartAutoBuild implements IMessage {
                   if (value3 < -30000000 || value3 >= 30000000 || value5 < -30000000 || value5 >= 30000000 || value4 < 0 || value4 > 255)
                      throw new IllegalArgumentException("Invalid build coordinates");
                   int unsignedShort = buf.readUnsignedShort();
-                  short unsignedByte = buf.readUnsignedByte();
+                  int unsignedByte = buf.readUnsignedShort();
                   if (unsignedShort >= ints.length) {
                      throw new IllegalArgumentException("Invalid palette reference");
                   }
@@ -206,7 +206,7 @@ public class PacketStartAutoBuild implements IMessage {
          buf.writeInt(buildBlock.z);
          Integer value = (Integer)map.get(buildBlock.blockId);
          buf.writeShort(value != null ? value : 0);
-         buf.writeByte(buildBlock.meta & 0xFF);
+         buf.writeShort(buildBlock.meta);
          boolean flag = buildBlock.tileNbt != null;
          buf.writeBoolean(flag);
          if (flag) {

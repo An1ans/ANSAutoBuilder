@@ -236,7 +236,7 @@ public final class PublicSchematicManager {
    }
 
    private static void prune(long value) {
-      transfers.entrySet().removeIf(element -> value - element.getValue().last > 120000L);
+      transfers.entrySet().removeIf(element -> value - element.getValue().last > 120000L || value - element.getValue().started > 300000L);
       lastPreview.values().removeIf(element -> value - element > 120000L);
       lastDownload.values().removeIf(element -> value - element > 120000L);
       lastList.values().removeIf(element -> value - element > 120000L);
@@ -1030,11 +1030,14 @@ public final class PublicSchematicManager {
 
             for (PublicSchematicManager.PublicEntry publicEntry : list) {
                if (publicEntry.id.equals(text) && PublicSchematicManager.owner(publicEntry, uuid, flag)) {
-                  publicEntry.visibility = visibility;
-                  publicEntry.members = visibility == 2 ? (String[])texts.clone() : new String[0];
-                  ArrayList<String> list2 = new ArrayList<>(Arrays.asList(publicEntry.editors));
-                  list2.retainAll(Arrays.asList(publicEntry.members));
-                  publicEntry.editors = list2.toArray(new String[0]);
+                  for (PublicSchematicManager.PublicEntry version : list) {
+                     if (!version.projectId.equals(publicEntry.projectId)) continue;
+                     version.visibility = visibility;
+                     version.members = visibility == 2 ? (String[])texts.clone() : new String[0];
+                     ArrayList<String> list2 = new ArrayList<>(Arrays.asList(version.editors));
+                     list2.retainAll(Arrays.asList(version.members));
+                     version.editors = list2.toArray(new String[0]);
+                  }
                   this.save(list);
                   return;
                }
@@ -1136,6 +1139,7 @@ public final class PublicSchematicManager {
       final int visibility;
       final String[] members;
       long last = System.currentTimeMillis();
+      final long started = System.currentTimeMillis();
 
       Upload(String name, String category, int visibility, String[] members, String base) {
          this.name = name;

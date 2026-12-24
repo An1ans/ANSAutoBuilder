@@ -381,20 +381,22 @@ public class ModTileCompat {
       }
    }
 
-   public static void placeItemBlock(World world, EntityPlayer player, int value, int value2, int value3, Block block, int value4, ItemStack stack) {
+   public static boolean placeItemBlock(World world, EntityPlayer player, int value, int value2, int value3, Block block, int value4, ItemStack stack) {
       if (world != null && block != null) {
          if (stack != null && stack.getItem() instanceof ItemBlock) {
             try {
                ItemBlock itemBlock = (ItemBlock)stack.getItem();
                if (itemBlock.placeBlockAt(stack, player, world, value, value2, value3, 1, 0.5F, 0.5F, 0.5F, stack.getItemDamage())) {
-                  return;
+                  return true;
                }
             } catch (Throwable ex) {
             }
          } else {
-            world.setBlock(value, value2, value3, block, value4 & 15, 2);
+            return world.setBlock(value, value2, value3, block, value4 & 15, 2);
          }
       }
+
+      return false;
    }
 
    public static boolean isGregTechGroupBlock(Block block) {

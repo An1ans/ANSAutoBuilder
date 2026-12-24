@@ -1002,7 +1002,6 @@ public class GuiAnsStudio extends GuiScreen {
             walker.yaw += Mouse.getDX() * 0.15f;
             walker.pitch = Math.max(-88f, Math.min(88f, walker.pitch - Mouse.getDY() * 0.15f));
          }
-         walker.step(doc);
          updateDrag();renderScene(scene());
          paintWalk();
          drawRect(0, this.height - 19, this.width, this.height, -837806048);

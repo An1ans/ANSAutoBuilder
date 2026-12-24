@@ -85,7 +85,7 @@ public class ServerAutoBuilder {
    private static boolean emergencyLocked = false;
    private static final ArrayBlockingQueue<Runnable> requests = new ArrayBlockingQueue<>(8192);
    /** Above the ~420 chunks of the largest default upload, far below the shared queue. */
-   private static final int MAX_PENDING_PER_PLAYER = 1024;
+   private static final int MAX_PENDING_PER_PLAYER = 64;
    private static final ConcurrentHashMap<UUID, AtomicInteger> PENDING = new ConcurrentHashMap<>();
    private static final Map<UUID, EntityPlayerMP> OVERFLOWED = new ConcurrentHashMap<>();
    private static final Map<UUID, Integer> STAGING_NEXT = new ConcurrentHashMap<>();
@@ -539,6 +539,8 @@ public class ServerAutoBuilder {
                            buildJob.allowOffline = flag3 && ModConfig.schedulerAllowOffline;
                         }
 
+                        ServerAutoBuilder.BuildJob replaced = ACTIVE_JOBS.get(uuid);
+                        if (replaced != null) cancelCraft(replaced);
                         ACTIVE_JOBS.put(uuid, buildJob);
                         dirty = true;
                         syncStatusToPlayer(player);
@@ -1414,19 +1416,21 @@ public class ServerAutoBuilder {
                      }
 
                      boolean flag2 = true;
+                     // Set once the world accepted the block: it may then remove itself (TNT, golems), so no refund.
+                     boolean placed = false;
 
                      try {
                         if (tag != null) {
-                           world.setBlock(buildBlock.x, buildBlock.y, buildBlock.z, block, meta & 15, 2);
+                           placed = world.setBlock(buildBlock.x, buildBlock.y, buildBlock.z, block, meta & 15, 2);
                            flag2 = ModTileCompat.applyValidatedBuildTile(world, buildBlock.x, buildBlock.y, buildBlock.z, block, tag);
                         } else if (!ModTileCompat.isGregTechFrameBlock(block) && !block.hasTileEntity(meta)) {
-                           world.setBlock(buildBlock.x, buildBlock.y, buildBlock.z, block, meta & 15, 2);
+                           placed = world.setBlock(buildBlock.x, buildBlock.y, buildBlock.z, block, meta & 15, 2);
                         } else {
                            Item item = Item.getItemFromBlock(block);
                            ItemStack stack = !list.isEmpty()
                               ? (ItemStack)list.get(0)
                               : (item != null ? new ItemStack(item, 1, ModTileCompat.isGregTechFrameBlock(block) ? 305 : meta & 15) : null);
-                           ModTileCompat.placeItemBlock(world, player, buildBlock.x, buildBlock.y, buildBlock.z, block, meta, stack);
+                           placed = ModTileCompat.placeItemBlock(world, player, buildBlock.x, buildBlock.y, buildBlock.z, block, meta, stack);
                         }
                         if (flag2 && player != null) {
                            ModTileCompat.assignGregTechOwner(world, buildBlock.x, buildBlock.y, buildBlock.z, block, player);
@@ -1458,6 +1462,14 @@ public class ServerAutoBuilder {
 
                            return 1;
                         }
+                     } else if (placed) {
+                        buildJob.placedCount++;
+                        dirty = true;
+                        if (ModConfig.enableDailyQuotas) {
+                           addDailyUsed(player.getUniqueID(), 1);
+                        }
+
+                        return 1;
                      } else {
                         if (block3 == block2 && world.getBlockMetadata(buildBlock.x, buildBlock.y, buildBlock.z) == blockMetadata) {
                            for (ItemStack stack : list2) {
@@ -1751,7 +1763,7 @@ public class ServerAutoBuilder {
                tag2.setString("blockName", nameForObject.toString());
             }
 
-            tag2.setByte("m", (byte)(buildBlock.meta & 0xFF));
+            tag2.setInteger("m", buildBlock.meta);
             if (buildBlock.tileNbt != null) {
                tag2.setTag("nbt", buildBlock.tileNbt);
             }
@@ -1820,8 +1832,13 @@ public class ServerAutoBuilder {
                      ? (Block)Block.blockRegistry.getObject(tag2.getString("blockName"))
                      : Block.getBlockById(tag2.getInteger("id"));
                   if (block != null && block != Blocks.air && validPosition(x, y, z)) {
-                     list2.add(new ServerAutoBuilder.BuildBlock(x, y, z, Block.getIdFromBlock(block), tag2.getByte("m") & 255, compoundTag));
+                     list2.add(new ServerAutoBuilder.BuildBlock(x, y, z, Block.getIdFromBlock(block), tag2.getInteger("m"), compoundTag));
                   }
+               }
+
+               if (list2.size() < tagList.tagCount()) {
+                  FMLLog.warning("[ANS] Saved task #%s lost %s blocks (mod removed?), keeping a backup", i, tagList.tagCount() - list2.size());
+                  backupTasksFile();
                }
 
                if (!list2.isEmpty()) {
