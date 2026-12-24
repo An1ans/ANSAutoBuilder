@@ -149,6 +149,7 @@ def testMains = fileTree('tests').include('*.java').files.collect { it.name - '.
         mainClass = fqn
         jvmArgs '-ea'
         workingDir = temporaryDir
+        doFirst { workingDir.mkdirs() }  // `clean` in the same run removes it
         javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(8) }
     }
 }
