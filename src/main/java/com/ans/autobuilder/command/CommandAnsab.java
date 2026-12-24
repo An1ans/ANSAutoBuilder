@@ -12,109 +12,109 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 
 public class CommandAnsab extends CommandBase {
-   public int compareTo(Object var1) {
-      return this.func_71517_b().compareTo(((ICommand)var1).func_71517_b());
+   public int compareTo(Object value) {
+      return this.getCommandName().compareTo(((ICommand)value).getCommandName());
    }
 
-   public String func_71517_b() {
+   public String getCommandName() {
       return "ansab";
    }
 
-   public String func_71518_a(ICommandSender var1) {
+   public String getCommandUsage(ICommandSender sender) {
       return "/ansab diagnose | pause | resume | status | <нік> stop | emergency lock | emergency unlock";
    }
 
-   public int func_82362_a() {
+   public int getRequiredPermissionLevel() {
       return 0;
    }
 
-   public boolean func_71519_b(ICommandSender var1) {
+   public boolean canCommandSenderUseCommand(ICommandSender sender) {
       return true;
    }
 
-   public void func_71515_b(ICommandSender var1, String[] var2) {
-      if (var2.length == 0) {
-         var1.func_145747_a(new ChatComponentText("§eВикористання: §f" + this.func_71518_a(var1)));
+   public void processCommand(ICommandSender sender, String[] texts) {
+      if (texts.length == 0) {
+         sender.addChatMessage(new ChatComponentText("§eВикористання: §f" + this.getCommandUsage(sender)));
       } else {
-         String var3 = var2[0].toLowerCase();
-         if ("highlight".equals(var3) && var2.length >= 5) {
-            if (var1 instanceof EntityPlayerMP) {
+         String lowerCase = texts[0].toLowerCase();
+         if ("highlight".equals(lowerCase) && texts.length >= 5) {
+            if (sender instanceof EntityPlayerMP) {
                try {
-                  int var12 = Integer.parseInt(var2[1]);
-                  int var16 = Integer.parseInt(var2[2]);
-                  int var17 = Integer.parseInt(var2[3]);
-                  int var7 = Integer.parseInt(var2[4]);
-                  if (var12 < -30000000 || var12 > 30000000 || var17 < -30000000 || var17 > 30000000 || var16 < 0 || var16 > 255) {
-                     var1.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Некоректні координати."));
+                  int value = Integer.parseInt(texts[1]);
+                  int value2 = Integer.parseInt(texts[2]);
+                  int value3 = Integer.parseInt(texts[3]);
+                  int value4 = Integer.parseInt(texts[4]);
+                  if (value < -30000000 || value > 30000000 || value3 < -30000000 || value3 > 30000000 || value2 < 0 || value2 > 255) {
+                     sender.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Некоректні координати."));
                      return;
                   }
-                  PacketHandler.INSTANCE.sendTo(new PacketHighlightBlock(var12, var16, var17, var7), (EntityPlayerMP)var1);
-                  var1.func_145747_a(
-                     new ChatComponentText("§c[ANS AutoBuilder]§f Підсвічено місце зупинки: §e" + var12 + ", " + var16 + ", " + var17 + "§f (15 сек).")
+                  PacketHandler.INSTANCE.sendTo(new PacketHighlightBlock(value, value2, value3, value4), (EntityPlayerMP)sender);
+                  sender.addChatMessage(
+                     new ChatComponentText("§c[ANS AutoBuilder]§f Підсвічено місце зупинки: §e" + value + ", " + value2 + ", " + value3 + "§f (15 сек).")
                   );
-               } catch (NumberFormatException var8) {
+               } catch (NumberFormatException ex) {
                }
             }
-         } else if ("diagnose".equals(var3) && var1 instanceof EntityPlayerMP) {
-            for (String var15 : ServerAutoBuilder.getPlayerDiagnostics((EntityPlayerMP)var1)) {
-               var1.func_145747_a(new ChatComponentText(var15));
+         } else if ("diagnose".equals(lowerCase) && sender instanceof EntityPlayerMP) {
+            for (String text : ServerAutoBuilder.getPlayerDiagnostics((EntityPlayerMP)sender)) {
+               sender.addChatMessage(new ChatComponentText(text));
             }
-         } else if (("pause".equals(var3) || "resume".equals(var3)) && var2.length == 1 && var1 instanceof EntityPlayerMP) {
-            ServerAutoBuilder.handleTaskAction((EntityPlayerMP)var1, "pause".equals(var3) ? 4 : 5, "");
-         } else if (!var1.func_70003_b(2, "ansab")) {
-            var1.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Недостатньо прав для цієї команди."));
-         } else if ("emergency".equals(var3) && var2.length == 2) {
-            boolean var10 = "lock".equalsIgnoreCase(var2[1]);
-            if (!var10 && !"unlock".equalsIgnoreCase(var2[1])) {
-               var1.func_145747_a(new ChatComponentText("§e/ansab emergency lock | unlock"));
+         } else if (("pause".equals(lowerCase) || "resume".equals(lowerCase)) && texts.length == 1 && sender instanceof EntityPlayerMP) {
+            ServerAutoBuilder.handleTaskAction((EntityPlayerMP)sender, "pause".equals(lowerCase) ? 4 : 5, "");
+         } else if (!sender.canCommandSenderUseCommand(2, "ansab")) {
+            sender.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Недостатньо прав для цієї команди."));
+         } else if ("emergency".equals(lowerCase) && texts.length == 2) {
+            boolean flag = "lock".equalsIgnoreCase(texts[1]);
+            if (!flag && !"unlock".equalsIgnoreCase(texts[1])) {
+               sender.addChatMessage(new ChatComponentText("§e/ansab emergency lock | unlock"));
             } else {
-               int var14 = ServerAutoBuilder.setEmergencyLocked(var10);
-               var1.func_145747_a(
+               int value = ServerAutoBuilder.setEmergencyLocked(flag);
+               sender.addChatMessage(
                   new ChatComponentText(
-                     var10
-                        ? "§c[ANS AutoBuilder] Аварійний стоп активовано. Завдань на паузі: " + var14
+                     flag
+                        ? "§c[ANS AutoBuilder] Аварійний стоп активовано. Завдань на паузі: " + value
                         : "§a[ANS AutoBuilder] Аварійний стоп знято. Завдання залишаються на паузі до ручного продовження."
                   )
                );
             }
-         } else if (!"status".equals(var3)) {
-            if (var2.length >= 2 && "stop".equalsIgnoreCase(var2[1])) {
-               String var9 = var2[0];
-               boolean var13 = ServerAutoBuilder.forceStopPlayerTasks(var9, var1.func_70005_c_());
-               if (var13) {
-                  var1.func_145747_a(new ChatComponentText("§a[ANS AutoBuilder]§f Усі завдання гравця §e" + var9 + "§f примусово зупинено."));
+         } else if (!"status".equals(lowerCase)) {
+            if (texts.length >= 2 && "stop".equalsIgnoreCase(texts[1])) {
+               String text = texts[0];
+               boolean flag = ServerAutoBuilder.forceStopPlayerTasks(text, sender.getCommandSenderName());
+               if (flag) {
+                  sender.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Усі завдання гравця §e" + text + "§f примусово зупинено."));
                } else {
-                  var1.func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f У гравця §e" + var9 + "§f немає активних чи відкладених завдань."));
+                  sender.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f У гравця §e" + text + "§f немає активних чи відкладених завдань."));
                }
             } else {
-               var1.func_145747_a(new ChatComponentText("§eВикористання: §f" + this.func_71518_a(var1)));
+               sender.addChatMessage(new ChatComponentText("§eВикористання: §f" + this.getCommandUsage(sender)));
             }
          } else {
-            for (String var6 : ServerAutoBuilder.getAdminStatusLines()) {
-               var1.func_145747_a(new ChatComponentText(var6));
+            for (String text : ServerAutoBuilder.getAdminStatusLines()) {
+               sender.addChatMessage(new ChatComponentText(text));
             }
          }
       }
    }
 
-   public List func_71516_a(ICommandSender var1, String[] var2) {
-      boolean isAdmin = var1.func_70003_b(2, "ansab");
-      if (var2.length == 1) {
+   public List addTabCompletionOptions(ICommandSender sender, String[] texts) {
+      boolean isAdmin = sender.canCommandSenderUseCommand(2, "ansab");
+      if (texts.length == 1) {
          if (!isAdmin) {
-            return func_71530_a(var2, new String[]{"diagnose", "pause", "resume"});
+            return getListOfStringsMatchingLastWord(texts, new String[]{"diagnose", "pause", "resume"});
          }
-         String[] var3 = MinecraftServer.func_71276_C().func_71213_z();
-         String[] var4 = new String[]{"diagnose", "pause", "resume", "status", "emergency"};
-         String[] var5 = new String[var3.length + var4.length];
-         System.arraycopy(var4, 0, var5, 0, var4.length);
-         System.arraycopy(var3, 0, var5, var4.length, var3.length);
-         return func_71530_a(var2, var5);
+         String[] allUsernames = MinecraftServer.getServer().getAllUsernames();
+         String[] texts2 = new String[]{"diagnose", "pause", "resume", "status", "emergency"};
+         String[] texts3 = new String[allUsernames.length + texts2.length];
+         System.arraycopy(texts2, 0, texts3, 0, texts2.length);
+         System.arraycopy(allUsernames, 0, texts3, texts2.length, allUsernames.length);
+         return getListOfStringsMatchingLastWord(texts, texts3);
       } else if (!isAdmin) {
          return null;
-      } else if (var2.length == 2 && "emergency".equalsIgnoreCase(var2[0])) {
-         return func_71530_a(var2, new String[]{"lock", "unlock"});
+      } else if (texts.length == 2 && "emergency".equalsIgnoreCase(texts[0])) {
+         return getListOfStringsMatchingLastWord(texts, new String[]{"lock", "unlock"});
       } else {
-         return var2.length == 2 && !"status".equalsIgnoreCase(var2[0]) ? func_71530_a(var2, new String[]{"stop"}) : null;
+         return texts.length == 2 && !"status".equalsIgnoreCase(texts[0]) ? getListOfStringsMatchingLastWord(texts, new String[]{"stop"}) : null;
       }
    }
 }

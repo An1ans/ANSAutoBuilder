@@ -13,106 +13,106 @@ public final class ModuleDesigner {
    static final int[] DX = new int[]{1, 0, -1, 0};
    static final int[] DZ = new int[]{0, 1, 0, -1};
 
-   public int ports(int var1, int var2) {
-      if (var1 >= 0 && var1 < 8 && var2 >= 0 && var2 < 8) {
-         int var3 = PORTS[this.types[var1][var2]];
-         int var4 = this.rotation[var1][var2] & 3;
-         return (var3 << var4 | var3 >> 4 - var4) & 15;
+   public int ports(int index, int index2) {
+      if (index >= 0 && index < 8 && index2 >= 0 && index2 < 8) {
+         int index3 = PORTS[this.types[index][index2]];
+         int index4 = this.rotation[index][index2] & 3;
+         return (index3 << index4 | index3 >> 4 - index4) & 15;
       } else {
          return 0;
       }
    }
 
-   public boolean connected(int var1, int var2, int var3) {
-      return (this.ports(var1, var2) & 1 << var3) != 0 && (this.ports(var1 + DX[var3], var2 + DZ[var3]) & 1 << (var3 + 2) % 4) != 0;
+   public boolean connected(int index, int index2, int index3) {
+      return (this.ports(index, index2) & 1 << index3) != 0 && (this.ports(index + DX[index3], index2 + DZ[index3]) & 1 << (index3 + 2) % 4) != 0;
    }
 
-   private boolean foot(int var1, int var2, int var3, int var4, int var5) {
-      int var6 = this.types[var1][var2];
-      int var7 = this.ports(var1, var2);
-      int var8 = var5 / 2;
-      if (var6 == 0) {
+   private boolean foot(int index, int index2, int index3, int index4, int index5) {
+      int index6 = this.types[index][index2];
+      int ports2 = this.ports(index, index2);
+      int index7 = index5 / 2;
+      if (index6 == 0) {
          return false;
       } else {
-         return var6 != 1 && (var6 < 6 || var6 > 9)
-            ? Math.abs(var3 - var8) <= 2 && Math.abs(var4 - var8) <= 2
-               || (var7 & 1) != 0 && var3 >= var8 && Math.abs(var4 - var8) <= 2
-               || (var7 & 2) != 0 && var4 >= var8 && Math.abs(var3 - var8) <= 2
-               || (var7 & 4) != 0 && var3 <= var8 && Math.abs(var4 - var8) <= 2
-               || (var7 & 8) != 0 && var4 <= var8 && Math.abs(var3 - var8) <= 2
+         return index6 != 1 && (index6 < 6 || index6 > 9)
+            ? Math.abs(index3 - index7) <= 2 && Math.abs(index4 - index7) <= 2
+               || (ports2 & 1) != 0 && index3 >= index7 && Math.abs(index4 - index7) <= 2
+               || (ports2 & 2) != 0 && index4 >= index7 && Math.abs(index3 - index7) <= 2
+               || (ports2 & 4) != 0 && index3 <= index7 && Math.abs(index4 - index7) <= 2
+               || (ports2 & 8) != 0 && index4 <= index7 && Math.abs(index3 - index7) <= 2
             : true;
       }
    }
 
-   public StudioDocument build(int var1, BlockEntry var2) {
-      if (var1 >= 9 && var1 <= 21 && var1 % 2 != 0 && var2 != null && !var2.isAir()) {
-         int var3 = 0;
-         int var4 = 0;
+   public StudioDocument build(int index, BlockEntry blockEntry) {
+      if (index >= 9 && index <= 21 && index % 2 != 0 && blockEntry != null && !blockEntry.isAir()) {
+         int index2 = 0;
+         int index3 = 0;
 
-         for (int var5 = 0; var5 < 8; var5++) {
-            for (int var6 = 0; var6 < 8; var6++) {
-               if (this.types[var5][var6] != 0) {
-                  var3 = Math.max(var3, var5 + 1);
-                  var4 = Math.max(var4, var6 + 1);
+         for (int index4 = 0; index4 < 8; index4++) {
+            for (int index5 = 0; index5 < 8; index5++) {
+               if (this.types[index4][index5] != 0) {
+                  index2 = Math.max(index2, index4 + 1);
+                  index3 = Math.max(index3, index5 + 1);
                }
             }
          }
 
-         if (var3 == 0) {
+         if (index2 == 0) {
             throw new IllegalArgumentException("Додайте модулі");
          } else {
-            StudioDocument var21 = new StudioDocument("Modular_Designer", var3 * var1, 13, var4 * var1);
-            BlockEntry var22 = BlockEntry.parse("minecraft:stonebrick");
-            BlockEntry var7 = BlockEntry.parse("minecraft:iron_block");
-            BlockEntry var8 = BlockEntry.parse("minecraft:glass");
-            BlockEntry var9 = BlockEntry.parse("minecraft:glowstone");
+            StudioDocument studioDocument = new StudioDocument("Modular_Designer", index2 * index, 13, index3 * index);
+            BlockEntry parse5 = BlockEntry.parse("minecraft:stonebrick");
+            BlockEntry parse2 = BlockEntry.parse("minecraft:iron_block");
+            BlockEntry parse3 = BlockEntry.parse("minecraft:glass");
+            BlockEntry parse4 = BlockEntry.parse("minecraft:glowstone");
 
-            for (int var10 = 0; var10 < var3; var10++) {
-               for (int var11 = 0; var11 < var4; var11++) {
-                  int var12 = this.types[var10][var11];
-                  if (var12 != 0) {
-                     int var13 = var12 == 6 ? 12 : (var12 == 7 ? 7 : (var12 >= 8 ? 8 : (var12 == 1 ? 8 : 5)));
+            for (int index6 = 0; index6 < index2; index6++) {
+               for (int index7 = 0; index7 < index3; index7++) {
+                  int index8 = this.types[index6][index7];
+                  if (index8 != 0) {
+                     int index9 = index8 == 6 ? 12 : (index8 == 7 ? 7 : (index8 >= 8 ? 8 : (index8 == 1 ? 8 : 5)));
 
-                     for (int var14 = 0; var14 < var1; var14++) {
-                        for (int var15 = 0; var15 < var1; var15++) {
-                           if (this.foot(var10, var11, var14, var15, var1)) {
-                              boolean var16 = var14 == 0
-                                 || var15 == 0
-                                 || var14 == var1 - 1
-                                 || var15 == var1 - 1
-                                 || !this.foot(var10, var11, var14 - 1, var15, var1)
-                                 || !this.foot(var10, var11, var14 + 1, var15, var1)
-                                 || !this.foot(var10, var11, var14, var15 - 1, var1)
-                                 || !this.foot(var10, var11, var14, var15 + 1, var1);
-                              boolean var17 = var14 == var1 - 1 && Math.abs(var15 - var1 / 2) <= 1 && this.connected(var10, var11, 0)
-                                 || var15 == var1 - 1 && Math.abs(var14 - var1 / 2) <= 1 && this.connected(var10, var11, 1)
-                                 || var14 == 0 && Math.abs(var15 - var1 / 2) <= 1 && this.connected(var10, var11, 2)
-                                 || var15 == 0 && Math.abs(var14 - var1 / 2) <= 1 && this.connected(var10, var11, 3);
-                              int var18 = var10 * var1 + var14;
-                              int var19 = var11 * var1 + var15;
-                              var21.setBlockRaw(var18, 0, var19, var22);
-                              var21.setBlockRaw(var18, var13, var19, (var14 + var15) % 7 == 0 ? var9 : var7);
-                              if (var16) {
-                                 for (int var20 = 1; var20 < var13; var20++) {
-                                    if (!var17 || var20 > 3) {
-                                       var21.setBlockRaw(
-                                          var18,
-                                          var20,
-                                          var19,
-                                          (var12 != 9 || var20 < 3 || var20 > 6) && (var12 < 6 || var20 != 3 || (var14 + var15) % 4 == 0) ? var2 : var8
+                     for (int index10 = 0; index10 < index; index10++) {
+                        for (int index11 = 0; index11 < index; index11++) {
+                           if (this.foot(index6, index7, index10, index11, index)) {
+                              boolean flag = index10 == 0
+                                 || index11 == 0
+                                 || index10 == index - 1
+                                 || index11 == index - 1
+                                 || !this.foot(index6, index7, index10 - 1, index11, index)
+                                 || !this.foot(index6, index7, index10 + 1, index11, index)
+                                 || !this.foot(index6, index7, index10, index11 - 1, index)
+                                 || !this.foot(index6, index7, index10, index11 + 1, index);
+                              boolean flag2 = index10 == index - 1 && Math.abs(index11 - index / 2) <= 1 && this.connected(index6, index7, 0)
+                                 || index11 == index - 1 && Math.abs(index10 - index / 2) <= 1 && this.connected(index6, index7, 1)
+                                 || index10 == 0 && Math.abs(index11 - index / 2) <= 1 && this.connected(index6, index7, 2)
+                                 || index11 == 0 && Math.abs(index10 - index / 2) <= 1 && this.connected(index6, index7, 3);
+                              int index12 = index6 * index + index10;
+                              int index13 = index7 * index + index11;
+                              studioDocument.setBlockRaw(index12, 0, index13, parse5);
+                              studioDocument.setBlockRaw(index12, index9, index13, (index10 + index11) % 7 == 0 ? parse4 : parse2);
+                              if (flag) {
+                                 for (int index14 = 1; index14 < index9; index14++) {
+                                    if (!flag2 || index14 > 3) {
+                                       studioDocument.setBlockRaw(
+                                          index12,
+                                          index14,
+                                          index13,
+                                          (index8 != 9 || index14 < 3 || index14 > 6) && (index8 < 6 || index14 != 3 || (index10 + index11) % 4 == 0) ? blockEntry : parse3
                                        );
                                     }
                                  }
                               }
 
-                              if (var12 == 8 && !var16 && (var14 == 2 || var14 == var1 - 3) && var15 % 5 == 2) {
-                                 for (int var23 = 1; var23 <= 3; var23++) {
-                                    var21.setBlockRaw(var18, var23, var19, var7);
+                              if (index8 == 8 && !flag && (index10 == 2 || index10 == index - 3) && index11 % 5 == 2) {
+                                 for (int index15 = 1; index15 <= 3; index15++) {
+                                    studioDocument.setBlockRaw(index12, index15, index13, parse2);
                                  }
                               }
 
-                              if (var12 == 9 && !var16 && var14 % 4 == 2 && var15 % 4 == 2) {
-                                 var21.setBlockRaw(var18, 1, var19, BlockEntry.parse("minecraft:grass"));
+                              if (index8 == 9 && !flag && index10 % 4 == 2 && index11 % 4 == 2) {
+                                 studioDocument.setBlockRaw(index12, 1, index13, BlockEntry.parse("minecraft:grass"));
                               }
                            }
                         }
@@ -121,7 +121,7 @@ public final class ModuleDesigner {
                }
             }
 
-            return var21;
+            return studioDocument;
          }
       } else {
          throw new IllegalArgumentException("Сітка: непарне 9–21");

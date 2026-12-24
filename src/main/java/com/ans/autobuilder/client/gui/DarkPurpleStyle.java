@@ -59,43 +59,43 @@ public class DarkPurpleStyle {
       if (!telemetry) {
          return "";
       } else {
-         long var0 = System.nanoTime();
+         long nanoTime2 = System.nanoTime();
          if (frameStart == 0L) {
-            frameStart = var0;
+            frameStart = nanoTime2;
          }
 
          frames++;
-         if (var0 - frameStart >= 1000000000L) {
-            fps = (int)(frames * 1.0E9 / (var0 - frameStart));
+         if (nanoTime2 - frameStart >= 1000000000L) {
+            fps = (int)(frames * 1.0E9 / (nanoTime2 - frameStart));
             frames = 0;
-            frameStart = var0;
+            frameStart = nanoTime2;
          }
 
-         Runtime var2 = Runtime.getRuntime();
-         return fps + " FPS · " + (var2.totalMemory() - var2.freeMemory() >> 20) + " MiB";
+         Runtime runtime = Runtime.getRuntime();
+         return fps + " FPS · " + (runtime.totalMemory() - runtime.freeMemory() >> 20) + " MiB";
       }
    }
 
-   public static void load(File var0) {
-      file = new File(var0, "ans-builder-theme.txt");
+   public static void load(File file2) {
+      file = new File(file2, "ans-builder-theme.txt");
 
       try {
-         List var1 = Files.readAllLines(file.toPath());
-         if (var1.size() >= 7) {
-            opacity = Math.max(45, Math.min(230, Integer.parseInt((String)var1.get(1))));
-            scalePercent = Math.max(65, Math.min(100, Integer.parseInt((String)var1.get(2))));
-            customAccent = Integer.parseInt((String)var1.get(3)) & 16777215;
-            customPanel = Integer.parseInt((String)var1.get(4)) & 16777215;
-            telemetry = Boolean.parseBoolean((String)var1.get(5));
-            profile = (String)var1.get(6);
-            if (var1.size() > 7) {
-               Viewport3DRenderer.fast = Boolean.parseBoolean((String)var1.get(7));
+         List list = Files.readAllLines(file.toPath());
+         if (list.size() >= 7) {
+            opacity = Math.max(45, Math.min(230, Integer.parseInt((String)list.get(1))));
+            scalePercent = Math.max(65, Math.min(100, Integer.parseInt((String)list.get(2))));
+            customAccent = Integer.parseInt((String)list.get(3)) & 16777215;
+            customPanel = Integer.parseInt((String)list.get(4)) & 16777215;
+            telemetry = Boolean.parseBoolean((String)list.get(5));
+            profile = (String)list.get(6);
+            if (list.size() > 7) {
+               Viewport3DRenderer.fast = Boolean.parseBoolean((String)list.get(7));
             }
          }
 
-         for(int i=0;i<levels.length && i+8<var1.size();i++) levels[i]=Math.max(50,Math.min(140,Integer.parseInt((String)var1.get(i+8))));
-         int old=Integer.parseInt((String)var1.get(0)); apply(var1.size()>16?old:(old==9?11:old==0?10:old));
-      } catch (Exception var2) {
+         for(int i=0;i<levels.length && i+8<list.size();i++) levels[i]=Math.max(50,Math.min(140,Integer.parseInt((String)list.get(i+8))));
+         int old=Integer.parseInt((String)list.get(0)); apply(list.size()>16?old:(old==9?11:old==0?10:old));
+      } catch (Exception exception) {
          apply(10);
       }
    }
@@ -104,41 +104,41 @@ public class DarkPurpleStyle {
       select(theme + 1);
    }
 
-   public static void select(int var0) {
-      apply(var0);
+   public static void select(int value) {
+      apply(value);
       save();
    }
 
    public static void save() {
       if (file != null) {
          try {
-            File var0 = new File(file.getParentFile(), file.getName() + ".tmp");
+            File file2 = new File(file.getParentFile(), file.getName() + ".tmp");
             Files.write(
-               var0.toPath(),
+               file2.toPath(),
                Arrays.asList(
                   "" + theme, "" + opacity, "" + scalePercent, "" + customAccent, "" + customPanel, "" + telemetry, profile, "" + Viewport3DRenderer.fast, ""+levels[0], ""+levels[1], ""+levels[2], ""+levels[3], ""+levels[4], ""+levels[5], ""+levels[6], ""+levels[7],"ui18"
                )
             );
 
             try {
-               Files.move(var0.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-            } catch (AtomicMoveNotSupportedException var2) {
-               Files.move(var0.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+               Files.move(file2.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException) {
+               Files.move(file2.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
-         } catch (Exception var3) {
+         } catch (Exception exception) {
             FMLLog.warning("ANS theme save failed", new Object[0]);
          }
       }
    }
 
-   private static int blend(int var0, int var1, float var2) {
-      int var3 = 0;
+   private static int blend(int value, int value2, float amount) {
+      int value3 = 0;
 
-      for (byte var4 = 0; var4 <= 16; var4 += 8) {
-         var3 |= (int)((var0 >> var4 & 0xFF) * (1.0F - var2) + (var1 >> var4 & 0xFF) * var2) << var4;
+      for (byte index = 0; index <= 16; index += 8) {
+         value3 |= (int)((value >> index & 0xFF) * (1.0F - amount) + (value2 >> index & 0xFF) * amount) << index;
       }
 
-      return var3;
+      return value3;
    }
 
    public static final int[] levels={100,100,100,100,100,100,100,100};
@@ -153,48 +153,48 @@ public class DarkPurpleStyle {
       if(theme==10 && resolved!=com.ans.autobuilder.network.PacketSyncBoundKey.serverTheme)apply(10);
       return resolved==9;
    }
-   private static void apply(int var0) {
-      theme = Math.floorMod(var0, names.length);
-      resolved=theme==10?com.ans.autobuilder.network.PacketSyncBoundKey.serverTheme:theme; int[] var1 = palettes[resolved==11?0:resolved].clone();
+   private static void apply(int value) {
+      theme = Math.floorMod(value, names.length);
+      resolved=theme==10?com.ans.autobuilder.network.PacketSyncBoundKey.serverTheme:theme; int[] intArray = palettes[resolved==11?0:resolved].clone();
       if (theme == names.length - 1) {
-         var1[0] = customPanel;
-         var1[1] = blend(customPanel, customAccent, 0.18F);
-         var1[2] = blend(customPanel, customAccent, 0.45F);
-         var1[3] = customAccent;
+         intArray[0] = customPanel;
+         intArray[1] = blend(customPanel, customAccent, 0.18F);
+         intArray[2] = blend(customPanel, customAccent, 0.45F);
+         intArray[3] = customAccent;
       }
 
       if(resolved<9){
          int[] neutral={0x242932,0x313842,0x495360,0xa5adb5};
-         for(int i=0;i<4;i++)var1[i]=blend(var1[i],neutral[i],i==3?0.52f:0.64f);
+         for(int i=0;i<4;i++)intArray[i]=blend(intArray[i],neutral[i],i==3?0.52f:0.64f);
       }
-      for(int i=0;i<4;i++)var1[i]=tone(var1[i],i);
-      PANEL_BG = -318767104 | var1[0];
-      CARD_BG = -671088640 | var1[1];
-      CARD_HOVER = -318767104 | var1[2];
-      BORDER_PURPLE = -1442840576 | var1[3];
-      BORDER_MUTED = -2063597568 | var1[2];
-      ACCENT_GLOW = 0xFF000000 | var1[3];
-      UiTheme.palette(var1[0], var1[1], var1[2], var1[3]);
+      for(int i=0;i<4;i++)intArray[i]=tone(intArray[i],i);
+      PANEL_BG = -318767104 | intArray[0];
+      CARD_BG = -671088640 | intArray[1];
+      CARD_HOVER = -318767104 | intArray[2];
+      BORDER_PURPLE = -1442840576 | intArray[3];
+      BORDER_MUTED = -2063597568 | intArray[2];
+      ACCENT_GLOW = 0xFF000000 | intArray[3];
+      UiTheme.palette(intArray[0], intArray[1], intArray[2], intArray[3]);
    }
 
-   static int translucent(int var0, int var1) {
-      return var0 & 16777215 | var1 << 24;
+   static int translucent(int value, int value2) {
+      return value & 16777215 | value2 << 24;
    }
 
-   public static void drawOrnatePanel(int var0, int var1, int var2, int var3) {
-      drawOrnatePanel(var0, var1, var2, var3, PANEL_BG, BORDER_PURPLE);
+   public static void drawOrnatePanel(int value, int value2, int value3, int value4) {
+      drawOrnatePanel(value, value2, value3, value4, PANEL_BG, BORDER_PURPLE);
    }
 
-   public static void drawTranslucentOrnatePanel(int var0, int var1, int var2, int var3) {
-      drawOrnatePanel(var0, var1, var2, var3, translucent(PANEL_BG, opacity), BORDER_PURPLE);
+   public static void drawTranslucentOrnatePanel(int value, int value2, int value3, int value4) {
+      drawOrnatePanel(value, value2, value3, value4, translucent(PANEL_BG, opacity), BORDER_PURPLE);
    }
 
-   public static void drawOrnatePanel(int var0, int var1, int var2, int var3, int var4, int var5) {
-      Gui.func_73734_a(var0, var1, var0 + var2, var1 + var3, var4);
-      if(amethyst()) frame(var0,var1,var2,var3); else Gui.func_73734_a(var0, var1, var0 + var2, var1 + 1, var5);
+   public static void drawOrnatePanel(int value, int value2, int value3, int value4, int value5, int value6) {
+      Gui.drawRect(value, value2, value + value3, value2 + value4, value5);
+      if(amethyst()) frame(value,value2,value3,value4); else Gui.drawRect(value, value2, value + value3, value2 + 1, value6);
    }
 
-   static void box(int x,int y,int w,int h,int c){Gui.func_73734_a(x,y,x+w,y+h,c);}
+   static void box(int x,int y,int w,int h,int c){Gui.drawRect(x,y,x+w,y+h,c);}
    public static void frame(int x,int y,int w,int h){
       if(w<24||h<20)return;
       for(int i=0;i<3;i++){
@@ -226,63 +226,63 @@ public class DarkPurpleStyle {
    public static class StyledButton extends GuiButton {
       private final boolean primary;
 
-      public StyledButton(int var1, int var2, int var3, int var4, int var5, String var6, boolean var7) {
-         super(var1, var2, var3, var4, var5, var6);
-         this.primary = var7;
+      public StyledButton(int value, int value2, int value3, int value4, int value5, String text, boolean flag) {
+         super(value, value2, value3, value4, value5, text);
+         this.primary = flag;
       }
 
-      public void func_146112_a(Minecraft var1, int var2, int var3) {
-         if (this.field_146125_m) {
-            FontRenderer var4 = var1.field_71466_p;
-            this.field_146123_n = var2 >= this.field_146128_h
-               && var3 >= this.field_146129_i
-               && var2 < this.field_146128_h + this.field_146120_f
-               && var3 < this.field_146129_i + this.field_146121_g;
-            int var5;
-            if (!this.field_146124_l) {
-               var5 = DarkPurpleStyle.translucent(DarkPurpleStyle.PANEL_BG, 145);
-               int var6 = -14208960;
+      public void drawButton(Minecraft minecraft2, int value, int value2) {
+         if (this.visible) {
+            FontRenderer fontRenderer2 = minecraft2.fontRenderer;
+            this.field_146123_n = value >= this.xPosition
+               && value2 >= this.yPosition
+               && value < this.xPosition + this.width
+               && value2 < this.yPosition + this.height;
+            int value3;
+            if (!this.enabled) {
+               value3 = DarkPurpleStyle.translucent(DarkPurpleStyle.PANEL_BG, 145);
+               int value4 = -14208960;
             } else if (this.primary) {
-               var5 = this.field_146123_n ? DarkPurpleStyle.translucent(DarkPurpleStyle.ACCENT_GLOW, 165) : DarkPurpleStyle.CARD_HOVER;
-               int var11 = DarkPurpleStyle.ACCENT_GLOW;
+               value3 = this.field_146123_n ? DarkPurpleStyle.translucent(DarkPurpleStyle.ACCENT_GLOW, 165) : DarkPurpleStyle.CARD_HOVER;
+               int value5 = DarkPurpleStyle.ACCENT_GLOW;
             } else {
-               var5 = this.field_146123_n ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG;
-               int var12 = this.field_146123_n ? DarkPurpleStyle.BORDER_PURPLE : DarkPurpleStyle.BORDER_MUTED;
+               value3 = this.field_146123_n ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG;
+               int value6 = this.field_146123_n ? DarkPurpleStyle.BORDER_PURPLE : DarkPurpleStyle.BORDER_MUTED;
             }
 
-            boolean var7 = var1.field_71462_r instanceof GuiStyledControl;
-            if (var7 && !this.field_146123_n) {
-               var5 = DarkPurpleStyle.translucent(var5, this.primary ? Math.min(240, DarkPurpleStyle.opacity + 40) : Math.max(35, DarkPurpleStyle.opacity - 17));
+            boolean flag = minecraft2.currentScreen instanceof GuiStyledControl;
+            if (flag && !this.field_146123_n) {
+               value3 = DarkPurpleStyle.translucent(value3, this.primary ? Math.min(240, DarkPurpleStyle.opacity + 40) : Math.max(35, DarkPurpleStyle.opacity - 17));
             }
 
-            if(amethyst())keycap(field_146128_h,field_146129_i,field_146120_f,field_146121_g,var5,primary&&field_146124_l); else Gui.func_73734_a(
-               this.field_146128_h, this.field_146129_i, this.field_146128_h + this.field_146120_f, this.field_146129_i + this.field_146121_g, var5
+            if(amethyst())keycap(xPosition,yPosition,width,height,value3,primary&&enabled); else Gui.drawRect(
+               this.xPosition, this.yPosition, this.xPosition + this.width, this.yPosition + this.height, value3
             );
-            if (this.field_146123_n && this.field_146124_l) {
-               Gui.func_73734_a(
-                  this.field_146128_h,
-                  this.field_146129_i + this.field_146121_g - 2,
-                  this.field_146128_h + this.field_146120_f,
-                  this.field_146129_i + this.field_146121_g,
+            if (this.field_146123_n && this.enabled) {
+               Gui.drawRect(
+                  this.xPosition,
+                  this.yPosition + this.height - 2,
+                  this.xPosition + this.width,
+                  this.yPosition + this.height,
                   DarkPurpleStyle.ACCENT_GLOW
                );
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var8 = !this.field_146124_l ? -9075046 : -1906448;
-            String var9 = this.field_146126_j == null ? "" : this.field_146126_j;
-            if (var4.func_78256_a(var9) > this.field_146120_f - 4) {
-               var9 = var4.func_78269_a(var9, Math.max(1, this.field_146120_f - 8)) + "…";
+            int value7 = !this.enabled ? -9075046 : -1906448;
+            String text = this.displayString == null ? "" : this.displayString;
+            if (fontRenderer2.getStringWidth(text) > this.width - 4) {
+               text = fontRenderer2.trimStringToWidth(text, Math.max(1, this.width - 8)) + "…";
             }
 
-            int var10 = this.field_146128_h + (this.field_146120_f - var4.func_78256_a(var9)) / 2;
-            if (var7) {
-               var4.func_78261_a(var9, var10, this.field_146129_i + (this.field_146121_g - 8) / 2, var8);
+            int value8 = this.xPosition + (this.width - fontRenderer2.getStringWidth(text)) / 2;
+            if (flag) {
+               fontRenderer2.drawStringWithShadow(text, value8, this.yPosition + (this.height - 8) / 2, value7);
             } else {
-               var4.func_78276_b(var9, var10, this.field_146129_i + (this.field_146121_g - 8) / 2, var8);
+               fontRenderer2.drawString(text, value8, this.yPosition + (this.height - 8) / 2, value7);
             }
 
-            StudioButtonHighlight.draw(this, this.field_146120_f, this.field_146121_g);
+            StudioButtonHighlight.draw(this, this.width, this.height);
          }
       }
    }

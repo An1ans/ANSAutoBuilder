@@ -21,542 +21,542 @@ final class AtlasBlueprints {
    private static final int H = 31;
    private static final int L = 43;
 
-   static void register(List<OfflinePresetLibrary.PresetInfo> var0) {
-      for (int var1 = 0; var1 < CATS.length; var1++) {
-         for (int var2 = 0; var2 < NAMES[var1].length; var2++) {
-            int var3 = var1 * 5 + var2;
-            var0.add(new OfflinePresetLibrary.PresetInfo("Atlas_" + (var3 + 1), NAMES[var1][var2], CATS[var1], "atlas" + var3, 49, 31, 43, "", "", "", "", ""));
+   static void register(List<OfflinePresetLibrary.PresetInfo> list7) {
+      for (int index11 = 0; index11 < CATS.length; index11++) {
+         for (int index12 = 0; index12 < NAMES[index11].length; index12++) {
+            int value19 = index11 * 5 + index12;
+            list7.add(new OfflinePresetLibrary.PresetInfo("Atlas_" + (value19 + 1), NAMES[index11][index12], CATS[index11], "atlas" + value19, 49, 31, 43, "", "", "", "", ""));
          }
       }
    }
 
-   static StudioDocument build(int var0, String var1) {
-      Architecture var2 = new Architecture(var1, 49, 31, 43, (var0 / 5 + var0) % 8);
-      BlockEntry var3 = Architecture.block("stone");
-      BlockEntry var4 = Architecture.block("stained_glass:11");
-      BlockEntry var5 = Architecture.block("grass");
-      BlockEntry var6 = Architecture.block("leaves:4");
-      BlockEntry var7 = Architecture.block("sandstone");
-      BlockEntry var8 = Architecture.block("snow");
-      BlockEntry var9 = Architecture.block("stained_glass:3");
-      BlockEntry var10 = Architecture.block("iron_block");
-      byte var11 = 24;
-      byte var12 = 21;
-      switch (var0) {
+   static StudioDocument build(int value19, String string14) {
+      Architecture architecture2 = new Architecture(string14, 49, 31, 43, (value19 / 5 + value19) % 8);
+      BlockEntry blockEntry7 = Architecture.block("stone");
+      BlockEntry blockEntry8 = Architecture.block("stained_glass:11");
+      BlockEntry blockEntry9 = Architecture.block("grass");
+      BlockEntry blockEntry10 = Architecture.block("leaves:4");
+      BlockEntry blockEntry11 = Architecture.block("sandstone");
+      BlockEntry blockEntry12 = Architecture.block("snow");
+      BlockEntry blockEntry13 = Architecture.block("stained_glass:3");
+      BlockEntry blockEntry14 = Architecture.block("iron_block");
+      byte value20 = 24;
+      byte value21 = 21;
+      switch (value19) {
          case 0:
-            for (int var147 : new int[]{9, 31}) {
-               var2.slab(var147, 2, var147 + 7, 40, 0, var2.floor);
-               var2.slab(var147 + 3, 2, var147 + 3, 40, 1, var10);
+            for (int index11 : new int[]{9, 31}) {
+               architecture2.slab(index11, 2, index11 + 7, 40, 0, architecture2.floor);
+               architecture2.slab(index11 + 3, 2, index11 + 3, 40, 1, blockEntry14);
             }
 
-            var2.hall(17, 3, 30, 39, 8, 3);
-            var2.box(18, 1, 3, 29, 5, 39, var2.air);
+            architecture2.hall(17, 3, 30, 39, 8, 3);
+            architecture2.box(18, 1, 3, 29, 5, 39, architecture2.air);
 
-            for (byte var67 = 5; var67 < 40; var67 += 7) {
-               var2.bridge(8, var67, 39, var67 + 2, 5);
+            for (byte index12 = 5; index12 < 40; index12 += 7) {
+               architecture2.bridge(8, index12, 39, index12 + 2, 5);
             }
             break;
          case 1:
-            var2.hall(3, 7, 45, 39, 9, 2);
+            architecture2.hall(3, 7, 45, 39, 9, 2);
 
-            for (byte var65 = 8; var65 < 45; var65 += 9) {
-               var2.box(var65 - 2, 1, 7, var65 + 2, 5, 7, var2.air);
-               var2.slab(var65, 2, var65, 36, 1, var10);
-               var2.gantry(var65 - 2, 12, var65 + 2, 34, 7);
+            for (byte index13 = 8; index13 < 45; index13 += 9) {
+               architecture2.box(index13 - 2, 1, 7, index13 + 2, 5, 7, architecture2.air);
+               architecture2.slab(index13, 2, index13, 36, 1, blockEntry14);
+               architecture2.gantry(index13 - 2, 12, index13 + 2, 34, 7);
             }
             break;
          case 2:
-            var2.slab(0, 0, 48, 42, 0, var4);
-            var2.slab(0, 0, 48, 9, 1, var2.floor);
-            var2.hall(3, 1, 23, 8, 5, 1);
+            architecture2.slab(0, 0, 48, 42, 0, blockEntry8);
+            architecture2.slab(0, 0, 48, 9, 1, architecture2.floor);
+            architecture2.hall(3, 1, 23, 8, 5, 1);
 
-            for (int var146 : new int[]{10, 24, 38}) {
-               var2.slab(var146 - 3, 10, var146 + 3, 38, 1, var2.floor);
-               var2.gantry(var146 - 3, 15, var146 + 3, 22, 12);
-               var2.bridge(var146, 23, var146 + 7, 25, 12);
+            for (int index14 : new int[]{10, 24, 38}) {
+               architecture2.slab(index14 - 3, 10, index14 + 3, 38, 1, architecture2.floor);
+               architecture2.gantry(index14 - 3, 15, index14 + 3, 22, 12);
+               architecture2.bridge(index14, 23, index14 + 7, 25, 12);
             }
             break;
          case 3:
-            var2.hall(4, 5, 18, 37, 10, 0);
-            var2.gantry(20, 10, 45, 33, 8);
-            var2.circle(32, 21, 10, 9, var2.floor, false);
-            var2.circle(32, 21, 9, 10, var10, true);
-            var2.slab(29, 17, 29, 25, 10, var10);
-            var2.slab(35, 17, 35, 25, 10, var10);
-            var2.slab(29, 21, 35, 21, 10, var10);
-            var2.bridge(15, 19, 22, 23, 9);
+            architecture2.hall(4, 5, 18, 37, 10, 0);
+            architecture2.gantry(20, 10, 45, 33, 8);
+            architecture2.circle(32, 21, 10, 9, architecture2.floor, false);
+            architecture2.circle(32, 21, 9, 10, blockEntry14, true);
+            architecture2.slab(29, 17, 29, 25, 10, blockEntry14);
+            architecture2.slab(35, 17, 35, 25, 10, blockEntry14);
+            architecture2.slab(29, 21, 35, 21, 10, blockEntry14);
+            architecture2.bridge(15, 19, 22, 23, 9);
             break;
          case 4:
-            for (int var145 : new int[]{4, 18, 32}) {
-               var2.gantry(3, var145, 45, var145 + 4, 9);
-               var2.slab(0, var145 + 2, 48, var145 + 2, 10, var10);
+            for (int index15 : new int[]{4, 18, 32}) {
+               architecture2.gantry(3, index15, 45, index15 + 4, 9);
+               architecture2.slab(0, index15 + 2, 48, index15 + 2, 10, blockEntry14);
             }
 
-            var2.hall(15, 9, 33, 30, 6, 0);
-            var2.bridge(22, 4, 26, 36, 11);
+            architecture2.hall(15, 9, 33, 30, 6, 0);
+            architecture2.bridge(22, 4, 26, 36, 11);
             break;
          case 5:
-            var2.dome(var11, var12, 13, 15);
-            var2.hall(2, 10, 11, 32, 8, 3);
-            var2.hall(37, 10, 46, 32, 8, 3);
-            var2.bridge(11, 20, 37, 22, 1);
+            architecture2.dome(value20, value21, 13, 15);
+            architecture2.hall(2, 10, 11, 32, 8, 3);
+            architecture2.hall(37, 10, 46, 32, 8, 3);
+            architecture2.bridge(11, 20, 37, 22, 1);
 
-            for (byte var62 = 15; var62 < 35; var62 += 6) {
-               var2.box(var62, 1, 14, var62 + 2, 2, 16, var2.accent);
-               var2.box(var62, 1, 26, var62 + 2, 2, 28, var2.accent);
+            for (byte index16 = 15; index16 < 35; index16 += 6) {
+               architecture2.box(index16, 1, 14, index16 + 2, 2, 16, architecture2.accent);
+               architecture2.box(index16, 1, 26, index16 + 2, 2, 28, architecture2.accent);
             }
             break;
          case 6:
-            var2.hall(3, 4, 45, 38, 15, 1);
+            architecture2.hall(3, 4, 45, 38, 15, 1);
 
-            for (int var143 : new int[]{1, 7, 13}) {
-               for (int var172 : new int[]{7, 12, 17, 31, 36, 41}) {
-                  var2.box(var172, var143, 9, var172 + 1, var143 + 4, 34, var2.wall);
+            for (int index17 : new int[]{1, 7, 13}) {
+               for (int index18 : new int[]{7, 12, 17, 31, 36, 41}) {
+                  architecture2.box(index18, index17, 9, index18 + 1, index17 + 4, 34, architecture2.wall);
 
-                  for (byte var173 = 10; var173 < 34; var173 += 4) {
-                     var2.box(var172, var143 + 1, var173, var172 + 1, var143 + 2, var173 + 1, var2.accent);
+                  for (byte index19 = 10; index19 < 34; index19 += 4) {
+                     architecture2.box(index18, index17 + 1, index19, index18 + 1, index17 + 2, index19 + 1, architecture2.accent);
                   }
                }
             }
 
-            for (int var144 : new int[]{6, 12}) {
-               var2.slab(5, 6, 18, 36, var144, var2.floor);
-               var2.slab(30, 6, 43, 36, var144, var2.floor);
-               var2.bridge(18, 6, 30, 9, var144);
+            for (int index20 : new int[]{6, 12}) {
+               architecture2.slab(5, 6, 18, 36, index20, architecture2.floor);
+               architecture2.slab(30, 6, 43, 36, index20, architecture2.floor);
+               architecture2.bridge(18, 6, 30, 9, index20);
             }
             break;
          case 7:
-            var2.dome(var11, var12, 18, 17);
+            architecture2.dome(value20, value21, 18, 17);
 
-            for (byte var59 = 10; var59 <= 38; var59 += 7) {
-               for (byte var95 = 10; var95 < 35; var95 += 7) {
-                  if (Math.hypot(var59 - var11, var95 - var12) < 14.0) {
-                     var2.slab(var59 - 2, var95 - 2, var59 + 2, var95 + 2, 1, var5);
-                     var2.post(var59, var95, 5, var2.frame);
-                     var2.box(var59 - 1, 5, var95 - 1, var59 + 1, 7, var95 + 1, var6);
+            for (byte index21 = 10; index21 <= 38; index21 += 7) {
+               for (byte index22 = 10; index22 < 35; index22 += 7) {
+                  if (Math.hypot(index21 - value20, index22 - value21) < 14.0) {
+                     architecture2.slab(index21 - 2, index22 - 2, index21 + 2, index22 + 2, 1, blockEntry9);
+                     architecture2.post(index21, index22, 5, architecture2.frame);
+                     architecture2.box(index21 - 1, 5, index22 - 1, index21 + 1, 7, index22 + 1, blockEntry10);
                   }
                }
             }
 
-            var2.pond(20, 18, 28, 24);
+            architecture2.pond(20, 18, 28, 24);
             break;
          case 8:
-            var2.hall(3, 3, 45, 39, 15, 3);
-            var2.slab(8, 26, 40, 35, 4, var2.frame);
-            var2.box(8, 5, 34, 40, 10, 35, var2.accent);
+            architecture2.hall(3, 3, 45, 39, 15, 3);
+            architecture2.slab(8, 26, 40, 35, 4, architecture2.frame);
+            architecture2.box(8, 5, 34, 40, 10, 35, architecture2.accent);
 
-            for (byte var58 = 9; var58 < 25; var58 += 3) {
-               for (byte var94 = 8; var94 <= 40; var94 += 4) {
-                  var2.box(var94, 1, var58, var94 + 2, 2, var58, var2.accent);
+            for (byte index23 = 9; index23 < 25; index23 += 3) {
+               for (byte index24 = 8; index24 <= 40; index24 += 4) {
+                  architecture2.box(index24, 1, index23, index24 + 2, 2, index23, architecture2.accent);
                }
             }
             break;
          case 9:
-            var2.hall(3, 4, 45, 38, 8, 0);
+            architecture2.hall(3, 4, 45, 38, 8, 0);
 
-            for (byte var57 = 8; var57 <= 40; var57 += 8) {
-               for (byte var93 = 11; var93 < 35; var93 += 6) {
-                  var2.box(var57, 1, var93, var57 + 2, 6, var93 + 2, var2.frame);
+            for (byte index25 = 8; index25 <= 40; index25 += 8) {
+               for (byte index26 = 11; index26 < 35; index26 += 6) {
+                  architecture2.box(index25, 1, index26, index25 + 2, 6, index26 + 2, architecture2.frame);
 
-                  for (int var121 = 1; var121 <= 6; var121++) {
-                     var2.d.setBlockRaw(var57 + 1, var121, var93, var121 % 2 == 0 ? var2.light : var10);
+                  for (int index27 = 1; index27 <= 6; index27++) {
+                     architecture2.d.setBlockRaw(index25 + 1, index27, index26, index27 % 2 == 0 ? architecture2.light : blockEntry14);
                   }
                }
             }
 
-            var2.gantry(8, 8, 40, 36, 7);
+            architecture2.gantry(8, 8, 40, 36, 7);
             break;
          case 10:
-            for (int var55 = 1; var55 < 48; var55++) {
-               for (int var91 = 1; var91 < 42; var91++) {
-                  int var119 = Math.min(Math.min(var55, 48 - var55), Math.min(var91, 42 - var91));
-                  var2.box(var55, 0, var91, var55, 2, var91, var3);
-                  if (var119 < 6) {
-                     var2.box(var55, 3, var91, var55, Math.min(26, 7 + (6 - var119) * 3 + (var55 * 19 + var91 * 7 & 3)), var91, var3);
+            for (int index28 = 1; index28 < 48; index28++) {
+               for (int index29 = 1; index29 < 42; index29++) {
+                  int value22 = Math.min(Math.min(index28, 48 - index28), Math.min(index29, 42 - index29));
+                  architecture2.box(index28, 0, index29, index28, 2, index29, blockEntry7);
+                  if (value22 < 6) {
+                     architecture2.box(index28, 3, index29, index28, Math.min(26, 7 + (6 - value22) * 3 + (index28 * 19 + index29 * 7 & 3)), index29, blockEntry7);
                   }
                }
             }
 
-            for (int var56 = 0; var56 < 12; var56++) {
-               int var92 = 7 + var56 * 11 % 35;
-               int var120 = 7 + var56 * 17 % 29;
+            for (int index30 = 0; index30 < 12; index30++) {
+               int value23 = 7 + index30 * 11 % 35;
+               int value24 = 7 + index30 * 17 % 29;
 
-               for (int var142 = 3; var142 < 8 + var56 % 5; var142++) {
-                  var2.circle(var92, var120, Math.max(1, 3 - var142 / 4), var142, var9, false);
+               for (int index31 = 3; index31 < 8 + index30 % 5; index31++) {
+                  architecture2.circle(value23, value24, Math.max(1, 3 - index31 / 4), index31, blockEntry13, false);
                }
             }
 
-            var2.pond(19, 17, 29, 25);
+            architecture2.pond(19, 17, 29, 25);
             break;
          case 11:
-            var2.circle(var11, var12, 17, 0, var2.floor, false);
+            architecture2.circle(value20, value21, 17, 0, architecture2.floor, false);
 
-            for (int var53 = 1; var53 <= 24; var53++) {
-               double var89 = (var53 - 13) / 12.0;
-               int var140 = (int)(10.0 * Math.sqrt(Math.max(0.0, 1.0 - var89 * var89)));
+            for (int index32 = 1; index32 <= 24; index32++) {
+               double value25 = (index32 - 13) / 12.0;
+               int value26 = (int)(10.0 * Math.sqrt(Math.max(0.0, 1.0 - value25 * value25)));
 
-               for (int var155 = var11 - var140; var155 <= var11 + var140; var155++) {
-                  if (Math.abs(var155 - var11) >= var140 - 1 || var53 >= 23) {
-                     var2.box(var155, var53, var12 - 1, var155, var53, var12 + 1, var9);
+               for (int index33 = value20 - value26; index33 <= value20 + value26; index33++) {
+                  if (Math.abs(index33 - value20) >= value26 - 1 || index32 >= 23) {
+                     architecture2.box(index33, index32, value21 - 1, index33, index32, value21 + 1, blockEntry13);
                   }
                }
             }
 
-            for (int var141 : new int[]{8, 40}) {
-               var2.tank(var141, var12, 4, 16);
-               var2.circle(var141, var12, 6, 17, var2.accent, true);
+            for (int index34 : new int[]{8, 40}) {
+               architecture2.tank(index34, value21, 4, 16);
+               architecture2.circle(index34, value21, 6, 17, architecture2.accent, true);
             }
             break;
          case 12:
-            for (int var139 : new int[]{10, 38}) {
-               for (int var171 : new int[]{10, 32}) {
-                  var2.gantry(var139 - 4, var171 - 4, var139 + 4, var171 + 4, 19);
-                  var2.box(var139 - 3, 20, var171 - 3, var139 + 3, 25, var171 + 3, var2.wall);
-                  var2.box(var139, 21, var171 - 3, var139, 24, var171 - 3, var2.glass);
+            for (int index35 : new int[]{10, 38}) {
+               for (int index36 : new int[]{10, 32}) {
+                  architecture2.gantry(index35 - 4, index36 - 4, index35 + 4, index36 + 4, 19);
+                  architecture2.box(index35 - 3, 20, index36 - 3, index35 + 3, 25, index36 + 3, architecture2.wall);
+                  architecture2.box(index35, 21, index36 - 3, index35, 24, index36 - 3, architecture2.glass);
                }
             }
 
-            var2.bridge(10, 10, 38, 13, 20);
-            var2.bridge(10, 29, 38, 32, 20);
-            var2.bridge(10, 10, 13, 32, 20);
-            var2.bridge(35, 10, 38, 32, 20);
-            var2.gantry(19, 16, 29, 26, 17);
-            var2.circle(var11, var12, 6, 18, var2.floor, false);
+            architecture2.bridge(10, 10, 38, 13, 20);
+            architecture2.bridge(10, 29, 38, 32, 20);
+            architecture2.bridge(10, 10, 13, 32, 20);
+            architecture2.bridge(35, 10, 38, 32, 20);
+            architecture2.gantry(19, 16, 29, 26, 17);
+            architecture2.circle(value20, value21, 6, 18, architecture2.floor, false);
             break;
          case 13:
-            var2.circle(var11, var12, 14, 0, var5, false);
-            var2.hall(17, 14, 31, 28, 7, 1);
+            architecture2.circle(value20, value21, 14, 0, blockEntry9, false);
+            architecture2.hall(17, 14, 31, 28, 7, 1);
 
-            for (int var51 = 0; var51 < 8; var51++) {
-               double var87 = var51 * Math.PI / 4.0;
-               int var138 = var11 + (int)Math.round(16.0 * Math.sin(var87));
-               int var153 = var12 + (int)Math.round(16.0 * Math.cos(var87));
-               var2.post(var138, var153, 18, var2.frame);
+            for (int index37 = 0; index37 < 8; index37++) {
+               double value27 = index37 * Math.PI / 4.0;
+               int value28 = value20 + (int)Math.round(16.0 * Math.sin(value27));
+               int value29 = value21 + (int)Math.round(16.0 * Math.cos(value27));
+               architecture2.post(value28, value29, 18, architecture2.frame);
 
-               for (int var160 = 12; var160 < 20; var160++) {
-                  var2.circle(var138, var153, Math.max(2, 5 - (var160 - 12) / 3), var160, var6, false);
+               for (int index38 = 12; index38 < 20; index38++) {
+                  architecture2.circle(value28, value29, Math.max(2, 5 - (index38 - 12) / 3), index38, blockEntry10, false);
                }
             }
 
-            var2.slab(22, 2, 26, 14, 0, var2.floor);
+            architecture2.slab(22, 2, 26, 14, 0, architecture2.floor);
             break;
          case 14:
-            for (int var137 : new int[]{9, 39}) {
-               var2.tank(var137, var12, 5, 14);
+            for (int index39 : new int[]{9, 39}) {
+               architecture2.tank(index39, value21, 5, 14);
 
-               for (int var152 = 15; var152 < 24; var152++) {
-                  var2.circle(var137, var12, Math.max(1, 5 - (var152 - 15) / 2), var152, var2.frame, true);
+               for (int index40 = 15; index40 < 24; index40++) {
+                  architecture2.circle(index39, value21, Math.max(1, 5 - (index40 - 15) / 2), index40, architecture2.frame, true);
                }
             }
 
-            for (int var50 = 9; var50 <= 39; var50++) {
-               int var86 = 15 + (int)(5.0 * Math.sin((var50 - 9) * Math.PI / 30.0));
-               var2.box(var50, var86, var12 - 2, var50, var86 + 3, var12 + 2, var2.wall);
+            for (int index41 = 9; index41 <= 39; index41++) {
+               int value30 = 15 + (int)(5.0 * Math.sin((index41 - 9) * Math.PI / 30.0));
+               architecture2.box(index41, value30, value21 - 2, index41, value30 + 3, value21 + 2, architecture2.wall);
 
-               for (int var116 = var12 - 5; var116 < var12 + 6; var116 += 10) {
-                  var2.d.setBlockRaw(var50, var86 + 2, var116, var2.accent);
+               for (int index42 = value21 - 5; index42 < value21 + 6; index42 += 10) {
+                  architecture2.d.setBlockRaw(index41, value30 + 2, index42, architecture2.accent);
                }
             }
 
-            var2.slab(14, var12 - 3, 34, var12 + 3, 0, var2.floor);
+            architecture2.slab(14, value21 - 3, 34, value21 + 3, 0, architecture2.floor);
             break;
          case 15:
-            for (int var47 = 0; var47 < 49; var47++) {
-               for (int var84 = 0; var84 < 43; var84++) {
-                  int var114 = (int)(3.0 + 15.0 * Math.exp(-Math.pow((var84 - 25) / 10.0, 2.0)) * (0.8 + 0.2 * Math.cos(var47 * 0.2)));
-                  var2.box(var47, 0, var84, var47, var114, var84, var3);
-                  var2.d.setBlockRaw(var47, var114, var84, var47 >= 21 && var47 <= 27 ? var4 : var5);
+            for (int index43 = 0; index43 < 49; index43++) {
+               for (int index44 = 0; index44 < 43; index44++) {
+                  int value31 = (int)(3.0 + 15.0 * Math.exp(-Math.pow((index44 - 25) / 10.0, 2.0)) * (0.8 + 0.2 * Math.cos(index43 * 0.2)));
+                  architecture2.box(index43, 0, index44, index43, value31, index44, blockEntry7);
+                  architecture2.d.setBlockRaw(index43, value31, index44, index43 >= 21 && index43 <= 27 ? blockEntry8 : blockEntry9);
                }
             }
 
-            for (int var48 = 2; var48 < 16; var48++) {
-               var2.box(22, var48, 12, 26, var48, 13 + var48 * 8 / 16, var4);
+            for (int index45 = 2; index45 < 16; index45++) {
+               architecture2.box(22, index45, 12, 26, index45, 13 + index45 * 8 / 16, blockEntry8);
             }
 
-            var2.pond(17, 2, 31, 12);
+            architecture2.pond(17, 2, 31, 12);
             break;
          case 16:
-            for (int var45 = 0; var45 < 6; var45++) {
-               int var83 = var45 * 3;
-               var2.box(var45 * 3, 0, var45 * 3, 48 - var45 * 3, var83, 42 - var45 * 3, var3);
-               var2.slab(var45 * 3, var45 * 3, 48 - var45 * 3, 42 - var45 * 3, var83, var5);
+            for (int index46 = 0; index46 < 6; index46++) {
+               int value32 = index46 * 3;
+               architecture2.box(index46 * 3, 0, index46 * 3, 48 - index46 * 3, value32, 42 - index46 * 3, blockEntry7);
+               architecture2.slab(index46 * 3, index46 * 3, 48 - index46 * 3, 42 - index46 * 3, value32, blockEntry9);
             }
 
-            for (int var46 = 1; var46 < 17; var46++) {
-               var2.box(var11 - 1, var46, 1 + var46, var11 + 1, var46, 3 + var46, var2.floor);
+            for (int index47 = 1; index47 < 17; index47++) {
+               architecture2.box(value20 - 1, index47, 1 + index47, value20 + 1, index47, 3 + index47, architecture2.floor);
             }
 
-            var2.pond(19, 17, 29, 25);
+            architecture2.pond(19, 17, 29, 25);
             break;
          case 17:
          case 18:
          case 19:
-            AdvancedGenerators.Params var44 = new AdvancedGenerators.Params();
-            var44.width = 49;
-            var44.height = 31;
-            var44.length = 43;
-            var44.hollow = false;
-            var44.type = var0 == 19 ? AdvancedGenerators.GenType.MAZE : AdvancedGenerators.GenType.LANDSCAPE;
-            var44.variant = var0 == 17 ? 3 : (var0 == 18 ? 2 : 1);
-            var44.primary = var0 == 19 ? var6 : var3;
-            var44.secondary = var0 == 19 ? var2.floor : var5;
-            StudioDocument var82 = AdvancedGenerators.generate(var44);
+            AdvancedGenerators.Params params = new AdvancedGenerators.Params();
+            params.width = 49;
+            params.height = 31;
+            params.length = 43;
+            params.hollow = false;
+            params.type = value19 == 19 ? AdvancedGenerators.GenType.MAZE : AdvancedGenerators.GenType.LANDSCAPE;
+            params.variant = value19 == 17 ? 3 : (value19 == 18 ? 2 : 1);
+            params.primary = value19 == 19 ? blockEntry10 : blockEntry7;
+            params.secondary = value19 == 19 ? architecture2.floor : blockEntry9;
+            StudioDocument studioDocument7 = AdvancedGenerators.generate(params);
 
-            for (int var113 = 0; var113 < 49; var113++) {
-               for (int var136 = 0; var136 < var82.getHeight(); var136++) {
-                  for (int var151 = 0; var151 < 43; var151++) {
-                     var2.d.setBlockRaw(var113, var136, var151, var82.getBlock(var113, var136, var151));
+            for (int index48 = 0; index48 < 49; index48++) {
+               for (int index49 = 0; index49 < studioDocument7.getHeight(); index49++) {
+                  for (int index50 = 0; index50 < 43; index50++) {
+                     architecture2.d.setBlockRaw(index48, index49, index50, studioDocument7.getBlock(index48, index49, index50));
                   }
                }
             }
             break;
          case 20:
-            for (int[] var135 : new int[][]{{4, 5, 18, 37}, {30, 5, 44, 37}, {18, 5, 30, 15}, {18, 27, 30, 37}}) {
-               var2.hall(var135[0], var135[1], var135[2], var135[3], 6, 0);
+            for (int[] intArray2 : new int[][]{{4, 5, 18, 37}, {30, 5, 44, 37}, {18, 5, 30, 15}, {18, 27, 30, 37}}) {
+               architecture2.hall(intArray2[0], intArray2[1], intArray2[2], intArray2[3], 6, 0);
             }
 
-            var2.pond(19, 16, 29, 26);
+            architecture2.pond(19, 16, 29, 26);
             break;
          case 21:
-            var2.slab(0, 0, 48, 42, 0, var4);
+            architecture2.slab(0, 0, 48, 42, 0, blockEntry8);
 
-            for (int var134 : new int[]{8, 30}) {
-               for (int var170 : new int[]{12, 30}) {
-                  var2.gantry(var134, var170, var134 + 10, var170 + 8, 7);
-                  var2.box(var134, 8, var170, var134 + 10, 13, var170 + 8, var2.wall);
-                  var2.box(var134 + 1, 9, var170 + 1, var134 + 9, 12, var170 + 7, var2.air);
-                  var2.box(var134 + 3, 10, var170, var134 + 7, 12, var170, var2.glass);
+            for (int index51 : new int[]{8, 30}) {
+               for (int index52 : new int[]{12, 30}) {
+                  architecture2.gantry(index51, index52, index51 + 10, index52 + 8, 7);
+                  architecture2.box(index51, 8, index52, index51 + 10, 13, index52 + 8, architecture2.wall);
+                  architecture2.box(index51 + 1, 9, index52 + 1, index51 + 9, 12, index52 + 7, architecture2.air);
+                  architecture2.box(index51 + 3, 10, index52, index51 + 7, 12, index52, architecture2.glass);
                }
             }
 
-            var2.bridge(0, 19, 40, 23, 7);
-            var2.bridge(13, 12, 17, 30, 7);
-            var2.bridge(35, 12, 39, 30, 7);
+            architecture2.bridge(0, 19, 40, 23, 7);
+            architecture2.bridge(13, 12, 17, 30, 7);
+            architecture2.bridge(35, 12, 39, 30, 7);
             break;
          case 22:
-            for (byte var41 = 3; var41 < 44; var41 += 11) {
-               var2.hall(var41, 8, var41 + 9, 34, 12, 1);
-               var2.slab(var41 + 1, 9, var41 + 8, 33, 6, var2.floor);
-               var2.box(var41 + 3, 7, 8, var41 + 6, 9, 8, var2.glass);
+            for (byte index53 = 3; index53 < 44; index53 += 11) {
+               architecture2.hall(index53, 8, index53 + 9, 34, 12, 1);
+               architecture2.slab(index53 + 1, 9, index53 + 8, 33, 6, architecture2.floor);
+               architecture2.box(index53 + 3, 7, 8, index53 + 6, 9, 8, architecture2.glass);
             }
 
-            var2.slab(0, 3, 48, 6, 0, var2.floor);
+            architecture2.slab(0, 3, 48, 6, 0, architecture2.floor);
             break;
          case 23:
-            var2.hall(5, 4, 30, 23, 6, 0);
-            var2.hall(5, 19, 14, 37, 9, 0);
-            var2.pond(19, 25, 45, 38);
-            var2.bridge(14, 25, 19, 28, 1);
-            var2.box(32, 1, 6, 44, 5, 15, var2.glass);
-            var2.slab(31, 5, 45, 16, 6, var2.frame);
+            architecture2.hall(5, 4, 30, 23, 6, 0);
+            architecture2.hall(5, 19, 14, 37, 9, 0);
+            architecture2.pond(19, 25, 45, 38);
+            architecture2.bridge(14, 25, 19, 28, 1);
+            architecture2.box(32, 1, 6, 44, 5, 15, architecture2.glass);
+            architecture2.slab(31, 5, 45, 16, 6, architecture2.frame);
             break;
          case 24:
-            for (int var39 = 0; var39 < 43; var39++) {
-               int var78 = (int)(12.0 + 10.0 * Math.sin(var39 * Math.PI / 85.0));
+            for (int index54 = 0; index54 < 43; index54++) {
+               int value33 = (int)(12.0 + 10.0 * Math.sin(index54 * Math.PI / 85.0));
 
-               for (int var110 = 0; var110 < 31; var110++) {
-                  var2.box(var110, 0, var39, var110, Math.max(0, var78 - var110 / 2), var39, var3);
+               for (int index55 = 0; index55 < 31; index55++) {
+                  architecture2.box(index55, 0, index54, index55, Math.max(0, value33 - index55 / 2), index54, blockEntry7);
                }
             }
 
-            var2.hall(15, 10, 39, 32, 9, 1);
+            architecture2.hall(15, 10, 39, 32, 9, 1);
 
-            for (byte var40 = 15; var40 <= 39; var40 += 8) {
-               for (byte var79 = 10; var79 <= 32; var79 += 7) {
-                  var2.post(var40, var79, 1, var2.frame);
+            for (byte index56 = 15; index56 <= 39; index56 += 8) {
+               for (byte index57 = 10; index57 <= 32; index57 += 7) {
+                  architecture2.post(index56, index57, 1, architecture2.frame);
                }
             }
 
-            var2.bridge(39, 18, 48, 23, 4);
+            architecture2.bridge(39, 18, 48, 23, 4);
             break;
          case 25:
-            for (int var38 = 0; var38 < 5; var38++) {
-               int var77 = var38 * 6;
-               int var109 = 4 + var38 * 3;
-               int var133 = 4 + var38 * 2;
-               var2.box(var109, var77, var133, 44 - var38 * 3, var77 + 5, 38 - var38 * 2, var2.glass);
-               var2.box(var109 + 1, var77 + 1, var133 + 1, 43 - var38 * 3, var77 + 4, 37 - var38 * 2, var2.air);
-               var2.slab(var109 - 1, var133 - 1, 45 - var38 * 3, 39 - var38 * 2, var77, var2.floor);
+            for (int index58 = 0; index58 < 5; index58++) {
+               int value34 = index58 * 6;
+               int value35 = 4 + index58 * 3;
+               int value36 = 4 + index58 * 2;
+               architecture2.box(value35, value34, value36, 44 - index58 * 3, value34 + 5, 38 - index58 * 2, architecture2.glass);
+               architecture2.box(value35 + 1, value34 + 1, value36 + 1, 43 - index58 * 3, value34 + 4, 37 - index58 * 2, architecture2.air);
+               architecture2.slab(value35 - 1, value36 - 1, 45 - index58 * 3, 39 - index58 * 2, value34, architecture2.floor);
             }
             break;
          case 26:
-            var2.hall(2, 4, 15, 38, 7, 0);
-            var2.hall(33, 4, 46, 38, 7, 0);
-            var2.dome(var11, var12, 9, 17);
-            var2.bridge(15, 20, 33, 22, 1);
+            architecture2.hall(2, 4, 15, 38, 7, 0);
+            architecture2.hall(33, 4, 46, 38, 7, 0);
+            architecture2.dome(value20, value21, 9, 17);
+            architecture2.bridge(15, 20, 33, 22, 1);
 
-            for (byte var37 = 9; var37 < 36; var37 += 7) {
-               var2.pond(18, var37, 21, var37 + 3);
-               var2.pond(27, var37, 30, var37 + 3);
+            for (byte index59 = 9; index59 < 36; index59 += 7) {
+               architecture2.pond(18, index59, 21, index59 + 3);
+               architecture2.pond(27, index59, 30, index59 + 3);
             }
             break;
          case 27:
-            var2.hall(3, 3, 45, 39, 11, 0);
-            var2.box(8, 4, 36, 40, 10, 36, var10);
-            var2.slab(7, 32, 41, 36, 1, var2.frame);
+            architecture2.hall(3, 3, 45, 39, 11, 0);
+            architecture2.box(8, 4, 36, 40, 10, 36, blockEntry14);
+            architecture2.slab(7, 32, 41, 36, 1, architecture2.frame);
 
-            for (byte var36 = 9; var36 < 31; var36 += 3) {
-               for (byte var76 = 8; var76 < 41; var76 += 4) {
-                  var2.box(var76, (30 - var36) / 7 + 1, var36, var76 + 2, (30 - var36) / 7 + 2, var36, var2.accent);
+            for (byte index60 = 9; index60 < 31; index60 += 3) {
+               for (byte index61 = 8; index61 < 41; index61 += 4) {
+                  architecture2.box(index61, (30 - index60) / 7 + 1, index60, index61 + 2, (30 - index60) / 7 + 2, index60, architecture2.accent);
                }
             }
 
-            var2.box(10, 1, 3, 38, 5, 3, var2.glass);
+            architecture2.box(10, 1, 3, 38, 5, 3, architecture2.glass);
             break;
          case 28:
-            var2.hall(3, 4, 36, 31, 9, 0);
+            architecture2.hall(3, 4, 36, 31, 9, 0);
 
-            for (byte var35 = 7; var35 < 35; var35 += 9) {
-               var2.box(var35, 1, 4, var35 + 5, 6, 4, var2.air);
+            for (byte index62 = 7; index62 < 35; index62 += 9) {
+               architecture2.box(index62, 1, 4, index62 + 5, 6, 4, architecture2.air);
             }
 
-            var2.tank(41, 26, 5, 24);
-            var2.slab(3, 33, 45, 39, 0, var2.floor);
-            var2.gantry(36, 13, 45, 18, 6);
+            architecture2.tank(41, 26, 5, 24);
+            architecture2.slab(3, 33, 45, 39, 0, architecture2.floor);
+            architecture2.gantry(36, 13, 45, 18, 6);
             break;
          case 29:
-            for (byte var33 = 20; var33 >= 8; var33 -= 2) {
-               for (int var75 = 3; var75 < 46; var75++) {
-                  for (int var108 = 4; var108 < 39; var108++) {
-                     if (Math.hypot(var75 - var11, var108 - var12) <= var33 && Math.hypot(var75 - var11, var108 - var12) > var33 - 2 && var108 < var12 + 9) {
-                        var2.box(var75, 0, var108, var75, (var33 - 8) / 2, var108, var2.floor);
+            for (byte index63 = 20; index63 >= 8; index63 -= 2) {
+               for (int index64 = 3; index64 < 46; index64++) {
+                  for (int index65 = 4; index65 < 39; index65++) {
+                     if (Math.hypot(index64 - value20, index65 - value21) <= index63 && Math.hypot(index64 - value20, index65 - value21) > index63 - 2 && index65 < value21 + 9) {
+                        architecture2.box(index64, 0, index65, index64, (index63 - 8) / 2, index65, architecture2.floor);
                      }
                   }
                }
             }
 
-            var2.slab(14, var12 + 8, 34, var12 + 18, 2, var2.frame);
+            architecture2.slab(14, value21 + 8, 34, value21 + 18, 2, architecture2.frame);
 
-            for (byte var34 = 14; var34 <= 34; var34 += 5) {
-               var2.post(var34, var12 + 18, 7, var2.frame);
+            for (byte index66 = 14; index66 <= 34; index66 += 5) {
+               architecture2.post(index66, value21 + 18, 7, architecture2.frame);
             }
             break;
          case 30:
-            var2.hall(5, 4, 43, 39, 9, 3);
+            architecture2.hall(5, 4, 43, 39, 9, 3);
 
-            for (int var132 : new int[]{9, 30}) {
-               for (int var169 : new int[]{11, 25}) {
-                  var2.pond(var132, var169, var132 + 9, var169 + 8);
+            for (int index67 : new int[]{9, 30}) {
+               for (int index68 : new int[]{11, 25}) {
+                  architecture2.pond(index67, index68, index67 + 9, index68 + 8);
                }
             }
 
-            for (byte var32 = 6; var32 < 43; var32 += 6) {
-               var2.post(var32, var12, 9, var2.frame);
+            for (byte index69 = 6; index69 < 43; index69 += 6) {
+               architecture2.post(index69, value21, 9, architecture2.frame);
             }
             break;
          case 31:
-            var2.slab(2, 2, 46, 40, 0, var2.floor);
+            architecture2.slab(2, 2, 46, 40, 0, architecture2.floor);
 
-            for (int[] var131 : new int[][]{{3, 3, 14, 39}, {34, 3, 45, 39}, {14, 3, 34, 12}, {14, 30, 34, 39}}) {
-               var2.hall(var131[0], var131[1], var131[2], var131[3], 7, 3);
+            for (int[] intArray3 : new int[][]{{3, 3, 14, 39}, {34, 3, 45, 39}, {14, 3, 34, 12}, {14, 30, 34, 39}}) {
+               architecture2.hall(intArray3[0], intArray3[1], intArray3[2], intArray3[3], 7, 3);
             }
 
-            var2.box(22, 1, 3, 26, 5, 3, var2.air);
-            var2.pond(19, 16, 29, 26);
+            architecture2.box(22, 1, 3, 26, 5, 3, architecture2.air);
+            architecture2.pond(19, 16, 29, 26);
             break;
          case 32:
-            for (int var28 = 0; var28 < 6; var28++) {
-               var2.box(var28 * 3, var28 * 2, var28 * 3, 48 - var28 * 3, var28 * 2 + 1, 42 - var28 * 3, var2.floor);
+            for (int index70 = 0; index70 < 6; index70++) {
+               architecture2.box(index70 * 3, index70 * 2, index70 * 3, 48 - index70 * 3, index70 * 2 + 1, 42 - index70 * 3, architecture2.floor);
             }
 
-            for (int var130 : new int[]{17, 31}) {
-               for (int var168 : new int[]{16, 26}) {
-                  var2.box(var130, 12, var168, var130, 21, var168, var2.frame);
+            for (int index71 : new int[]{17, 31}) {
+               for (int index72 : new int[]{16, 26}) {
+                  architecture2.box(index71, 12, index72, index71, 21, index72, architecture2.frame);
                }
             }
 
-            var2.slab(15, 14, 33, 28, 22, var2.wall);
-            var2.box(24, 23, 21, 24, 26, 21, var2.accent);
+            architecture2.slab(15, 14, 33, 28, 22, architecture2.wall);
+            architecture2.box(24, 23, 21, 24, 26, 21, architecture2.accent);
             break;
          case 33:
-            var2.hall(6, 5, 31, 34, 7, 1);
-            var2.stack(26, 26, 17);
-            var2.box(22, 1, 23, 30, 4, 29, var2.wall);
-            var2.box(24, 1, 23, 28, 2, 23, var2.accent);
-            var2.gantry(33, 12, 44, 25, 7);
-            var2.slab(35, 15, 42, 22, 2, var10);
+            architecture2.hall(6, 5, 31, 34, 7, 1);
+            architecture2.stack(26, 26, 17);
+            architecture2.box(22, 1, 23, 30, 4, 29, architecture2.wall);
+            architecture2.box(24, 1, 23, 28, 2, 23, architecture2.accent);
+            architecture2.gantry(33, 12, 44, 25, 7);
+            architecture2.slab(35, 15, 42, 22, 2, blockEntry14);
             break;
          case 34:
-            var2.box(0, 0, 18, 48, 7, 24, var2.wall);
+            architecture2.box(0, 0, 18, 48, 7, 24, architecture2.wall);
 
-            for (byte var26 = 1; var26 < 49; var26 += 3) {
-               var2.slab(var26, 18, var26 + 1, 24, 8, var2.frame);
+            for (byte index73 = 1; index73 < 49; index73 += 3) {
+               architecture2.slab(index73, 18, index73 + 1, 24, 8, architecture2.frame);
             }
 
-            for (int var129 : new int[]{8, 40}) {
-               var2.tank(var129, var12, 5, 15);
+            for (int index74 : new int[]{8, 40}) {
+               architecture2.tank(index74, value21, 5, 15);
             }
 
-            var2.box(22, 1, 18, 26, 5, 24, var2.air);
-            var2.bridge(8, 20, 40, 22, 9);
+            architecture2.box(22, 1, 18, 26, 5, 24, architecture2.air);
+            architecture2.bridge(8, 20, 40, 22, 9);
             break;
          case 35:
-            var2.hall(3, 14, 45, 28, 9, 3);
+            architecture2.hall(3, 14, 45, 28, 9, 3);
 
-            for (int var128 : new int[]{11, 37}) {
-               var2.box(var128, 1, 14, var128 + 2, 8, 28, var2.frame);
-               var2.box(var128 + 1, 2, 18, var128 + 1, 6, 24, var2.air);
+            for (int index75 : new int[]{11, 37}) {
+               architecture2.box(index75, 1, 14, index75 + 2, 8, 28, architecture2.frame);
+               architecture2.box(index75 + 1, 2, 18, index75 + 1, 6, 24, architecture2.air);
             }
 
-            var2.tank(var11, 7, 5, 15);
-            var2.tank(var11, 35, 5, 15);
+            architecture2.tank(value20, 7, 5, 15);
+            architecture2.tank(value20, 35, 5, 15);
             break;
          case 36:
-            var2.gantry(6, 8, 42, 34, 10);
-            var2.hall(8, 10, 21, 32, 9, 3);
-            var2.hall(27, 10, 40, 32, 9, 3);
-            var2.bridge(21, 19, 27, 23, 7);
-            var2.slab(1, 2, 47, 6, 11, var9);
-            var2.slab(1, 36, 47, 40, 11, var9);
+            architecture2.gantry(6, 8, 42, 34, 10);
+            architecture2.hall(8, 10, 21, 32, 9, 3);
+            architecture2.hall(27, 10, 40, 32, 9, 3);
+            architecture2.bridge(21, 19, 27, 23, 7);
+            architecture2.slab(1, 2, 47, 6, 11, blockEntry13);
+            architecture2.slab(1, 36, 47, 40, 11, blockEntry13);
             break;
          case 37:
-            for (int var127 : new int[]{9, 24, 39}) {
-               for (int var20 : new int[]{10, 32}) {
-                  var2.post(var127, var20, 14, var2.frame);
+            for (int index76 : new int[]{9, 24, 39}) {
+               for (int index77 : new int[]{10, 32}) {
+                  architecture2.post(index76, index77, 14, architecture2.frame);
 
-                  for (int var21 = -6; var21 <= 6; var21++) {
-                     for (int var22 = -6; var22 <= 6; var22++) {
-                        if (var21 * var21 + var22 * var22 <= 36) {
-                           var2.d.setBlockRaw(var127 + var21, 14 + (var21 * var21 + var22 * var22) / 12, var20 + var22, var10);
+                  for (int index78 = -6; index78 <= 6; index78++) {
+                     for (int index79 = -6; index79 <= 6; index79++) {
+                        if (index78 * index78 + index79 * index79 <= 36) {
+                           architecture2.d.setBlockRaw(index76 + index78, 14 + (index78 * index78 + index79 * index79) / 12, index77 + index79, blockEntry14);
                         }
                      }
                   }
 
-                  var2.d.setBlockRaw(var127, 20, var20, var2.light);
+                  architecture2.d.setBlockRaw(index76, 20, index77, architecture2.light);
                }
             }
             break;
          case 38:
-            var2.tank(var11, var12, 7, 9);
+            architecture2.tank(value20, value21, 7, 9);
 
-            for (int var23 = 5; var23 < 44; var23++) {
-               for (int var68 = 3; var68 < 40; var68++) {
-                  double var101 = Math.hypot(var23 - var11, var68 - var12);
-                  if (var101 <= 17.0) {
-                     var2.d.setBlockRaw(var23, 10 + (int)(var101 * var101 / 28.0), var68, var10);
+            for (int index80 = 5; index80 < 44; index80++) {
+               for (int index81 = 3; index81 < 40; index81++) {
+                  double value37 = Math.hypot(index80 - value20, index81 - value21);
+                  if (value37 <= 17.0) {
+                     architecture2.d.setBlockRaw(index80, 10 + (int)(value37 * value37 / 28.0), index81, blockEntry14);
                   }
                }
             }
 
-            var2.box(var11, 10, var12, var11, 23, var12, var2.frame);
-            var2.circle(var11, var12, 3, 24, var2.glass, true);
+            architecture2.box(value20, 10, value21, value20, 23, value21, architecture2.frame);
+            architecture2.circle(value20, value21, 3, 24, architecture2.glass, true);
             break;
          case 39:
-            var2.dome(var11, var12, 10, 12);
+            architecture2.dome(value20, value21, 10, 12);
 
-            for (int[] var16 : new int[][]{{8, 8}, {40, 8}, {8, 34}, {40, 34}}) {
-               var2.tank(var16[0], var16[1], 5, 9);
-               var2.bridge(Math.min(var16[0], var11), var16[1], Math.max(var16[0], var11), var16[1] + 2, 3);
+            for (int[] intArray4 : new int[][]{{8, 8}, {40, 8}, {8, 34}, {40, 34}}) {
+               architecture2.tank(intArray4[0], intArray4[1], 5, 9);
+               architecture2.bridge(Math.min(intArray4[0], value20), intArray4[1], Math.max(intArray4[0], value20), intArray4[1] + 2, 3);
             }
 
-            var2.bridge(var11 - 1, 8, var11 + 1, 34, 3);
-            var2.gantry(4, 17, 12, 25, 12);
-            var2.gantry(36, 17, 44, 25, 12);
+            architecture2.bridge(value20 - 1, 8, value20 + 1, 34, 3);
+            architecture2.gantry(4, 17, 12, 25, 12);
+            architecture2.gantry(36, 17, 44, 25, 12);
             break;
          default:
-            throw new IllegalArgumentException("Unknown Atlas blueprint " + var0);
+            throw new IllegalArgumentException("Unknown Atlas blueprint " + value19);
       }
 
-      return var2.d;
+      return architecture2.d;
    }
 }

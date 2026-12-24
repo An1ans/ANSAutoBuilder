@@ -54,134 +54,134 @@ public final class AreaPlanner {
    private AreaPlanner() {
    }
 
-   public static int clear(int var0) {
-      return PITCH[var0] - 10;
+   public static int clear(int index) {
+      return PITCH[index] - 10;
    }
 
-   public static int headroom(int var0) {
-      return 6 + var0;
+   public static int headroom(int index) {
+      return 6 + index;
    }
 
-   public static String info(int var0) {
-      int var1 = clear(var0);
-      return "Проліт " + var1 + "×" + headroom(var0) + "×" + var1 + "   /   " + STAGES[var0];
+   public static String info(int index) {
+      int clear2 = clear(index);
+      return "Проліт " + clear2 + "×" + headroom(index) + "×" + clear2 + "   /   " + STAGES[index];
    }
 
-   public static StudioDocument buildPlannedBase(int var0) {
-      int var1 = PITCH[var0];
-      int var2 = headroom(var0);
-      String[] var3 = MAP[var0].split("/");
-      int var4 = var1 * var3[0].length();
-      int var5 = var1 * var3.length;
-      Architecture var6 = new Architecture(
-         "Campus_" + STAGES[var0].split(" · ")[0].replace(' ', '_'), var4, var2 + 7, var5, var0 < 2 ? 0 : (var0 < 5 ? 1 : (var0 < 9 ? 2 : (var0 < 13 ? 3 : 4)))
+   public static StudioDocument buildPlannedBase(int index) {
+      int index2 = PITCH[index];
+      int headroom2 = headroom(index);
+      String[] split2 = MAP[index].split("/");
+      int index3 = index2 * split2[0].length();
+      int index4 = index2 * split2.length;
+      Architecture architecture = new Architecture(
+         "Campus_" + STAGES[index].split(" · ")[0].replace(' ', '_'), index3, headroom2 + 7, index4, index < 2 ? 0 : (index < 5 ? 1 : (index < 9 ? 2 : (index < 13 ? 3 : 4)))
       );
-      BlockEntry var7 = Architecture.block(var0 < 3 ? "cobblestone" : "stonebrick");
-      var6.slab(0, 0, var4 - 1, var5 - 1, 0, var7);
+      BlockEntry block2 = Architecture.block(index < 3 ? "cobblestone" : "stonebrick");
+      architecture.slab(0, 0, index3 - 1, index4 - 1, 0, block2);
 
-      for (int var8 = 0; var8 < var3.length; var8++) {
-         for (int var9 = 0; var9 < var3[var8].length(); var9++) {
-            int var10 = var9 * var1;
-            int var11 = var8 * var1;
-            int var12 = var10 + var1 / 2;
-            int var13 = var11 + var1 / 2;
-            char var14 = var3[var8].charAt(var9);
-            var6.slab(var10, var11, var10 + var1 - 1, var11 + var1 - 1, 3, var7);
-            var6.slab(var10 + 3, var11 + 3, var10 + var1 - 4, var11 + var1 - 4, 3, var6.floor);
+      for (int index5 = 0; index5 < split2.length; index5++) {
+         for (int index6 = 0; index6 < split2[index5].length(); index6++) {
+            int index7 = index6 * index2;
+            int index8 = index5 * index2;
+            int index9 = index7 + index2 / 2;
+            int index10 = index8 + index2 / 2;
+            char charAt2 = split2[index5].charAt(index6);
+            architecture.slab(index7, index8, index7 + index2 - 1, index8 + index2 - 1, 3, block2);
+            architecture.slab(index7 + 3, index8 + 3, index7 + index2 - 4, index8 + index2 - 4, 3, architecture.floor);
 
-            for (int var15 = 0; var15 < var1; var15 += 4) {
-               var6.d.setBlockRaw(var10 + var15, 3, var11 + 1, var6.accent);
-               var6.d.setBlockRaw(var10 + 1, 3, var11 + var15, var6.accent);
+            for (int index11 = 0; index11 < index2; index11 += 4) {
+               architecture.d.setBlockRaw(index7 + index11, 3, index8 + 1, architecture.accent);
+               architecture.d.setBlockRaw(index7 + 1, 3, index8 + index11, architecture.accent);
             }
 
-            for (int var18 : new int[]{var10 + 3, var10 + var1 - 4}) {
-               for (int var22 : new int[]{var11 + 3, var11 + var1 - 4}) {
-                  var6.box(var18, 1, var22, var18, 5, var22, var6.frame);
-                  var6.d.setBlockRaw(var18, 6, var22, var0 < 3 ? var6.wall : var6.light);
+            for (int index12 : new int[]{index7 + 3, index7 + index2 - 4}) {
+               for (int index13 : new int[]{index8 + 3, index8 + index2 - 4}) {
+                  architecture.box(index12, 1, index13, index12, 5, index13, architecture.frame);
+                  architecture.d.setBlockRaw(index12, 6, index13, index < 3 ? architecture.wall : architecture.light);
                }
             }
 
-            int var32 = var10 + 4;
-            int var33 = var10 + var1 - 5;
-            int var34 = var11 + 4;
-            int var35 = var11 + var1 - 5;
-            if (var14 != 'H' && var14 != 'G') {
-               if (var14 == 'D') {
-                  int var41 = var1 / 2 - 5;
+            int index19 = index7 + 4;
+            int index20 = index7 + index2 - 5;
+            int index21 = index8 + 4;
+            int index22 = index8 + index2 - 5;
+            if (charAt2 != 'H' && charAt2 != 'G') {
+               if (charAt2 == 'D') {
+                  int index27 = index2 / 2 - 5;
 
-                  for (int var48 = 0; var48 <= var2; var48++) {
-                     int var56 = var41 * (var2 - var48 / 2) / var2;
-                     var6.circle(var12, var13, var56, 4 + var48, var48 % 5 == 0 ? var6.frame : var6.glass, true);
-                     if (var48 > 0) {
-                        var6.circle(var12, var13, var41 * (var2 - (var48 - 1) / 2) / var2, 4 + var48, var6.glass, true);
+                  for (int index28 = 0; index28 <= headroom2; index28++) {
+                     int index31 = index27 * (headroom2 - index28 / 2) / headroom2;
+                     architecture.circle(index9, index10, index31, 4 + index28, index28 % 5 == 0 ? architecture.frame : architecture.glass, true);
+                     if (index28 > 0) {
+                        architecture.circle(index9, index10, index27 * (headroom2 - (index28 - 1) / 2) / headroom2, 4 + index28, architecture.glass, true);
                      }
                   }
 
-                  var6.circle(var12, var13, var41 * (var2 - var2 / 2) / var2, 5 + var2, var6.frame, false);
-                  var6.box(var12 - 2, 4, var13 - var41, var12 + 2, 8, var13 - var41 + 4, var6.air);
-               } else if (var14 == 'T') {
-                  int var40 = var1 / 5;
+                  architecture.circle(index9, index10, index27 * (headroom2 - headroom2 / 2) / headroom2, 5 + headroom2, architecture.frame, false);
+                  architecture.box(index9 - 2, 4, index10 - index27, index9 + 2, 8, index10 - index27 + 4, architecture.air);
+               } else if (charAt2 == 'T') {
+                  int index26 = index2 / 5;
 
-                  for (int var65 : new int[]{var12 - var40 - 1, var12 + var40 + 1}) {
-                     for (int var67 = 4; var67 < var2 + 4; var67++) {
-                        var6.circle(var65, var13, var40, var67, var67 % 5 == 0 ? var6.frame : var6.wall, true);
+                  for (int index35 : new int[]{index9 - index26 - 1, index9 + index26 + 1}) {
+                     for (int index37 = 4; index37 < headroom2 + 4; index37++) {
+                        architecture.circle(index35, index10, index26, index37, index37 % 5 == 0 ? architecture.frame : architecture.wall, true);
                      }
 
-                     var6.circle(var65, var13, var40, var2 + 4, var6.accent, false);
+                     architecture.circle(index35, index10, index26, headroom2 + 4, architecture.accent, false);
                   }
                }
             } else {
-               for (int var36 = 4; var36 <= 3 + var2; var36++) {
-                  BlockEntry var42 = (var36 - 4) % 5 >= 2 ? var6.glass : var6.wall;
-                  if (var14 == 'H') {
-                     var6.slab(var32, var34, var33, var34, var36, var42);
-                     var6.slab(var32, var35, var33, var35, var36, var42);
-                     var6.slab(var32, var34, var32, var35, var36, var42);
-                     var6.slab(var33, var34, var33, var35, var36, var42);
+               for (int index23 = 4; index23 <= 3 + headroom2; index23++) {
+                  BlockEntry blockEntry = (index23 - 4) % 5 >= 2 ? architecture.glass : architecture.wall;
+                  if (charAt2 == 'H') {
+                     architecture.slab(index19, index21, index20, index21, index23, blockEntry);
+                     architecture.slab(index19, index22, index20, index22, index23, blockEntry);
+                     architecture.slab(index19, index21, index19, index22, index23, blockEntry);
+                     architecture.slab(index20, index21, index20, index22, index23, blockEntry);
                   }
 
-                  for (int var49 = 0; var49 < var1 - 8; var49 += 6) {
-                     var6.d.setBlockRaw(var32 + var49, var36, var34, var6.frame);
-                     var6.d.setBlockRaw(var32 + var49, var36, var35, var6.frame);
-                     var6.d.setBlockRaw(var32, var36, var34 + var49, var6.frame);
-                     var6.d.setBlockRaw(var33, var36, var34 + var49, var6.frame);
-                  }
-               }
-
-               for (int var57 : new int[]{var32, var33}) {
-                  for (int var26 : new int[]{var34, var35}) {
-                     var6.box(var57, 4, var26, var57, var2 + 3, var26, var6.frame);
+                  for (int index29 = 0; index29 < index2 - 8; index29 += 6) {
+                     architecture.d.setBlockRaw(index19 + index29, index23, index21, architecture.frame);
+                     architecture.d.setBlockRaw(index19 + index29, index23, index22, architecture.frame);
+                     architecture.d.setBlockRaw(index19, index23, index21 + index29, architecture.frame);
+                     architecture.d.setBlockRaw(index20, index23, index21 + index29, architecture.frame);
                   }
                }
 
-               if (var14 == 'H') {
-                  int var38 = var0 < 4 ? 1 : (var0 < 11 ? 2 : 4);
-
-                  for (int var62 : new int[]{var34, var35}) {
-                     var6.box(var12 - var38, 4, var62, var12 + var38, Math.min(4 + var38 * 2 + 1, var2 + 3), var62, var6.air);
-                  }
-
-                  for (int var63 : new int[]{var32, var33}) {
-                     var6.box(var63, 4, var13 - var38, var63, Math.min(var2 + 3, 8), var13 + var38, var6.air);
+               for (int index32 : new int[]{index19, index20}) {
+                  for (int index14 : new int[]{index21, index22}) {
+                     architecture.box(index32, 4, index14, index32, headroom2 + 3, index14, architecture.frame);
                   }
                }
 
-               for (int var39 = var32; var39 <= var33; var39++) {
-                  int var46 = Math.min(2, Math.min(var39 - var32, var33 - var39) / 3);
-                  if (var14 == 'G') {
-                     var46 = 0;
+               if (charAt2 == 'H') {
+                  int index24 = index < 4 ? 1 : (index < 11 ? 2 : 4);
+
+                  for (int index33 : new int[]{index21, index22}) {
+                     architecture.box(index9 - index24, 4, index33, index9 + index24, Math.min(4 + index24 * 2 + 1, headroom2 + 3), index33, architecture.air);
                   }
 
-                  var6.slab(var39, var34, var39, var35, var2 + 4 + var46, var39 % 7 == 0 ? var6.glass : var6.frame);
-                  if (var46 > 0) {
-                     for (int var66 : new int[]{var34, var35}) {
-                        var6.box(var39, var2 + 4, var66, var39, var2 + 3 + var46, var66, var6.accent);
+                  for (int index34 : new int[]{index19, index20}) {
+                     architecture.box(index34, 4, index10 - index24, index34, Math.min(headroom2 + 3, 8), index10 + index24, architecture.air);
+                  }
+               }
+
+               for (int index25 = index19; index25 <= index20; index25++) {
+                  int min2 = Math.min(2, Math.min(index25 - index19, index20 - index25) / 3);
+                  if (charAt2 == 'G') {
+                     min2 = 0;
+                  }
+
+                  architecture.slab(index25, index21, index25, index22, headroom2 + 4 + min2, index25 % 7 == 0 ? architecture.glass : architecture.frame);
+                  if (min2 > 0) {
+                     for (int index36 : new int[]{index21, index22}) {
+                        architecture.box(index25, headroom2 + 4, index36, index25, headroom2 + 3 + min2, index36, architecture.accent);
                      }
                   }
 
-                  if (var0 >= 3 && var39 % 7 == 2) {
-                     for (int var54 = var34 + 3; var54 < var35; var54 += 7) {
-                        var6.d.setBlockRaw(var39, var2 + 4 + var46, var54, var6.light);
+                  if (index >= 3 && index25 % 7 == 2) {
+                     for (int index30 = index21 + 3; index30 < index22; index30 += 7) {
+                        architecture.d.setBlockRaw(index25, headroom2 + 4 + min2, index30, architecture.light);
                      }
                   }
                }
@@ -189,24 +189,24 @@ public final class AreaPlanner {
          }
       }
 
-      for (int var27 = 0; var27 < var3.length; var27++) {
-         for (int var28 = 0; var28 < var3[var27].length(); var28++) {
-            if (var3[var27].charAt(var28) == 'F') {
-               int var29 = var28 * var1;
-               int var30 = var27 * var1;
-               var6.box(var29 + 2, 4, var30 + 2, var29 + var1 - 3, 6, var30 + var1 - 3, var6.air);
-               var6.slab(var29 + 2, var30 + 2, var29 + var1 - 3, var30 + var1 - 3, 3, var6.floor);
-               if (var28 > 0 && var3[var27].charAt(var28 - 1) == 'F') {
-                  var6.slab(var29 - 2, var30 + 2, var29 + 1, var30 + var1 - 3, 3, var6.floor);
+      for (int index15 = 0; index15 < split2.length; index15++) {
+         for (int index16 = 0; index16 < split2[index15].length(); index16++) {
+            if (split2[index15].charAt(index16) == 'F') {
+               int index17 = index16 * index2;
+               int index18 = index15 * index2;
+               architecture.box(index17 + 2, 4, index18 + 2, index17 + index2 - 3, 6, index18 + index2 - 3, architecture.air);
+               architecture.slab(index17 + 2, index18 + 2, index17 + index2 - 3, index18 + index2 - 3, 3, architecture.floor);
+               if (index16 > 0 && split2[index15].charAt(index16 - 1) == 'F') {
+                  architecture.slab(index17 - 2, index18 + 2, index17 + 1, index18 + index2 - 3, 3, architecture.floor);
                }
 
-               if (var27 > 0 && var3[var27 - 1].charAt(var28) == 'F') {
-                  var6.slab(var29 + 2, var30 - 2, var29 + var1 - 3, var30 + 1, 3, var6.floor);
+               if (index15 > 0 && split2[index15 - 1].charAt(index16) == 'F') {
+                  architecture.slab(index17 + 2, index18 - 2, index17 + index2 - 3, index18 + 1, 3, architecture.floor);
                }
             }
          }
       }
 
-      return var6.d;
+      return architecture.d;
    }
 }

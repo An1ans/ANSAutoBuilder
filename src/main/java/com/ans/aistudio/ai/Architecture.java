@@ -14,13 +14,13 @@ public class Architecture {
    public final BlockEntry light;
    public final BlockEntry air = BlockEntry.AIR;
 
-   public static BlockEntry block(String var0) {
-      return BlockEntry.parse("minecraft:" + var0);
+   public static BlockEntry block(String string13) {
+      return BlockEntry.parse("minecraft:" + string13);
    }
 
-   public Architecture(String var1, int var2, int var3, int var4, int var5) {
-      this.d = new StudioDocument(var1, var2, var3, var4);
-      String[][] var6 = new String[][]{
+   public Architecture(String string13, int value10, int value11, int value12, int value13) {
+      this.d = new StudioDocument(string13, value10, value11, value12);
+      String[][] stringArray3 = new String[][]{
          {"stonebrick", "log", "planks", "brick_block"},
          {"stone", "stonebrick", "brick_block", "stained_hardened_clay:14"},
          {"stonebrick", "stained_hardened_clay:7", "iron_block", "stained_hardened_clay:1"},
@@ -30,157 +30,157 @@ public class Architecture {
          {"planks:1", "log:1", "planks:2", "stained_hardened_clay:13"},
          {"stonebrick", "nether_brick", "stonebrick:2", "redstone_block"}
       };
-      String[] var7 = var6[var5 % var6.length];
-      this.floor = block(var7[0]);
-      this.frame = block(var7[1]);
-      this.wall = block(var7[2]);
-      this.accent = block(var7[3]);
+      String[] stringArray4 = stringArray3[value13 % stringArray3.length];
+      this.floor = block(stringArray4[0]);
+      this.frame = block(stringArray4[1]);
+      this.wall = block(stringArray4[2]);
+      this.accent = block(stringArray4[3]);
       this.glass = block("glass");
       this.light = block("glowstone");
    }
 
-   public void box(int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      EditorTools.fillBox3D(this.d, var1, var2, var3, var4, var5, var6, var7, false);
+   public void box(int value10, int value11, int value12, int value13, int value14, int value15, BlockEntry blockEntry6) {
+      EditorTools.fillBox3D(this.d, value10, value11, value12, value13, value14, value15, blockEntry6, false);
    }
 
-   public void slab(int var1, int var2, int var3, int var4, int var5, BlockEntry var6) {
-      this.box(var1, var5, var2, var3, var5, var4, var6);
+   public void slab(int value10, int value11, int value12, int value13, int value14, BlockEntry blockEntry6) {
+      this.box(value10, value14, value11, value12, value14, value13, blockEntry6);
    }
 
-   public void post(int var1, int var2, int var3, BlockEntry var4) {
-      this.box(var1, 1, var2, var1, var3, var2, var4);
+   public void post(int value10, int value11, int value12, BlockEntry blockEntry6) {
+      this.box(value10, 1, value11, value10, value12, value11, blockEntry6);
    }
 
-   public void circle(int var1, int var2, int var3, int var4, BlockEntry var5, boolean var6) {
-      for (int var7 = -var3; var7 <= var3; var7++) {
-         for (int var8 = -var3; var8 <= var3; var8++) {
-            int var9 = var7 * var7 + var8 * var8;
-            if (var9 <= var3 * var3 && (!var6 || var9 > (var3 - 1) * (var3 - 1))) {
-               this.d.setBlockRaw(var1 + var7, var4, var2 + var8, var5);
+   public void circle(int value10, int value11, int value12, int value13, BlockEntry blockEntry6, boolean flag9) {
+      for (int index6 = -value12; index6 <= value12; index6++) {
+         for (int index7 = -value12; index7 <= value12; index7++) {
+            int value14 = index6 * index6 + index7 * index7;
+            if (value14 <= value12 * value12 && (!flag9 || value14 > (value12 - 1) * (value12 - 1))) {
+               this.d.setBlockRaw(value10 + index6, value13, value11 + index7, blockEntry6);
             }
          }
       }
    }
 
-   public void tank(int var1, int var2, int var3, int var4) {
-      this.circle(var1, var2, var3, 0, this.floor, false);
+   public void tank(int value10, int value11, int value12, int value13) {
+      this.circle(value10, value11, value12, 0, this.floor, false);
 
-      for (int var5 = 1; var5 <= var4; var5++) {
-         this.circle(var1, var2, var3, var5, var5 != var4 && var5 != 1 ? (var5 % 5 == 0 ? this.accent : this.wall) : this.frame, var5 != var4);
+      for (int index6 = 1; index6 <= value13; index6++) {
+         this.circle(value10, value11, value12, index6, index6 != value13 && index6 != 1 ? (index6 % 5 == 0 ? this.accent : this.wall) : this.frame, index6 != value13);
       }
 
-      this.circle(var1, var2, Math.max(1, var3 - 2), var4 + 1, this.glass, false);
-      this.d.setBlockRaw(var1, var4 + 2, var2, this.light);
-      this.box(var1, 1, var2 - var3, var1, 3, var2 - var3, this.air);
+      this.circle(value10, value11, Math.max(1, value12 - 2), value13 + 1, this.glass, false);
+      this.d.setBlockRaw(value10, value13 + 2, value11, this.light);
+      this.box(value10, 1, value11 - value12, value10, 3, value11 - value12, this.air);
    }
 
-   public void dome(int var1, int var2, int var3, int var4) {
-      this.circle(var1, var2, var3, 0, this.floor, false);
-      int var5 = var3;
+   public void dome(int value10, int value11, int value12, int value13) {
+      this.circle(value10, value11, value12, 0, this.floor, false);
+      int value14 = value12;
 
-      for (int var6 = 1; var6 <= var4; var6++) {
-         int var7 = (int)Math.round(var3 * Math.sqrt(1.0 - Math.pow((var6 - 1.0) / var4, 2.0)));
+      for (int index6 = 1; index6 <= value13; index6++) {
+         int value15 = (int)Math.round(value12 * Math.sqrt(1.0 - Math.pow((index6 - 1.0) / value13, 2.0)));
 
-         for (int var8 = var7; var8 <= var5; var8++) {
-            this.circle(var1, var2, var8, var6, var6 % 5 == 1 ? this.frame : this.glass, true);
+         for (int index7 = value15; index7 <= value14; index7++) {
+            this.circle(value10, value11, index7, index6, index6 % 5 == 1 ? this.frame : this.glass, true);
          }
 
-         var5 = var7;
+         value14 = value15;
       }
 
-      this.circle(var1, var2, var5, var4 + 1, this.accent, false);
-      this.box(var1 - 1, 1, var2 - var3, var1 + 1, 3, var2 - var3 + 1, this.air);
+      this.circle(value10, value11, value14, value13 + 1, this.accent, false);
+      this.box(value10 - 1, 1, value11 - value12, value10 + 1, 3, value11 - value12 + 1, this.air);
    }
 
-   public void hall(int var1, int var2, int var3, int var4, int var5, int var6) {
-      this.slab(var1, var2, var3, var4, 0, this.floor);
+   public void hall(int value10, int value11, int value12, int value13, int value14, int value15) {
+      this.slab(value10, value11, value12, value13, 0, this.floor);
 
-      for (int var7 = 1; var7 <= var5; var7++) {
-         BlockEntry var8 = var7 == var5 ? this.accent : (var7 % 5 != 3 && var7 % 5 != 4 ? this.wall : this.glass);
-         this.slab(var1, var2, var3, var2, var7, var8);
-         this.slab(var1, var4, var3, var4, var7, var8);
-         this.slab(var1, var2, var1, var4, var7, var8);
-         this.slab(var3, var2, var3, var4, var7, var8);
+      for (int index6 = 1; index6 <= value14; index6++) {
+         BlockEntry blockEntry6 = index6 == value14 ? this.accent : (index6 % 5 != 3 && index6 % 5 != 4 ? this.wall : this.glass);
+         this.slab(value10, value11, value12, value11, index6, blockEntry6);
+         this.slab(value10, value13, value12, value13, index6, blockEntry6);
+         this.slab(value10, value11, value10, value13, index6, blockEntry6);
+         this.slab(value12, value11, value12, value13, index6, blockEntry6);
       }
 
-      for (int var12 = var1; var12 <= var3; var12 += 6) {
-         this.post(var12, var2, var5, this.frame);
-         this.post(var12, var4, var5, this.frame);
+      for (int index7 = value10; index7 <= value12; index7 += 6) {
+         this.post(index7, value11, value14, this.frame);
+         this.post(index7, value13, value14, this.frame);
       }
 
-      for (int var13 = var2; var13 <= var4; var13 += 6) {
-         this.post(var1, var13, var5, this.frame);
-         this.post(var3, var13, var5, this.frame);
+      for (int index8 = value11; index8 <= value13; index8 += 6) {
+         this.post(value10, index8, value14, this.frame);
+         this.post(value12, index8, value14, this.frame);
       }
 
-      this.post(var3, var4, var5, this.frame);
-      int var14 = (var1 + var3) / 2;
+      this.post(value12, value13, value14, this.frame);
+      int value16 = (value10 + value12) / 2;
 
-      for (int var15 = var1; var15 <= var3; var15++) {
-         int var9 = Math.min(var15 - var1, var3 - var15);
-         int var10 = var6 == 1
-            ? Math.min(6, var9 / 2)
+      for (int index9 = value10; index9 <= value12; index9++) {
+         int value17 = Math.min(index9 - value10, value12 - index9);
+         int value18 = value15 == 1
+            ? Math.min(6, value17 / 2)
             : (
-               var6 == 2
-                  ? (var15 - var1) % 6 / 2
-                  : (var6 == 3 ? (int)Math.round(5.0 * Math.sqrt(Math.max(0.0, 1.0 - Math.pow((2.0 * var15 - var1 - var3) / (var3 - var1), 2.0)))) : 0)
+               value15 == 2
+                  ? (index9 - value10) % 6 / 2
+                  : (value15 == 3 ? (int)Math.round(5.0 * Math.sqrt(Math.max(0.0, 1.0 - Math.pow((2.0 * index9 - value10 - value12) / (value12 - value10), 2.0)))) : 0)
             );
-         if (var10 > 0) {
-            this.box(var15, var5 + 1, var2, var15, var5 + var10, var2, this.wall);
-            this.box(var15, var5 + 1, var4, var15, var5 + var10, var4, this.wall);
+         if (value18 > 0) {
+            this.box(index9, value14 + 1, value11, index9, value14 + value18, value11, this.wall);
+            this.box(index9, value14 + 1, value13, index9, value14 + value18, value13, this.wall);
          }
 
-         this.slab(var15, var2 - 1, var15, var4 + 1, var5 + 1 + var10, var15 != var14 && (var6 != 2 || (var15 - var1) % 6 != 5) ? this.frame : this.glass);
-         if ((var15 - var1) % 6 == 3) {
-            for (int var11 = var2 + 3; var11 < var4; var11 += 6) {
-               this.d.setBlockRaw(var15, var5 + 1 + var10, var11, this.light);
+         this.slab(index9, value11 - 1, index9, value13 + 1, value14 + 1 + value18, index9 != value16 && (value15 != 2 || (index9 - value10) % 6 != 5) ? this.frame : this.glass);
+         if ((index9 - value10) % 6 == 3) {
+            for (int index10 = value11 + 3; index10 < value13; index10 += 6) {
+               this.d.setBlockRaw(index9, value14 + 1 + value18, index10, this.light);
             }
          }
       }
 
-      this.box(var14 - 1, 1, var2, var14 + 1, Math.min(4, var5 - 1), var2, this.air);
-      this.slab(var14 - 2, var2 - 1, var14 + 2, var2, Math.min(5, var5), this.accent);
+      this.box(value16 - 1, 1, value11, value16 + 1, Math.min(4, value14 - 1), value11, this.air);
+      this.slab(value16 - 2, value11 - 1, value16 + 2, value11, Math.min(5, value14), this.accent);
    }
 
-   public void gantry(int var1, int var2, int var3, int var4, int var5) {
-      for (int var9 : new int[]{var1, var3}) {
-         for (int var13 : new int[]{var2, var4}) {
-            this.post(var9, var13, var5, this.frame);
-            this.d.setBlockRaw(var9, var5 + 1, var13, this.light);
+   public void gantry(int value10, int value11, int value12, int value13, int value14) {
+      for (int index6 : new int[]{value10, value12}) {
+         for (int index7 : new int[]{value11, value13}) {
+            this.post(index6, index7, value14, this.frame);
+            this.d.setBlockRaw(index6, value14 + 1, index7, this.light);
          }
       }
 
-      for (int var14 = 4; var14 <= var5; var14 += 4) {
-         this.slab(var1, var2, var3, var2, var14, this.accent);
-         this.slab(var1, var4, var3, var4, var14, this.accent);
-         this.slab(var1, var2, var1, var4, var14, this.frame);
-         this.slab(var3, var2, var3, var4, var14, this.frame);
+      for (int index8 = 4; index8 <= value14; index8 += 4) {
+         this.slab(value10, value11, value12, value11, index8, this.accent);
+         this.slab(value10, value13, value12, value13, index8, this.accent);
+         this.slab(value10, value11, value10, value13, index8, this.frame);
+         this.slab(value12, value11, value12, value13, index8, this.frame);
       }
 
-      this.slab(var1, var2, var3, var4, var5, this.glass);
+      this.slab(value10, value11, value12, value13, value14, this.glass);
    }
 
-   public void bridge(int var1, int var2, int var3, int var4, int var5) {
-      this.slab(var1, var2, var3, var4, var5, this.frame);
-      if (var3 - var1 > var4 - var2) {
-         this.slab(var1, var2, var3, var2, var5 + 1, this.accent);
-         this.slab(var1, var4, var3, var4, var5 + 1, this.accent);
+   public void bridge(int value10, int value11, int value12, int value13, int value14) {
+      this.slab(value10, value11, value12, value13, value14, this.frame);
+      if (value12 - value10 > value13 - value11) {
+         this.slab(value10, value11, value12, value11, value14 + 1, this.accent);
+         this.slab(value10, value13, value12, value13, value14 + 1, this.accent);
       } else {
-         this.slab(var1, var2, var1, var4, var5 + 1, this.accent);
-         this.slab(var3, var2, var3, var4, var5 + 1, this.accent);
+         this.slab(value10, value11, value10, value13, value14 + 1, this.accent);
+         this.slab(value12, value11, value12, value13, value14 + 1, this.accent);
       }
    }
 
-   public void stack(int var1, int var2, int var3) {
-      for (int var4 = 1; var4 <= var3; var4++) {
-         this.circle(var1, var2, var4 < var3 / 3 ? 3 : 2, var4, var4 % 6 < 2 ? this.accent : this.frame, true);
+   public void stack(int value10, int value11, int value12) {
+      for (int index6 = 1; index6 <= value12; index6++) {
+         this.circle(value10, value11, index6 < value12 / 3 ? 3 : 2, index6, index6 % 6 < 2 ? this.accent : this.frame, true);
       }
 
-      this.d.setBlockRaw(var1, var3, var2, this.light);
+      this.d.setBlockRaw(value10, value12, value11, this.light);
    }
 
-   public void pond(int var1, int var2, int var3, int var4) {
-      this.slab(var1, var2, var3, var4, 1, this.frame);
-      this.slab(var1 + 1, var2 + 1, var3 - 1, var4 - 1, 1, block("stained_glass:11"));
+   public void pond(int value10, int value11, int value12, int value13) {
+      this.slab(value10, value11, value12, value13, 1, this.frame);
+      this.slab(value10 + 1, value11 + 1, value12 - 1, value13 - 1, 1, block("stained_glass:11"));
    }
 }

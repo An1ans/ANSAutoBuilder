@@ -25,71 +25,71 @@ public final class UiTheme {
    public static int TEXT_DIM = -7232065;
    private static final int[][] paths = new int[151][];
 
-   public static void palette(int var0, int var1, int var2, int var3) {
-      BG_PANEL = 0xFF000000 | var0;
-      BG_CARD = 0xFF000000 | var1;
-      BG_BACKDROP = DarkPurpleStyle.tone(darken(var0,0.82F),4);
-      BG_HEADER = DarkPurpleStyle.tone(darken(var0,0.96F),5);
-      BG_INPUT = DarkPurpleStyle.tone(darken(var0,0.76F),6);
+   public static void palette(int index, int index2, int index3, int index4) {
+      BG_PANEL = 0xFF000000 | index;
+      BG_CARD = 0xFF000000 | index2;
+      BG_BACKDROP = DarkPurpleStyle.tone(darken(index,0.82F),4);
+      BG_HEADER = DarkPurpleStyle.tone(darken(index,0.96F),5);
+      BG_INPUT = DarkPurpleStyle.tone(darken(index,0.76F),6);
       TEXT_PRIMARY=DarkPurpleStyle.tone(0xffd4d7dd,7);
       TEXT_MUTED=DarkPurpleStyle.tone(0xffaeb6c2,7);
       TEXT_DIM=DarkPurpleStyle.tone(0xff939dac,7);
       ACCENT_RED=DarkPurpleStyle.tone(0xffd98c90,3);
       ACCENT_GREEN=DarkPurpleStyle.tone(0xff89bba8,3);
       ACCENT_AMBER=DarkPurpleStyle.tone(0xffcdb080,3);
-      BORDER_SUBTLE = darken(var2, 0.64F);
-      BORDER_PIP = 0xFF000000 | var2;
-      BORDER_ACCENT = ACCENT_CYAN = 0xFF000000 | var3;
+      BORDER_SUBTLE = darken(index3, 0.64F);
+      BORDER_PIP = 0xFF000000 | index3;
+      BORDER_ACCENT = ACCENT_CYAN = 0xFF000000 | index4;
    }
 
-   private static int darken(int var0, float var1) {
-      return 0xFF000000 | (int)((var0 >> 16 & 0xFF) * var1) << 16 | (int)((var0 >> 8 & 0xFF) * var1) << 8 | (int)((var0 & 0xFF) * var1);
+   private static int darken(int index, float scale) {
+      return 0xFF000000 | (int)((index >> 16 & 0xFF) * scale) << 16 | (int)((index >> 8 & 0xFF) * scale) << 8 | (int)((index & 0xFF) * scale);
    }
 
-   private static int mix(int var0, int var1, float var2) {
-      int var3 = -16777216;
+   private static int mix(int index, int index2, float scale) {
+      int index3 = -16777216;
 
-      for (byte var4 = 0; var4 < 24; var4 += 8) {
-         var3 |= (int)((var0 >> var4 & 0xFF) * (1.0F - var2) + (var1 >> var4 & 0xFF) * var2) << var4;
+      for (byte value = 0; value < 24; value += 8) {
+         index3 |= (int)((index >> value & 0xFF) * (1.0F - scale) + (index2 >> value & 0xFF) * scale) << value;
       }
 
-      return var3;
+      return index3;
    }
 
    private UiTheme() {
    }
 
-   public static void drawPanel(int var0, int var1, int var2, int var3, int var4, int var5) {
-      Gui.func_73734_a(var0, var1, var0 + var2, var1 + var3, var4);
-      if(DarkPurpleStyle.amethyst() && var2>=90 && var3>=55)DarkPurpleStyle.frame(var0,var1,var2,var3); else drawBorder(var0, var1, var2, var3, var5);
+   public static void drawPanel(int index, int index2, int index3, int index4, int index5, int index6) {
+      Gui.drawRect(index, index2, index + index3, index2 + index4, index5);
+      if(DarkPurpleStyle.amethyst() && index3>=90 && index4>=55)DarkPurpleStyle.frame(index,index2,index3,index4); else drawBorder(index, index2, index3, index4, index6);
    }
 
-   public static void drawBorder(int var0, int var1, int var2, int var3, int var4) {
-      Gui.func_73734_a(var0, var1, var0 + var2, var1 + 1, var4);
-      Gui.func_73734_a(var0, var1 + var3 - 1, var0 + var2, var1 + var3, var4);
-      Gui.func_73734_a(var0, var1, var0 + 1, var1 + var3, var4);
-      Gui.func_73734_a(var0 + var2 - 1, var1, var0 + var2, var1 + var3, var4);
+   public static void drawBorder(int index, int index2, int index3, int index4, int index5) {
+      Gui.drawRect(index, index2, index + index3, index2 + 1, index5);
+      Gui.drawRect(index, index2 + index4 - 1, index + index3, index2 + index4, index5);
+      Gui.drawRect(index, index2, index + 1, index2 + index4, index5);
+      Gui.drawRect(index + index3 - 1, index2, index + index3, index2 + index4, index5);
    }
 
-   public static void icon(int var0, int var1, int var2, int var3) {
-      if (var0 == 1005 || var0 < paths.length) {
-         int[] var4 = var0 == 1005 ? paths[132] : paths[var0];
-         if (var4 != null) {
+   public static void icon(int index, int index2, int index3, int index4) {
+      if (index == 1005 || index < paths.length) {
+         int[] intArray = index == 1005 ? paths[132] : paths[index];
+         if (intArray != null) {
             GL11.glPushAttrib(8197);
             GL11.glDisable(3553);
             GL11.glDisable(2929);
             GL11.glLineWidth(1.8F);
-            GL11.glColor3ub((byte)(var3 >> 16), (byte)(var3 >> 8), (byte)var3);
+            GL11.glColor3ub((byte)(index4 >> 16), (byte)(index4 >> 8), (byte)index4);
             GL11.glBegin(3);
-            int var5 = 0;
+            int index5 = 0;
 
-            while (var5 < var4.length) {
-               int var6 = var4[var5++];
-               if (var6 < 0) {
+            while (index5 < intArray.length) {
+               int index6 = intArray[index5++];
+               if (index6 < 0) {
                   GL11.glEnd();
                   GL11.glBegin(3);
                } else {
-                  GL11.glVertex2f(var1 + var6 + 0.5F, var2 + var4[var5++] + 0.5F);
+                  GL11.glVertex2f(index2 + index6 + 0.5F, index3 + intArray[index5++] + 0.5F);
                }
             }
 
@@ -126,38 +126,38 @@ public final class UiTheme {
       public int kind;
       public String hint;
 
-      public FlatButton(int var1, int var2, int var3, int var4, int var5, String var6, int var7) {
-         super(var1, var2, var3, var4, var5, var6);
-         this.hint = var6;
-         this.accentColor = var7;
-         if (var7 == UiTheme.ACCENT_RED) {
+      public FlatButton(int index, int index2, int index3, int index4, int index5, String text2, int index6) {
+         super(index, index2, index3, index4, index5, text2);
+         this.hint = text2;
+         this.accentColor = index6;
+         if (index6 == UiTheme.ACCENT_RED) {
             this.kind = 4;
          }
       }
 
-      public FlatButton(StudioLayout.Control var1, boolean var2) {
-         this(var1.id, var1.x, var1.y, var1.w, var1.h, var1.text, UiTheme.ACCENT_CYAN);
-         this.kind = var1.kind;
-         this.active = var2;
-         this.hint = var1.tip;
+      public FlatButton(StudioLayout.Control control, boolean flag) {
+         this(control.id, control.x, control.y, control.w, control.h, control.text, UiTheme.ACCENT_CYAN);
+         this.kind = control.kind;
+         this.active = flag;
+         this.hint = control.tip;
       }
 
       public boolean over() {
-         return this.field_146125_m && this.field_146123_n;
+         return this.visible && this.field_146123_n;
       }
 
-      public void func_146112_a(Minecraft var1, int var2, int var3) {
-         if (this.field_146125_m) {
-            int var4 = this.field_146128_h;
-            int var5 = this.field_146129_i;
-            this.field_146123_n = var2 >= var4 && var3 >= var5 && var2 < var4 + this.field_146120_f && var3 < var5 + this.field_146121_g;
-            boolean var6 = this.kind == 3;
-            boolean var7 = this.kind == 1;
-            boolean var8 = this.kind == 2;
-            int var9 = !this.field_146124_l
+      public void drawButton(Minecraft minecraft2, int index, int index2) {
+         if (this.visible) {
+            int xPosition2 = this.xPosition;
+            int yPosition2 = this.yPosition;
+            this.field_146123_n = index >= xPosition2 && index2 >= yPosition2 && index < xPosition2 + this.width && index2 < yPosition2 + this.height;
+            boolean flag = this.kind == 3;
+            boolean flag2 = this.kind == 1;
+            boolean flag3 = this.kind == 2;
+            int index3 = !this.enabled
                ? UiTheme.TEXT_DIM
                : (
-                  var6
+                  flag
                      ? UiTheme.BG_INPUT
                      : (
                         this.kind == 4
@@ -165,7 +165,7 @@ public final class UiTheme {
                            : (this.active ? this.accentColor : (this.field_146123_n ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED))
                      )
                );
-            int var10 = var6
+            int index4 = flag
                ? (this.field_146123_n ? UiTheme.mix(UiTheme.ACCENT_CYAN, -1, 0.22F) : UiTheme.ACCENT_CYAN)
                : (
                   this.field_146123_n
@@ -173,35 +173,35 @@ public final class UiTheme {
                      : (this.active ? UiTheme.mix(UiTheme.BG_PANEL, UiTheme.ACCENT_CYAN, 0.24F) : (this.kind == 4 ? -13031372 : UiTheme.BG_CARD))
                );
             if(DarkPurpleStyle.amethyst()){
-               boolean on=field_146124_l&&(var6||active);
-               DarkPurpleStyle.keycap(var4,var5,field_146120_f,field_146121_g,var10,on);
-               if(on)var9=UiTheme.TEXT_PRIMARY;
-            } else if (this.active || this.field_146123_n || !var7 && !var8) {
-               Gui.func_73734_a(var4 + 1, var5, var4 + this.field_146120_f - 1, var5 + this.field_146121_g, var10);
-               Gui.func_73734_a(var4, var5 + 1, var4 + this.field_146120_f, var5 + this.field_146121_g - 1, var10);
+               boolean on=enabled&&(flag||active);
+               DarkPurpleStyle.keycap(xPosition2,yPosition2,width,height,index4,on);
+               if(on)index3=UiTheme.TEXT_PRIMARY;
+            } else if (this.active || this.field_146123_n || !flag2 && !flag3) {
+               Gui.drawRect(xPosition2 + 1, yPosition2, xPosition2 + this.width - 1, yPosition2 + this.height, index4);
+               Gui.drawRect(xPosition2, yPosition2 + 1, xPosition2 + this.width, yPosition2 + this.height - 1, index4);
             }
 
-            if (this.active && var7) {
-               Gui.func_73734_a(var4 + 3, var5 + this.field_146121_g - 2, var4 + this.field_146120_f - 3, var5 + this.field_146121_g, UiTheme.ACCENT_CYAN);
+            if (this.active && flag2) {
+               Gui.drawRect(xPosition2 + 3, yPosition2 + this.height - 2, xPosition2 + this.width - 3, yPosition2 + this.height, UiTheme.ACCENT_CYAN);
             }
 
-            if (this.active && var8) {
-               Gui.func_73734_a(var4, var5 + 2, var4 + 2, var5 + this.field_146121_g - 2, UiTheme.ACCENT_CYAN);
+            if (this.active && flag3) {
+               Gui.drawRect(xPosition2, yPosition2 + 2, xPosition2 + 2, yPosition2 + this.height - 2, UiTheme.ACCENT_CYAN);
             }
 
-            boolean var11 = var8 || this.field_146126_j.isEmpty();
-            if (var11) {
+            boolean flag4 = flag3 || this.displayString.isEmpty();
+            if (flag4) {
                UiTheme.icon(
-                  this.field_146127_k, var4 + (this.field_146126_j.isEmpty() ? (this.field_146120_f - 12) / 2 : 6), var5 + (this.field_146121_g - 12) / 2, var9
+                  this.id, xPosition2 + (this.displayString.isEmpty() ? (this.width - 12) / 2 : 6), yPosition2 + (this.height - 12) / 2, index3
                );
             }
 
-            if (!this.field_146126_j.isEmpty()) {
-               FontRenderer var12 = var1.field_71466_p;
-               int var13 = Math.max(1, this.field_146120_f - (var8 ? 26 : 5));
-               String var14 = var12.func_78269_a(this.field_146126_j, var13);
-               var12.func_85187_a(
-                  var14, var8 ? var4 + 22 : var4 + (this.field_146120_f - var12.func_78256_a(var14)) / 2, var5 + (this.field_146121_g - 8) / 2, var9, false
+            if (!this.displayString.isEmpty()) {
+               FontRenderer fontRenderer2 = minecraft2.fontRenderer;
+               int max2 = Math.max(1, this.width - (flag3 ? 26 : 5));
+               String trimStringToWidth2 = fontRenderer2.trimStringToWidth(this.displayString, max2);
+               fontRenderer2.drawString(
+                  trimStringToWidth2, flag3 ? xPosition2 + 22 : xPosition2 + (this.width - fontRenderer2.getStringWidth(trimStringToWidth2)) / 2, yPosition2 + (this.height - 8) / 2, index3, false
                );
             }
          }

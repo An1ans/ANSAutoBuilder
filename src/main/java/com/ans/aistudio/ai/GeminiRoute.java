@@ -33,119 +33,119 @@ final class GeminiRoute {
    }
 
    static Model configured() {
-      String var0 = normalize(StudioConfig.geminiModel);
-      if (var0.isEmpty()) {
-         var0 = "gemini-3.5-flash-lite";
+      String string22 = normalize(StudioConfig.geminiModel);
+      if (string22.isEmpty()) {
+         string22 = "gemini-3.5-flash-lite";
       }
 
       return new Model(
          AiProvider.GEMINI,
-         "https://generativelanguage.googleapis.com/v1beta/models/" + var0 + ":generateContent",
-         var0,
+         "https://generativelanguage.googleapis.com/v1beta/models/" + string22 + ":generateContent",
+         string22,
          StudioConfig.geminiApiKey == null ? "" : StudioConfig.geminiApiKey
       );
    }
 
-   static String normalize(String var0) {
-      if (var0 == null) {
+   static String normalize(String string22) {
+      if (string22 == null) {
          return "";
       } else {
-         var0 = var0.trim();
-         return var0.startsWith("models/") ? var0.substring("models/".length()) : var0;
+         string22 = string22.trim();
+         return string22.startsWith("models/") ? string22.substring("models/".length()) : string22;
       }
    }
 
-   private static boolean idOK(String var0) {
-      return var0 != null && var0.matches("gemini-[a-zA-Z0-9_.-]{1,80}");
+   private static boolean idOK(String string22) {
+      return string22 != null && string22.matches("gemini-[a-zA-Z0-9_.-]{1,80}");
    }
 
-   private static synchronized String cached(String var0) {
-      GeminiRoute.Choice var1 = CHOICES.get(var0);
-      if (var1 != null && System.currentTimeMillis() < var1.until) {
-         return var1.model;
+   private static synchronized String cached(String string22) {
+      GeminiRoute.Choice choice2 = CHOICES.get(string22);
+      if (choice2 != null && System.currentTimeMillis() < choice2.until) {
+         return choice2.model;
       } else {
-         CHOICES.remove(var0);
+         CHOICES.remove(string22);
          return null;
       }
    }
 
-   private static synchronized void remember(String var0, String var1) {
-      if (CHOICES.size() >= 12 && !CHOICES.containsKey(var0)) {
+   private static synchronized void remember(String string22, String string23) {
+      if (CHOICES.size() >= 12 && !CHOICES.containsKey(string22)) {
          CHOICES.remove(CHOICES.keySet().iterator().next());
       }
 
-      CHOICES.put(var0, new GeminiRoute.Choice(var1, System.currentTimeMillis()));
+      CHOICES.put(string22, new GeminiRoute.Choice(string23, System.currentTimeMillis()));
    }
 
-   static GeminiRoute.Reply call(String var0, String var1, JsonObject var2, int var3, int var4, int var5, int var6) throws IOException {
-      if (!idOK(var0)) {
+   static GeminiRoute.Reply call(String string22, String string23, JsonObject jsonObject2, int value56, int value57, int value58, int value59) throws IOException {
+      if (!idOK(string22)) {
          throw new Model.Failure("некоректний ID моделі Gemini");
-      } else if (var1 != null && !var1.isEmpty()) {
-         if (var1.length() <= 1024 && var1.matches("[!-~]+")) {
-            String var7 = AiQuota.hash("gemini-route", var1, var0);
-            String var8 = cached(var7);
-            if (var8 == null) {
-               var8 = var0;
+      } else if (string23 != null && !string23.isEmpty()) {
+         if (string23.length() <= 1024 && string23.matches("[!-~]+")) {
+            String string24 = AiQuota.hash("gemini-route", string23, string22);
+            String string25 = cached(string24);
+            if (string25 == null) {
+               string25 = string22;
             }
 
-            JsonObject var9 = obj(var2, "generationConfig");
-            if (var9 == null) {
-               var9 = new JsonObject();
-               var2.add("generationConfig", var9);
+            JsonObject jsonObject3 = obj(jsonObject2, "generationConfig");
+            if (jsonObject3 == null) {
+               jsonObject3 = new JsonObject();
+               jsonObject2.add("generationConfig", jsonObject3);
             }
 
-            var9.addProperty("responseMimeType", "application/json");
-            byte[] var10 = var2.toString().getBytes(StandardCharsets.UTF_8);
-            LinkedHashSet var11 = new LinkedHashSet();
-            var11.add(var8);
+            jsonObject3.addProperty("responseMimeType", "application/json");
+            byte[] bytes3 = jsonObject2.toString().getBytes(StandardCharsets.UTF_8);
+            LinkedHashSet linkedHashSet = new LinkedHashSet();
+            linkedHashSet.add(string25);
 
             try {
-               return new GeminiRoute.Reply(send(var8, var1, var10, var3, var4, var5, var6), var8);
-            } catch (Model.Failure var21) {
-               if (var21.status != 404) {
-                  throw var21;
+               return new GeminiRoute.Reply(send(string25, string23, bytes3, value56, value57, value58, value59), string25);
+            } catch (Model.Failure failure2) {
+               if (failure2.status != 404) {
+                  throw failure2;
                } else {
-                  Set<String> var12;
+                  Set<String> set2;
                   try {
-                     var12 = discover(var1, var3, var4);
-                  } catch (Model.Failure var19) {
-                     if (var19.status == 400 || var19.status == 401 || var19.status == 403 || var19.status == 402 || var19.status == 429) {
-                        throw var19;
+                     set2 = discover(string23, value56, value57);
+                  } catch (Model.Failure failure3) {
+                     if (failure3.status == 400 || failure3.status == 401 || failure3.status == 403 || failure3.status == 402 || failure3.status == 429) {
+                        throw failure3;
                      }
 
-                     var12 = new LinkedHashSet();
-                  } catch (IOException var20) {
-                     var12 = new LinkedHashSet();
+                     set2 = new LinkedHashSet();
+                  } catch (IOException iOException2) {
+                     set2 = new LinkedHashSet();
                   }
 
-                  LinkedHashSet<String> var13 = new LinkedHashSet();
+                  LinkedHashSet<String> linkedHashSet2 = new LinkedHashSet();
 
-                  for (String var17 : FALLBACKS) {
-                     if (var12.contains(var17)) {
-                        var13.add(var17);
+                  for (String string26 : FALLBACKS) {
+                     if (set2.contains(string26)) {
+                        linkedHashSet2.add(string26);
                      }
                   }
 
-                  for (String var28 : FALLBACKS) {
-                     var13.add(var28);
+                  for (String string27 : FALLBACKS) {
+                     linkedHashSet2.add(string27);
                   }
 
-                  for (String var25 : var13) {
-                     if (var11.size() < 3) {
-                        if (!var11.add(var25)) {
+                  for (String string28 : linkedHashSet2) {
+                     if (linkedHashSet.size() < 3) {
+                        if (!linkedHashSet.add(string28)) {
                            continue;
                         }
 
                         try {
-                           GeminiRoute.Reply var27 = new GeminiRoute.Reply(send(var25, var1, var10, var3, var4, var5, var6), var25);
-                           remember(var7, var25);
-                           return var27;
-                        } catch (Model.Failure var18) {
-                           if (var18.status == 404) {
+                           GeminiRoute.Reply reply = new GeminiRoute.Reply(send(string28, string23, bytes3, value56, value57, value58, value59), string28);
+                           remember(string24, string28);
+                           return reply;
+                        } catch (Model.Failure failure4) {
+                           if (failure4.status == 404) {
                               continue;
                            }
 
-                           throw var18;
+                           throw failure4;
                         }
                      }
                      break;
@@ -162,36 +162,36 @@ final class GeminiRoute {
       }
    }
 
-   private static int stricter(int var0, int var1) {
-      return var0 <= 0 ? Math.max(0, var1) : (var1 <= 0 ? var0 : Math.min(var0, var1));
+   private static int stricter(int value56, int value57) {
+      return value56 <= 0 ? Math.max(0, value57) : (value57 <= 0 ? value56 : Math.min(value56, value57));
    }
 
-   private static JsonObject send(String var0, String var1, byte[] var2, int var3, int var4, int var5, int var6) throws IOException {
-      AiQuota.reserve(stricter(var5, StudioConfig.aiQuotaDailyRequests), stricter(var6, StudioConfig.aiQuotaDailyInputUnits), (var2.length + 2L) / 3L);
-      return request("https://generativelanguage.googleapis.com/v1beta/models/" + var0 + ":generateContent", var1, var2, var3, var4);
+   private static JsonObject send(String string22, String string23, byte[] byteArray2, int value56, int value57, int value58, int value59) throws IOException {
+      AiQuota.reserve(stricter(value58, StudioConfig.aiQuotaDailyRequests), stricter(value59, StudioConfig.aiQuotaDailyInputUnits), (byteArray2.length + 2L) / 3L);
+      return request("https://generativelanguage.googleapis.com/v1beta/models/" + string22 + ":generateContent", string23, byteArray2, value56, value57);
    }
 
-   private static Set<String> discover(String var0, int var1, int var2) throws IOException {
-      LinkedHashSet var3 = new LinkedHashSet();
-      String var4 = "";
+   private static Set<String> discover(String string22, int value56, int value57) throws IOException {
+      LinkedHashSet linkedHashSet = new LinkedHashSet();
+      String string23 = "";
 
-      for (int var5 = 0; var5 < 2; var5++) {
-         JsonObject var6 = request(
-            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" + (var4.isEmpty() ? "" : "&pageToken=" + URLEncoder.encode(var4, "UTF-8")),
-            var0,
+      for (int index180 = 0; index180 < 2; index180++) {
+         JsonObject jsonObject2 = request(
+            "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" + (string23.isEmpty() ? "" : "&pageToken=" + URLEncoder.encode(string23, "UTF-8")),
+            string22,
             null,
-            Math.min(var1, 5000),
-            Math.min(var2, 6500)
+            Math.min(value56, 5000),
+            Math.min(value57, 6500)
          );
 
-         for (JsonElement var8 : arr(var6, "models")) {
-            if (var8.isJsonObject()) {
-               JsonObject var9 = var8.getAsJsonObject();
-               String var10 = normalize(text(var9, "name"));
-               if (idOK(var10)) {
-                  for (JsonElement var12 : arr(var9, "supportedGenerationMethods")) {
-                     if (var12.isJsonPrimitive() && "generateContent".equals(var12.getAsString())) {
-                        var3.add(var10);
+         for (JsonElement jsonElement2 : arr(jsonObject2, "models")) {
+            if (jsonElement2.isJsonObject()) {
+               JsonObject asJsonObject4 = jsonElement2.getAsJsonObject();
+               String string24 = normalize(text(asJsonObject4, "name"));
+               if (idOK(string24)) {
+                  for (JsonElement jsonElement3 : arr(asJsonObject4, "supportedGenerationMethods")) {
+                     if (jsonElement3.isJsonPrimitive() && "generateContent".equals(jsonElement3.getAsString())) {
+                        linkedHashSet.add(string24);
                         break;
                      }
                   }
@@ -199,184 +199,184 @@ final class GeminiRoute {
             }
          }
 
-         var4 = text(var6, "nextPageToken");
-         if (var4.isEmpty() || var4.length() > 512) {
+         string23 = text(jsonObject2, "nextPageToken");
+         if (string23.isEmpty() || string23.length() > 512) {
             break;
          }
       }
 
-      return var3;
+      return linkedHashSet;
    }
 
-   private static JsonObject request(String var0, String var1, byte[] var2, int var3, int var4) throws IOException {
-      HttpURLConnection var5 = (HttpURLConnection)new URL(var0).openConnection();
+   private static JsonObject request(String string22, String string23, byte[] byteArray2, int value56, int value57) throws IOException {
+      HttpURLConnection httpURLConnection = (HttpURLConnection)new URL(string22).openConnection();
 
-      JsonObject var32;
+      JsonObject jsonObject2;
       try {
-         var5.setInstanceFollowRedirects(false);
-         var5.setConnectTimeout(var3);
-         var5.setReadTimeout(var4);
-         var5.setRequestProperty("x-goog-api-key", var1);
-         var5.setRequestProperty("Accept", "application/json");
-         if (var2 != null) {
-            var5.setRequestMethod("POST");
-            var5.setDoOutput(true);
-            var5.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
-            var5.setFixedLengthStreamingMode(var2.length);
+         httpURLConnection.setInstanceFollowRedirects(false);
+         httpURLConnection.setConnectTimeout(value56);
+         httpURLConnection.setReadTimeout(value57);
+         httpURLConnection.setRequestProperty("x-goog-api-key", string23);
+         httpURLConnection.setRequestProperty("Accept", "application/json");
+         if (byteArray2 != null) {
+            httpURLConnection.setRequestMethod("POST");
+            httpURLConnection.setDoOutput(true);
+            httpURLConnection.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
+            httpURLConnection.setFixedLengthStreamingMode(byteArray2.length);
 
-            try (OutputStream var6 = var5.getOutputStream()) {
-               var6.write(var2);
+            try (OutputStream outputStream = httpURLConnection.getOutputStream()) {
+               outputStream.write(byteArray2);
             }
          } else {
-            var5.setRequestMethod("GET");
+            httpURLConnection.setRequestMethod("GET");
          }
 
-         int var31 = var5.getResponseCode();
-         if (var31 < 200 || var31 >= 300) {
-            boolean var33 = false;
-            if (var31 == 400) {
+         int responseCode = httpURLConnection.getResponseCode();
+         if (responseCode < 200 || responseCode >= 300) {
+            boolean flag14 = false;
+            if (responseCode == 400) {
                try {
-                  JsonObject var8 = obj(read(var5.getErrorStream(), 8192), "error");
-                  String var9 = text(var8, "message").toLowerCase(Locale.ROOT);
-                  var33 = var9.contains("api key not valid") || var9.contains("api key expired");
+                  JsonObject errorStream = obj(read(httpURLConnection.getErrorStream(), 8192), "error");
+                  String string24 = text(errorStream, "message").toLowerCase(Locale.ROOT);
+                  flag14 = string24.contains("api key not valid") || string24.contains("api key expired");
 
-                  for (JsonElement var11 : arr(var8, "details")) {
-                     if (var11.isJsonObject()) {
-                        String var12 = text(var11.getAsJsonObject(), "reason");
-                        if ("API_KEY_INVALID".equals(var12) || "API_KEY_EXPIRED".equals(var12)) {
-                           var33 = true;
+                  for (JsonElement jsonElement2 : arr(errorStream, "details")) {
+                     if (jsonElement2.isJsonObject()) {
+                        String asJsonObject4 = text(jsonElement2.getAsJsonObject(), "reason");
+                        if ("API_KEY_INVALID".equals(asJsonObject4) || "API_KEY_EXPIRED".equals(asJsonObject4)) {
+                           flag14 = true;
                         }
                      }
                   }
-               } catch (RuntimeException | IOException var29) {
+               } catch (RuntimeException | IOException iOException2) {
                }
             }
 
-            int var34 = Model.retryAfter(var5.getHeaderField("Retry-After"));
-            String var35;
-            if (var33 || var31 == 401) {
-               var35 = "ключ Gemini недійсний або прострочений";
-            } else if (var31 == 403) {
-               var35 = "немає доступу до Gemini API: перевір права ключа й проєкту";
-            } else if (var31 == 402) {
-               var35 = "проєкт Gemini потребує перевірки оплати";
-            } else if (var31 == 429) {
-               var35 = "вичерпано квоту Gemini" + (var34 >= 0 ? "; повтор через " + var34 + " с" : "; спробуй пізніше");
-            } else if (var31 == 404) {
-               var35 = "обрана модель Gemini недоступна";
-            } else if (var31 == 400) {
-               var35 = "Gemini відхилив формат або налаштування запиту";
-            } else if (var31 == 503) {
-               var35 = "Gemini тимчасово недоступний";
-            } else if (var31 >= 300 && var31 < 400) {
-               var35 = "неочікуване переспрямування Gemini заблоковано";
+            int headerField = Model.retryAfter(httpURLConnection.getHeaderField("Retry-After"));
+            String string25;
+            if (flag14 || responseCode == 401) {
+               string25 = "ключ Gemini недійсний або прострочений";
+            } else if (responseCode == 403) {
+               string25 = "немає доступу до Gemini API: перевір права ключа й проєкту";
+            } else if (responseCode == 402) {
+               string25 = "проєкт Gemini потребує перевірки оплати";
+            } else if (responseCode == 429) {
+               string25 = "вичерпано квоту Gemini" + (headerField >= 0 ? "; повтор через " + headerField + " с" : "; спробуй пізніше");
+            } else if (responseCode == 404) {
+               string25 = "обрана модель Gemini недоступна";
+            } else if (responseCode == 400) {
+               string25 = "Gemini відхилив формат або налаштування запиту";
+            } else if (responseCode == 503) {
+               string25 = "Gemini тимчасово недоступний";
+            } else if (responseCode >= 300 && responseCode < 400) {
+               string25 = "неочікуване переспрямування Gemini заблоковано";
             } else {
-               var35 = "Gemini відхилив запит";
+               string25 = "Gemini відхилив запит";
             }
 
-            throw new Model.Failure("HTTP " + var31 + " · " + var35, var31, var34);
+            throw new Model.Failure("HTTP " + responseCode + " · " + string25, responseCode, headerField);
          }
 
-         var32 = read(var5.getInputStream(), 1048576);
+         jsonObject2 = read(httpURLConnection.getInputStream(), 1048576);
       } finally {
-         var5.disconnect();
+         httpURLConnection.disconnect();
       }
 
-      return var32;
+      return jsonObject2;
    }
 
-   private static JsonObject read(InputStream var0, int var1) throws IOException {
-      if (var0 == null) {
+   private static JsonObject read(InputStream inputStream, int value56) throws IOException {
+      if (inputStream == null) {
          throw new Model.Failure("порожня відповідь Gemini");
       } else {
-         StringBuilder var2 = new StringBuilder();
+         StringBuilder stringBuilder3 = new StringBuilder();
 
-         try (InputStreamReader var3 = new InputStreamReader(var0, StandardCharsets.UTF_8)) {
-            char[] var5 = new char[4096];
+         try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
+            char[] charArray = new char[4096];
 
-            int var6;
-            while ((var6 = var3.read(var5)) != -1) {
-               if (var2.length() + var6 > var1) {
+            int value57;
+            while ((value57 = inputStreamReader.read(charArray)) != -1) {
+               if (stringBuilder3.length() + value57 > value56) {
                   throw new Model.Failure("завелика відповідь Gemini");
                }
 
-               var2.append(var5, 0, var6);
+               stringBuilder3.append(charArray, 0, value57);
             }
          }
 
          try {
-            return new JsonParser().parse(var2.toString()).getAsJsonObject();
-         } catch (RuntimeException var15) {
+            return new JsonParser().parse(stringBuilder3.toString()).getAsJsonObject();
+         } catch (RuntimeException runtimeException2) {
             throw new Model.Failure("Gemini повернув некоректну JSON-відповідь");
          }
       }
    }
 
-   static String extract(JsonObject var0) throws Model.Failure {
-      String var1 = text(obj(var0, "promptFeedback"), "blockReason");
-      if (!var1.isEmpty() && !"BLOCK_REASON_UNSPECIFIED".equals(var1)) {
+   static String extract(JsonObject jsonObject2) throws Model.Failure {
+      String string22 = text(obj(jsonObject2, "promptFeedback"), "blockReason");
+      if (!string22.isEmpty() && !"BLOCK_REASON_UNSPECIFIED".equals(string22)) {
          throw new Model.Failure("Gemini заблокував цей запит.");
       } else {
-         boolean var2 = false;
-         boolean var3 = false;
+         boolean flag14 = false;
+         boolean flag15 = false;
 
-         for (JsonElement var5 : arr(var0, "candidates")) {
-            if (var5.isJsonObject()) {
-               JsonObject var6 = var5.getAsJsonObject();
-               String var7 = text(var6, "finishReason");
-               if ("MAX_TOKENS".equals(var7)) {
-                  var2 = true;
-               } else if (!var7.isEmpty() && !"STOP".equals(var7) && !"FINISH_REASON_UNSPECIFIED".equals(var7)) {
-                  var3 = true;
+         for (JsonElement jsonElement2 : arr(jsonObject2, "candidates")) {
+            if (jsonElement2.isJsonObject()) {
+               JsonObject asJsonObject4 = jsonElement2.getAsJsonObject();
+               String string23 = text(asJsonObject4, "finishReason");
+               if ("MAX_TOKENS".equals(string23)) {
+                  flag14 = true;
+               } else if (!string23.isEmpty() && !"STOP".equals(string23) && !"FINISH_REASON_UNSPECIFIED".equals(string23)) {
+                  flag15 = true;
                } else {
-                  StringBuilder var8 = new StringBuilder();
+                  StringBuilder stringBuilder3 = new StringBuilder();
 
-                  for (JsonElement var10 : arr(obj(var6, "content"), "parts")) {
-                     if (var10.isJsonObject()) {
-                        JsonObject var11 = var10.getAsJsonObject();
-                        if (!"true".equalsIgnoreCase(text(var11, "thought"))) {
-                           var8.append(text(var11, "text"));
+                  for (JsonElement jsonElement3 : arr(obj(asJsonObject4, "content"), "parts")) {
+                     if (jsonElement3.isJsonObject()) {
+                        JsonObject asJsonObject5 = jsonElement3.getAsJsonObject();
+                        if (!"true".equalsIgnoreCase(text(asJsonObject5, "thought"))) {
+                           stringBuilder3.append(text(asJsonObject5, "text"));
                         }
                      }
                   }
 
-                  if (!var8.toString().trim().isEmpty()) {
-                     return var8.toString();
+                  if (!stringBuilder3.toString().trim().isEmpty()) {
+                     return stringBuilder3.toString();
                   }
                }
             }
          }
 
          throw new Model.Failure(
-            var2
+            flag14
                ? "Gemini обірвав відповідь: скороти або поділи запит."
-               : (var3 ? "Gemini не завершив відповідь на цей запит." : "Gemini не повернув текст зі схемою.")
+               : (flag15 ? "Gemini не завершив відповідь на цей запит." : "Gemini не повернув текст зі схемою.")
          );
       }
    }
 
-   private static JsonObject obj(JsonObject var0, String var1) {
-      JsonElement var2 = var0 == null ? null : var0.get(var1);
-      return var2 != null && var2.isJsonObject() ? var2.getAsJsonObject() : null;
+   private static JsonObject obj(JsonObject jsonObject2, String string22) {
+      JsonElement jsonElement2 = jsonObject2 == null ? null : jsonObject2.get(string22);
+      return jsonElement2 != null && jsonElement2.isJsonObject() ? jsonElement2.getAsJsonObject() : null;
    }
 
-   private static JsonArray arr(JsonObject var0, String var1) {
-      JsonElement var2 = var0 == null ? null : var0.get(var1);
-      return var2 != null && var2.isJsonArray() ? var2.getAsJsonArray() : new JsonArray();
+   private static JsonArray arr(JsonObject jsonObject2, String string22) {
+      JsonElement jsonElement2 = jsonObject2 == null ? null : jsonObject2.get(string22);
+      return jsonElement2 != null && jsonElement2.isJsonArray() ? jsonElement2.getAsJsonArray() : new JsonArray();
    }
 
-   private static String text(JsonObject var0, String var1) {
-      JsonElement var2 = var0 == null ? null : var0.get(var1);
-      return var2 != null && var2.isJsonPrimitive() ? var2.getAsString() : "";
+   private static String text(JsonObject jsonObject2, String string22) {
+      JsonElement jsonElement2 = jsonObject2 == null ? null : jsonObject2.get(string22);
+      return jsonElement2 != null && jsonElement2.isJsonPrimitive() ? jsonElement2.getAsString() : "";
    }
 
    private static final class Choice {
       final String model;
       final long until;
 
-      Choice(String var1, long var2) {
-         this.model = var1;
-         this.until = var2 + 1200000L;
+      Choice(String string22, long value56) {
+         this.model = string22;
+         this.until = value56 + 1200000L;
       }
    }
 
@@ -384,9 +384,9 @@ final class GeminiRoute {
       final JsonObject json;
       final String model;
 
-      Reply(JsonObject var1, String var2) {
-         this.json = var1;
-         this.model = var2;
+      Reply(JsonObject jsonObject2, String string22) {
+         this.json = jsonObject2;
+         this.model = string22;
       }
    }
 }

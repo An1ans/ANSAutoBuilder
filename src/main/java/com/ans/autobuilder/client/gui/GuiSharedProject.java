@@ -33,132 +33,132 @@ public final class GuiSharedProject extends GuiScreen {
    private boolean initialized;
    private String status = "";
 
-   public GuiSharedProject(GuiScreen var1, String var2) {
-      this.parent = var1;
-      this.id = var2;
+   public GuiSharedProject(GuiScreen guiScreen, String text2) {
+      this.parent = guiScreen;
+      this.id = text2;
    }
 
    private ClientPublicCache.PublicItem entry() {
-      for (ClientPublicCache.PublicItem var2 : ClientPublicCache.items) {
-         if (var2.id.equals(this.id)) {
-            return var2;
+      for (ClientPublicCache.PublicItem publicItem : ClientPublicCache.items) {
+         if (publicItem.id.equals(this.id)) {
+            return publicItem;
          }
       }
 
       return null;
    }
 
-   private boolean owner(ClientPublicCache.PublicItem var1) {
-      return var1 != null
-         && this.field_146297_k.field_71439_g != null
-         && (ClientPublicCache.isAdmin || this.field_146297_k.field_71439_g.func_110124_au().toString().equals(var1.authorUuid));
+   private boolean owner(ClientPublicCache.PublicItem publicItem) {
+      return publicItem != null
+         && this.mc.thePlayer != null
+         && (ClientPublicCache.isAdmin || this.mc.thePlayer.getUniqueID().toString().equals(publicItem.authorUuid));
    }
 
-   public void func_73866_w_() {
-      this.w = Math.min(470, this.field_146294_l - 12);
-      this.h = Math.min(300, this.field_146295_m - 12);
-      this.x = (this.field_146294_l - this.w) / 2;
-      this.y = (this.field_146295_m - this.h) / 2;
-      ClientPublicCache.PublicItem var1 = this.entry();
-      if (!this.initialized && var1 != null) {
-         this.vis = var1.visibility;
+   public void initGui() {
+      this.w = Math.min(470, this.width - 12);
+      this.h = Math.min(300, this.height - 12);
+      this.x = (this.width - this.w) / 2;
+      this.y = (this.height - this.h) / 2;
+      ClientPublicCache.PublicItem publicItem = this.entry();
+      if (!this.initialized && publicItem != null) {
+         this.vis = publicItem.visibility;
       }
 
-      String var2 = this.members != null ? this.members.func_146179_b() : (var1 != null ? String.join(",", var1.members) : "");
-      String var3 = this.comment != null ? this.comment.func_146179_b() : "";
-      this.members = new GuiTextField(this.field_146289_q, this.x + 12, this.y + 73, this.w - 111, 17);
-      this.members.func_146203_f(700);
-      this.members.func_146180_a(var2);
-      this.comment = new GuiTextField(this.field_146289_q, this.x + 12, this.y + this.h - 49, this.w - 24, 17);
-      this.comment.func_146203_f(160);
-      this.comment.func_146180_a(var3);
-      this.field_146292_n.clear();
+      String text2 = this.members != null ? this.members.getText() : (publicItem != null ? String.join(",", publicItem.members) : "");
+      String text3 = this.comment != null ? this.comment.getText() : "";
+      this.members = new GuiTextField(this.fontRendererObj, this.x + 12, this.y + 73, this.w - 111, 17);
+      this.members.setMaxStringLength(700);
+      this.members.setText(text2);
+      this.comment = new GuiTextField(this.fontRendererObj, this.x + 12, this.y + this.h - 49, this.w - 24, 17);
+      this.comment.setMaxStringLength(160);
+      this.comment.setText(text3);
+      this.buttonList.clear();
       this.mode = new DarkPurpleStyle.StyledButton(
          1, this.x + 12, this.y + 38, (this.w - 30) / 2, 20, "Доступ: " + PublicSchematicManager.visibilityName(this.vis), false
       );
       this.save = new DarkPurpleStyle.StyledButton(2, this.x + 18 + (this.w - 30) / 2, this.y + 38, (this.w - 30) / 2, 20, "Зберегти доступ", false);
       this.post = new DarkPurpleStyle.StyledButton(3, this.x + 12, this.y + this.h - 27, (this.w - 30) / 2, 19, "Коментувати", true);
-      this.field_146292_n.add(this.mode);
-      this.field_146292_n.add(this.save);
-      this.field_146292_n.add(this.post);
-      int var4 = (this.w - 36) / 3;
-      this.revision = new DarkPurpleStyle.StyledButton(5, this.x + 12, this.y + 95, var4, 18, "Нова версія", false);
-      this.editors = new DarkPurpleStyle.StyledButton(6, this.x + 18 + var4, this.y + 95, var4, 18, "Редактори", false);
-      this.live = new DarkPurpleStyle.StyledButton(7, this.x + 24 + 2 * var4, this.y + 95, var4, 18, "Live", true);
-      this.field_146292_n.add(this.revision);
-      this.field_146292_n.add(this.editors);
-      this.field_146292_n.add(this.live);
-      this.field_146292_n
+      this.buttonList.add(this.mode);
+      this.buttonList.add(this.save);
+      this.buttonList.add(this.post);
+      int value = (this.w - 36) / 3;
+      this.revision = new DarkPurpleStyle.StyledButton(5, this.x + 12, this.y + 95, value, 18, "Нова версія", false);
+      this.editors = new DarkPurpleStyle.StyledButton(6, this.x + 18 + value, this.y + 95, value, 18, "Редактори", false);
+      this.live = new DarkPurpleStyle.StyledButton(7, this.x + 24 + 2 * value, this.y + 95, value, 18, "Live", true);
+      this.buttonList.add(this.revision);
+      this.buttonList.add(this.editors);
+      this.buttonList.add(this.live);
+      this.buttonList
          .add(new DarkPurpleStyle.StyledButton(4, this.x + 18 + (this.w - 30) / 2, this.y + this.h - 27, (this.w - 30) / 2, 19, "Назад", false));
-      if (owner(var1)) field_146292_n.add(new DarkPurpleStyle.StyledButton(8,x+w-94,y+72,82,19,"Гравці",true));
+      if (owner(publicItem)) buttonList.add(new DarkPurpleStyle.StyledButton(8,x+w-94,y+72,82,19,"Гравці",true));
       this.initialized = true;
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      ClientPublicCache.PublicItem var2 = this.entry();
-      if (var1.field_146127_k == 8 && owner(var2)) {
+   protected void actionPerformed(GuiButton guiButton) {
+      ClientPublicCache.PublicItem publicItem = this.entry();
+      if (guiButton.id == 8 && owner(publicItem)) {
          vis = 2;
-         field_146297_k.func_147108_a(new PlayerPicker(this,members));
+         mc.displayGuiScreen(new PlayerPicker(this,members));
          return;
       }
-      if (var1.field_146127_k == 4) {
-         this.field_146297_k.func_147108_a(this.parent);
-      } else if (var1.field_146127_k == 7 && var2 != null && var2.head) {
-         this.field_146297_k.func_147108_a(new GuiLiveEditor(this, var2));
-      } else if (var1.field_146127_k == 5 && var2 != null && var2.canEdit) {
-         this.field_146297_k.func_147108_a(new GuiRevisionUpload(this, var2));
-      } else if (var1.field_146127_k == 6 && this.owner(var2) && var2.head && var2.visibility == 2) {
-         this.field_146297_k.func_147108_a(new GuiSharedEditors(this, var2));
+      if (guiButton.id == 4) {
+         this.mc.displayGuiScreen(this.parent);
+      } else if (guiButton.id == 7 && publicItem != null && publicItem.head) {
+         this.mc.displayGuiScreen(new GuiLiveEditor(this, publicItem));
+      } else if (guiButton.id == 5 && publicItem != null && publicItem.canEdit) {
+         this.mc.displayGuiScreen(new GuiRevisionUpload(this, publicItem));
+      } else if (guiButton.id == 6 && this.owner(publicItem) && publicItem.head && publicItem.visibility == 2) {
+         this.mc.displayGuiScreen(new GuiSharedEditors(this, publicItem));
       } else {
-         if (var1.field_146127_k == 1 && this.owner(var2)) {
+         if (guiButton.id == 1 && this.owner(publicItem)) {
             this.vis = (this.vis + 1) % 3;
-            this.mode.field_146126_j = "Доступ: " + PublicSchematicManager.visibilityName(this.vis);
+            this.mode.displayString = "Доступ: " + PublicSchematicManager.visibilityName(this.vis);
          }
 
-         if (var1.field_146127_k == 2 && this.owner(var2)) {
-            if (this.vis == 2 && this.members.func_146179_b().trim().isEmpty()) {
+         if (guiButton.id == 2 && this.owner(publicItem)) {
+            if (this.vis == 2 && this.members.getText().trim().isEmpty()) {
                this.status = "Вкажіть учасників";
                return;
             }
 
-            PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(2, this.id, this.vis, this.members.func_146179_b()));
+            PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(2, this.id, this.vis, this.members.getText()));
             this.status = "Запит надіслано; результат у чаті.";
          }
 
-         if (var1.field_146127_k == 3 && var2 != null && !this.comment.func_146179_b().trim().isEmpty()) {
-            PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(1, this.id, 0, this.comment.func_146179_b()));
-            this.comment.func_146180_a("");
+         if (guiButton.id == 3 && publicItem != null && !this.comment.getText().trim().isEmpty()) {
+            PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(1, this.id, 0, this.comment.getText()));
+            this.comment.setText("");
             this.status = "Запит надіслано; результат у чаті.";
          }
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      ClientPublicCache.PublicItem var4 = this.entry();
-      boolean var5 = this.owner(var4);
-      this.mode.field_146124_l = this.save.field_146124_l = var5;
-      this.post.field_146124_l = var4 != null;
-      this.revision.field_146124_l = var4 != null && var4.canEdit;
-      this.editors.field_146124_l = var5 && var4.head && var4.visibility == 2;
-      this.live.field_146124_l = var4 != null && var4.head;
+   public void drawScreen(int value, int value2, float amount) {
+      ClientPublicCache.PublicItem publicItem = this.entry();
+      boolean owner2 = this.owner(publicItem);
+      this.mode.enabled = this.save.enabled = owner2;
+      this.post.enabled = publicItem != null;
+      this.revision.enabled = publicItem != null && publicItem.canEdit;
+      this.editors.enabled = owner2 && publicItem.head && publicItem.visibility == 2;
+      this.live.enabled = publicItem != null && publicItem.head;
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
-      if (var4 == null) {
-         this.func_73732_a(this.field_146289_q, "Схема більше недоступна", this.x + this.w / 2, this.y + 12, -1906448);
+      if (publicItem == null) {
+         this.drawCenteredString(this.fontRendererObj, "Схема більше недоступна", this.x + this.w / 2, this.y + 12, -1906448);
       } else {
-         this.func_73732_a(
-            this.field_146289_q, this.field_146289_q.func_78269_a(var4.name, this.w - 100) + " • v" + var4.revision, this.x + this.w / 2, this.y + 9, -1906448
+         this.drawCenteredString(
+            this.fontRendererObj, this.fontRendererObj.trimStringToWidth(publicItem.name, this.w - 100) + " • v" + publicItem.revision, this.x + this.w / 2, this.y + 9, -1906448
          );
-         this.func_73732_a(
-            this.field_146289_q,
-            this.field_146289_q
-               .func_78269_a(
-                  var4.authorName
+         this.drawCenteredString(
+            this.fontRendererObj,
+            this.fontRendererObj
+               .trimStringToWidth(
+                  publicItem.authorName
                      + " · "
-                     + var4.updatedBy
+                     + publicItem.updatedBy
                      + " / "
-                     + PublicSchematicManager.visibilityName(var4.visibility)
+                     + PublicSchematicManager.visibilityName(publicItem.visibility)
                      + " / "
-                     + var4.sizeBytes / 1024
+                     + publicItem.sizeBytes / 1024
                      + " КБ",
                   this.w - 20
                ),
@@ -166,80 +166,80 @@ public final class GuiSharedProject extends GuiScreen {
             this.y + 23,
             -7035976
          );
-         if (var5 && this.vis == 2) {
-            this.field_146289_q.func_78276_b("Імена онлайн або UUID через кому", this.x + 12, this.y + 62, -7035976);
-            this.members.func_146194_f();
+         if (owner2 && this.vis == 2) {
+            this.fontRendererObj.drawString("Імена онлайн або UUID через кому", this.x + 12, this.y + 62, -7035976);
+            this.members.drawTextBox();
          } else {
-            this.field_146289_q
-               .func_78276_b(
-                  var5 ? "Права змінюються лише для цієї версії" : "Лише автор або адміністратор може змінювати доступ", this.x + 12, this.y + 70, -7035976
+            this.fontRendererObj
+               .drawString(
+                  owner2 ? "Права змінюються лише для цієї версії" : "Лише автор або адміністратор може змінювати доступ", this.x + 12, this.y + 70, -7035976
                );
          }
 
-         int var6 = this.y + 118;
-         int var7 = this.y + this.h - 66;
-         func_73734_a(this.x + 10, var6, this.x + this.w - 10, var7, DarkPurpleStyle.CARD_BG);
-         ArrayList var8 = new ArrayList();
+         int value3 = this.y + 118;
+         int value4 = this.y + this.h - 66;
+         drawRect(this.x + 10, value3, this.x + this.w - 10, value4, DarkPurpleStyle.CARD_BG);
+         ArrayList arrayList = new ArrayList();
 
-         for (PublicSchematicManager.Comment var10 : var4.comments) {
-            var8.addAll(this.field_146289_q.func_78271_c(var10.author + ": " + var10.text, this.w - 32));
+         for (PublicSchematicManager.Comment comment2 : publicItem.comments) {
+            arrayList.addAll(this.fontRendererObj.listFormattedStringToWidth(comment2.author + ": " + comment2.text, this.w - 32));
          }
 
-         if (var8.isEmpty()) {
-            var8.add("Коментарів немає");
+         if (arrayList.isEmpty()) {
+            arrayList.add("Коментарів немає");
          }
 
-         int var11 = Math.max(1, (var7 - var6 - 6) / 11);
-         this.scroll = Math.min(this.scroll, Math.max(0, var8.size() - var11));
+         int max2 = Math.max(1, (value4 - value3 - 6) / 11);
+         this.scroll = Math.min(this.scroll, Math.max(0, arrayList.size() - max2));
 
-         for (int var12 = 0; var12 < var11 && var12 + this.scroll < var8.size(); var12++) {
-            this.field_146289_q.func_78276_b((String)var8.get(var12 + this.scroll), this.x + 16, var6 + 4 + var12 * 11, -1906448);
+         for (int index = 0; index < max2 && index + this.scroll < arrayList.size(); index++) {
+            this.fontRendererObj.drawString((String)arrayList.get(index + this.scroll), this.x + 16, value3 + 4 + index * 11, -1906448);
          }
 
-         this.field_146289_q.func_78276_b(this.status.isEmpty() ? "Коментар (до 160 символів)" : this.status, this.x + 12, this.y + this.h - 61, -7035976);
-         this.comment.func_146194_f();
+         this.fontRendererObj.drawString(this.status.isEmpty() ? "Коментар (до 160 символів)" : this.status, this.x + 12, this.y + this.h - 61, -7035976);
+         this.comment.drawTextBox();
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
       if (this.owner(this.entry()) && this.vis == 2) {
-         this.members.func_146192_a(var1, var2, var3);
+         this.members.mouseClicked(value, value2, value3);
       }
 
-      this.comment.func_146192_a(var1, var2, var3);
+      this.comment.mouseClicked(value, value2, value3);
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 != 1 && this.members.func_146206_l() && this.vis == 2 && this.owner(this.entry())) {
-         this.members.func_146201_a(var1, var2);
-      } else if (var2 != 1 && this.comment.func_146206_l()) {
-         this.comment.func_146201_a(var1, var2);
+   protected void keyTyped(char character, int value) {
+      if (value != 1 && this.members.isFocused() && this.vis == 2 && this.owner(this.entry())) {
+         this.members.textboxKeyTyped(character, value);
+      } else if (value != 1 && this.comment.isFocused()) {
+         this.comment.textboxKeyTyped(character, value);
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(character, value);
       }
    }
 
-   public void func_73876_c() {
-      this.members.func_146178_a();
-      this.comment.func_146178_a();
+   public void updateScreen() {
+      this.members.updateCursorCounter();
+      this.comment.updateCursorCounter();
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 > 0) {
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel > 0) {
          this.scroll = Math.max(0, this.scroll - 3);
       }
 
-      if (var1 < 0) {
+      if (eventDWheel < 0) {
          this.scroll += 3;
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

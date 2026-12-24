@@ -25,38 +25,38 @@ public class ItemMECard extends Item implements INetworkEncodable {
    private static final String TAG_ENCRYPTION_KEY = "encryptionKey";
 
    public ItemMECard() {
-      this.func_77625_d(1);
-      this.func_111206_d("ansautobuilder:ans_me_card");
+      this.setMaxStackSize(1);
+      this.setTextureName("ansautobuilder:ans_me_card");
    }
 
-   public boolean onItemUseFirst(ItemStack var1, EntityPlayer var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-      if (var3 == null || var2 == null || var1 == null || !var3.func_72899_e(var4, var5, var6)) {
+   public boolean onItemUseFirst(ItemStack itemStack, EntityPlayer entityPlayer, World world2, int number, int number2, int number3, int number4, float amount, float amount2, float amount3) {
+      if (world2 == null || entityPlayer == null || itemStack == null || !world2.blockExists(number, number2, number3)) {
          return false;
       }
-      TileEntity var11 = var3.func_147438_o(var4, var5, var6);
-      if (var11 instanceof ILocatable && var11.getClass().getSimpleName().toLowerCase().contains("security")) {
-         if (!var3.field_72995_K && var3 instanceof WorldServer && var2 instanceof EntityPlayerMP) {
-            WorldServer ws = (WorldServer)var3;
-            EntityPlayerMP mp = (EntityPlayerMP)var2;
-            if (!ClaimProtectionHelper.canPlaceAt(ws, mp, var4, var5, var6, var3.func_147439_a(var4, var5, var6), var3.func_72805_g(var4, var5, var6))) {
-               mp.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Немає доступу до цього привату."));
+      TileEntity tileEntity = world2.getTileEntity(number, number2, number3);
+      if (tileEntity instanceof ILocatable && tileEntity.getClass().getSimpleName().toLowerCase().contains("security")) {
+         if (!world2.isRemote && world2 instanceof WorldServer && entityPlayer instanceof EntityPlayerMP) {
+            WorldServer ws = (WorldServer)world2;
+            EntityPlayerMP mp = (EntityPlayerMP)entityPlayer;
+            if (!ClaimProtectionHelper.canPlaceAt(ws, mp, number, number2, number3, world2.getBlock(number, number2, number3), world2.getBlockMetadata(number, number2, number3))) {
+               mp.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Немає доступу до цього привату."));
                return true;
             }
-            ILocatable loc = (ILocatable)var11;
+            ILocatable loc = (ILocatable)tileEntity;
             IGrid grid = AE2Helper.resolveGrid(loc);
             if (grid == null) {
-               mp.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Термінал безпеки не підключений до активної МЄ мережі."));
+               mp.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Термінал безпеки не підключений до активної МЄ мережі."));
                return true;
             }
             ISecurityGrid sec = (ISecurityGrid)grid.getCache(ISecurityGrid.class);
             if (sec == null || !sec.hasPermission(mp, SecurityPermissions.EXTRACT)) {
-               mp.func_145747_a(new ChatComponentText("§c[ANS AutoBuilder]§f Немає прав EXTRACT у цій МЄ мережі."));
+               mp.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f Немає прав EXTRACT у цій МЄ мережі."));
                return true;
             }
-            long var12 = loc.getLocatableSerial();
-            this.setEncryptionKey(var1, String.valueOf(var12), "");
-            mp.field_71069_bz.func_75142_b();
-            mp.func_145747_a(new ChatComponentText("§a[ANS AutoBuilder]§f Карту успішно прив'язано до вашого МЄ Терміналу Безпеки."));
+            long locatableSerial = loc.getLocatableSerial();
+            this.setEncryptionKey(itemStack, String.valueOf(locatableSerial), "");
+            mp.inventoryContainer.detectAndSendChanges();
+            mp.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Карту успішно прив'язано до вашого МЄ Терміналу Безпеки."));
          }
 
          return true;
@@ -66,32 +66,32 @@ public class ItemMECard extends Item implements INetworkEncodable {
    }
 
    @SideOnly(Side.CLIENT)
-   public void func_150895_a(Item var1, CreativeTabs var2, List var3) {
-      var3.add(new ItemStack(var1, 1, 0));
+   public void getSubItems(Item item2, CreativeTabs creativeTabs, List list) {
+      list.add(new ItemStack(item2, 1, 0));
    }
 
-   public String getEncryptionKey(ItemStack var1) {
-      return var1 != null && var1.func_77942_o() ? var1.func_77978_p().func_74779_i("encryptionKey") : null;
+   public String getEncryptionKey(ItemStack itemStack2) {
+      return itemStack2 != null && itemStack2.hasTagCompound() ? itemStack2.getTagCompound().getString("encryptionKey") : null;
    }
 
-   public void setEncryptionKey(ItemStack var1, String var2, String var3) {
-      if (var1 != null) {
-         if (!var1.func_77942_o()) {
-            var1.func_77982_d(new NBTTagCompound());
+   public void setEncryptionKey(ItemStack itemStack3, String string, String string2) {
+      if (itemStack3 != null) {
+         if (!itemStack3.hasTagCompound()) {
+            itemStack3.setTagCompound(new NBTTagCompound());
          }
 
-         var1.func_77978_p().func_74778_a("encryptionKey", var2 != null ? var2 : "");
+         itemStack3.getTagCompound().setString("encryptionKey", string != null ? string : "");
       }
    }
 
-   public static boolean isLinked(ItemStack var0) {
-      if (var0 != null && var0.func_77973_b() instanceof ItemMECard && var0.func_77942_o()) {
-         String var1 = var0.func_77978_p().func_74779_i("encryptionKey");
-         if (var1 != null && !var1.isEmpty()) {
+   public static boolean isLinked(ItemStack itemStack4) {
+      if (itemStack4 != null && itemStack4.getItem() instanceof ItemMECard && itemStack4.hasTagCompound()) {
+         String string3 = itemStack4.getTagCompound().getString("encryptionKey");
+         if (string3 != null && !string3.isEmpty()) {
             try {
-               Long.parseLong(var1);
+               Long.parseLong(string3);
                return true;
-            } catch (NumberFormatException var3) {
+            } catch (NumberFormatException numberFormatException) {
                return false;
             }
          } else {
@@ -102,20 +102,20 @@ public class ItemMECard extends Item implements INetworkEncodable {
       }
    }
 
-   public static long getParsedKey(ItemStack var0) {
-      return Long.parseLong(var0.func_77978_p().func_74779_i("encryptionKey"));
+   public static long getParsedKey(ItemStack itemStack5) {
+      return Long.parseLong(itemStack5.getTagCompound().getString("encryptionKey"));
    }
 
-   public String func_77653_i(ItemStack var1) {
+   public String getItemStackDisplayName(ItemStack itemStack6) {
       return "ME Карта Будівництва";
    }
 
    @SideOnly(Side.CLIENT)
-   public void func_77624_a(ItemStack var1, EntityPlayer var2, List var3, boolean var4) {
-      if (isLinked(var1)) {
-         var3.add("§aПрив'язано до МЄ мережі");
+   public void addInformation(ItemStack itemStack7, EntityPlayer entityPlayer2, List list2, boolean flag) {
+      if (isLinked(itemStack7)) {
+         list2.add("§aПрив'язано до МЄ мережі");
       } else {
-         var3.add("§7Не прив'язано! Клікніть ПКМ по МЄ Терміналу Безпеки або покладіть у його слот.");
+         list2.add("§7Не прив'язано! Клікніть ПКМ по МЄ Терміналу Безпеки або покладіть у його слот.");
       }
    }
 }

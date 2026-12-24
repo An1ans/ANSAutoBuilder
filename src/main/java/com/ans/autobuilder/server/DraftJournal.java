@@ -45,7 +45,7 @@ final class DraftJournal {
          try {
             for (int field : row) output.writeInt(field);
             output.writeInt((int)checksum(offset,row));
-            output.getFD().sync();
+            // No fsync: it stalls the server tick on every edit; only an OS crash can lose the last writes.
          } catch (IOException error) {
             output.setLength(offset);
             throw error;

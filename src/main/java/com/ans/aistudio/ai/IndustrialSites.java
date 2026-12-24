@@ -44,33 +44,33 @@ public final class IndustrialSites {
    private IndustrialSites() {
    }
 
-   public static String description(GtnhComplexBuilder.ComplexType var0) {
-      int var1 = var0.ordinal() - 52;
-      return var1 >= 0 && var1 < 200 ? PURPOSE[var1 % 20] + " · " + CAMPUS[var1 / 20] : var0.desc;
+   public static String description(GtnhComplexBuilder.ComplexType complexType2) {
+      int value111 = complexType2.ordinal() - 52;
+      return value111 >= 0 && value111 < 200 ? PURPOSE[value111 % 20] + " · " + CAMPUS[value111 / 20] : complexType2.desc;
    }
 
-   public static GtnhComplexBuilder.ComplexResult build(int var0, String var1, int var2, boolean var3) {
-      int var4 = var0 - 52;
-      if (var4 >= 0 && var4 < 200) {
-         IndustrialSites.Site var5 = new IndustrialSites.Site(var1, Math.max(1, Math.min(5, var2)), var3);
-         int var6 = var4 % 20;
-         int var7 = var4 / 20;
-         var5.campus(var7);
-         var5.process(var6);
-         int var8 = 0;
+   public static GtnhComplexBuilder.ComplexResult build(int value111, String string38, int value112, boolean flag20) {
+      int value113 = value111 - 52;
+      if (value113 >= 0 && value113 < 200) {
+         IndustrialSites.Site site = new IndustrialSites.Site(string38, Math.max(1, Math.min(5, value112)), flag20);
+         int value114 = value113 % 20;
+         int value115 = value113 / 20;
+         site.campus(value115);
+         site.process(value114);
+         int value116 = 0;
 
-         for (int var9 = 0; var9 < var5.doc.getHeight(); var9++) {
-            for (int var10 = 0; var10 < var5.doc.getLength(); var10++) {
-               for (int var11 = 0; var11 < var5.doc.getWidth(); var11++) {
-                  if (!var5.doc.getBlock(var11, var9, var10).isAir()) {
-                     var8++;
+         for (int index211 = 0; index211 < site.doc.getHeight(); index211++) {
+            for (int index212 = 0; index212 < site.doc.getLength(); index212++) {
+               for (int index213 = 0; index213 < site.doc.getWidth(); index213++) {
+                  if (!site.doc.getBlock(index213, index211, index212).isAir()) {
+                     value116++;
                   }
                }
             }
          }
 
          return new GtnhComplexBuilder.ComplexResult(
-            var5.doc, PURPOSE[var6] + " · " + CAMPUS[var7] + ". Декоративна схема; машини GTNH встановлюються окремо.", var8
+            site.doc, PURPOSE[value114] + " · " + CAMPUS[value115] + ". Декоративна схема; машини GTNH встановлюються окремо.", value116
          );
       } else {
          throw new IllegalArgumentException("Unknown industrial campus");
@@ -96,204 +96,204 @@ public final class IndustrialSites {
       final BlockEntry garden = b("grass");
       final BlockEntry water = b("stained_glass:3");
 
-      Site(String var1, int var2, boolean var3) {
-         this.enlarge = var2 - 1;
-         this.details = var3;
-         this.doc = new StudioDocument(var1, this.s(80), this.s(32), this.s(74));
+      Site(String string38, int value111, boolean flag20) {
+         this.enlarge = value111 - 1;
+         this.details = flag20;
+         this.doc = new StudioDocument(string38, this.s(80), this.s(32), this.s(74));
       }
 
-      static BlockEntry b(String var0) {
-         return BlockEntry.parse("minecraft:" + var0);
+      static BlockEntry b(String string38) {
+         return BlockEntry.parse("minecraft:" + string38);
       }
 
-      int s(int var1) {
-         return var1 + var1 * this.enlarge / 12;
+      int s(int value111) {
+         return value111 + value111 * this.enlarge / 12;
       }
 
-      void fill(int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-         for (int var8 = this.s(var2); var8 < this.s(var5 + 1); var8++) {
-            for (int var9 = this.s(var3); var9 < this.s(var6 + 1); var9++) {
-               for (int var10 = this.s(var1); var10 < this.s(var4 + 1); var10++) {
-                  this.doc.setBlockRaw(var10, var8, var9, var7);
+      void fill(int value111, int value112, int value113, int value114, int value115, int value116, BlockEntry blockEntry37) {
+         for (int index211 = this.s(value112); index211 < this.s(value115 + 1); index211++) {
+            for (int index212 = this.s(value113); index212 < this.s(value116 + 1); index212++) {
+               for (int index213 = this.s(value111); index213 < this.s(value114 + 1); index213++) {
+                  this.doc.setBlockRaw(index213, index211, index212, blockEntry37);
                }
             }
          }
       }
 
-      void drawRoad(int var1, int var2, int var3, int var4) {
-         this.fill(var1, 0, var2, var3, 0, var4, this.road);
+      void drawRoad(int value111, int value112, int value113, int value114) {
+         this.fill(value111, 0, value112, value113, 0, value114, this.road);
       }
 
-      void post(int var1, int var2, int var3) {
-         this.fill(var1, 1, var2, var1, var3, var2, this.frame);
-         this.fill(var1, var3, var2, var1, var3, var2, this.light);
+      void post(int value111, int value112, int value113) {
+         this.fill(value111, 1, value112, value111, value113, value112, this.frame);
+         this.fill(value111, value113, value112, value111, value113, value112, this.light);
       }
 
-      void arcade(int var1, int var2, int var3, int var4, int var5) {
-         this.drawRoad(var1, var2, var3, var4);
-         this.fill(var1, var5, var2, var3, var5, var4, this.roof);
+      void arcade(int value111, int value112, int value113, int value114, int value115) {
+         this.drawRoad(value111, value112, value113, value114);
+         this.fill(value111, value115, value112, value113, value115, value114, this.roof);
 
-         for (int var6 = var1; var6 <= var3; var6 += 5) {
-            this.post(var6, var2, var5 - 1);
-            this.post(var6, var4, var5 - 1);
+         for (int index211 = value111; index211 <= value113; index211 += 5) {
+            this.post(index211, value112, value115 - 1);
+            this.post(index211, value114, value115 - 1);
          }
 
-         if (var3 - var1 < 5) {
-            for (int var7 = var2; var7 <= var4; var7 += 5) {
-               this.post(var1, var7, var5 - 1);
-               this.post(var3, var7, var5 - 1);
+         if (value113 - value111 < 5) {
+            for (int index212 = value112; index212 <= value114; index212 += 5) {
+               this.post(value111, index212, value115 - 1);
+               this.post(value113, index212, value115 - 1);
             }
          }
       }
 
-      void hall(int var1, int var2, int var3, int var4, int var5, boolean var6, int var7) {
-         this.fill(var1, 0, var2, var3, 0, var4, this.base);
-         BlockEntry var8 = var6 ? this.glass : (var7 == 1 ? this.brick : this.wall);
-         this.fill(var1, 1, var2, var3, var5 - 1, var2, var8);
-         this.fill(var1, 1, var4, var3, var5 - 1, var4, var8);
-         this.fill(var1, 1, var2, var1, var5 - 1, var4, var8);
-         this.fill(var3, 1, var2, var3, var5 - 1, var4, var8);
-         this.fill(var1, var5, var2, var3, var5, var4, var6 ? this.glass : this.roof);
-         int var9 = (var1 + var3) / 2;
-         int var10 = (var2 + var4) / 2;
+      void hall(int value111, int value112, int value113, int value114, int value115, boolean flag20, int value116) {
+         this.fill(value111, 0, value112, value113, 0, value114, this.base);
+         BlockEntry blockEntry37 = flag20 ? this.glass : (value116 == 1 ? this.brick : this.wall);
+         this.fill(value111, 1, value112, value113, value115 - 1, value112, blockEntry37);
+         this.fill(value111, 1, value114, value113, value115 - 1, value114, blockEntry37);
+         this.fill(value111, 1, value112, value111, value115 - 1, value114, blockEntry37);
+         this.fill(value113, 1, value112, value113, value115 - 1, value114, blockEntry37);
+         this.fill(value111, value115, value112, value113, value115, value114, flag20 ? this.glass : this.roof);
+         int value117 = (value111 + value113) / 2;
+         int value118 = (value112 + value114) / 2;
 
-         for (int var11 = var1; var11 <= var3; var11 += 5) {
-            this.fill(var11, 1, var2, var11, var5, var2, this.frame);
-            this.fill(var11, 1, var4, var11, var5, var4, this.frame);
-            if (var6) {
-               this.fill(var11, var5, var2, var11, var5, var4, this.frame);
-            } else if (this.details && var11 > var1 && var11 < var3) {
-               this.fill(var11, var5 - 1, var10, var11, var5 - 1, var10, this.light);
+         for (int index211 = value111; index211 <= value113; index211 += 5) {
+            this.fill(index211, 1, value112, index211, value115, value112, this.frame);
+            this.fill(index211, 1, value114, index211, value115, value114, this.frame);
+            if (flag20) {
+               this.fill(index211, value115, value112, index211, value115, value114, this.frame);
+            } else if (this.details && index211 > value111 && index211 < value113) {
+               this.fill(index211, value115 - 1, value118, index211, value115 - 1, value118, this.light);
             }
          }
 
-         if (!var6) {
-            this.fill(var1 + 1, 3, var2, var3 - 1, 4, var2, this.glass);
-            this.fill(var1 + 1, 3, var4, var3 - 1, 4, var4, this.glass);
+         if (!flag20) {
+            this.fill(value111 + 1, 3, value112, value113 - 1, 4, value112, this.glass);
+            this.fill(value111 + 1, 3, value114, value113 - 1, 4, value114, this.glass);
 
-            for (int var12 = var2 + 2; var12 < var4; var12 += 4) {
-               this.fill(var1, 3, var12, var1, 4, var12 + 1, this.glass);
-               this.fill(var3, 3, var12, var3, 4, var12 + 1, this.glass);
+            for (int index212 = value112 + 2; index212 < value114; index212 += 4) {
+               this.fill(value111, 3, index212, value111, 4, index212 + 1, this.glass);
+               this.fill(value113, 3, index212, value113, 4, index212 + 1, this.glass);
             }
          }
 
-         int var13 = var7 == 2 ? 2 : 1;
-         this.fill(var9 - var13, 1, var2, var9 + var13, 3, var2, this.air);
-         this.fill(var9 - var13, 1, var4, var9 + var13, 3, var4, this.air);
-         this.fill(var1, 1, var10 - 1, var1, 3, var10 + 1, this.air);
-         this.fill(var3, 1, var10 - 1, var3, 3, var10 + 1, this.air);
+         int value119 = value116 == 2 ? 2 : 1;
+         this.fill(value117 - value119, 1, value112, value117 + value119, 3, value112, this.air);
+         this.fill(value117 - value119, 1, value114, value117 + value119, 3, value114, this.air);
+         this.fill(value111, 1, value118 - 1, value111, 3, value118 + 1, this.air);
+         this.fill(value113, 1, value118 - 1, value113, 3, value118 + 1, this.air);
       }
 
-      void chimney(int var1, int var2, int var3) {
-         this.tank(var1, var2, 2, var3, this.brick, false);
-         this.fill(var1 - 2, var3, var2 - 2, var1 + 2, var3, var2 + 2, this.frame);
-         this.fill(var1 - 1, var3, var2 - 1, var1 + 1, var3, var2 + 1, this.air);
+      void chimney(int value111, int value112, int value113) {
+         this.tank(value111, value112, 2, value113, this.brick, false);
+         this.fill(value111 - 2, value113, value112 - 2, value111 + 2, value113, value112 + 2, this.frame);
+         this.fill(value111 - 1, value113, value112 - 1, value111 + 1, value113, value112 + 1, this.air);
       }
 
-      void tank(int var1, int var2, int var3, int var4, BlockEntry var5, boolean var6) {
-         for (int var7 = -var3; var7 <= var3; var7++) {
-            for (int var8 = -var3; var8 <= var3; var8++) {
-               int var9 = var7 * var7 + var8 * var8;
-               if (var9 <= var3 * var3 + var3) {
-                  this.fill(var1 + var7, 0, var2 + var8, var1 + var7, 0, var2 + var8, this.base);
-                  if (var9 >= (var3 - 1) * (var3 - 1)) {
-                     this.fill(var1 + var7, 1, var2 + var8, var1 + var7, var4 - 1, var2 + var8, var5);
+      void tank(int value111, int value112, int value113, int value114, BlockEntry blockEntry37, boolean flag20) {
+         for (int index211 = -value113; index211 <= value113; index211++) {
+            for (int index212 = -value113; index212 <= value113; index212++) {
+               int value115 = index211 * index211 + index212 * index212;
+               if (value115 <= value113 * value113 + value113) {
+                  this.fill(value111 + index211, 0, value112 + index212, value111 + index211, 0, value112 + index212, this.base);
+                  if (value115 >= (value113 - 1) * (value113 - 1)) {
+                     this.fill(value111 + index211, 1, value112 + index212, value111 + index211, value114 - 1, value112 + index212, blockEntry37);
                   }
 
-                  if (var6) {
-                     this.fill(var1 + var7, var4, var2 + var8, var1 + var7, var4, var2 + var8, var5);
-                  } else if (var9 < (var3 - 1) * (var3 - 1) && var5 != this.brick) {
-                     this.fill(var1 + var7, 1, var2 + var8, var1 + var7, 1, var2 + var8, this.water);
+                  if (flag20) {
+                     this.fill(value111 + index211, value114, value112 + index212, value111 + index211, value114, value112 + index212, blockEntry37);
+                  } else if (value115 < (value113 - 1) * (value113 - 1) && blockEntry37 != this.brick) {
+                     this.fill(value111 + index211, 1, value112 + index212, value111 + index211, 1, value112 + index212, this.water);
                   }
                }
             }
          }
 
-         if (var6) {
-            this.fill(var1, var4 + 1, var2, var1, var4 + 1, var2, this.light);
-            this.fill(var1 - var3, 2, var2, var1 - var3, 2, var2, this.stripe);
+         if (flag20) {
+            this.fill(value111, value114 + 1, value112, value111, value114 + 1, value112, this.light);
+            this.fill(value111 - value113, 2, value112, value111 - value113, 2, value112, this.stripe);
          }
       }
 
-      void conveyor(int var1, int var2, int var3, int var4, int var5) {
-         this.fill(var1, var5, var2, var3, var5, var4, this.frame);
-         boolean var6 = var3 - var1 >= var4 - var2;
-         if (var6) {
-            this.fill(var1, var5 + 1, var2, var3, var5 + 1, var2, this.rail);
-            this.fill(var1, var5 + 1, var4, var3, var5 + 1, var4, this.rail);
+      void conveyor(int value111, int value112, int value113, int value114, int value115) {
+         this.fill(value111, value115, value112, value113, value115, value114, this.frame);
+         boolean flag20 = value113 - value111 >= value114 - value112;
+         if (flag20) {
+            this.fill(value111, value115 + 1, value112, value113, value115 + 1, value112, this.rail);
+            this.fill(value111, value115 + 1, value114, value113, value115 + 1, value114, this.rail);
 
-            for (int var7 = var1; var7 <= var3; var7 += 6) {
-               this.post(var7, var2, var5 - 1);
-               if (var4 != var2) {
-                  this.post(var7, var4, var5 - 1);
+            for (int index211 = value111; index211 <= value113; index211 += 6) {
+               this.post(index211, value112, value115 - 1);
+               if (value114 != value112) {
+                  this.post(index211, value114, value115 - 1);
                }
             }
          } else {
-            this.fill(var1, var5 + 1, var2, var1, var5 + 1, var4, this.rail);
-            this.fill(var3, var5 + 1, var2, var3, var5 + 1, var4, this.rail);
+            this.fill(value111, value115 + 1, value112, value111, value115 + 1, value114, this.rail);
+            this.fill(value113, value115 + 1, value112, value113, value115 + 1, value114, this.rail);
 
-            for (int var8 = var2; var8 <= var4; var8 += 6) {
-               this.post(var1, var8, var5 - 1);
-               if (var3 != var1) {
-                  this.post(var3, var8, var5 - 1);
+            for (int index212 = value112; index212 <= value114; index212 += 6) {
+               this.post(value111, index212, value115 - 1);
+               if (value113 != value111) {
+                  this.post(value113, index212, value115 - 1);
                }
             }
          }
       }
 
-      void basin(int var1, int var2, int var3, int var4, int var5) {
-         this.fill(var1, 0, var2, var3, 0, var4, this.wall);
-         this.fill(var1, 1, var2, var3, var5, var2, this.frame);
-         this.fill(var1, 1, var4, var3, var5, var4, this.frame);
-         this.fill(var1, 1, var2, var1, var5, var4, this.frame);
-         this.fill(var3, 1, var2, var3, var5, var4, this.frame);
-         this.fill(var1 + 1, 1, var2 + 1, var3 - 1, 1, var4 - 1, this.water);
+      void basin(int value111, int value112, int value113, int value114, int value115) {
+         this.fill(value111, 0, value112, value113, 0, value114, this.wall);
+         this.fill(value111, 1, value112, value113, value115, value112, this.frame);
+         this.fill(value111, 1, value114, value113, value115, value114, this.frame);
+         this.fill(value111, 1, value112, value111, value115, value114, this.frame);
+         this.fill(value113, 1, value112, value113, value115, value114, this.frame);
+         this.fill(value111 + 1, 1, value112 + 1, value113 - 1, 1, value114 - 1, this.water);
       }
 
-      void track(int var1, int var2, int var3, int var4) {
-         this.drawRoad(var1, var2, var3, var4);
-         if (var3 - var1 > var4 - var2) {
-            this.fill(var1, 1, var2 + 1, var3, 1, var2 + 1, this.rail);
-            this.fill(var1, 1, var4 - 1, var3, 1, var4 - 1, this.rail);
+      void track(int value111, int value112, int value113, int value114) {
+         this.drawRoad(value111, value112, value113, value114);
+         if (value113 - value111 > value114 - value112) {
+            this.fill(value111, 1, value112 + 1, value113, 1, value112 + 1, this.rail);
+            this.fill(value111, 1, value114 - 1, value113, 1, value114 - 1, this.rail);
          } else {
-            this.fill(var1 + 1, 1, var2, var1 + 1, 1, var4, this.rail);
-            this.fill(var3 - 1, 1, var2, var3 - 1, 1, var4, this.rail);
+            this.fill(value111 + 1, 1, value112, value111 + 1, 1, value114, this.rail);
+            this.fill(value113 - 1, 1, value112, value113 - 1, 1, value114, this.rail);
          }
       }
 
-      void platforms(int var1, int var2, int var3, int var4, int var5) {
-         this.fill(var1, var5, var2, var3, var5, var4, this.floor);
+      void platforms(int value111, int value112, int value113, int value114, int value115) {
+         this.fill(value111, value115, value112, value113, value115, value114, this.floor);
 
-         for (int var6 = var1; var6 <= var3; var6 += 5) {
-            this.post(var6, var2, var5 - 1);
-            this.post(var6, var4, var5 - 1);
+         for (int index211 = value111; index211 <= value113; index211 += 5) {
+            this.post(index211, value112, value115 - 1);
+            this.post(index211, value114, value115 - 1);
          }
 
-         this.fill(var1, var5 + 1, var2, var3, var5 + 1, var2, this.rail);
-         this.fill(var1, var5 + 1, var4, var3, var5 + 1, var4, this.rail);
+         this.fill(value111, value115 + 1, value112, value113, value115 + 1, value112, this.rail);
+         this.fill(value111, value115 + 1, value114, value113, value115 + 1, value114, this.rail);
 
-         for (int var7 = 1; var7 < var5; var7++) {
-            this.fill(var1 - var7, var7, var2, var1 - var7, var7, Math.min(var4, var2 + 2), this.base);
-         }
-      }
-
-      void greenhouse(int var1, int var2, int var3, int var4) {
-         this.hall(var1, var2, var3, var4, 5, true, 0);
-
-         for (int var5 = 1; var5 <= 3; var5++) {
-            this.fill(var1 + var5, 5 + var5, var2, var3 - var5, 5 + var5, var2, this.glass);
-            this.fill(var1 + var5, 5 + var5, var4, var3 - var5, 5 + var5, var4, this.glass);
-            this.fill(var1 + var5, 5 + var5, var2, var1 + var5, 5 + var5, var4, this.glass);
-            this.fill(var3 - var5, 5 + var5, var2, var3 - var5, 5 + var5, var4, this.glass);
-         }
-
-         for (int var6 = var1 + 2; var6 < var3 - 1; var6 += 3) {
-            this.fill(var6, 1, var2 + 2, var6, 1, var4 - 2, this.garden);
+         for (int index212 = 1; index212 < value115; index212++) {
+            this.fill(value111 - index212, index212, value112, value111 - index212, index212, Math.min(value114, value112 + 2), this.base);
          }
       }
 
-      void campus(int var1) {
-         switch (var1) {
+      void greenhouse(int value111, int value112, int value113, int value114) {
+         this.hall(value111, value112, value113, value114, 5, true, 0);
+
+         for (int index211 = 1; index211 <= 3; index211++) {
+            this.fill(value111 + index211, 5 + index211, value112, value113 - index211, 5 + index211, value112, this.glass);
+            this.fill(value111 + index211, 5 + index211, value114, value113 - index211, 5 + index211, value114, this.glass);
+            this.fill(value111 + index211, 5 + index211, value112, value111 + index211, 5 + index211, value114, this.glass);
+            this.fill(value113 - index211, 5 + index211, value112, value113 - index211, 5 + index211, value114, this.glass);
+         }
+
+         for (int index212 = value111 + 2; index212 < value113 - 1; index212 += 3) {
+            this.fill(index212, 1, value112 + 2, index212, 1, value114 - 2, this.garden);
+         }
+      }
+
+      void campus(int value111) {
+         switch (value111) {
             case 0:
                this.drawRoad(36, 2, 43, 71);
                this.arcade(27, 3, 52, 9, 5);
@@ -306,8 +306,8 @@ public final class IndustrialSites {
                this.hall(12, 4, 24, 12, 8, false, 1);
                this.arcade(54, 5, 72, 12, 6);
 
-               for (byte var3 = 17; var3 < 72; var3 += 12) {
-                  this.post(var3, 14, 5);
+               for (byte index211 = 17; index211 < 72; index211 += 12) {
+                  this.post(index211, 14, 5);
                }
                break;
             case 2:
@@ -335,9 +335,9 @@ public final class IndustrialSites {
             case 5:
                this.drawRoad(38, 3, 41, 70);
 
-               for (byte var2 = 10; var2 <= 64; var2 += 18) {
-                  this.arcade(7, var2, 29, var2 + 5, 5);
-                  this.drawRoad(30, var2, 41, var2 + 5);
+               for (byte index212 = 10; index212 <= 64; index212 += 18) {
+                  this.arcade(7, index212, 29, index212 + 5, 5);
+                  this.drawRoad(30, index212, 41, index212 + 5);
                }
 
                this.hall(57, 4, 73, 11, 5, false, 0);
@@ -370,12 +370,12 @@ public final class IndustrialSites {
                this.drawRoad(4, 50, 9, 69);
                break;
             default:
-               throw new AssertionError(var1);
+               throw new AssertionError(value111);
          }
       }
 
-      void process(int var1) {
-         switch (var1) {
+      void process(int value111) {
+         switch (value111) {
             case 0:
                this.tank(23, 25, 5, 12, this.frame, true);
                this.tank(36, 25, 5, 10, this.frame, true);
@@ -404,15 +404,15 @@ public final class IndustrialSites {
                this.hall(48, 41, 60, 52, 7, true, 0);
                this.hall(25, 48, 39, 57, 6, false, 0);
 
-               for (byte var9 = 34; var9 < 48; var9 += 5) {
-                  this.post(var9, 29, 7);
+               for (byte index211 = 34; index211 < 48; index211 += 5) {
+                  this.post(index211, 29, 7);
                }
                break;
             case 4:
                this.basin(17, 25, 58, 54, 2);
 
-               for (byte var8 = 23; var8 <= 53; var8 += 10) {
-                  this.tank(var8, 34, 4, 11, this.brick, true);
+               for (byte index212 = 23; index212 <= 53; index212 += 10) {
+                  this.tank(index212, 34, 4, 11, this.brick, true);
                }
 
                this.chimney(43, 47, 25);
@@ -421,9 +421,9 @@ public final class IndustrialSites {
             case 5:
                this.hall(17, 24, 60, 54, 13, false, 2);
 
-               for (byte var7 = 22; var7 < 60; var7 += 7) {
-                  this.fill(var7, 1, 30, var7 + 2, 7, 48, this.frame);
-                  this.fill(var7, 1, 35, var7 + 2, 3, 37, this.air);
+               for (byte index213 = 22; index213 < 60; index213 += 7) {
+                  this.fill(index213, 1, 30, index213 + 2, 7, 48, this.frame);
+                  this.fill(index213, 1, 35, index213 + 2, 3, 37, this.air);
                }
 
                this.arcade(22, 54, 56, 61, 5);
@@ -458,9 +458,9 @@ public final class IndustrialSites {
                this.arcade(19, 55, 49, 59, 5);
                break;
             case 10:
-               for (byte var6 = 23; var6 <= 55; var6 += 16) {
-                  this.tank(var6, 26, 6, 12, this.frame, true);
-                  this.tank(var6, 47, 7, 9, this.frame, true);
+               for (byte index214 = 23; index214 <= 55; index214 += 16) {
+                  this.tank(index214, 26, 6, 12, this.frame, true);
+                  this.tank(index214, 47, 7, 9, this.frame, true);
                }
 
                this.platforms(20, 34, 58, 37, 4);
@@ -487,9 +487,9 @@ public final class IndustrialSites {
                this.conveyor(35, 36, 54, 39, 7);
                break;
             case 14:
-               for (byte var5 = 22; var5 <= 52; var5 += 10) {
-                  this.track(var5, 18, var5 + 5, 58);
-                  this.arcade(var5, 30, var5 + 5, 49, 8);
+               for (byte index215 = 22; index215 <= 52; index215 += 10) {
+                  this.track(index215, 18, index215 + 5, 58);
+                  this.arcade(index215, 30, index215 + 5, 49, 8);
                }
 
                this.hall(19, 20, 61, 31, 12, false, 2);
@@ -506,9 +506,9 @@ public final class IndustrialSites {
             case 16:
                this.hall(21, 26, 57, 49, 6, false, 0);
 
-               for (byte var4 = 25; var4 <= 53; var4 += 7) {
-                  this.tank(var4, 29, 2, 12 + var4 % 3 * 3, this.frame, false);
-                  this.tank(var4, 46, 2, 10 + var4 % 4, this.frame, false);
+               for (byte index216 = 25; index216 <= 53; index216 += 7) {
+                  this.tank(index216, 29, 2, 12 + index216 % 3 * 3, this.frame, false);
+                  this.tank(index216, 46, 2, 10 + index216 % 4, this.frame, false);
                }
 
                this.conveyor(21, 34, 57, 38, 10);
@@ -516,9 +516,9 @@ public final class IndustrialSites {
             case 17:
                this.arcade(18, 23, 60, 54, 10);
 
-               for (byte var3 = 22; var3 <= 52; var3 += 10) {
-                  this.fill(var3, 1, 28, var3 + 4, 4, 33, this.frame);
-                  this.fill(var3, 1, 43, var3 + 4, 6, 48, this.brick);
+               for (byte index217 = 22; index217 <= 52; index217 += 10) {
+                  this.fill(index217, 1, 28, index217 + 4, 4, 33, this.frame);
+                  this.fill(index217, 1, 43, index217 + 4, 6, 48, this.brick);
                }
 
                this.conveyor(21, 36, 56, 39, 8);
@@ -536,12 +536,12 @@ public final class IndustrialSites {
                this.conveyor(25, 41, 54, 43, 5);
                this.arcade(18, 48, 59, 59, 6);
 
-               for (byte var2 = 23; var2 < 59; var2 += 6) {
-                  this.fill(var2, 0, 50, var2, 0, 58, this.stripe);
+               for (byte index218 = 23; index218 < 59; index218 += 6) {
+                  this.fill(index218, 0, 50, index218, 0, 58, this.stripe);
                }
                break;
             default:
-               throw new AssertionError(var1);
+               throw new AssertionError(value111);
          }
       }
    }

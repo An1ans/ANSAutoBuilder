@@ -19,55 +19,55 @@ public class PacketRequestMaterialsStatus implements IMessage {
       this.keys = new ArrayList<>();
    }
 
-   public PacketRequestMaterialsStatus(boolean var1, long var2, List<String> var4) {
-      this.hasMeKey = var1;
-      this.meSecurityKey = var2;
-      this.keys = (List<String>)(var4 != null ? var4 : new ArrayList<>());
+   public PacketRequestMaterialsStatus(boolean hasMeKey, long meSecurityKey, List<String> list) {
+      this.hasMeKey = hasMeKey;
+      this.meSecurityKey = meSecurityKey;
+      this.keys = (List<String>)(list != null ? list : new ArrayList<>());
    }
 
-   public void fromBytes(ByteBuf var1) {
-      this.hasMeKey = var1.readBoolean();
-      this.meSecurityKey = var1.readLong();
-      int var2 = Math.max(0, Math.min(var1.readInt(), 1024));
-      this.keys = new ArrayList<>(var2);
+   public void fromBytes(ByteBuf buf) {
+      this.hasMeKey = buf.readBoolean();
+      this.meSecurityKey = buf.readLong();
+      int value = Math.max(0, Math.min(buf.readInt(), 1024));
+      this.keys = new ArrayList<>(value);
 
-      for (int var3 = 0; var3 < var2; var3++) {
-         String k = ByteBufUtils.readUTF8String(var1);
+      for (int i = 0; i < value; i++) {
+         String k = ByteBufUtils.readUTF8String(buf);
          if (k != null && k.length() <= 256) {
             this.keys.add(k);
          }
       }
    }
 
-   public void toBytes(ByteBuf var1) {
-      var1.writeBoolean(this.hasMeKey);
-      var1.writeLong(this.meSecurityKey);
-      int var2 = Math.min(this.keys.size(), 1024);
-      var1.writeInt(var2);
+   public void toBytes(ByteBuf buf) {
+      buf.writeBoolean(this.hasMeKey);
+      buf.writeLong(this.meSecurityKey);
+      int value = Math.min(this.keys.size(), 1024);
+      buf.writeInt(value);
 
-      for (int var3 = 0; var3 < var2; var3++) {
-         ByteBufUtils.writeUTF8String(var1, this.keys.get(var3));
+      for (int i = 0; i < value; i++) {
+         ByteBufUtils.writeUTF8String(buf, this.keys.get(i));
       }
    }
 
    public static class Handler implements IMessageHandler<PacketRequestMaterialsStatus, IMessage> {
-      public IMessage onMessage(PacketRequestMaterialsStatus var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var2.getServerHandler().field_147369_b == null || var1 == null) {
+      public IMessage onMessage(PacketRequestMaterialsStatus packetRequestMaterialsStatus, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || messageContext.getServerHandler().playerEntity == null || packetRequestMaterialsStatus == null) {
             return null;
          }
-         ServerAutoBuilder.submit(var2.getServerHandler().field_147369_b, () -> this.process(var1, var2));
+         ServerAutoBuilder.submit(messageContext.getServerHandler().playerEntity, () -> this.process(packetRequestMaterialsStatus, messageContext));
          return null;
       }
 
-      private IMessage process(PacketRequestMaterialsStatus var1, MessageContext var2) {
-         if (var2 == null || var2.getServerHandler() == null || var1 == null) {
+      private IMessage process(PacketRequestMaterialsStatus packetRequestMaterialsStatus, MessageContext messageContext) {
+         if (messageContext == null || messageContext.getServerHandler() == null || packetRequestMaterialsStatus == null) {
             return null;
          }
-         EntityPlayerMP var3 = var2.getServerHandler().field_147369_b;
-         if (var3 == null) {
+         EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
+         if (player == null) {
             return null;
          }
-         ServerAutoBuilder.handleMaterialsStatusRequest(var3, var1.hasMeKey, var1.meSecurityKey, var1.keys);
+         ServerAutoBuilder.handleMaterialsStatusRequest(player, packetRequestMaterialsStatus.hasMeKey, packetRequestMaterialsStatus.meSecurityKey, packetRequestMaterialsStatus.keys);
          return null;
       }
    }

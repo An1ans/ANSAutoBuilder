@@ -14,6 +14,6 @@ public final class BuilderHub {
    }
 
    public static void studio() {
-      Minecraft.func_71410_x().func_147108_a(new GuiAnsStudio(ClientProxy.getActiveDocument(), 0));
+      Minecraft.getMinecraft().displayGuiScreen(new GuiAnsStudio(ClientProxy.getActiveDocument(), 0));
    }
 }

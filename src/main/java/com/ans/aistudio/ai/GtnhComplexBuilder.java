@@ -8,302 +8,302 @@ public final class GtnhComplexBuilder {
    private GtnhComplexBuilder() {
    }
 
-   public static GtnhComplexBuilder.ComplexResult build(GtnhComplexBuilder.ComplexType var0, int var1, boolean var2) {
-      if (var0.ordinal() >= 52) {
-         return IndustrialSites.build(var0.ordinal(), var0.label, var1, var2);
+   public static GtnhComplexBuilder.ComplexResult build(GtnhComplexBuilder.ComplexType complexType, int value60, boolean flag16) {
+      if (complexType.ordinal() >= 52) {
+         return IndustrialSites.build(complexType.ordinal(), complexType.label, value60, flag16);
       } else {
-         int var3 = Math.max(1, Math.min(4, var1));
-         if (var0.ordinal() >= 12) {
-            StudioDocument var31 = Blueprints.factory(var0.ordinal() - 12, var3, var2);
-            return new GtnhComplexBuilder.ComplexResult(var31, var0.desc, StudioStats.compute(var31).solidBlocks);
+         int value61 = Math.max(1, Math.min(4, value60));
+         if (complexType.ordinal() >= 12) {
+            StudioDocument studioDocument11 = Blueprints.factory(complexType.ordinal() - 12, value61, flag16);
+            return new GtnhComplexBuilder.ComplexResult(studioDocument11, complexType.desc, StudioStats.compute(studioDocument11).solidBlocks);
          } else {
-            int var4 = var2 ? 6 : 0;
-            BlockEntry var5 = BlockEntry.parse("chisel:factoryblock");
-            BlockEntry var6 = BlockEntry.parse("gregtech:gt.blockcasings1:11");
-            BlockEntry var7 = BlockEntry.parse("minecraft:quartz_block");
-            BlockEntry var8 = BlockEntry.parse("minecraft:obsidian");
-            BlockEntry var9 = BlockEntry.parse("minecraft:stonebrick");
-            BlockEntry var10 = BlockEntry.parse("minecraft:stained_glass:9");
-            BlockEntry var11 = BlockEntry.parse("minecraft:stained_hardened_clay:11");
-            BlockEntry var12 = BlockEntry.parse("minecraft:glowstone");
-            StudioDocument var13;
-            String var14;
-            switch (var0) {
+            int value62 = flag16 ? 6 : 0;
+            BlockEntry blockEntry27 = BlockEntry.parse("chisel:factoryblock");
+            BlockEntry blockEntry28 = BlockEntry.parse("gregtech:gt.blockcasings1:11");
+            BlockEntry blockEntry29 = BlockEntry.parse("minecraft:quartz_block");
+            BlockEntry blockEntry30 = BlockEntry.parse("minecraft:obsidian");
+            BlockEntry blockEntry31 = BlockEntry.parse("minecraft:stonebrick");
+            BlockEntry blockEntry32 = BlockEntry.parse("minecraft:stained_glass:9");
+            BlockEntry blockEntry33 = BlockEntry.parse("minecraft:stained_hardened_clay:11");
+            BlockEntry blockEntry34 = BlockEntry.parse("minecraft:glowstone");
+            StudioDocument studioDocument12;
+            String string29;
+            switch (complexType) {
                case HANGAR:
-                  int var39 = 21 + var3 * 4 + var4;
-                  int var48 = 24 + var3 * 4 + var4;
-                  int var56 = 13 + var3 * 2;
-                  var13 = new StudioDocument(var0.baseId + "_x" + var3, var39, var56, var48);
-                  fill(var13, 0, 0, 0, var39 - 1, 0, var48 - 1, var9);
+                  int value63 = 21 + value61 * 4 + value62;
+                  int value64 = 24 + value61 * 4 + value62;
+                  int value65 = 13 + value61 * 2;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_x" + value61, value63, value65, value64);
+                  fill(studioDocument12, 0, 0, 0, value63 - 1, 0, value64 - 1, blockEntry31);
 
-                  for (int var66 = 0; var66 < var48; var66++) {
-                     for (int var76 = 0; var76 < var39; var76++) {
-                        double var80 = (var76 - (var39 - 1) / 2.0) / (var39 / 2.0);
-                        int var88 = (int)Math.round(4.0 + (var56 - 5) * Math.sqrt(Math.max(0.0, 1.0 - var80 * var80)));
-                        if (var76 == 0 || var76 == var39 - 1) {
-                           for (int var90 = 1; var90 <= var88; var90++) {
-                              var13.setBlockRaw(var76, var90, var66, var66 % 4 == 0 ? var6 : var5);
+                  for (int index181 = 0; index181 < value64; index181++) {
+                     for (int index182 = 0; index182 < value63; index182++) {
+                        double value66 = (index182 - (value63 - 1) / 2.0) / (value63 / 2.0);
+                        int value67 = (int)Math.round(4.0 + (value65 - 5) * Math.sqrt(Math.max(0.0, 1.0 - value66 * value66)));
+                        if (index182 == 0 || index182 == value63 - 1) {
+                           for (int index183 = 1; index183 <= value67; index183++) {
+                              studioDocument12.setBlockRaw(index182, index183, index181, index181 % 4 == 0 ? blockEntry28 : blockEntry27);
                            }
                         }
 
-                        var13.setBlockRaw(var76, var88, var66, var66 % 4 == 0 ? var7 : (Math.abs(var80) < 0.18 ? var10 : var6));
+                        studioDocument12.setBlockRaw(index182, value67, index181, index181 % 4 == 0 ? blockEntry29 : (Math.abs(value66) < 0.18 ? blockEntry32 : blockEntry28));
                      }
 
-                     if (var66 % 6 == 0) {
-                        var13.setBlockRaw(var39 / 2, var56 - 2, var66, var12);
+                     if (index181 % 6 == 0) {
+                        studioDocument12.setBlockRaw(value63 / 2, value65 - 2, index181, blockEntry34);
                      }
                   }
 
-                  var14 = "Широкий проліт без внутрішніх колон";
+                  string29 = "Широкий проліт без внутрішніх колон";
                   break;
                case IND_HALL:
-                  int var38 = 18 + var3 * 4 + var4;
-                  int var47 = 20 + var3 * 4 + var4;
-                  int var55 = 12 + var3;
-                  var13 = new StudioDocument(var0.baseId + "_x" + var3, var38, var55, var47);
-                  fill(var13, 0, 0, 0, var38 - 1, 0, var47 - 1, var9);
-                  hollowWall(var13, 0, 1, 0, var38 - 1, var55 - 5, var47 - 1, var5);
+                  int value68 = 18 + value61 * 4 + value62;
+                  int value69 = 20 + value61 * 4 + value62;
+                  int value70 = 12 + value61;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_x" + value61, value68, value70, value69);
+                  fill(studioDocument12, 0, 0, 0, value68 - 1, 0, value69 - 1, blockEntry31);
+                  hollowWall(studioDocument12, 0, 1, 0, value68 - 1, value70 - 5, value69 - 1, blockEntry27);
 
-                  for (int var64 = 2; var64 < var47 - 2; var64 += 4) {
-                     for (int var74 = 2; var74 <= var55 - 6; var74++) {
-                        var13.setBlockRaw(0, var74, var64, var10);
-                        var13.setBlockRaw(0, var74, var64 + 1, var10);
-                        var13.setBlockRaw(var38 - 1, var74, var64, var10);
-                        var13.setBlockRaw(var38 - 1, var74, var64 + 1, var10);
+                  for (int index184 = 2; index184 < value69 - 2; index184 += 4) {
+                     for (int index185 = 2; index185 <= value70 - 6; index185++) {
+                        studioDocument12.setBlockRaw(0, index185, index184, blockEntry32);
+                        studioDocument12.setBlockRaw(0, index185, index184 + 1, blockEntry32);
+                        studioDocument12.setBlockRaw(value68 - 1, index185, index184, blockEntry32);
+                        studioDocument12.setBlockRaw(value68 - 1, index185, index184 + 1, blockEntry32);
                      }
                   }
 
-                  int var65 = Math.max(5, var38 / 3);
+                  int value71 = Math.max(5, value68 / 3);
 
-                  for (int var75 = 0; var75 < var38; var75++) {
-                     int var79 = var75 % var65;
-                     int var84 = var55 - 5 + (int)Math.round((double)var79 / var65 * 4.0);
+                  for (int index186 = 0; index186 < value68; index186++) {
+                     int value72 = index186 % value71;
+                     int value73 = value70 - 5 + (int)Math.round((double)value72 / value71 * 4.0);
 
-                     for (int var87 = 0; var87 < var47; var87++) {
-                        var13.setBlockRaw(var75, var84, var87, var79 == 0 ? var10 : var6);
-                        if (var79 == 0 && var87 % 5 == 0) {
-                           var13.setBlockRaw(var75, var84 - 1, var87, var12);
+                     for (int index187 = 0; index187 < value69; index187++) {
+                        studioDocument12.setBlockRaw(index186, value73, index187, value72 == 0 ? blockEntry32 : blockEntry28);
+                        if (value72 == 0 && index187 % 5 == 0) {
+                           studioDocument12.setBlockRaw(index186, value73 - 1, index187, blockEntry34);
                         }
                      }
                   }
 
-                  clear(var13, var38 / 2 - 2, 1, 0, var38 / 2 + 2, 4, 0);
-                  var14 = "Пилоподібний дах з природним світлом";
+                  clear(studioDocument12, value68 / 2 - 2, 1, 0, value68 / 2 + 2, 4, 0);
+                  string29 = "Пилоподібний дах з природним світлом";
                   break;
                case CHEM_PLANT:
-                  int var37 = 18 + var3 * 4 + var4;
-                  int var46 = 22 + var3 * 3 + var4;
-                  int var54 = 12 + (var2 ? 2 : 0);
-                  var13 = new StudioDocument(var0.baseId + "_x" + var3, var37, var54, var46);
-                  fill(var13, 0, 0, 0, var37 - 1, 0, var46 - 1, BlockEntry.parse("minecraft:stained_hardened_clay:9"));
+                  int value74 = 18 + value61 * 4 + value62;
+                  int value75 = 22 + value61 * 3 + value62;
+                  int value76 = 12 + (flag16 ? 2 : 0);
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_x" + value61, value74, value76, value75);
+                  fill(studioDocument12, 0, 0, 0, value74 - 1, 0, value75 - 1, BlockEntry.parse("minecraft:stained_hardened_clay:9"));
 
-                  for (int var62 = 1; var62 < var46 - 1; var62++) {
-                     var13.setBlockRaw(var37 / 2, 0, var62, var11);
-                     if (var62 % 4 == 0) {
-                        var13.setBlockRaw(var37 / 2, 0, var62, var12);
+                  for (int index188 = 1; index188 < value75 - 1; index188++) {
+                     studioDocument12.setBlockRaw(value74 / 2, 0, index188, blockEntry33);
+                     if (index188 % 4 == 0) {
+                        studioDocument12.setBlockRaw(value74 / 2, 0, index188, blockEntry34);
                      }
                   }
 
-                  hollowWall(var13, 0, 1, 0, var37 - 1, var54 - 2, var46 - 1, var7);
-                  fill(var13, 0, var54 - 1, 0, var37 - 1, var54 - 1, var46 - 1, var6);
+                  hollowWall(studioDocument12, 0, 1, 0, value74 - 1, value76 - 2, value75 - 1, blockEntry29);
+                  fill(studioDocument12, 0, value76 - 1, 0, value74 - 1, value76 - 1, value75 - 1, blockEntry28);
 
-                  for (int var63 = 3; var63 < var37 - 3; var63 += 4) {
-                     for (int var73 = 2; var73 < var54 - 3; var73++) {
-                        var13.setBlockRaw(var63, var73, 0, var10);
-                        var13.setBlockRaw(var63, var73, var46 - 1, var10);
+                  for (int index189 = 3; index189 < value74 - 3; index189 += 4) {
+                     for (int index190 = 2; index190 < value76 - 3; index190++) {
+                        studioDocument12.setBlockRaw(index189, index190, 0, blockEntry32);
+                        studioDocument12.setBlockRaw(index189, index190, value75 - 1, blockEntry32);
                      }
                   }
 
-                  var14 = "Канал для труб по центру залу";
+                  string29 = "Канал для труб по центру залу";
                   break;
                case BLAST_YARD:
-                  int var36 = 18 + var3 * 5 + var4;
-                  int var45 = 18 + var3 * 2 + var4;
-                  int var53 = 15 + var3;
-                  var13 = new StudioDocument(var0.baseId + "_x" + var3, var36, var53, var45);
-                  fill(var13, 0, 0, 0, var36 - 1, 0, var45 - 1, var8);
-                  hollowWall(var13, 0, 1, 0, var36 - 1, var53 - 5, var45 - 1, var5);
+                  int value77 = 18 + value61 * 5 + value62;
+                  int value78 = 18 + value61 * 2 + value62;
+                  int value79 = 15 + value61;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_x" + value61, value77, value79, value78);
+                  fill(studioDocument12, 0, 0, 0, value77 - 1, 0, value78 - 1, blockEntry30);
+                  hollowWall(studioDocument12, 0, 1, 0, value77 - 1, value79 - 5, value78 - 1, blockEntry27);
 
-                  for (int var61 = 4; var61 < var36 - 4; var61 += 6) {
-                     for (int var72 = var53 - 4; var72 < var53; var72++) {
-                        var13.setBlockRaw(var61, var72, var45 - 3, var6);
-                        var13.setBlockRaw(var61 + 1, var72, var45 - 3, var6);
+                  for (int index191 = 4; index191 < value77 - 4; index191 += 6) {
+                     for (int index192 = value79 - 4; index192 < value79; index192++) {
+                        studioDocument12.setBlockRaw(index191, index192, value78 - 3, blockEntry28);
+                        studioDocument12.setBlockRaw(index191 + 1, index192, value78 - 3, blockEntry28);
                      }
 
-                     var13.setBlockRaw(var61, var53 - 1, var45 - 3, var12);
+                     studioDocument12.setBlockRaw(index191, value79 - 1, value78 - 3, blockEntry34);
                   }
 
-                  clear(var13, var36 / 2 - 3, 1, 0, var36 / 2 + 3, 5, 0);
-                  var14 = "Висока зала з димоходами під печі";
+                  clear(studioDocument12, value77 / 2 - 3, 1, 0, value77 / 2 + 3, 5, 0);
+                  string29 = "Висока зала з димоходами під печі";
                   break;
                case POWER_HUB:
                case CLEAN_LAB:
                case LOGISTICS:
                case BUNKER:
                default:
-                  int var35 = 17 + var3 * 4 + var4;
-                  int var44 = 17 + var3 * 4 + var4;
-                  int var52 = 11 + var3 + (var2 ? 2 : 0);
-                  BlockEntry var60 = var0 != GtnhComplexBuilder.ComplexType.BUNKER && var0 != GtnhComplexBuilder.ComplexType.POWER_HUB ? var7 : var8;
-                  BlockEntry var71 = var0 == GtnhComplexBuilder.ComplexType.CLEAN_LAB ? BlockEntry.parse("minecraft:iron_bars") : var6;
-                  var13 = new StudioDocument(var0.baseId + "_x" + var3, var35, var52, var44);
-                  fill(var13, 0, 0, 0, var35 - 1, 0, var44 - 1, var9);
-                  hollowWall(var13, 0, 1, 0, var35 - 1, var52 - 2, var44 - 1, var60);
-                  fill(var13, 0, var52 - 1, 0, var35 - 1, var52 - 1, var44 - 1, var71);
+                  int value80 = 17 + value61 * 4 + value62;
+                  int value81 = 17 + value61 * 4 + value62;
+                  int value82 = 11 + value61 + (flag16 ? 2 : 0);
+                  BlockEntry blockEntry35 = complexType != GtnhComplexBuilder.ComplexType.BUNKER && complexType != GtnhComplexBuilder.ComplexType.POWER_HUB ? blockEntry29 : blockEntry30;
+                  BlockEntry blockEntry36 = complexType == GtnhComplexBuilder.ComplexType.CLEAN_LAB ? BlockEntry.parse("minecraft:iron_bars") : blockEntry28;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_x" + value61, value80, value82, value81);
+                  fill(studioDocument12, 0, 0, 0, value80 - 1, 0, value81 - 1, blockEntry31);
+                  hollowWall(studioDocument12, 0, 1, 0, value80 - 1, value82 - 2, value81 - 1, blockEntry35);
+                  fill(studioDocument12, 0, value82 - 1, 0, value80 - 1, value82 - 1, value81 - 1, blockEntry36);
 
-                  for (int var78 = 3; var78 < var35 - 3; var78 += 4) {
-                     for (int var83 = 2; var83 <= var52 - 4; var83++) {
-                        var13.setBlockRaw(var78, var83, 0, var10);
-                        var13.setBlockRaw(var78, var83, var44 - 1, var10);
+                  for (int index193 = 3; index193 < value80 - 3; index193 += 4) {
+                     for (int index194 = 2; index194 <= value82 - 4; index194++) {
+                        studioDocument12.setBlockRaw(index193, index194, 0, blockEntry32);
+                        studioDocument12.setBlockRaw(index193, index194, value81 - 1, blockEntry32);
                      }
                   }
 
-                  clear(var13, var35 / 2 - 2, 1, 0, var35 / 2 + 2, 4, 0);
-                  var13.setBlockRaw(var35 / 2, var52 - 2, var44 / 2, var12);
-                  var14 = "Просторий універсальний корпус";
+                  clear(studioDocument12, value80 / 2 - 2, 1, 0, value80 / 2 + 2, 4, 0);
+                  studioDocument12.setBlockRaw(value80 / 2, value82 - 2, value81 / 2, blockEntry34);
+                  string29 = "Просторий універсальний корпус";
                   break;
                case RING_HALL:
-                  int var34 = 11 + var3 * 2 + (var2 ? 3 : 0);
-                  int var43 = var34 * 2 + 3;
-                  int var51 = var43;
-                  int var59 = 12 + (var2 ? 2 : 0);
-                  int var70 = var43 / 2;
-                  int var77 = var43 / 2;
-                  var13 = new StudioDocument(var0.baseId + "_R" + var34, var43, var59, var43);
+                  int value83 = 11 + value61 * 2 + (flag16 ? 3 : 0);
+                  int value84 = value83 * 2 + 3;
+                  int value85 = value84;
+                  int value86 = 12 + (flag16 ? 2 : 0);
+                  int value87 = value84 / 2;
+                  int value88 = value84 / 2;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_R" + value83, value84, value86, value84);
 
-                  for (int var82 = 0; var82 < var43; var82++) {
-                     for (int var86 = 0; var86 < var51; var86++) {
-                        double var89 = Math.hypot(var82 - var70, var86 - var77);
-                        if (var89 <= var34) {
-                           var13.setBlockRaw(var82, 0, var86, var9);
+                  for (int index195 = 0; index195 < value84; index195++) {
+                     for (int index196 = 0; index196 < value85; index196++) {
+                        double value89 = Math.hypot(index195 - value87, index196 - value88);
+                        if (value89 <= value83) {
+                           studioDocument12.setBlockRaw(index195, 0, index196, blockEntry31);
                         }
 
-                        if (Math.abs(var89 - var34) < 1.1) {
-                           for (int var25 = 1; var25 < var59 - 1; var25++) {
-                              var13.setBlockRaw(var82, var25, var86, var25 % 4 == 0 ? var10 : var6);
+                        if (Math.abs(value89 - value83) < 1.1) {
+                           for (int index197 = 1; index197 < value86 - 1; index197++) {
+                              studioDocument12.setBlockRaw(index195, index197, index196, index197 % 4 == 0 ? blockEntry32 : blockEntry28);
                            }
                         }
 
-                        if (var89 <= var34) {
-                           var13.setBlockRaw(var82, var59 - 1, var86, var89 < 4.0 ? var10 : var8);
+                        if (value89 <= value83) {
+                           studioDocument12.setBlockRaw(index195, value86 - 1, index196, value89 < 4.0 ? blockEntry32 : blockEntry30);
                         }
                      }
                   }
 
-                  var13.setBlockRaw(var70, var59 - 2, var77, var12);
-                  var14 = "Кругла зала для кільцевих реакторів";
+                  studioDocument12.setBlockRaw(value87, value86 - 2, value88, blockEntry34);
+                  string29 = "Кругла зала для кільцевих реакторів";
                   break;
                case BIO_DOME:
-                  int var33 = 10 + var3 * 2 + (var2 ? 3 : 0);
-                  int var42 = var33 * 2 + 3;
-                  int var50 = var42;
-                  int var58 = var33 + 3;
-                  int var69 = var42 / 2;
-                  int var20 = var42 / 2;
-                  var13 = new StudioDocument(var0.baseId + "_R" + var33, var42, var58, var42);
+                  int value90 = 10 + value61 * 2 + (flag16 ? 3 : 0);
+                  int value91 = value90 * 2 + 3;
+                  int value92 = value91;
+                  int value93 = value90 + 3;
+                  int value94 = value91 / 2;
+                  int value95 = value91 / 2;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_R" + value90, value91, value93, value91);
 
-                  for (int var21 = 0; var21 < var42; var21++) {
-                     for (int var22 = 0; var22 < var50; var22++) {
-                        double var23 = Math.hypot(var21 - var69, var22 - var20);
-                        if (var23 <= var33) {
-                           var13.setBlockRaw(var21, 0, var22, BlockEntry.parse("minecraft:grass"));
+                  for (int index198 = 0; index198 < value91; index198++) {
+                     for (int index199 = 0; index199 < value92; index199++) {
+                        double value96 = Math.hypot(index198 - value94, index199 - value95);
+                        if (value96 <= value90) {
+                           studioDocument12.setBlockRaw(index198, 0, index199, BlockEntry.parse("minecraft:grass"));
                         }
                      }
                   }
 
-                  for (int var81 = 1; var81 < var58; var81++) {
-                     double var85 = (double)var81 / (var58 - 1);
-                     double var24 = var33 * Math.sqrt(Math.max(0.0, 1.0 - var85 * var85));
+                  for (int index200 = 1; index200 < value93; index200++) {
+                     double value97 = (double)index200 / (value93 - 1);
+                     double value98 = value90 * Math.sqrt(Math.max(0.0, 1.0 - value97 * value97));
 
-                     for (int var26 = 0; var26 < var42; var26++) {
-                        for (int var27 = 0; var27 < var50; var27++) {
-                           double var28 = Math.hypot(var26 - var69, var27 - var20);
-                           if (Math.abs(var28 - var24) < 1.05) {
-                              boolean var30 = var26 == var69 || var27 == var20 || var81 == 1;
-                              var13.setBlockRaw(var26, var81, var27, var30 ? var7 : var10);
+                     for (int index201 = 0; index201 < value91; index201++) {
+                        for (int index202 = 0; index202 < value92; index202++) {
+                           double value99 = Math.hypot(index201 - value94, index202 - value95);
+                           if (Math.abs(value99 - value98) < 1.05) {
+                              boolean flag17 = index201 == value94 || index202 == value95 || index200 == 1;
+                              studioDocument12.setBlockRaw(index201, index200, index202, flag17 ? blockEntry29 : blockEntry32);
                            }
                         }
                      }
                   }
 
-                  var13.setBlockRaw(var69, var58 - 2, var20, var12);
-                  var14 = "Прозорий купол для агро-ферм";
+                  studioDocument12.setBlockRaw(value94, value93 - 2, value95, blockEntry34);
+                  string29 = "Прозорий купол для агро-ферм";
                   break;
                case SPACE_BAY:
-                  int var32 = 15 + var3 * 2 + var4;
-                  int var41 = var32;
-                  int var49 = 24 + var3 * 4;
-                  var13 = new StudioDocument(var0.baseId + "_H" + var49, var32, var49, var32);
-                  fill(var13, 0, 0, 0, var32 - 1, 0, var32 - 1, var8);
-                  hollowWall(var13, 0, 1, 0, var32 - 1, var49 - 1, var32 - 1, var6);
+                  int value100 = 15 + value61 * 2 + value62;
+                  int value101 = value100;
+                  int value102 = 24 + value61 * 4;
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_H" + value102, value100, value102, value100);
+                  fill(studioDocument12, 0, 0, 0, value100 - 1, 0, value100 - 1, blockEntry30);
+                  hollowWall(studioDocument12, 0, 1, 0, value100 - 1, value102 - 1, value100 - 1, blockEntry28);
 
-                  for (int var57 = 4; var57 < var49 - 2; var57 += 5) {
-                     for (int var68 = 2; var68 < var32 - 2; var68++) {
-                        var13.setBlockRaw(var68, var57, 0, var10);
-                        var13.setBlockRaw(var68, var57, var41 - 1, var10);
+                  for (int index203 = 4; index203 < value102 - 2; index203 += 5) {
+                     for (int index204 = 2; index204 < value100 - 2; index204++) {
+                        studioDocument12.setBlockRaw(index204, index203, 0, blockEntry32);
+                        studioDocument12.setBlockRaw(index204, index203, value101 - 1, blockEntry32);
                      }
                   }
 
-                  clear(var13, var32 / 2 - 3, 1, 0, var32 / 2 + 3, 12, 0);
-                  var14 = "Високий вертикальний стартовий ангар";
+                  clear(studioDocument12, value100 / 2 - 3, 1, 0, value100 / 2 + 3, 12, 0);
+                  string29 = "Високий вертикальний стартовий ангар";
                   break;
                case RAIL_DEPOT:
-                  int var15 = 16 + var3 * 3 + var4;
-                  int var16 = 28 + var3 * 4 + var4;
-                  int var17 = 11 + (var2 ? 2 : 0);
-                  var13 = new StudioDocument(var0.baseId + "_x" + var3, var15, var17, var16);
-                  fill(var13, 0, 0, 0, var15 - 1, 0, var16 - 1, var9);
+                  int value103 = 16 + value61 * 3 + value62;
+                  int value104 = 28 + value61 * 4 + value62;
+                  int value105 = 11 + (flag16 ? 2 : 0);
+                  studioDocument12 = new StudioDocument(complexType.baseId + "_x" + value61, value103, value105, value104);
+                  fill(studioDocument12, 0, 0, 0, value103 - 1, 0, value104 - 1, blockEntry31);
 
-                  for (int var18 = 0; var18 < var16; var18++) {
-                     for (int var19 = 1; var19 < var17 - 1; var19++) {
-                        var13.setBlockRaw(0, var19, var18, var18 % 4 == 0 ? var6 : var5);
-                        var13.setBlockRaw(var15 - 1, var19, var18, var18 % 4 == 0 ? var6 : var5);
+                  for (int index205 = 0; index205 < value104; index205++) {
+                     for (int index206 = 1; index206 < value105 - 1; index206++) {
+                        studioDocument12.setBlockRaw(0, index206, index205, index205 % 4 == 0 ? blockEntry28 : blockEntry27);
+                        studioDocument12.setBlockRaw(value103 - 1, index206, index205, index205 % 4 == 0 ? blockEntry28 : blockEntry27);
                      }
 
-                     for (int var67 = 0; var67 < var15; var67++) {
-                        var13.setBlockRaw(var67, var17 - 1, var18, var67 == var15 / 2 ? var10 : var6);
+                     for (int index207 = 0; index207 < value103; index207++) {
+                        studioDocument12.setBlockRaw(index207, value105 - 1, index205, index207 == value103 / 2 ? blockEntry32 : blockEntry28);
                      }
 
-                     if (var18 % 6 == 0) {
-                        var13.setBlockRaw(var15 / 2, var17 - 2, var18, var12);
+                     if (index205 % 6 == 0) {
+                        studioDocument12.setBlockRaw(value103 / 2, value105 - 2, index205, blockEntry34);
                      }
                   }
 
-                  var14 = "Наскрізне депо без торцевих стін";
+                  string29 = "Наскрізне депо без торцевих стін";
             }
 
-            StudioStats var40 = StudioStats.compute(var13);
-            return new GtnhComplexBuilder.ComplexResult(var13, var14, var40.solidBlocks);
+            StudioStats studioStats2 = StudioStats.compute(studioDocument12);
+            return new GtnhComplexBuilder.ComplexResult(studioDocument12, string29, studioStats2.solidBlocks);
          }
       }
    }
 
-   private static void fill(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      for (int var8 = var1; var8 <= var4; var8++) {
-         for (int var9 = var2; var9 <= var5; var9++) {
-            for (int var10 = var3; var10 <= var6; var10++) {
-               var0.setBlockRaw(var8, var9, var10, var7);
-            }
-         }
-      }
-   }
-
-   private static void clear(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      for (int var7 = var1; var7 <= var4; var7++) {
-         for (int var8 = var2; var8 <= var5; var8++) {
-            for (int var9 = var3; var9 <= var6; var9++) {
-               var0.setBlockRaw(var7, var8, var9, BlockEntry.AIR);
+   private static void fill(StudioDocument studioDocument11, int value60, int value61, int value62, int value63, int value64, int value65, BlockEntry blockEntry27) {
+      for (int index181 = value60; index181 <= value63; index181++) {
+         for (int index182 = value61; index182 <= value64; index182++) {
+            for (int index183 = value62; index183 <= value65; index183++) {
+               studioDocument11.setBlockRaw(index181, index182, index183, blockEntry27);
             }
          }
       }
    }
 
-   private static void hollowWall(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      for (int var8 = var1; var8 <= var4; var8++) {
-         for (int var9 = var2; var9 <= var5; var9++) {
-            for (int var10 = var3; var10 <= var6; var10++) {
-               if (var8 == var1 || var8 == var4 || var10 == var3 || var10 == var6) {
-                  var0.setBlockRaw(var8, var9, var10, var7);
+   private static void clear(StudioDocument studioDocument11, int value60, int value61, int value62, int value63, int value64, int value65) {
+      for (int index181 = value60; index181 <= value63; index181++) {
+         for (int index182 = value61; index182 <= value64; index182++) {
+            for (int index183 = value62; index183 <= value65; index183++) {
+               studioDocument11.setBlockRaw(index181, index182, index183, BlockEntry.AIR);
+            }
+         }
+      }
+   }
+
+   private static void hollowWall(StudioDocument studioDocument11, int value60, int value61, int value62, int value63, int value64, int value65, BlockEntry blockEntry27) {
+      for (int index181 = value60; index181 <= value63; index181++) {
+         for (int index182 = value61; index182 <= value64; index182++) {
+            for (int index183 = value62; index183 <= value65; index183++) {
+               if (index181 == value60 || index181 == value63 || index183 == value62 || index183 == value65) {
+                  studioDocument11.setBlockRaw(index181, index182, index183, blockEntry27);
                }
             }
          }
@@ -315,10 +315,10 @@ public final class GtnhComplexBuilder {
       public final String note;
       public final int totalBlocks;
 
-      public ComplexResult(StudioDocument var1, String var2, int var3) {
-         this.doc = var1;
-         this.note = var2;
-         this.totalBlocks = var3;
+      public ComplexResult(StudioDocument studioDocument11, String string29, int value60) {
+         this.doc = studioDocument11;
+         this.note = string29;
+         this.totalBlocks = value60;
       }
    }
 
@@ -578,8 +578,6 @@ public final class GtnhComplexBuilder {
       public final String label;
       public final String desc;
       public final String baseId;
-      // $VF: synthetic field
-      private static final GtnhComplexBuilder.ComplexType[] $VALUES = $values();
 
       private ComplexType(String nullxx, String nullxxx, String nullxxxx) {
          this.label = nullxx;

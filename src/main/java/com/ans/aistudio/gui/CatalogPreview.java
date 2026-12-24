@@ -17,8 +17,8 @@ final class CatalogPreview {
       this(new Viewport3DRenderer());
    }
 
-   CatalogPreview(Viewport3DRenderer var1) {
-      this.view = var1;
+   CatalogPreview(Viewport3DRenderer viewport3DRenderer) {
+      this.view = viewport3DRenderer;
       this.view.yaw = 38.0F;
       this.view.pitch = 26.0F;
       this.view.showAxes = false;
@@ -43,64 +43,64 @@ final class CatalogPreview {
       this.lastH = -1;
    }
 
-   void show(StudioDocument var1) {
+   void show(StudioDocument studioDocument) {
       this.clear();
-      this.doc = var1;
-      this.unreadable = var1 == null;
+      this.doc = studioDocument;
+      this.unreadable = studioDocument == null;
    }
 
-   void load(OfflinePresetLibrary.PresetInfo var1) {
-      if (var1 == null) {
+   void load(OfflinePresetLibrary.PresetInfo presetInfo) {
+      if (presetInfo == null) {
          this.clear();
       } else {
          try {
-            this.show(AuthorPresets.has(var1) ? AuthorPresets.load(var1) : LocalPresets.build(var1));
-         } catch (RuntimeException | IOException var3) {
+            this.show(AuthorPresets.has(presetInfo) ? AuthorPresets.load(presetInfo) : LocalPresets.build(presetInfo));
+         } catch (RuntimeException | IOException ioException) {
             this.show(null);
-            LogManager.getLogger("ANS").warn("Cannot preview catalog preset " + var1.id, var3);
+            LogManager.getLogger("ANS").warn("Cannot preview catalog preset " + presetInfo.id, ioException);
          }
       }
    }
 
-   private void fit(int var1, int var2) {
-      if (this.lastW != var1 || this.lastH != var2) {
+   private void fit(int index, int index2) {
+      if (this.lastW != index || this.lastH != index2) {
          this.view.zoom = 1.0F;
          this.view.panX = 0.0F;
          this.view.panY = 0.0F;
-         float var3 = Float.MAX_VALUE;
-         float var4 = Float.MAX_VALUE;
-         float var5 = -Float.MAX_VALUE;
-         float var6 = -Float.MAX_VALUE;
+         float scale = Float.MAX_VALUE;
+         float scale2 = Float.MAX_VALUE;
+         float scale3 = -Float.MAX_VALUE;
+         float scale4 = -Float.MAX_VALUE;
 
-         for (int var7 = 0; var7 < 8; var7++) {
-            float[] var8 = this.view
+         for (int index3 = 0; index3 < 8; index3++) {
+            float[] project2 = this.view
                .project(
                   this.doc,
-                  (var7 & 1) == 0 ? 0.0F : this.doc.getWidth(),
-                  (var7 & 2) == 0 ? 0.0F : this.doc.getHeight(),
-                  (var7 & 4) == 0 ? 0.0F : this.doc.getLength(),
+                  (index3 & 1) == 0 ? 0.0F : this.doc.getWidth(),
+                  (index3 & 2) == 0 ? 0.0F : this.doc.getHeight(),
+                  (index3 & 4) == 0 ? 0.0F : this.doc.getLength(),
                   0,
                   0,
-                  var1,
-                  var2
+                  index,
+                  index2
                );
-            var3 = Math.min(var3, var8[0]);
-            var4 = Math.min(var4, var8[1]);
-            var5 = Math.max(var5, var8[0]);
-            var6 = Math.max(var6, var8[1]);
+            scale = Math.min(scale, project2[0]);
+            scale2 = Math.min(scale2, project2[1]);
+            scale3 = Math.max(scale3, project2[0]);
+            scale4 = Math.max(scale4, project2[1]);
          }
 
-         this.view.zoom = Math.min(5.0F, Math.min((var1 - 14.0F) / Math.max(1.0F, var5 - var3), (var2 - 14.0F) / Math.max(1.0F, var6 - var4)));
-         this.view.panY = -0.02F * var2;
-         this.lastW = var1;
-         this.lastH = var2;
+         this.view.zoom = Math.min(5.0F, Math.min((index - 14.0F) / Math.max(1.0F, scale3 - scale), (index2 - 14.0F) / Math.max(1.0F, scale4 - scale2)));
+         this.view.panY = -0.02F * index2;
+         this.lastW = index;
+         this.lastH = index2;
       }
    }
 
-   void draw(int var1, int var2, int var3, int var4) {
-      if (this.doc != null && var3 >= 24 && var4 >= 24) {
-         this.fit(var3, var4);
-         this.view.render(this.doc, var1, var2, var3, var4);
+   void draw(int index, int index2, int index3, int index4) {
+      if (this.doc != null && index3 >= 24 && index4 >= 24) {
+         this.fit(index3, index4);
+         this.view.render(this.doc, index, index2, index3, index4);
       }
    }
 }

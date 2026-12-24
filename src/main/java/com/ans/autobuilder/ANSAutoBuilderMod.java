@@ -28,13 +28,14 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 @Mod(
    modid = "ansautobuilder",
    name = "ANS AutoBuilder Ultimate Edition BETA",
-   version = "1.1.5-beta",
-   dependencies = "after:LunatriusCore;after:Schematica;after:appliedenergistics2;after:gregtech"
+   version = "1.2.0-beta",
+   // Only "after:*": naming a mod here moves it and its dependencies earlier in the pack, which breaks recipes.
+   dependencies = "after:*"
 )
 public class ANSAutoBuilderMod {
    public static final String MODID = "ansautobuilder";
    public static final String NAME = "ANS AutoBuilder Ultimate Edition BETA";
-   public static final String VERSION = "1.1.5-beta";
+   public static final String VERSION = "1.2.0-beta";
    @SidedProxy(clientSide = "com.ans.autobuilder.client.ClientHooks", serverSide = "com.ans.autobuilder.SideHooks")
    public static SideHooks hooks;
    @Instance("ansautobuilder")
@@ -42,46 +43,46 @@ public class ANSAutoBuilderMod {
    public static Item meBuilderCard;
 
    @EventHandler
-   public void ready(FMLPostInitializationEvent var1) {
-      hooks.ready(var1);
+   public void ready(FMLPostInitializationEvent fMLPostInitializationEvent) {
+      hooks.ready(fMLPostInitializationEvent);
    }
 
    @EventHandler
-   public void preInit(FMLPreInitializationEvent var1) {
-      boolean client = var1.getSide().isClient();
+   public void preInit(FMLPreInitializationEvent fMLPreInitializationEvent) {
+      boolean client = fMLPreInitializationEvent.getSide().isClient();
       if (ANSAutoBuilderMod.class.getResource(client ? "/ans-server-only" : "/ans-client-only") != null)
          throw new IllegalStateException("ANS AutoBuilder: встановіть universal або JAR для відповідної сторони");
-      File var2 = new File(var1.getModConfigurationDirectory(), "ansautobuilder.cfg");
-      ModConfig.init(var2);
-      meBuilderCard = new ItemMECard().func_77655_b("ans_me_card").func_77637_a(CreativeTabs.field_78040_i);
+      File file = new File(fMLPreInitializationEvent.getModConfigurationDirectory(), "ansautobuilder.cfg");
+      ModConfig.init(file);
+      meBuilderCard = new ItemMECard().setUnlocalizedName("ans_me_card").setCreativeTab(CreativeTabs.tabTools);
       GameRegistry.registerItem(meBuilderCard, "ans_me_card");
       PacketHandler.init();
-      hooks.prepare(var1);
+      hooks.prepare(fMLPreInitializationEvent);
    }
 
    @EventHandler
-   public void init(FMLInitializationEvent var1) {
+   public void init(FMLInitializationEvent fMLInitializationEvent) {
       GameRegistry.addRecipe(
          new ShapedOreRecipe(
             new ItemStack(meBuilderCard),
-            new Object[]{"CGC", "DWD", "W W", 'C', "circuitBasic", 'G', "blockGlass", 'D', Items.field_151045_i, 'W', "wireGt01Tin"}
+            new Object[]{"CGC", "DWD", "W W", 'C', "circuitBasic", 'G', "blockGlass", 'D', Items.diamond, 'W', "wireGt01Tin"}
          )
       );
-      ServerAutoBuilder var2 = new ServerAutoBuilder();
-      FMLCommonHandler.instance().bus().register(var2);
-      MinecraftForge.EVENT_BUS.register(var2);
-      hooks.setup(var1);
+      ServerAutoBuilder serverAutoBuilder = new ServerAutoBuilder();
+      FMLCommonHandler.instance().bus().register(serverAutoBuilder);
+      MinecraftForge.EVENT_BUS.register(serverAutoBuilder);
+      hooks.setup(fMLInitializationEvent);
    }
 
    @EventHandler
-   public void serverStarting(FMLServerStartingEvent var1) {
-      var1.registerServerCommand(new CommandAnsDeluxe());
-      var1.registerServerCommand(new CommandAnsab());
-      ServerAutoBuilder.onServerStarting(var1.getServer());
+   public void serverStarting(FMLServerStartingEvent fMLServerStartingEvent) {
+      fMLServerStartingEvent.registerServerCommand(new CommandAnsDeluxe());
+      fMLServerStartingEvent.registerServerCommand(new CommandAnsab());
+      ServerAutoBuilder.onServerStarting(fMLServerStartingEvent.getServer());
    }
 
    @EventHandler
-   public void serverStopping(FMLServerStoppingEvent var1) {
+   public void serverStopping(FMLServerStoppingEvent fMLServerStoppingEvent) {
       ServerAutoBuilder.onServerStopping();
    }
 }

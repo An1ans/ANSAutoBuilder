@@ -38,56 +38,56 @@ public class GuiSettings extends GuiScreen {
    private DarkPurpleStyle.StyledButton btnCorrect;
    private DarkPurpleStyle.StyledButton btnClearHl;
 
-   public GuiSettings(GuiScreen var1) {
-      this.parentScreen = var1;
+   public GuiSettings(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.panelW = Math.min(360, this.field_146294_l - 8);
-      this.panelH = Math.min(244, this.field_146295_m - 4);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
+   public void initGui() {
+      this.buttonList.clear();
+      this.panelW = Math.min(360, this.width - 8);
+      this.panelH = Math.min(244, this.height - 4);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
       this.sliderW = this.panelW - 44;
       this.sliderH = 14;
       this.alphaSliderX = this.panelX + 22;
       this.alphaSliderY = this.panelY + 46;
       this.brightSliderX = this.panelX + 22;
       this.brightSliderY = this.panelY + 84;
-      int var1 = (this.panelW - 40) / 2;
-      int var2 = this.panelX + 16;
-      int var3 = var2 + var1 + 8;
-      this.btnMissing = new DarkPurpleStyle.StyledButton(2, var2, this.panelY + 114, var1, 18, "", false);
-      this.btnWrong = new DarkPurpleStyle.StyledButton(3, var3, this.panelY + 114, var1, 18, "", false);
-      this.btnExtra = new DarkPurpleStyle.StyledButton(4, var2, this.panelY + 136, var1, 18, "", false);
-      this.btnCorrect = new DarkPurpleStyle.StyledButton(5, var3, this.panelY + 136, var1, 18, "", false);
-      this.btnClearHl = new DarkPurpleStyle.StyledButton(6, var2, this.panelY + 160, this.panelW - 32, 18, "", false);
-      this.field_146292_n.add(this.btnMissing);
-      this.field_146292_n.add(this.btnWrong);
-      this.field_146292_n.add(this.btnExtra);
-      this.field_146292_n.add(this.btnCorrect);
-      this.field_146292_n.add(this.btnClearHl);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(7, var2, this.panelY + 186, this.panelW - 32, 20, "⌨ Гарячі клавіші...", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(811, var2, this.panelY + this.panelH - 28, this.panelW - 140, 20, "Оформлення", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 116, this.panelY + this.panelH - 28, 100, 20, "Готово", true));
+      int value = (this.panelW - 40) / 2;
+      int value2 = this.panelX + 16;
+      int value3 = value2 + value + 8;
+      this.btnMissing = new DarkPurpleStyle.StyledButton(2, value2, this.panelY + 114, value, 18, "", false);
+      this.btnWrong = new DarkPurpleStyle.StyledButton(3, value3, this.panelY + 114, value, 18, "", false);
+      this.btnExtra = new DarkPurpleStyle.StyledButton(4, value2, this.panelY + 136, value, 18, "", false);
+      this.btnCorrect = new DarkPurpleStyle.StyledButton(5, value3, this.panelY + 136, value, 18, "", false);
+      this.btnClearHl = new DarkPurpleStyle.StyledButton(6, value2, this.panelY + 160, this.panelW - 32, 18, "", false);
+      this.buttonList.add(this.btnMissing);
+      this.buttonList.add(this.btnWrong);
+      this.buttonList.add(this.btnExtra);
+      this.buttonList.add(this.btnCorrect);
+      this.buttonList.add(this.btnClearHl);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, value2, this.panelY + 186, this.panelW - 32, 20, "⌨ Гарячі клавіші...", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(811, value2, this.panelY + this.panelH - 28, this.panelW - 140, 20, "Оформлення", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 116, this.panelY + this.panelH - 28, 100, 20, "Готово", true));
       this.refreshLabels();
    }
 
    private void refreshLabels() {
-      this.btnMissing.field_146126_j = "Відсутні (черв.): " + (ModConfig.showMissingRed ? "§aТАК" : "§7НІ");
-      this.btnWrong.field_146126_j = "Непр. (жовт.): " + (ModConfig.showWrongYellow ? "§aТАК" : "§7НІ");
-      this.btnExtra.field_146126_j = "Зайві (син.): " + (ModConfig.showExtraBlue ? "§aТАК" : "§7НІ");
-      this.btnCorrect.field_146126_j = "Правильні (зел.): " + (ModConfig.showCorrectGreen ? "§aТАК" : "§7НІ");
-      boolean var1 = SchematicEditorState.highlightBlockId >= 0;
-      this.btnClearHl.field_146124_l = var1;
-      this.btnClearHl.field_146126_j = var1 ? "Зняти підсвітку: §b" + SchematicEditorState.highlightBlockName : "Підсвітка матеріалу: немає";
+      this.btnMissing.displayString = "Відсутні (черв.): " + (ModConfig.showMissingRed ? "§aТАК" : "§7НІ");
+      this.btnWrong.displayString = "Непр. (жовт.): " + (ModConfig.showWrongYellow ? "§aТАК" : "§7НІ");
+      this.btnExtra.displayString = "Зайві (син.): " + (ModConfig.showExtraBlue ? "§aТАК" : "§7НІ");
+      this.btnCorrect.displayString = "Правильні (зел.): " + (ModConfig.showCorrectGreen ? "§aТАК" : "§7НІ");
+      boolean flag = SchematicEditorState.highlightBlockId >= 0;
+      this.btnClearHl.enabled = flag;
+      this.btnClearHl.displayString = flag ? "Зняти підсвітку: §b" + SchematicEditorState.highlightBlockName : "Підсвітка матеріалу: немає";
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 811) {
-         this.field_146297_k.func_147108_a(new GuiAppearance(this));
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 811) {
+         this.mc.displayGuiScreen(new GuiAppearance(this));
       } else {
-         switch (var1.field_146127_k) {
+         switch (guiButton.id) {
             case 2:
                ModConfig.showMissingRed = !ModConfig.showMissingRed;
                ModConfig.saveHologramSettings();
@@ -113,10 +113,10 @@ public class GuiSettings extends GuiScreen {
                this.refreshLabels();
                break;
             case 7:
-               this.field_146297_k.func_147108_a(new GuiKeybinds(this));
+               this.mc.displayGuiScreen(new GuiKeybinds(this));
                break;
             case 8:
-               this.field_146297_k.func_147108_a(this.parentScreen);
+               this.mc.displayGuiScreen(this.parentScreen);
          }
       }
    }
@@ -126,85 +126,85 @@ public class GuiSettings extends GuiScreen {
          ConfigurationHandler.enableAlpha = ModConfig.hologramAlpha < 0.99F;
          ConfigurationHandler.alpha = Math.max(0.1F, Math.min(1.0F, ModConfig.hologramAlpha));
          RendererSchematicGlobal.INSTANCE.refresh();
-      } catch (Throwable var2) {
+      } catch (Throwable throwable) {
       }
    }
 
-   private void updateAlphaFromMouse(int var1) {
-      float var2 = Math.max(0.0F, Math.min(1.0F, (float)(var1 - this.alphaSliderX) / this.sliderW));
-      ModConfig.hologramAlpha = 0.1F + var2 * 0.9F;
+   private void updateAlphaFromMouse(int value) {
+      float max2 = Math.max(0.0F, Math.min(1.0F, (float)(value - this.alphaSliderX) / this.sliderW));
+      ModConfig.hologramAlpha = 0.1F + max2 * 0.9F;
       this.applyToSchematica();
    }
 
-   private void updateBrightFromMouse(int var1) {
-      float var2 = Math.max(0.0F, Math.min(1.0F, (float)(var1 - this.brightSliderX) / this.sliderW));
-      ModConfig.highlightBrightness = 0.1F + var2 * 1.9F;
+   private void updateBrightFromMouse(int value) {
+      float max2 = Math.max(0.0F, Math.min(1.0F, (float)(value - this.brightSliderX) / this.sliderW));
+      ModConfig.highlightBrightness = 0.1F + max2 * 1.9F;
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
-      if (var3 == 0) {
-         if (var1 >= this.alphaSliderX && var1 <= this.alphaSliderX + this.sliderW && var2 >= this.alphaSliderY && var2 <= this.alphaSliderY + this.sliderH) {
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      if (value3 == 0) {
+         if (value >= this.alphaSliderX && value <= this.alphaSliderX + this.sliderW && value2 >= this.alphaSliderY && value2 <= this.alphaSliderY + this.sliderH) {
             this.draggingAlpha = true;
-            this.updateAlphaFromMouse(var1);
-         } else if (var1 >= this.brightSliderX
-            && var1 <= this.brightSliderX + this.sliderW
-            && var2 >= this.brightSliderY
-            && var2 <= this.brightSliderY + this.sliderH) {
+            this.updateAlphaFromMouse(value);
+         } else if (value >= this.brightSliderX
+            && value <= this.brightSliderX + this.sliderW
+            && value2 >= this.brightSliderY
+            && value2 <= this.brightSliderY + this.sliderH) {
             this.draggingBright = true;
-            this.updateBrightFromMouse(var1);
+            this.updateBrightFromMouse(value);
          }
       }
    }
 
-   protected void func_146273_a(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int value, int value2, int value3, long value4) {
       if (this.draggingAlpha) {
-         this.updateAlphaFromMouse(var1);
+         this.updateAlphaFromMouse(value);
       } else if (this.draggingBright) {
-         this.updateBrightFromMouse(var1);
+         this.updateBrightFromMouse(value);
       }
 
-      super.func_146273_a(var1, var2, var3, var4);
+      super.mouseClickMove(value, value2, value3, value4);
    }
 
-   protected void func_146286_b(int var1, int var2, int var3) {
-      if (var3 == 0 && (this.draggingAlpha || this.draggingBright)) {
+   protected void mouseMovedOrUp(int value, int value2, int value3) {
+      if (value3 == 0 && (this.draggingAlpha || this.draggingBright)) {
          this.draggingAlpha = false;
          this.draggingBright = false;
          this.applyToSchematica();
          ModConfig.saveHologramSettings();
       }
 
-      super.func_146286_b(var1, var2, var3);
+      super.mouseMovedOrUp(value, value2, value3);
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "ANS AutoBuilder · 5.3.0 BETA", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      String var4 = String.format("Прозорість голограми: §e%.0f%%", ModConfig.hologramAlpha * 100.0F);
-      this.field_146289_q.func_78276_b(var4, this.alphaSliderX, this.alphaSliderY - 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.2.0 BETA", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      String text = String.format("Прозорість голограми: §e%.0f%%", ModConfig.hologramAlpha * 100.0F);
+      this.fontRendererObj.drawString(text, this.alphaSliderX, this.alphaSliderY - 12, -1906448);
       this.drawSlider(this.alphaSliderX, this.alphaSliderY, this.sliderW, this.sliderH, (ModConfig.hologramAlpha - 0.1F) / 0.9F, DarkPurpleStyle.ACCENT_GLOW);
-      String var5 = String.format("Яскравість підсвічування позицій: §e%.0f%%", ModConfig.highlightBrightness * 100.0F);
-      this.field_146289_q.func_78276_b(var5, this.brightSliderX, this.brightSliderY - 12, -1906448);
+      String text2 = String.format("Яскравість підсвічування позицій: §e%.0f%%", ModConfig.highlightBrightness * 100.0F);
+      this.fontRendererObj.drawString(text2, this.brightSliderX, this.brightSliderY - 12, -1906448);
       this.drawSlider(this.brightSliderX, this.brightSliderY, this.sliderW, this.sliderH, (ModConfig.highlightBrightness - 0.1F) / 1.9F, -1722293);
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
-   private void drawSlider(int var1, int var2, int var3, int var4, float var5, int var6) {
-      var5 = Math.max(0.0F, Math.min(1.0F, var5));
-      Gui.func_73734_a(var1, var2, var1 + var3, var2 + var4, -871231716);
-      int var7 = (int)(var3 * var5);
-      if (var7 > 0) {
-         Gui.func_73734_a(var1, var2, var1 + var7, var2 + var4, var6);
+   private void drawSlider(int value, int value2, int value3, int value4, float amount, int value5) {
+      amount = Math.max(0.0F, Math.min(1.0F, amount));
+      Gui.drawRect(value, value2, value + value3, value2 + value4, -871231716);
+      int value6 = (int)(value3 * amount);
+      if (value6 > 0) {
+         Gui.drawRect(value, value2, value + value6, value2 + value4, value5);
       }
 
-      Gui.func_73734_a(var1, var2, var1 + var3, var2 + 1, DarkPurpleStyle.BORDER_PURPLE);
-      Gui.func_73734_a(var1, var2 + var4 - 1, var1 + var3, var2 + var4, DarkPurpleStyle.BORDER_PURPLE);
-      int var8 = Math.max(var1, Math.min(var1 + var3 - 4, var1 + var7 - 2));
-      Gui.func_73734_a(var8, var2 - 1, var8 + 4, var2 + var4 + 1, -1);
+      Gui.drawRect(value, value2, value + value3, value2 + 1, DarkPurpleStyle.BORDER_PURPLE);
+      Gui.drawRect(value, value2 + value4 - 1, value + value3, value2 + value4, DarkPurpleStyle.BORDER_PURPLE);
+      int max2 = Math.max(value, Math.min(value + value3 - 4, value + value6 - 2));
+      Gui.drawRect(max2, value2 - 1, max2 + 4, value2 + value4 + 1, -1);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

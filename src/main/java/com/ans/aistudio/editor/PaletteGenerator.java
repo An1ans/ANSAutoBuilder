@@ -17,36 +17,36 @@ public final class PaletteGenerator {
    private PaletteGenerator() {
    }
 
-   public static StudioDocument buildPaletteBoard(int var0) {
-      byte var1 = 5;
-      byte var2 = 5;
-      StudioDocument var3 = new StudioDocument("BlockPalette_" + (var0 + 1), var2 * 3, var1 * 3, 2);
+   public static StudioDocument buildPaletteBoard(int index) {
+      byte value = 5;
+      byte value2 = 5;
+      StudioDocument studioDocument = new StudioDocument("BlockPalette_" + (index + 1), value2 * 3, value * 3, 2);
 
-      for (int var4 = 0; var4 < var1; var4++) {
-         String[] var5 = GRADIENTS[(Math.abs(var0) + var4) % GRADIENTS.length];
+      for (int index2 = 0; index2 < value; index2++) {
+         String[] textArray = GRADIENTS[(Math.abs(index) + index2) % GRADIENTS.length];
 
-         for (int var6 = 0; var6 < var2; var6++) {
-            BlockEntry var7 = BlockEntry.parse(var5[var6]);
+         for (int index3 = 0; index3 < value2; index3++) {
+            BlockEntry parse2 = BlockEntry.parse(textArray[index3]);
 
-            for (int var8 = 0; var8 < 3; var8++) {
-               for (int var9 = 0; var9 < 3; var9++) {
-                  var3.setBlockRaw(var6 * 3 + var8, (var1 - 1 - var4) * 3 + var9, 0, var7);
+            for (int index4 = 0; index4 < 3; index4++) {
+               for (int index5 = 0; index5 < 3; index5++) {
+                  studioDocument.setBlockRaw(index3 * 3 + index4, (value - 1 - index2) * 3 + index5, 0, parse2);
                }
             }
          }
       }
 
-      return var3;
+      return studioDocument;
    }
 
-   public static BlockEntry[] getFiveBlockGradient(int var0) {
-      String[] var1 = GRADIENTS[Math.abs(var0) % GRADIENTS.length];
-      BlockEntry[] var2 = new BlockEntry[var1.length];
+   public static BlockEntry[] getFiveBlockGradient(int index) {
+      String[] textArray = GRADIENTS[Math.abs(index) % GRADIENTS.length];
+      BlockEntry[] blockEntry = new BlockEntry[textArray.length];
 
-      for (int var3 = 0; var3 < var1.length; var3++) {
-         var2[var3] = BlockEntry.parse(var1[var3]);
+      for (int index2 = 0; index2 < textArray.length; index2++) {
+         blockEntry[index2] = BlockEntry.parse(textArray[index2]);
       }
 
-      return var2;
+      return blockEntry;
    }
 }

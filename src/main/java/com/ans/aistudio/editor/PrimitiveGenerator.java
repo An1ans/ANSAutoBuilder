@@ -7,105 +7,105 @@ public final class PrimitiveGenerator {
    private PrimitiveGenerator() {
    }
 
-   public static int generate(StudioDocument var0, PrimitiveGenerator.PrimitiveType var1, BlockEntry var2, int var3, int var4, int var5) {
-      int var6 = Math.max(2, Math.min(48, var3));
-      int var7 = Math.max(2, Math.min(64, var4));
-      int var8 = Math.max(1, Math.min(8, var5));
-      int var9 = var0.getWidth() / 2;
-      int var10 = var0.getLength() / 2;
-      int var11 = var0.activeLayer;
-      var0.beginAction("Primitive: " + var1.label);
-      int var12 = 0;
-      switch (var1) {
+   public static int generate(StudioDocument studioDocument, PrimitiveGenerator.PrimitiveType primitiveType, BlockEntry blockEntry, int index, int index2, int index3) {
+      int max2 = Math.max(2, Math.min(48, index));
+      int max3 = Math.max(2, Math.min(64, index2));
+      int max4 = Math.max(1, Math.min(8, index3));
+      int index4 = studioDocument.getWidth() / 2;
+      int index5 = studioDocument.getLength() / 2;
+      int activeLayer2 = studioDocument.activeLayer;
+      studioDocument.beginAction("Primitive: " + primitiveType.label);
+      int index6 = 0;
+      switch (primitiveType) {
          case ARCH:
-            for (int var24 = -var6; var24 <= var6; var24++) {
-               for (int var30 = 0; var30 <= var6; var30++) {
-                  double var35 = Math.sqrt(var24 * var24 + var30 * var30);
-                  if (var35 <= var6 && var35 >= var6 - var8) {
-                     var0.setBlockWithSymmetry(var9 + var24, var11 + var30, var10, var2);
-                     var12++;
+            for (int index15 = -max2; index15 <= max2; index15++) {
+               for (int index19 = 0; index19 <= max2; index19++) {
+                  double sqrt4 = Math.sqrt(index15 * index15 + index19 * index19);
+                  if (sqrt4 <= max2 && sqrt4 >= max2 - max4) {
+                     studioDocument.setBlockWithSymmetry(index4 + index15, activeLayer2 + index19, index5, blockEntry);
+                     index6++;
                   }
                }
             }
             break;
          case SPIRAL_STAIRS:
-            for (int var23 = 0; var23 < var7; var23++) {
-               double var29 = var23 * 0.65;
-               int var38 = var9 + (int)Math.round(Math.cos(var29) * var6);
-               int var39 = var10 + (int)Math.round(Math.sin(var29) * var6);
-               var0.setBlockWithHistory(var9, var11 + var23, var10, var2);
-               var0.setBlockWithHistory(var38, var11 + var23, var39, var2);
-               var12 += 2;
+            for (int index14 = 0; index14 < max3; index14++) {
+               double amount = index14 * 0.65;
+               int index25 = index4 + (int)Math.round(Math.cos(amount) * max2);
+               int index26 = index5 + (int)Math.round(Math.sin(amount) * max2);
+               studioDocument.setBlockWithHistory(index4, activeLayer2 + index14, index5, blockEntry);
+               studioDocument.setBlockWithHistory(index25, activeLayer2 + index14, index26, blockEntry);
+               index6 += 2;
             }
             break;
          case CYLINDER:
-            for (int var22 = 0; var22 < var7; var22++) {
-               for (int var28 = -var6; var28 <= var6; var28++) {
-                  for (int var34 = -var6; var34 <= var6; var34++) {
-                     double var37 = Math.sqrt(var34 * var34 + var28 * var28);
-                     if (var37 <= var6 && var37 >= var6 - var8) {
-                        var0.setBlockWithHistory(var9 + var34, var11 + var22, var10 + var28, var2);
-                        var12++;
+            for (int index13 = 0; index13 < max3; index13++) {
+               for (int index18 = -max2; index18 <= max2; index18++) {
+                  for (int index23 = -max2; index23 <= max2; index23++) {
+                     double sqrt5 = Math.sqrt(index23 * index23 + index18 * index18);
+                     if (sqrt5 <= max2 && sqrt5 >= max2 - max4) {
+                        studioDocument.setBlockWithHistory(index4 + index23, activeLayer2 + index13, index5 + index18, blockEntry);
+                        index6++;
                      }
                   }
                }
             }
             break;
          case CONE:
-            for (int var21 = 0; var21 < var7; var21++) {
-               float var27 = var6 * (1.0F - (float)var21 / Math.max(1, var7));
+            for (int index12 = 0; index12 < max3; index12++) {
+               float scale = max2 * (1.0F - (float)index12 / Math.max(1, max3));
 
-               for (int var33 = -var6; var33 <= var6; var33++) {
-                  for (int var36 = -var6; var36 <= var6; var36++) {
-                     double var17 = Math.sqrt(var36 * var36 + var33 * var33);
-                     if (var17 <= var27 && var17 >= var27 - var8) {
-                        var0.setBlockWithHistory(var9 + var36, var11 + var21, var10 + var33, var2);
-                        var12++;
+               for (int index22 = -max2; index22 <= max2; index22++) {
+                  for (int index24 = -max2; index24 <= max2; index24++) {
+                     double sqrt3 = Math.sqrt(index24 * index24 + index22 * index22);
+                     if (sqrt3 <= scale && sqrt3 >= scale - max4) {
+                        studioDocument.setBlockWithHistory(index4 + index24, activeLayer2 + index12, index5 + index22, blockEntry);
+                        index6++;
                      }
                   }
                }
             }
             break;
          case DOME:
-            for (int var20 = 0; var20 <= var6; var20++) {
-               for (int var26 = -var6; var26 <= var6; var26++) {
-                  for (int var32 = -var6; var32 <= var6; var32++) {
-                     double var16 = Math.sqrt(var32 * var32 + var20 * var20 + var26 * var26);
-                     if (var16 <= var6 && var16 >= var6 - var8) {
-                        var0.setBlockWithHistory(var9 + var32, var11 + var20, var10 + var26, var2);
-                        var12++;
+            for (int index11 = 0; index11 <= max2; index11++) {
+               for (int index17 = -max2; index17 <= max2; index17++) {
+                  for (int index21 = -max2; index21 <= max2; index21++) {
+                     double sqrt2 = Math.sqrt(index21 * index21 + index11 * index11 + index17 * index17);
+                     if (sqrt2 <= max2 && sqrt2 >= max2 - max4) {
+                        studioDocument.setBlockWithHistory(index4 + index21, activeLayer2 + index11, index5 + index17, blockEntry);
+                        index6++;
                      }
                   }
                }
             }
             break;
          case GABLE_ROOF:
-            for (int var19 = 0; var19 <= var6; var19++) {
-               int var25 = var11 + var19;
+            for (int index10 = 0; index10 <= max2; index10++) {
+               int index16 = activeLayer2 + index10;
 
-               for (int var31 = -var6; var31 <= var6; var31++) {
-                  var0.setBlockWithHistory(var9 - var6 + var19, var25, var10 + var31, var2);
-                  var0.setBlockWithHistory(var9 + var6 - var19, var25, var10 + var31, var2);
-                  var12 += 2;
+               for (int index20 = -max2; index20 <= max2; index20++) {
+                  studioDocument.setBlockWithHistory(index4 - max2 + index10, index16, index5 + index20, blockEntry);
+                  studioDocument.setBlockWithHistory(index4 + max2 - index10, index16, index5 + index20, blockEntry);
+                  index6 += 2;
                }
             }
             break;
          case PYRAMID_ROOF:
-            for (int var13 = 0; var13 <= var6; var13++) {
-               int var14 = var6 - var13;
+            for (int index7 = 0; index7 <= max2; index7++) {
+               int index8 = max2 - index7;
 
-               for (int var15 = -var14; var15 <= var14; var15++) {
-                  var0.setBlockWithHistory(var9 + var15, var11 + var13, var10 - var14, var2);
-                  var0.setBlockWithHistory(var9 + var15, var11 + var13, var10 + var14, var2);
-                  var0.setBlockWithHistory(var9 - var14, var11 + var13, var10 + var15, var2);
-                  var0.setBlockWithHistory(var9 + var14, var11 + var13, var10 + var15, var2);
-                  var12 += 4;
+               for (int index9 = -index8; index9 <= index8; index9++) {
+                  studioDocument.setBlockWithHistory(index4 + index9, activeLayer2 + index7, index5 - index8, blockEntry);
+                  studioDocument.setBlockWithHistory(index4 + index9, activeLayer2 + index7, index5 + index8, blockEntry);
+                  studioDocument.setBlockWithHistory(index4 - index8, activeLayer2 + index7, index5 + index9, blockEntry);
+                  studioDocument.setBlockWithHistory(index4 + index8, activeLayer2 + index7, index5 + index9, blockEntry);
+                  index6 += 4;
                }
             }
       }
 
-      var0.commitAction();
-      return var12;
+      studioDocument.commitAction();
+      return index6;
    }
 
    public static enum PrimitiveType {
@@ -124,8 +124,8 @@ public final class PrimitiveGenerator {
       }
 
       public PrimitiveGenerator.PrimitiveType next() {
-         PrimitiveGenerator.PrimitiveType[] var1 = values();
-         return var1[(this.ordinal() + 1) % var1.length];
+         PrimitiveGenerator.PrimitiveType[] values2 = values();
+         return values2[(this.ordinal() + 1) % values2.length];
       }
    }
 }

@@ -29,253 +29,253 @@ public class StructureLibCapture {
    public static String lastError = "";
    public static String lastMethodUsed = "";
 
-   private static long pack(int var0, int var1, int var2) {
-      return (var0 + 256 & 131071L) << 34 | (var1 + 256 & 131071L) << 17 | var2 + 256 & 131071L;
+   private static long pack(int value, int value2, int value3) {
+      return (value + 256 & 131071L) << 34 | (value2 + 256 & 131071L) << 17 | value3 + 256 & 131071L;
    }
 
-   private static int unpackX(long var0) {
-      return (int)(var0 >> 34 & 131071L) - 256;
+   private static int unpackX(long value) {
+      return (int)(value >> 34 & 131071L) - 256;
    }
 
-   private static int unpackY(long var0) {
-      return (int)(var0 >> 17 & 131071L) - 256;
+   private static int unpackY(long value) {
+      return (int)(value >> 17 & 131071L) - 256;
    }
 
-   private static int unpackZ(long var0) {
-      return (int)(var0 & 131071L) - 256;
+   private static int unpackZ(long value) {
+      return (int)(value & 131071L) - 256;
    }
 
-   public static GtnhPresets.BuiltPreset tryCapture(int var0, String var1, int var2, GtnhPresets.PresetConfig var3) {
+   public static GtnhPresets.BuiltPreset tryCapture(int value, String text, int value2, GtnhPresets.PresetConfig presetConfig) {
       lastError = "";
       lastMethodUsed = "";
 
       try {
-         Object[] var4 = fetchMetaTileEntities();
-         if (var4 != null && var0 >= 0 && var0 < var4.length && var4[var0] != null) {
-            Object var5 = var4[var0];
-            Block var6 = (Block)Block.field_149771_c.func_82594_a("gregtech:gt.blockmachines");
-            if (var6 == null) {
+         Object[] fetchMetaTileEntitiesArray = fetchMetaTileEntities();
+         if (fetchMetaTileEntitiesArray != null && value >= 0 && value < fetchMetaTileEntitiesArray.length && fetchMetaTileEntitiesArray[value] != null) {
+            Object value3 = fetchMetaTileEntitiesArray[value];
+            Block block2 = (Block)Block.blockRegistry.getObject("gregtech:gt.blockmachines");
+            if (block2 == null) {
                lastError = "gt.blockmachines missing";
                return null;
             } else {
-               int var7 = Math.max(1, Math.min(64, var2));
-               ItemStack var8 = buildProjectorTrigger(var6, var7, var0);
-               StructureLibCapture.RecordingWorld var9 = new StructureLibCapture.RecordingWorld();
-               NBTTagCompound var10 = makeCtrlNbt(var0, 0, 0, 0);
-               var9.cells.put(pack(0, 0, 0), new SchematicEditorState.BlockCell(Block.func_149682_b(var6), 0, var10));
-               var9.minX = var9.maxX = 0;
-               var9.minY = var9.maxY = 0;
-               var9.minZ = var9.maxZ = 0;
-               Object var11 = createRealOrProxyBMTE(var9, var0);
-               if (var11 == null) {
+               int max2 = Math.max(1, Math.min(64, value2));
+               ItemStack itemStack = buildProjectorTrigger(block2, max2, value);
+               StructureLibCapture.RecordingWorld recordingWorld = new StructureLibCapture.RecordingWorld();
+               NBTTagCompound nbtTagCompound = makeCtrlNbt(value, 0, 0, 0);
+               recordingWorld.cells.put(pack(0, 0, 0), new SchematicEditorState.BlockCell(Block.getIdFromBlock(block2), 0, nbtTagCompound));
+               recordingWorld.minX = recordingWorld.maxX = 0;
+               recordingWorld.minY = recordingWorld.maxY = 0;
+               recordingWorld.minZ = recordingWorld.maxZ = 0;
+               Object realOrProxyBMTE = createRealOrProxyBMTE(recordingWorld, value);
+               if (realOrProxyBMTE == null) {
                   lastError = "Failed to create BMTE/IGregTechTileEntity";
                   return null;
                } else {
-                  if (var11 instanceof TileEntity) {
-                     var9.func_147455_a(0, 0, 0, (TileEntity)var11);
+                  if (realOrProxyBMTE instanceof TileEntity) {
+                     recordingWorld.setTileEntity(0, 0, 0, (TileEntity)realOrProxyBMTE);
                   }
 
-                  Object var12 = createClone(var5, var11);
-                  if (var12 == null) {
-                     var12 = var5;
+                  Object clone = createClone(value3, realOrProxyBMTE);
+                  if (clone == null) {
+                     clone = value3;
                   }
 
-                  trySetBaseMetaTileEntity(var12, var11);
-                  tryAttachMetaTileEntity(var11, var12, var0);
+                  trySetBaseMetaTileEntity(clone, realOrProxyBMTE);
+                  tryAttachMetaTileEntity(realOrProxyBMTE, clone, value);
 
                   try {
-                     Method var13 = findMethod(var12.getClass(), "construct", ItemStack.class, boolean.class);
-                     if (var13 != null) {
-                        var13.setAccessible(true);
-                        var13.invoke(var12, var8, Boolean.FALSE);
-                        if (var9.cells.size() > 1) {
+                     Method method = findMethod(clone.getClass(), "construct", ItemStack.class, boolean.class);
+                     if (method != null) {
+                        method.setAccessible(true);
+                        method.invoke(clone, itemStack, Boolean.FALSE);
+                        if (recordingWorld.cells.size() > 1) {
                            lastMethodUsed = "construct(false)";
-                           return finalizePreset(var9, var6, var10, var1, var0);
+                           return finalizePreset(recordingWorld, block2, nbtTagCompound, text, value);
                         }
                      }
-                  } catch (Throwable var26) {
-                     Throwable var14 = var26.getCause() != null ? var26.getCause() : var26;
-                     String var15 = var14.getMessage() != null ? var14.getMessage() : "";
-                     if (var15.length() > 48) {
-                        var15 = var15.substring(0, 48);
+                  } catch (Throwable throwable) {
+                     Throwable throwable2 = throwable.getCause() != null ? throwable.getCause() : throwable;
+                     String text2 = throwable2.getMessage() != null ? throwable2.getMessage() : "";
+                     if (text2.length() > 48) {
+                        text2 = text2.substring(0, 48);
                      }
 
-                     lastError = "construct: " + var14.getClass().getSimpleName() + (var15.isEmpty() ? "" : " " + var15);
+                     lastError = "construct: " + throwable2.getClass().getSimpleName() + (text2.isEmpty() ? "" : " " + text2);
 
                      try {
                         FMLLog.warning(
-                           "[ANSAutoBuilder] construct failed for mID=%d (%s): %s", new Object[]{var0, var5.getClass().getSimpleName(), var14.toString()}
+                           "[ANSAutoBuilder] construct failed for mID=%d (%s): %s", new Object[]{value, value3.getClass().getSimpleName(), throwable2.toString()}
                         );
-                     } catch (Throwable var22) {
+                     } catch (Throwable throwable3) {
                      }
                   }
 
                   try {
-                     Method var28 = findMethod(var12.getClass(), "getStructureDefinition");
-                     if (var28 != null) {
-                        var28.setAccessible(true);
-                        Object var31 = var28.invoke(var12);
-                        if (var31 != null) {
-                           Object var34 = getDefaultExtendedFacing();
-                           if (var34 != null) {
-                              Method var16 = findBuildOrHints(var31.getClass());
-                              if (var16 != null) {
-                                 var16.setAccessible(true);
-                                 int[] var17 = findOffsets(var12.getClass());
-                                 List var18 = findPieceNames(var12.getClass());
+                     Method method2 = findMethod(clone.getClass(), "getStructureDefinition");
+                     if (method2 != null) {
+                        method2.setAccessible(true);
+                        Object invoke2 = method2.invoke(clone);
+                        if (invoke2 != null) {
+                           Object defaultExtendedFacing = getDefaultExtendedFacing();
+                           if (defaultExtendedFacing != null) {
+                              Method method3 = findBuildOrHints(invoke2.getClass());
+                              if (method3 != null) {
+                                 method3.setAccessible(true);
+                                 int[] intArray = findOffsets(clone.getClass());
+                                 List list = findPieceNames(clone.getClass());
 
-                                 for (int var19 = 0; var19 < var18.size(); var19++) {
+                                 for (int index = 0; index < list.size(); index++) {
                                     try {
-                                       var16.invoke(var31, var12, var8, var18.get(var19), var9, var34, var17[0], var17[1], var17[2], 0, 0, 0, Boolean.FALSE);
-                                    } catch (Throwable var24) {
-                                       Throwable var21 = var24.getCause() != null ? var24.getCause() : var24;
+                                       method3.invoke(invoke2, clone, itemStack, list.get(index), recordingWorld, defaultExtendedFacing, intArray[0], intArray[1], intArray[2], 0, 0, 0, Boolean.FALSE);
+                                    } catch (Throwable throwable4) {
+                                       Throwable throwable5 = throwable4.getCause() != null ? throwable4.getCause() : throwable4;
                                        if (lastError.isEmpty()) {
-                                          lastError = "bOH(" + (String)var18.get(var19) + "): " + var21.getClass().getSimpleName();
+                                          lastError = "bOH(" + (String)list.get(index) + "): " + throwable5.getClass().getSimpleName();
                                        }
                                     }
                                  }
 
-                                 if (var9.cells.size() > 1) {
+                                 if (recordingWorld.cells.size() > 1) {
                                     lastMethodUsed = "buildOrHints";
-                                    return finalizePreset(var9, var6, var10, var1, var0);
+                                    return finalizePreset(recordingWorld, block2, nbtTagCompound, text, value);
                                  }
                               }
                            }
                         }
                      }
-                  } catch (Throwable var25) {
-                     Throwable var30 = var25.getCause() != null ? var25.getCause() : var25;
-                     lastError = "buildOrHints: " + var30.getClass().getSimpleName() + (var30.getMessage() != null ? " " + var30.getMessage() : "");
+                  } catch (Throwable throwable6) {
+                     Throwable throwable7 = throwable6.getCause() != null ? throwable6.getCause() : throwable6;
+                     lastError = "buildOrHints: " + throwable7.getClass().getSimpleName() + (throwable7.getMessage() != null ? " " + throwable7.getMessage() : "");
                   }
 
                   try {
-                     Class var29 = Class.forName("com.gtnewhorizon.structurelib.structure.IItemSource");
-                     Object var33 = createFakeItemSource(var29);
-                     Method var35 = findMethod(var12.getClass(), "survivalConstruct", ItemStack.class, int.class, var29, EntityPlayerMP.class);
-                     if (var35 != null && var33 != null) {
-                        var35.setAccessible(true);
-                        var35.invoke(var12, var8, Integer.MAX_VALUE, var33, null);
-                        if (var9.cells.size() > 1) {
+                     Class class2 = Class.forName("com.gtnewhorizon.structurelib.structure.IItemSource");
+                     Object fakeItemSource = createFakeItemSource(class2);
+                     Method method4 = findMethod(clone.getClass(), "survivalConstruct", ItemStack.class, int.class, class2, EntityPlayerMP.class);
+                     if (method4 != null && fakeItemSource != null) {
+                        method4.setAccessible(true);
+                        method4.invoke(clone, itemStack, Integer.MAX_VALUE, fakeItemSource, null);
+                        if (recordingWorld.cells.size() > 1) {
                            lastMethodUsed = "survivalConstruct";
-                           return finalizePreset(var9, var6, var10, var1, var0);
+                           return finalizePreset(recordingWorld, block2, nbtTagCompound, text, value);
                         }
                      }
-                  } catch (Throwable var23) {
-                     Throwable var32 = var23.getCause() != null ? var23.getCause() : var23;
+                  } catch (Throwable throwable8) {
+                     Throwable throwable9 = throwable8.getCause() != null ? throwable8.getCause() : throwable8;
                      if (lastError.isEmpty()) {
-                        lastError = "survival: " + var32.getClass().getSimpleName();
+                        lastError = "survival: " + throwable9.getClass().getSimpleName();
                      }
                   }
 
                   if (lastError.isEmpty()) {
-                     lastError = "No blocks emitted (" + var5.getClass().getSimpleName() + ")";
+                     lastError = "No blocks emitted (" + value3.getClass().getSimpleName() + ")";
                   }
 
                   return null;
                }
             }
          } else {
-            lastError = "MTE not found for mID=" + var0;
+            lastError = "MTE not found for mID=" + value;
             return null;
          }
-      } catch (Throwable var27) {
-         lastError = var27.getClass().getSimpleName();
+      } catch (Throwable throwable10) {
+         lastError = throwable10.getClass().getSimpleName();
          return null;
       }
    }
 
-   private static GtnhPresets.BuiltPreset finalizePreset(StructureLibCapture.RecordingWorld var0, Block var1, NBTTagCompound var2, String var3, int var4) {
-      int var5 = var0.maxX - var0.minX + 1;
-      int var6 = var0.maxY - var0.minY + 1;
-      int var7 = var0.maxZ - var0.minZ + 1;
-      if (var5 > 0 && var6 > 0 && var7 > 0 && var5 <= 128 && var6 <= 128 && var7 <= 128) {
-         GtnhPresets.BuiltPreset var8 = new GtnhPresets.BuiltPreset(var3 + "_" + var4, var5, var6, var7);
+   private static GtnhPresets.BuiltPreset finalizePreset(StructureLibCapture.RecordingWorld recordingWorld, Block block2, NBTTagCompound nbtTagCompound, String text, int value) {
+      int value2 = recordingWorld.maxX - recordingWorld.minX + 1;
+      int value3 = recordingWorld.maxY - recordingWorld.minY + 1;
+      int value4 = recordingWorld.maxZ - recordingWorld.minZ + 1;
+      if (value2 > 0 && value3 > 0 && value4 > 0 && value2 <= 128 && value3 <= 128 && value4 <= 128) {
+         GtnhPresets.BuiltPreset builtPreset = new GtnhPresets.BuiltPreset(text + "_" + value, value2, value3, value4);
 
-         for (Entry var10 : var0.cells.entrySet()) {
-            long var11 = (Long)var10.getKey();
-            int var13 = unpackX(var11) - var0.minX;
-            int var14 = unpackY(var11) - var0.minY;
-            int var15 = unpackZ(var11) - var0.minZ;
-            SchematicEditorState.BlockCell var16 = (SchematicEditorState.BlockCell)var10.getValue();
-            Block var17 = Block.func_149729_e(var16.blockId);
-            if (var17 != null && var17 != Blocks.field_150350_a) {
-               NBTTagCompound var18 = var16.tileNbt;
-               TileEntity var19 = var0.tiles.get(var11);
-               if (var18 == null && var19 != null) {
+         for (Entry entry : recordingWorld.cells.entrySet()) {
+            long key = (Long)entry.getKey();
+            int unpackX2 = unpackX(key) - recordingWorld.minX;
+            int unpackY2 = unpackY(key) - recordingWorld.minY;
+            int unpackZ2 = unpackZ(key) - recordingWorld.minZ;
+            SchematicEditorState.BlockCell blockCell = (SchematicEditorState.BlockCell)entry.getValue();
+            Block block3 = Block.getBlockById(blockCell.blockId);
+            if (block3 != null && block3 != Blocks.air) {
+               NBTTagCompound nbtTagCompound2 = blockCell.tileNbt;
+               TileEntity tileEntity = recordingWorld.tiles.get(key);
+               if (nbtTagCompound2 == null && tileEntity != null) {
                   try {
-                     NBTTagCompound var20 = new NBTTagCompound();
-                     var19.func_145841_b(var20);
-                     if (var20.func_74764_b("id")) {
-                        var20.func_74768_a("x", var13);
-                        var20.func_74768_a("y", var14);
-                        var20.func_74768_a("z", var15);
-                        var18 = var20;
+                     NBTTagCompound nbtTagCompound3 = new NBTTagCompound();
+                     tileEntity.writeToNBT(nbtTagCompound3);
+                     if (nbtTagCompound3.hasKey("id")) {
+                        nbtTagCompound3.setInteger("x", unpackX2);
+                        nbtTagCompound3.setInteger("y", unpackY2);
+                        nbtTagCompound3.setInteger("z", unpackZ2);
+                        nbtTagCompound2 = nbtTagCompound3;
                      }
-                  } catch (Throwable var21) {
+                  } catch (Throwable throwable) {
                   }
                }
 
-               var8.set(var13, var14, var15, var17, var16.meta, var18);
+               builtPreset.set(unpackX2, unpackY2, unpackZ2, block3, blockCell.meta, nbtTagCompound2);
             }
          }
 
-         int var22 = -var0.minX;
-         int var23 = -var0.minY;
-         int var24 = -var0.minZ;
-         NBTTagCompound var12 = (NBTTagCompound)var2.func_74737_b();
-         var12.func_74768_a("x", var22);
-         var12.func_74768_a("y", var23);
-         var12.func_74768_a("z", var24);
-         var8.set(var22, var23, var24, var1, 0, var12);
-         return var8;
+         int value5 = -recordingWorld.minX;
+         int value6 = -recordingWorld.minY;
+         int value7 = -recordingWorld.minZ;
+         NBTTagCompound nbtTagCompound4 = (NBTTagCompound)nbtTagCompound.copy();
+         nbtTagCompound4.setInteger("x", value5);
+         nbtTagCompound4.setInteger("y", value6);
+         nbtTagCompound4.setInteger("z", value7);
+         builtPreset.set(value5, value6, value7, block2, 0, nbtTagCompound4);
+         return builtPreset;
       } else {
          return null;
       }
    }
 
-   private static NBTTagCompound makeCtrlNbt(int var0, int var1, int var2, int var3) {
-      NBTTagCompound var4 = new NBTTagCompound();
-      var4.func_74778_a("id", "BaseMetaTileEntity");
-      var4.func_74768_a("x", var1);
-      var4.func_74768_a("y", var2);
-      var4.func_74768_a("z", var3);
-      var4.func_74777_a("mID", (short)var0);
-      var4.func_74774_a("mFacing", (byte)ForgeDirection.NORTH.ordinal());
-      var4.func_74774_a("mColor", (byte)0);
-      return var4;
+   private static NBTTagCompound makeCtrlNbt(int value, int value2, int value3, int value4) {
+      NBTTagCompound nbtTagCompound = new NBTTagCompound();
+      nbtTagCompound.setString("id", "BaseMetaTileEntity");
+      nbtTagCompound.setInteger("x", value2);
+      nbtTagCompound.setInteger("y", value3);
+      nbtTagCompound.setInteger("z", value4);
+      nbtTagCompound.setShort("mID", (short)value);
+      nbtTagCompound.setByte("mFacing", (byte)ForgeDirection.NORTH.ordinal());
+      nbtTagCompound.setByte("mColor", (byte)0);
+      return nbtTagCompound;
    }
 
-   private static List<String> findPieceNames(Class<?> var0) {
-      ArrayList var1 = new ArrayList();
-      var1.add("main");
+   private static List<String> findPieceNames(Class<?> class2) {
+      ArrayList arrayList = new ArrayList();
+      arrayList.add("main");
 
-      for (Class var2 = var0; var2 != null && var2 != Object.class; var2 = var2.getSuperclass()) {
-         Field[] var3 = var2.getDeclaredFields();
+      for (Class class3 = class2; class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
+         Field[] fieldArray = class3.getDeclaredFields();
 
-         for (int var4 = 0; var4 < var3.length; var4++) {
-            Field var5 = var3[var4];
-            if (var5.getType() == String.class && var5.getName().toUpperCase().contains("PIECE")) {
+         for (int index = 0; index < fieldArray.length; index++) {
+            Field field = fieldArray[index];
+            if (field.getType() == String.class && field.getName().toUpperCase().contains("PIECE")) {
                try {
-                  var5.setAccessible(true);
-                  Object var6 = var5.get(null);
-                  if (var6 instanceof String && !((String)var6).isEmpty() && !var1.contains(var6)) {
-                     var1.add((String)var6);
+                  field.setAccessible(true);
+                  Object get2 = field.get(null);
+                  if (get2 instanceof String && !((String)get2).isEmpty() && !arrayList.contains(get2)) {
+                     arrayList.add((String)get2);
                   }
-               } catch (Throwable var7) {
+               } catch (Throwable throwable) {
                }
             }
          }
       }
 
-      return var1;
+      return arrayList;
    }
 
-   private static Method findBuildOrHints(Class<?> var0) {
-      Method[] var1 = var0.getMethods();
+   private static Method findBuildOrHints(Class<?> class2) {
+      Method[] methodArray = class2.getMethods();
 
-      for (int var2 = 0; var2 < var1.length; var2++) {
-         if ("buildOrHints".equals(var1[var2].getName()) && var1[var2].getParameterTypes().length == 12) {
-            return var1[var2];
+      for (int index = 0; index < methodArray.length; index++) {
+         if ("buildOrHints".equals(methodArray[index].getName()) && methodArray[index].getParameterTypes().length == 12) {
+            return methodArray[index];
          }
       }
 
@@ -284,317 +284,317 @@ public class StructureLibCapture {
 
    private static Object getDefaultExtendedFacing() {
       try {
-         Class var0 = Class.forName("com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing");
-         Method var1 = var0.getMethod("of", ForgeDirection.class);
-         return var1.invoke(null, ForgeDirection.NORTH);
-      } catch (Throwable var2) {
+         Class class2 = Class.forName("com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing");
+         Method method = class2.getMethod("of", ForgeDirection.class);
+         return method.invoke(null, ForgeDirection.NORTH);
+      } catch (Throwable throwable) {
          return null;
       }
    }
 
-   private static ItemStack buildProjectorTrigger(Block var0, int var1, int var2) {
-      ItemStack var3;
+   private static ItemStack buildProjectorTrigger(Block block2, int value, int value2) {
+      ItemStack itemStack;
       try {
-         Item var4 = (Item)Item.field_150901_e.func_82594_a("structurelib:item.structurelib.constructableTrigger");
-         if (var4 != null) {
-            var3 = new ItemStack(var4, var1);
+         Item item2 = (Item)Item.itemRegistry.getObject("structurelib:item.structurelib.constructableTrigger");
+         if (item2 != null) {
+            itemStack = new ItemStack(item2, value);
          } else {
-            var3 = new ItemStack(var0, var1, var2);
+            itemStack = new ItemStack(block2, value, value2);
          }
-      } catch (Throwable var6) {
-         var3 = new ItemStack(var0, var1, var2);
+      } catch (Throwable throwable) {
+         itemStack = new ItemStack(block2, value, value2);
       }
 
-      NBTTagCompound var7 = var3.func_77978_p();
-      if (var7 == null) {
-         var7 = new NBTTagCompound();
-         var3.func_77982_d(var7);
+      NBTTagCompound nbtTagCompound = itemStack.getTagCompound();
+      if (nbtTagCompound == null) {
+         nbtTagCompound = new NBTTagCompound();
+         itemStack.setTagCompound(nbtTagCompound);
       }
 
-      NBTTagCompound var5 = new NBTTagCompound();
-      var5.func_74768_a("gt_hatch", 1);
-      var5.func_74768_a("coil", var1);
-      var5.func_74768_a("glass", var1);
-      var5.func_74768_a("casing", var1);
-      var5.func_74768_a("machine_casing", var1);
-      var5.func_74768_a("unit_casing", Math.min(var1, 5));
-      var5.func_74768_a("height", Math.max(4, Math.min(var1 + 3, 12)));
-      var5.func_74768_a("length", Math.max(5, Math.min(var1 + 4, 16)));
-      var7.func_74782_a("channelData", var5);
-      return var3;
+      NBTTagCompound nbtTagCompound2 = new NBTTagCompound();
+      nbtTagCompound2.setInteger("gt_hatch", 1);
+      nbtTagCompound2.setInteger("coil", value);
+      nbtTagCompound2.setInteger("glass", value);
+      nbtTagCompound2.setInteger("casing", value);
+      nbtTagCompound2.setInteger("machine_casing", value);
+      nbtTagCompound2.setInteger("unit_casing", Math.min(value, 5));
+      nbtTagCompound2.setInteger("height", Math.max(4, Math.min(value + 3, 12)));
+      nbtTagCompound2.setInteger("length", Math.max(5, Math.min(value + 4, 16)));
+      nbtTagCompound.setTag("channelData", nbtTagCompound2);
+      return itemStack;
    }
 
-   private static Object createFakeItemSource(Class<?> var0) {
+   private static Object createFakeItemSource(Class<?> class2) {
       try {
-         return Proxy.newProxyInstance(var0.getClassLoader(), new Class[]{var0}, new InvocationHandler() {
+         return Proxy.newProxyInstance(class2.getClassLoader(), new Class[]{class2}, new InvocationHandler() {
             @Override
-            public Object invoke(Object var1, Method var2x, Object[] var3) {
-               String var4 = var2x.getName();
-               if ("takeOne".equals(var4) && var3 != null && var3.length >= 1) {
-                  Object var5 = var3[0];
-                  if (var5 instanceof ItemStack) {
-                     ItemStack var10 = ((ItemStack)var5).func_77946_l();
-                     var10.field_77994_a = 1;
-                     return var10;
+            public Object invoke(Object value, Method method, Object[] valueArray) {
+               String text = method.getName();
+               if ("takeOne".equals(text) && valueArray != null && valueArray.length >= 1) {
+                  Object value2 = valueArray[0];
+                  if (value2 instanceof ItemStack) {
+                     ItemStack itemStack = ((ItemStack)value2).copy();
+                     itemStack.stackSize = 1;
+                     return itemStack;
                   }
 
-                  if (var5 instanceof Iterable) {
-                     for (Object var7 : (Iterable)var5) {
-                        if (var7 instanceof ItemStack) {
-                           ItemStack var8 = ((ItemStack)var7).func_77946_l();
-                           var8.field_77994_a = 1;
-                           return var8;
+                  if (value2 instanceof Iterable) {
+                     for (Object value3 : (Iterable)value2) {
+                        if (value3 instanceof ItemStack) {
+                           ItemStack itemStack2 = ((ItemStack)value3).copy();
+                           itemStack2.stackSize = 1;
+                           return itemStack2;
                         }
                      }
                   }
                }
 
-               if ("takeAll".equals(var4)) {
+               if ("takeAll".equals(text)) {
                   return 1;
-               } else if ("simulateTake".equals(var4)) {
+               } else if ("simulateTake".equals(text)) {
                   return Boolean.TRUE;
                } else {
-                  Class var9 = var2x.getReturnType();
-                  if (var9 == boolean.class) {
+                  Class class3 = method.getReturnType();
+                  if (class3 == boolean.class) {
                      return Boolean.TRUE;
                   } else {
-                     return var9 == int.class ? 1 : null;
+                     return class3 == int.class ? 1 : null;
                   }
                }
             }
          });
-      } catch (Throwable var2) {
+      } catch (Throwable throwable) {
          return null;
       }
    }
 
    private static Object[] fetchMetaTileEntities() {
-      String[] var0 = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
+      String[] textArray = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
 
-      for (int var1 = 0; var1 < var0.length; var1++) {
+      for (int index = 0; index < textArray.length; index++) {
          try {
-            Class var2 = Class.forName(var0[var1]);
-            Field var3 = var2.getField("METATILEENTITIES");
-            Object var4 = var3.get(null);
-            if (var4 instanceof Object[]) {
-               return (Object[])var4;
+            Class class2 = Class.forName(textArray[index]);
+            Field field = class2.getField("METATILEENTITIES");
+            Object get2 = field.get(null);
+            if (get2 instanceof Object[]) {
+               return (Object[])get2;
             }
-         } catch (Throwable var5) {
+         } catch (Throwable throwable) {
          }
       }
 
       return null;
    }
 
-   private static Method findMethod(Class<?> var0, String var1, Class<?>... var2) {
-      for (Class var3 = var0; var3 != null && var3 != Object.class; var3 = var3.getSuperclass()) {
+   private static Method findMethod(Class<?> class2, String text, Class<?>... classArray) {
+      for (Class class3 = class2; class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
          try {
-            return var3.getDeclaredMethod(var1, var2);
-         } catch (NoSuchMethodException var5) {
+            return class3.getDeclaredMethod(text, classArray);
+         } catch (NoSuchMethodException noSuchMethodException) {
          }
       }
 
       return null;
    }
 
-   private static Object createClone(Object var0, Object var1) {
+   private static Object createClone(Object value, Object value2) {
       try {
-         Class var2 = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
-         Method var3 = findMethod(var0.getClass(), "newMetaEntity", var2);
-         if (var3 != null) {
-            var3.setAccessible(true);
-            return var3.invoke(var0, var1);
+         Class class2 = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
+         Method method = findMethod(value.getClass(), "newMetaEntity", class2);
+         if (method != null) {
+            method.setAccessible(true);
+            return method.invoke(value, value2);
          }
-      } catch (Throwable var4) {
+      } catch (Throwable throwable) {
       }
 
       return null;
    }
 
-   private static void trySetBaseMetaTileEntity(Object var0, Object var1) {
+   private static void trySetBaseMetaTileEntity(Object value, Object value2) {
       try {
-         Class var2 = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
-         Method var3 = findMethod(var0.getClass(), "setBaseMetaTileEntity", var2);
-         if (var3 != null) {
-            var3.setAccessible(true);
-            var3.invoke(var0, var1);
+         Class class2 = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
+         Method method = findMethod(value.getClass(), "setBaseMetaTileEntity", class2);
+         if (method != null) {
+            method.setAccessible(true);
+            method.invoke(value, value2);
             return;
          }
-      } catch (Throwable var4) {
+      } catch (Throwable throwable) {
       }
 
-      for (Class var6 = var0.getClass(); var6 != null && var6 != Object.class; var6 = var6.getSuperclass()) {
+      for (Class class3 = value.getClass(); class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
          try {
-            Field var7 = var6.getDeclaredField("mBaseMetaTileEntity");
-            var7.setAccessible(true);
-            var7.set(var0, var1);
+            Field field = class3.getDeclaredField("mBaseMetaTileEntity");
+            field.setAccessible(true);
+            field.set(value, value2);
             return;
-         } catch (Throwable var5) {
+         } catch (Throwable throwable2) {
          }
       }
    }
 
-   private static Object createRealOrProxyBMTE(StructureLibCapture.RecordingWorld var0, int var1) {
+   private static Object createRealOrProxyBMTE(StructureLibCapture.RecordingWorld recordingWorld, int value) {
       try {
-         Class var7 = Class.forName("gregtech.api.metatileentity.BaseMetaTileEntity");
-         Object var3 = var7.newInstance();
-         if (var3 instanceof TileEntity) {
-            TileEntity var4 = (TileEntity)var3;
-            var4.func_145834_a(var0);
-            var4.field_145851_c = 0;
-            var4.field_145848_d = 0;
-            var4.field_145849_e = 0;
+         Class class2 = Class.forName("gregtech.api.metatileentity.BaseMetaTileEntity");
+         Object newInstance2 = class2.newInstance();
+         if (newInstance2 instanceof TileEntity) {
+            TileEntity tileEntity = (TileEntity)newInstance2;
+            tileEntity.setWorldObj(recordingWorld);
+            tileEntity.xCoord = 0;
+            tileEntity.yCoord = 0;
+            tileEntity.zCoord = 0;
          }
 
-         setFieldIfPresent(var3, "mID", (short)var1);
-         setFieldIfPresent(var3, "mFacing", (byte)ForgeDirection.NORTH.ordinal());
-         return var3;
-      } catch (Throwable var6) {
-         Throwable var2 = var6;
+         setFieldIfPresent(newInstance2, "mID", (short)value);
+         setFieldIfPresent(newInstance2, "mFacing", (byte)ForgeDirection.NORTH.ordinal());
+         return newInstance2;
+      } catch (Throwable throwable) {
+         Throwable throwable2 = throwable;
 
          try {
-            FMLLog.warning("[ANSAutoBuilder] Real BaseMetaTileEntity fallback to proxy: %s", new Object[]{var2.toString()});
-         } catch (Throwable var5) {
+            FMLLog.warning("[ANSAutoBuilder] Real BaseMetaTileEntity fallback to proxy: %s", new Object[]{throwable2.toString()});
+         } catch (Throwable throwable3) {
          }
 
-         return createFakeIGregTechTileEntity(var0, var1);
+         return createFakeIGregTechTileEntity(recordingWorld, value);
       }
    }
 
-   private static void tryAttachMetaTileEntity(Object var0, Object var1, int var2) {
-      if (var0 != null && var1 != null) {
-         setFieldIfPresent(var0, "mMetaTileEntity", var1);
-         setFieldIfPresent(var0, "mID", (short)var2);
-         setFieldIfPresent(var0, "mFacing", (byte)ForgeDirection.NORTH.ordinal());
+   private static void tryAttachMetaTileEntity(Object value, Object value2, int value3) {
+      if (value != null && value2 != null) {
+         setFieldIfPresent(value, "mMetaTileEntity", value2);
+         setFieldIfPresent(value, "mID", (short)value3);
+         setFieldIfPresent(value, "mFacing", (byte)ForgeDirection.NORTH.ordinal());
       }
    }
 
-   private static void setFieldIfPresent(Object var0, String var1, Object var2) {
-      for (Class var3 = var0.getClass(); var3 != null && var3 != Object.class; var3 = var3.getSuperclass()) {
+   private static void setFieldIfPresent(Object value, String text, Object value2) {
+      for (Class class2 = value.getClass(); class2 != null && class2 != Object.class; class2 = class2.getSuperclass()) {
          try {
-            Field var4 = var3.getDeclaredField(var1);
-            var4.setAccessible(true);
-            var4.set(var0, var2);
+            Field field = class2.getDeclaredField(text);
+            field.setAccessible(true);
+            field.set(value, value2);
             return;
-         } catch (Throwable var5) {
+         } catch (Throwable throwable) {
          }
       }
    }
 
-   private static int[] findOffsets(Class<?> var0) {
-      int var1 = 0;
-      int var2 = 0;
-      int var3 = 0;
+   private static int[] findOffsets(Class<?> class2) {
+      int value = 0;
+      int value2 = 0;
+      int value3 = 0;
 
-      for (Class var4 = var0; var4 != null && var4 != Object.class; var4 = var4.getSuperclass()) {
-         Field[] var5 = var4.getDeclaredFields();
+      for (Class class3 = class2; class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
+         Field[] fieldArray = class3.getDeclaredFields();
 
-         for (int var6 = 0; var6 < var5.length; var6++) {
-            Field var7 = var5[var6];
-            if (var7.getType() == int.class) {
-               String var8 = var7.getName().toUpperCase();
+         for (int index = 0; index < fieldArray.length; index++) {
+            Field field = fieldArray[index];
+            if (field.getType() == int.class) {
+               String text = field.getName().toUpperCase();
 
                try {
-                  var7.setAccessible(true);
-                  int var9 = var7.getInt(null);
-                  if (var9 >= -32 && var9 <= 32) {
-                     if (var1 != 0 || !var8.contains("HORIZONTAL_OFF") && !var8.equals("OFFSET_X")) {
-                        if (var2 != 0 || !var8.contains("VERTICAL_OFF") && !var8.equals("OFFSET_Y")) {
-                           if (var3 == 0 && (var8.contains("DEPTH_OFF") || var8.equals("OFFSET_Z"))) {
-                              var3 = var9;
+                  field.setAccessible(true);
+                  int int2 = field.getInt(null);
+                  if (int2 >= -32 && int2 <= 32) {
+                     if (value != 0 || !text.contains("HORIZONTAL_OFF") && !text.equals("OFFSET_X")) {
+                        if (value2 != 0 || !text.contains("VERTICAL_OFF") && !text.equals("OFFSET_Y")) {
+                           if (value3 == 0 && (text.contains("DEPTH_OFF") || text.equals("OFFSET_Z"))) {
+                              value3 = int2;
                            }
                         } else {
-                           var2 = var9;
+                           value2 = int2;
                         }
                      } else {
-                        var1 = var9;
+                        value = int2;
                      }
                   }
-               } catch (Throwable var10) {
+               } catch (Throwable throwable) {
                }
             }
          }
       }
 
-      return new int[]{var1, var2, var3};
+      return new int[]{value, value2, value3};
    }
 
    private static Object createFakeIGregTechTileEntity(final StructureLibCapture.RecordingWorld var0, final int var1) {
       try {
-         Class var2 = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
+         Class class2 = Class.forName("gregtech.api.interfaces.tileentity.IGregTechTileEntity");
          return Proxy.newProxyInstance(
-            var2.getClassLoader(),
-            new Class[]{var2},
+            class2.getClassLoader(),
+            new Class[]{class2},
             new InvocationHandler() {
                @Override
-               public Object invoke(Object var1x, Method var2x, Object[] var3x) {
-                  String var4 = var2x.getName();
-                  if ("getWorld".equals(var4)) {
+               public Object invoke(Object value, Method method, Object[] valueArray) {
+                  String text = method.getName();
+                  if ("getWorld".equals(text)) {
                      return var0;
-                  } else if (!"getXCoord".equals(var4) && !"getYCoord".equals(var4) && !"getZCoord".equals(var4)) {
-                     if ("getOffsetX".equals(var4) && var3x != null && var3x.length >= 2) {
-                        ForgeDirection var9 = var3x[0] instanceof ForgeDirection ? (ForgeDirection)var3x[0] : ForgeDirection.NORTH;
-                        int var11 = var3x[1] instanceof Integer ? (Integer)var3x[1] : 0;
-                        return var9.offsetX * var11;
-                     } else if ("getOffsetY".equals(var4) && var3x != null && var3x.length >= 2) {
-                        ForgeDirection var8 = var3x[0] instanceof ForgeDirection ? (ForgeDirection)var3x[0] : ForgeDirection.NORTH;
-                        int var10 = var3x[1] instanceof Integer ? (Integer)var3x[1] : 0;
-                        return var8.offsetY * var10;
-                     } else if ("getOffsetZ".equals(var4) && var3x != null && var3x.length >= 2) {
-                        ForgeDirection var7 = var3x[0] instanceof ForgeDirection ? (ForgeDirection)var3x[0] : ForgeDirection.NORTH;
-                        int var6 = var3x[1] instanceof Integer ? (Integer)var3x[1] : 0;
-                        return var7.offsetZ * var6;
-                     } else if ("getFrontFacing".equals(var4)) {
+                  } else if (!"getXCoord".equals(text) && !"getYCoord".equals(text) && !"getZCoord".equals(text)) {
+                     if ("getOffsetX".equals(text) && valueArray != null && valueArray.length >= 2) {
+                        ForgeDirection forgeDirection = valueArray[0] instanceof ForgeDirection ? (ForgeDirection)valueArray[0] : ForgeDirection.NORTH;
+                        int value2 = valueArray[1] instanceof Integer ? (Integer)valueArray[1] : 0;
+                        return forgeDirection.offsetX * value2;
+                     } else if ("getOffsetY".equals(text) && valueArray != null && valueArray.length >= 2) {
+                        ForgeDirection forgeDirection2 = valueArray[0] instanceof ForgeDirection ? (ForgeDirection)valueArray[0] : ForgeDirection.NORTH;
+                        int value3 = valueArray[1] instanceof Integer ? (Integer)valueArray[1] : 0;
+                        return forgeDirection2.offsetY * value3;
+                     } else if ("getOffsetZ".equals(text) && valueArray != null && valueArray.length >= 2) {
+                        ForgeDirection forgeDirection3 = valueArray[0] instanceof ForgeDirection ? (ForgeDirection)valueArray[0] : ForgeDirection.NORTH;
+                        int value4 = valueArray[1] instanceof Integer ? (Integer)valueArray[1] : 0;
+                        return forgeDirection3.offsetZ * value4;
+                     } else if ("getFrontFacing".equals(text)) {
                         return ForgeDirection.NORTH;
-                     } else if ("getBackFacing".equals(var4)) {
+                     } else if ("getBackFacing".equals(text)) {
                         return ForgeDirection.SOUTH;
-                     } else if ("getMetaTileID".equals(var4)) {
+                     } else if ("getMetaTileID".equals(text)) {
                         return (short)var1;
-                     } else if ("isServerSide".equals(var4)) {
+                     } else if ("isServerSide".equals(text)) {
                         return Boolean.TRUE;
-                     } else if ("isClientSide".equals(var4)) {
+                     } else if ("isClientSide".equals(text)) {
                         return Boolean.FALSE;
-                     } else if ("isInvalidTileEntity".equals(var4)) {
+                     } else if ("isInvalidTileEntity".equals(text)) {
                         return Boolean.FALSE;
-                     } else if ("isDead".equals(var4)) {
+                     } else if ("isDead".equals(text)) {
                         return Boolean.FALSE;
-                     } else if (!"getBlock".equals(var4) && !"getBlockOffset".equals(var4)) {
-                        if (!"getMetaID".equals(var4) && !"getMetaIDOffset".equals(var4)) {
-                           if (!"getTileEntity".equals(var4) && !"getTileEntityOffset".equals(var4)) {
-                              if ("getOwnerName".equals(var4)) {
+                     } else if (!"getBlock".equals(text) && !"getBlockOffset".equals(text)) {
+                        if (!"getMetaID".equals(text) && !"getMetaIDOffset".equals(text)) {
+                           if (!"getTileEntity".equals(text) && !"getTileEntityOffset".equals(text)) {
+                              if ("getOwnerName".equals(text)) {
                                  return "";
                               } else {
-                                 Class var5 = var2x.getReturnType();
-                                 if (var5 == boolean.class) {
+                                 Class class3 = method.getReturnType();
+                                 if (class3 == boolean.class) {
                                     return Boolean.FALSE;
-                                 } else if (var5 == byte.class) {
+                                 } else if (class3 == byte.class) {
                                     return (byte)0;
-                                 } else if (var5 == short.class) {
+                                 } else if (class3 == short.class) {
                                     return (short)0;
-                                 } else if (var5 == int.class) {
+                                 } else if (class3 == int.class) {
                                     return 0;
-                                 } else if (var5 == long.class) {
+                                 } else if (class3 == long.class) {
                                     return 0L;
-                                 } else if (var5 == float.class) {
+                                 } else if (class3 == float.class) {
                                     return 0.0F;
                                  } else {
-                                    return var5 == double.class ? 0.0 : null;
+                                    return class3 == double.class ? 0.0 : null;
                                  }
                               }
                            } else {
-                              return var3x != null && var3x.length >= 3 && var3x[0] instanceof Integer
-                                 ? var0.func_147438_o((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
+                              return valueArray != null && valueArray.length >= 3 && valueArray[0] instanceof Integer
+                                 ? var0.getTileEntity((Integer)valueArray[0], (Integer)valueArray[1], (Integer)valueArray[2])
                                  : null;
                            }
                         } else {
-                           return var3x != null && var3x.length >= 3 && var3x[0] instanceof Integer
-                              ? (byte)var0.func_72805_g((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
+                           return valueArray != null && valueArray.length >= 3 && valueArray[0] instanceof Integer
+                              ? (byte)var0.getBlockMetadata((Integer)valueArray[0], (Integer)valueArray[1], (Integer)valueArray[2])
                               : (byte)0;
                         }
                      } else {
-                        return var3x != null && var3x.length >= 3 && var3x[0] instanceof Integer
-                           ? var0.func_147439_a((Integer)var3x[0], (Integer)var3x[1], (Integer)var3x[2])
-                           : Blocks.field_150350_a;
+                        return valueArray != null && valueArray.length >= 3 && valueArray[0] instanceof Integer
+                           ? var0.getBlock((Integer)valueArray[0], (Integer)valueArray[1], (Integer)valueArray[2])
+                           : Blocks.air;
                      }
                   } else {
                      return 0;
@@ -602,7 +602,7 @@ public class StructureLibCapture {
                }
             }
          );
-      } catch (Throwable var3) {
+      } catch (Throwable throwable) {
          return null;
       }
    }
@@ -618,51 +618,51 @@ public class StructureLibCapture {
       public int maxZ = Integer.MIN_VALUE;
 
       public RecordingWorld() {
-         super(new Schematic(new ItemStack(Blocks.field_150348_b), 1, 1, 1), "gtnh_capture");
-         this.field_72995_K = false;
+         super(new Schematic(new ItemStack(Blocks.stone), 1, 1, 1), "gtnh_capture");
+         this.isRemote = false;
       }
 
-      private void expand(int var1, int var2, int var3) {
-         if (var1 < this.minX) {
-            this.minX = var1;
+      private void expand(int value, int value2, int value3) {
+         if (value < this.minX) {
+            this.minX = value;
          }
 
-         if (var1 > this.maxX) {
-            this.maxX = var1;
+         if (value > this.maxX) {
+            this.maxX = value;
          }
 
-         if (var2 < this.minY) {
-            this.minY = var2;
+         if (value2 < this.minY) {
+            this.minY = value2;
          }
 
-         if (var2 > this.maxY) {
-            this.maxY = var2;
+         if (value2 > this.maxY) {
+            this.maxY = value2;
          }
 
-         if (var3 < this.minZ) {
-            this.minZ = var3;
+         if (value3 < this.minZ) {
+            this.minZ = value3;
          }
 
-         if (var3 > this.maxZ) {
-            this.maxZ = var3;
+         if (value3 > this.maxZ) {
+            this.maxZ = value3;
          }
       }
 
-      public boolean func_147465_d(int var1, int var2, int var3, Block var4, int var5, int var6) {
-         if (Math.abs(var1) <= 96 && Math.abs(var2) <= 96 && Math.abs(var3) <= 96) {
-            long var7 = StructureLibCapture.pack(var1, var2, var3);
-            if (var4 != null && var4 != Blocks.field_150350_a) {
-               int var9 = Block.func_149682_b(var4);
-               if (var9 <= 0) {
+      public boolean setBlock(int value, int value2, int value3, Block block2, int value4, int value5) {
+         if (Math.abs(value) <= 96 && Math.abs(value2) <= 96 && Math.abs(value3) <= 96) {
+            long pack2 = StructureLibCapture.pack(value, value2, value3);
+            if (block2 != null && block2 != Blocks.air) {
+               int idFromBlock = Block.getIdFromBlock(block2);
+               if (idFromBlock <= 0) {
                   return false;
                } else {
-                  this.cells.put(var7, new SchematicEditorState.BlockCell(var9, var5 & 15, null));
-                  this.expand(var1, var2, var3);
+                  this.cells.put(pack2, new SchematicEditorState.BlockCell(idFromBlock, value4 & 15, null));
+                  this.expand(value, value2, value3);
                   return true;
                }
             } else {
-               this.cells.remove(var7);
-               this.tiles.remove(var7);
+               this.cells.remove(pack2);
+               this.tiles.remove(pack2);
                return true;
             }
          } else {
@@ -670,93 +670,93 @@ public class StructureLibCapture {
          }
       }
 
-      public boolean func_147449_b(int var1, int var2, int var3, Block var4) {
-         return this.func_147465_d(var1, var2, var3, var4, 0, 2);
+      public boolean setBlock(int value, int value2, int value3, Block block2) {
+         return this.setBlock(value, value2, value3, block2, 0, 2);
       }
 
-      public boolean func_72921_c(int var1, int var2, int var3, int var4, int var5) {
-         long var6 = StructureLibCapture.pack(var1, var2, var3);
-         SchematicEditorState.BlockCell var8 = this.cells.get(var6);
-         if (var8 != null) {
-            this.cells.put(var6, new SchematicEditorState.BlockCell(var8.blockId, var4 & 15, var8.tileNbt));
+      public boolean setBlockMetadataWithNotify(int value, int value2, int value3, int value4, int value5) {
+         long pack2 = StructureLibCapture.pack(value, value2, value3);
+         SchematicEditorState.BlockCell blockCell = this.cells.get(pack2);
+         if (blockCell != null) {
+            this.cells.put(pack2, new SchematicEditorState.BlockCell(blockCell.blockId, value4 & 15, blockCell.tileNbt));
             return true;
          } else {
             return false;
          }
       }
 
-      public Block func_147439_a(int var1, int var2, int var3) {
-         SchematicEditorState.BlockCell var4 = this.cells.get(StructureLibCapture.pack(var1, var2, var3));
-         if (var4 == null) {
-            return Blocks.field_150350_a;
+      public Block getBlock(int value, int value2, int value3) {
+         SchematicEditorState.BlockCell blockCell = this.cells.get(StructureLibCapture.pack(value, value2, value3));
+         if (blockCell == null) {
+            return Blocks.air;
          } else {
-            Block var5 = Block.func_149729_e(var4.blockId);
-            return var5 != null ? var5 : Blocks.field_150350_a;
+            Block block2 = Block.getBlockById(blockCell.blockId);
+            return block2 != null ? block2 : Blocks.air;
          }
       }
 
-      public int func_72805_g(int var1, int var2, int var3) {
-         SchematicEditorState.BlockCell var4 = this.cells.get(StructureLibCapture.pack(var1, var2, var3));
-         return var4 != null ? var4.meta : 0;
+      public int getBlockMetadata(int value, int value2, int value3) {
+         SchematicEditorState.BlockCell blockCell = this.cells.get(StructureLibCapture.pack(value, value2, value3));
+         return blockCell != null ? blockCell.meta : 0;
       }
 
-      public boolean func_147437_c(int var1, int var2, int var3) {
-         return this.func_147439_a(var1, var2, var3) == Blocks.field_150350_a;
+      public boolean isAirBlock(int value, int value2, int value3) {
+         return this.getBlock(value, value2, value3) == Blocks.air;
       }
 
-      public boolean func_72899_e(int var1, int var2, int var3) {
+      public boolean blockExists(int value, int value2, int value3) {
          return true;
       }
 
-      public boolean func_147472_a(Block var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7, ItemStack var8) {
+      public boolean canPlaceEntityOnSide(Block block2, int value, int value2, int value3, boolean flag, int value4, Entity entity2, ItemStack itemStack) {
          return true;
       }
 
-      public void func_147455_a(int var1, int var2, int var3, TileEntity var4) {
-         if (var4 != null && Math.abs(var1) <= 96 && Math.abs(var2) <= 96 && Math.abs(var3) <= 96) {
+      public void setTileEntity(int value, int value2, int value3, TileEntity tileEntity) {
+         if (tileEntity != null && Math.abs(value) <= 96 && Math.abs(value2) <= 96 && Math.abs(value3) <= 96) {
             try {
-               var4.func_145834_a(this);
-               var4.field_145851_c = var1;
-               var4.field_145848_d = var2;
-               var4.field_145849_e = var3;
-            } catch (Throwable var6) {
+               tileEntity.setWorldObj(this);
+               tileEntity.xCoord = value;
+               tileEntity.yCoord = value2;
+               tileEntity.zCoord = value3;
+            } catch (Throwable throwable) {
             }
 
-            this.tiles.put(StructureLibCapture.pack(var1, var2, var3), var4);
-            this.expand(var1, var2, var3);
+            this.tiles.put(StructureLibCapture.pack(value, value2, value3), tileEntity);
+            this.expand(value, value2, value3);
          }
       }
 
-      public TileEntity func_147438_o(int var1, int var2, int var3) {
-         return this.tiles.get(StructureLibCapture.pack(var1, var2, var3));
+      public TileEntity getTileEntity(int value, int value2, int value3) {
+         return this.tiles.get(StructureLibCapture.pack(value, value2, value3));
       }
 
-      public void func_147471_g(int var1, int var2, int var3) {
+      public void markBlockForUpdate(int value, int value2, int value3) {
       }
 
-      public void func_147444_c(int var1, int var2, int var3, Block var4) {
+      public void notifyBlockChange(int value, int value2, int value3, Block block2) {
       }
 
-      public boolean func_72838_d(Entity var1) {
+      public boolean spawnEntityInWorld(Entity entity2) {
          return false;
       }
 
-      public void func_72908_a(double var1, double var3, double var5, String var7, float var8, float var9) {
+      public void playSoundEffect(double amount, double amount2, double amount3, String text, float amount4, float amount5) {
       }
 
-      public boolean func_72864_z(int var1, int var2, int var3) {
+      public boolean isBlockIndirectlyGettingPowered(int value, int value2, int value3) {
          return false;
       }
 
-      public boolean func_72904_c(int var1, int var2, int var3, int var4, int var5, int var6) {
+      public boolean checkChunksExist(int value, int value2, int value3, int value4, int value5, int value6) {
          return true;
       }
 
-      public boolean func_72873_a(int var1, int var2, int var3, int var4) {
+      public boolean doChunksNearChunkExist(int value, int value2, int value3, int value4) {
          return true;
       }
 
-      public int func_94577_B(int var1, int var2, int var3) {
+      public int getBlockPowerInput(int value, int value2, int value3) {
          return 0;
       }
    }

@@ -7,51 +7,51 @@ public final class SchematicDiff {
    private SchematicDiff() {
    }
 
-   public static SchematicDiff.DiffResult compare(StudioDocument var0, StudioDocument var1) {
-      int var2 = Math.max(var0.getWidth(), var1.getWidth());
-      int var3 = Math.max(var0.getHeight(), var1.getHeight());
-      int var4 = Math.max(var0.getLength(), var1.getLength());
-      StudioDocument var5 = new StudioDocument("Diff_" + var1.getName(), var2, var3, var4);
-      BlockEntry var6 = BlockEntry.parse("minecraft:wool:5");
-      BlockEntry var7 = BlockEntry.parse("minecraft:wool:14");
-      BlockEntry var8 = BlockEntry.parse("minecraft:wool:4");
-      BlockEntry var9 = BlockEntry.parse("minecraft:stained_glass:8");
-      int var10 = 0;
-      int var11 = 0;
-      int var12 = 0;
-      int var13 = 0;
+   public static SchematicDiff.DiffResult compare(StudioDocument studioDocument, StudioDocument studioDocument2) {
+      int max2 = Math.max(studioDocument.getWidth(), studioDocument2.getWidth());
+      int max3 = Math.max(studioDocument.getHeight(), studioDocument2.getHeight());
+      int max4 = Math.max(studioDocument.getLength(), studioDocument2.getLength());
+      StudioDocument studioDocument3 = new StudioDocument("Diff_" + studioDocument2.getName(), max2, max3, max4);
+      BlockEntry parse2 = BlockEntry.parse("minecraft:wool:5");
+      BlockEntry parse3 = BlockEntry.parse("minecraft:wool:14");
+      BlockEntry parse4 = BlockEntry.parse("minecraft:wool:4");
+      BlockEntry parse5 = BlockEntry.parse("minecraft:stained_glass:8");
+      int index = 0;
+      int index2 = 0;
+      int index3 = 0;
+      int index4 = 0;
 
-      for (int var14 = 0; var14 < var3; var14++) {
-         for (int var15 = 0; var15 < var2; var15++) {
-            for (int var16 = 0; var16 < var4; var16++) {
-               BlockEntry var17 = var15 < var0.getWidth() && var14 < var0.getHeight() && var16 < var0.getLength()
-                  ? var0.getBlock(var15, var14, var16)
+      for (int index5 = 0; index5 < max3; index5++) {
+         for (int index6 = 0; index6 < max2; index6++) {
+            for (int index7 = 0; index7 < max4; index7++) {
+               BlockEntry blockEntry = index6 < studioDocument.getWidth() && index5 < studioDocument.getHeight() && index7 < studioDocument.getLength()
+                  ? studioDocument.getBlock(index6, index5, index7)
                   : BlockEntry.AIR;
-               BlockEntry var18 = var15 < var1.getWidth() && var14 < var1.getHeight() && var16 < var1.getLength()
-                  ? var1.getBlock(var15, var14, var16)
+               BlockEntry blockEntry2 = index6 < studioDocument2.getWidth() && index5 < studioDocument2.getHeight() && index7 < studioDocument2.getLength()
+                  ? studioDocument2.getBlock(index6, index5, index7)
                   : BlockEntry.AIR;
-               boolean var19 = var17 == null || var17.isAir();
-               boolean var20 = var18 == null || var18.isAir();
-               if (!var19 || !var20) {
-                  if (var19) {
-                     var5.setBlockRaw(var15, var14, var16, var6);
-                     var10++;
-                  } else if (var20) {
-                     var5.setBlockRaw(var15, var14, var16, var7);
-                     var11++;
-                  } else if (var17.equals(var18)) {
-                     var5.setBlockRaw(var15, var14, var16, var9);
-                     var13++;
+               boolean flag = blockEntry == null || blockEntry.isAir();
+               boolean flag2 = blockEntry2 == null || blockEntry2.isAir();
+               if (!flag || !flag2) {
+                  if (flag) {
+                     studioDocument3.setBlockRaw(index6, index5, index7, parse2);
+                     index++;
+                  } else if (flag2) {
+                     studioDocument3.setBlockRaw(index6, index5, index7, parse3);
+                     index2++;
+                  } else if (blockEntry.equals(blockEntry2)) {
+                     studioDocument3.setBlockRaw(index6, index5, index7, parse5);
+                     index4++;
                   } else {
-                     var5.setBlockRaw(var15, var14, var16, var8);
-                     var12++;
+                     studioDocument3.setBlockRaw(index6, index5, index7, parse4);
+                     index3++;
                   }
                }
             }
          }
       }
 
-      return new SchematicDiff.DiffResult(var5, var10, var11, var12, var13);
+      return new SchematicDiff.DiffResult(studioDocument3, index, index2, index3, index4);
    }
 
    public static class DiffResult {
@@ -61,12 +61,12 @@ public final class SchematicDiff {
       public final int changed;
       public final int same;
 
-      public DiffResult(StudioDocument var1, int var2, int var3, int var4, int var5) {
-         this.document = var1;
-         this.added = var2;
-         this.removed = var3;
-         this.changed = var4;
-         this.same = var5;
+      public DiffResult(StudioDocument studioDocument, int index, int index2, int index3, int index4) {
+         this.document = studioDocument;
+         this.added = index;
+         this.removed = index2;
+         this.changed = index3;
+         this.same = index4;
       }
    }
 }

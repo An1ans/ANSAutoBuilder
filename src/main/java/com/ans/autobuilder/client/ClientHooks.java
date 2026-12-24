@@ -3,36 +3,82 @@ package com.ans.autobuilder.client;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.SideHooks;
+import com.ans.autobuilder.client.editor.MultiblockHighlighter;
+import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import com.ans.autobuilder.network.ClientStatusCache;
+import com.ans.autobuilder.network.PacketLiveState;
+import com.ans.autobuilder.network.PacketPublicDownloadChunk;
+import com.ans.autobuilder.network.PacketSyncBuildProgress;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import java.io.File;
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 
 public class ClientHooks extends SideHooks {
    private final ClientProxy studio = new ClientProxy();
 
    @Override
-   public void prepare(FMLPreInitializationEvent var1) {
-      StudioConfig.load(new File(var1.getModConfigurationDirectory(), "ans_ai_studio.cfg"));
-      DarkPurpleStyle.load(var1.getModConfigurationDirectory());
-      this.studio.preInit(var1);
+   public void prepare(FMLPreInitializationEvent fmlPreInitializationEvent) {
+      StudioConfig.load(new File(fmlPreInitializationEvent.getModConfigurationDirectory(), "ans_ai_studio.cfg"));
+      DarkPurpleStyle.load(fmlPreInitializationEvent.getModConfigurationDirectory());
+      this.studio.preInit(fmlPreInitializationEvent);
    }
 
    @Override
-   public void setup(FMLInitializationEvent var1) {
+   public void setup(FMLInitializationEvent fmlInitializationEvent) {
       KeybindHandler.init();
       FMLCommonHandler.instance().bus().register(new KeybindHandler());
-      ClientEventHandler var2 = new ClientEventHandler();
-      FMLCommonHandler.instance().bus().register(var2);
-      MinecraftForge.EVENT_BUS.register(var2);
-      this.studio.init(var1);
+      ClientEventHandler clientEventHandler = new ClientEventHandler();
+      FMLCommonHandler.instance().bus().register(clientEventHandler);
+      MinecraftForge.EVENT_BUS.register(clientEventHandler);
+      this.studio.init(fmlInitializationEvent);
    }
 
    @Override
-   public void ready(FMLPostInitializationEvent var1) {
-      this.studio.postInit(var1);
+   public void onBuildProgress(PacketSyncBuildProgress message) {
+      Minecraft.getMinecraft().func_152344_a(() -> applyProgress(message));
+   }
+
+      private static void applyProgress(PacketSyncBuildProgress packetSyncBuildProgress) {
+      boolean flag = ClientStatusCache.buildActive;
+      ClientStatusCache.buildActive = packetSyncBuildProgress.active;
+      if (packetSyncBuildProgress.active != flag) {
+         try {
+            SchematicEditorState.exitEditorVisuals();
+            MultiblockHighlighter.invalidate();
+         } catch (Throwable throwable) {
+         }
+      }
+
+      ClientStatusCache.buildPaused = packetSyncBuildProgress.paused;
+      ClientStatusCache.buildWaitingCraft = packetSyncBuildProgress.waitingCraft;
+      ClientStatusCache.buildProjectName = packetSyncBuildProgress.projectName;
+      ClientStatusCache.buildPlaced = packetSyncBuildProgress.placed;
+      ClientStatusCache.buildTotal = packetSyncBuildProgress.total;
+      ClientStatusCache.buildEtaSeconds = packetSyncBuildProgress.etaSeconds;
+      if (packetSyncBuildProgress.completedNow) {
+         ClientStatusCache.completionNoticeText = packetSyncBuildProgress.completionText;
+         ClientStatusCache.completionNoticeUntilMs = System.currentTimeMillis() + 5500L;
+      }
+   }
+
+   @Override
+   public void onLiveState(PacketLiveState message) {
+      LiveClientState.receive(message);
+   }
+
+   @Override
+   public void onDownloadChunk(PacketPublicDownloadChunk message) {
+      ClientDownloads.receive(message);
+   }
+
+
+   @Override
+   public void ready(FMLPostInitializationEvent fmlPostInitializationEvent) {
+      this.studio.postInit(fmlPostInitializationEvent);
    }
 }

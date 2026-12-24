@@ -7,424 +7,423 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.util.Arrays;
 import java.util.Random;
 
 public final class AdvancedGenerators {
    private AdvancedGenerators() {
    }
 
-   public static StudioDocument generate(AdvancedGenerators.Params var0) {
-      if(var0.type.ordinal()>=49) return SpatialForms.generate(var0,var0.type.ordinal()-49);
-      if (var0.type.ordinal() >= 39) {
-         return MoreForms.generate(var0, var0.type.ordinal() - 39);
+   public static StudioDocument generate(AdvancedGenerators.Params params) {
+      if(params.type.ordinal()>=49) return SpatialForms.generate(params,params.type.ordinal()-49);
+      if (params.type.ordinal() >= 39) {
+         return MoreForms.generate(params, params.type.ordinal() - 39);
       } else {
-         int var1 = Math.max(5, Math.min(96, var0.width));
-         int var2 = Math.max(1, Math.min(64, var0.height));
-         int var3 = Math.max(5, Math.min(96, var0.length));
-         int var4 = Math.max(1, Math.min(6, var0.thickness));
-         BlockEntry var5 = var0.primary != null && !var0.primary.isAir() ? var0.primary : BlockEntry.parse("minecraft:stonebrick");
-         BlockEntry var6 = var0.secondary != null && !var0.secondary.isAir() ? var0.secondary : BlockEntry.parse("minecraft:quartz_block");
-         Random var7 = new Random(var0.seed * 7919L + var0.variant * 31L + var1 * 13L);
-         if ("ГЕОМЕТРІЯ".equals(var0.type.group)) {
-            return ShapeLibrary.build(var0, var1, var2, var3, var5, var6);
-         } else if (!"ІНФРАСТРУКТУРА".equals(var0.type.group) && !"ПРИРОДА+".equals(var0.type.group)) {
-            StudioDocument var8;
-            switch (var0.type) {
+         int max2 = Math.max(5, Math.min(96, params.width));
+         int max3 = Math.max(1, Math.min(64, params.height));
+         int max4 = Math.max(5, Math.min(96, params.length));
+         int max5 = Math.max(1, Math.min(6, params.thickness));
+         BlockEntry blockEntry = params.primary != null && !params.primary.isAir() ? params.primary : BlockEntry.parse("minecraft:stonebrick");
+         BlockEntry blockEntry2 = params.secondary != null && !params.secondary.isAir() ? params.secondary : BlockEntry.parse("minecraft:quartz_block");
+         Random random = new Random(params.seed * 7919L + params.variant * 31L + max2 * 13L);
+         if ("ГЕОМЕТРІЯ".equals(params.type.group)) {
+            return ShapeLibrary.build(params, max2, max3, max4, blockEntry, blockEntry2);
+         } else if (!"ІНФРАСТРУКТУРА".equals(params.type.group) && !"ПРИРОДА+".equals(params.type.group)) {
+            StudioDocument studioDocument;
+            switch (params.type) {
                case CIRCLE:
-                  var8 = new StudioDocument("Circle_" + var1 + "x" + var3, var1, Math.max(1, Math.min(var2, 8)), var3);
-                  genCircle(var8, var5, var6, var4, var0.hollow, var0.variant);
+                  studioDocument = new StudioDocument("Circle_" + max2 + "x" + max4, max2, Math.max(1, Math.min(max3, 8)), max4);
+                  genCircle(studioDocument, blockEntry, blockEntry2, max5, params.hollow, params.variant);
                   break;
                case SPHERE:
-                  var8 = new StudioDocument("Sphere_" + var1 + "x" + var2, var1, var2, var3);
-                  genSphere(var8, var5, var4, var0.hollow, var0.variant);
+                  studioDocument = new StudioDocument("Sphere_" + max2 + "x" + max3, max2, max3, max4);
+                  genSphere(studioDocument, blockEntry, max5, params.hollow, params.variant);
                   break;
                case DOME:
-                  var8 = new StudioDocument("Dome_" + var0.type.variants[var0.variant % var0.type.variants.length], var1, var2, var3);
-                  genDome(var8, var5, var6, var4, var0.hollow, var0.variant);
+                  studioDocument = new StudioDocument("Dome_" + params.type.variants[params.variant % params.type.variants.length], max2, max3, max4);
+                  genDome(studioDocument, blockEntry, blockEntry2, max5, params.hollow, params.variant);
                   break;
                case ROOF:
-                  var8 = new StudioDocument("Roof_" + var1 + "x" + var3, var1, var2, var3);
-                  genRoof(var8, var5, var6, var0.variant);
+                  studioDocument = new StudioDocument("Roof_" + max2 + "x" + max4, max2, max3, max4);
+                  genRoof(studioDocument, blockEntry, blockEntry2, params.variant);
                   break;
                case SPIRAL:
-                  var8 = new StudioDocument("Spiral_" + var2, var1, var2, var1);
-                  genSpiral(var8, var5, var6, var0.variant);
+                  studioDocument = new StudioDocument("Spiral_" + max3, max2, max3, max2);
+                  genSpiral(studioDocument, blockEntry, blockEntry2, params.variant);
                   break;
                case TREE:
-                  var8 = new StudioDocument("Tree_" + var0.type.variants[var0.variant % var0.type.variants.length], var1, var2, var1);
-                  genTree(var8, var0.variant, var7);
+                  studioDocument = new StudioDocument("Tree_" + params.type.variants[params.variant % params.type.variants.length], max2, max3, max2);
+                  genTree(studioDocument, params.variant, random);
                   break;
                case MUSHROOM:
-                  var8 = new StudioDocument("Mushroom_" + var0.variant, var1, var2, var1);
-                  genMushroom(var8, var0.variant, var7);
+                  studioDocument = new StudioDocument("Mushroom_" + params.variant, max2, max3, max2);
+                  genMushroom(studioDocument, params.variant, random);
                   break;
                case ROCK:
-                  var8 = new StudioDocument("Rock_" + var0.seed, var1, var2, var3);
-                  genRock(var8, var5, var6, var0.variant, var7);
+                  studioDocument = new StudioDocument("Rock_" + params.seed, max2, max3, max4);
+                  genRock(studioDocument, blockEntry, blockEntry2, params.variant, random);
                   break;
                case FLOOR:
-                  var8 = new StudioDocument("Floor_" + var1 + "x" + var3, var1, 1, var3);
-                  genFloor(var8, var5, var6, var0.variant);
+                  studioDocument = new StudioDocument("Floor_" + max2 + "x" + max4, max2, 1, max4);
+                  genFloor(studioDocument, blockEntry, blockEntry2, params.variant);
                   break;
                case GRADIENT:
-                  var8 = new StudioDocument("Gradient_" + var1 + "x" + var2, var1, var0.variant == 3 ? 6 : var2, var3);
-                  genGradient(var8, var0.variant, var7);
+                  studioDocument = new StudioDocument("Gradient_" + max2 + "x" + max3, max2, params.variant == 3 ? 6 : max3, max4);
+                  genGradient(studioDocument, params.variant, random);
                   break;
                case FLAG:
-                  var8 = new StudioDocument(
-                     "Flag_" + var0.type.variants[var0.variant % var0.type.variants.length], Math.max(15, var1), Math.max(10, Math.min(var2, 24)), 1
+                  studioDocument = new StudioDocument(
+                     "Flag_" + params.type.variants[params.variant % params.type.variants.length], Math.max(15, max2), Math.max(10, Math.min(max3, 24)), 1
                   );
-                  genFlag(var8, var0.variant);
+                  genFlag(studioDocument, params.variant);
                   break;
                case LETTER:
                default:
-                  String var9 = var0.customText != null && !var0.customText.trim().isEmpty()
-                     ? var0.customText.trim()
-                     : var0.type.variants[var0.variant % var0.type.variants.length];
-                  var8 = genUnicodeText(var9, var5, var6, Math.max(1, Math.min(var4, 4)), Math.max(9, Math.min(18, var2)));
+                  String text = params.customText != null && !params.customText.trim().isEmpty()
+                     ? params.customText.trim()
+                     : params.type.variants[params.variant % params.type.variants.length];
+                  studioDocument = genUnicodeText(text, blockEntry, blockEntry2, Math.max(1, Math.min(max5, 4)), Math.max(9, Math.min(18, max3)));
                   break;
                case PALETTE:
-                  var8 = PaletteGenerator.buildPaletteBoard(var0.variant);
+                  studioDocument = PaletteGenerator.buildPaletteBoard(params.variant);
                   break;
                case AREA_PLAN:
-                  var8 = AreaPlanner.buildPlannedBase(var0.variant);
+                  studioDocument = AreaPlanner.buildPlannedBase(params.variant);
             }
 
-            return var8;
+            return studioDocument;
          } else {
-            return WorldGenerators.build(var0, var1, var2, var3, var5, var6);
+            return WorldGenerators.build(params, max2, max3, max4, blockEntry, blockEntry2);
          }
       }
    }
 
-   private static void genCircle(StudioDocument var0, BlockEntry var1, BlockEntry var2, int var3, boolean var4, int var5) {
-      int var6 = var0.getWidth();
-      int var7 = var0.getLength();
-      double var8 = (var6 - 1) / 2.0;
-      double var10 = (var7 - 1) / 2.0;
-      double var12 = Math.max(1.0, var6 / 2.0 - 0.1);
-      double var14 = Math.max(1.0, var7 / 2.0 - 0.1);
+   private static void genCircle(StudioDocument studioDocument, BlockEntry blockEntry, BlockEntry blockEntry2, int index, boolean flag, int index2) {
+      int width2 = studioDocument.getWidth();
+      int length2 = studioDocument.getLength();
+      double amount = (width2 - 1) / 2.0;
+      double amount2 = (length2 - 1) / 2.0;
+      double max2 = Math.max(1.0, width2 / 2.0 - 0.1);
+      double max3 = Math.max(1.0, length2 / 2.0 - 0.1);
 
-      for (int var16 = 0; var16 < var0.getHeight(); var16++) {
-         for (int var17 = 0; var17 < var6; var17++) {
-            for (int var18 = 0; var18 < var7; var18++) {
-               double var19 = (var17 - var8) / var12;
-               double var21 = (var18 - var10) / var14;
-               double var23;
-               if (var5 == 2) {
-                  var23 = Math.max(Math.abs(var19), Math.max(Math.abs(var21), (Math.abs(var19) + Math.abs(var21)) * 0.72));
-               } else if (var5 == 3) {
-                  var23 = Math.min(Math.abs(var19), Math.abs(var21)) < 0.25 ? Math.max(Math.abs(var19), Math.abs(var21)) : 2.0;
-               } else if (var5 == 4) {
-                  var23 = Math.max(Math.abs(var19), Math.abs(var21) * 0.58 + Math.abs(var19) * 0.5);
-               } else if (var5 == 5) {
-                  double var25 = Math.atan2(var21, var19);
-                  var23 = Math.hypot(var19, var21) / (0.72 + 0.28 * Math.cos(5.0 * var25));
-               } else if (var5 == 6) {
-                  var23 = Math.hypot(var19, var21 / 0.72);
-               } else if (var5 == 7) {
-                  var23 = Math.max(Math.abs(var19), Math.abs(var21));
+      for (int index3 = 0; index3 < studioDocument.getHeight(); index3++) {
+         for (int index4 = 0; index4 < width2; index4++) {
+            for (int index5 = 0; index5 < length2; index5++) {
+               double amount3 = (index4 - amount) / max2;
+               double amount4 = (index5 - amount2) / max3;
+               double amount5;
+               if (index2 == 2) {
+                  amount5 = Math.max(Math.abs(amount3), Math.max(Math.abs(amount4), (Math.abs(amount3) + Math.abs(amount4)) * 0.72));
+               } else if (index2 == 3) {
+                  amount5 = Math.min(Math.abs(amount3), Math.abs(amount4)) < 0.25 ? Math.max(Math.abs(amount3), Math.abs(amount4)) : 2.0;
+               } else if (index2 == 4) {
+                  amount5 = Math.max(Math.abs(amount3), Math.abs(amount4) * 0.58 + Math.abs(amount3) * 0.5);
+               } else if (index2 == 5) {
+                  double atan22 = Math.atan2(amount4, amount3);
+                  amount5 = Math.hypot(amount3, amount4) / (0.72 + 0.28 * Math.cos(5.0 * atan22));
+               } else if (index2 == 6) {
+                  amount5 = Math.hypot(amount3, amount4 / 0.72);
+               } else if (index2 == 7) {
+                  amount5 = Math.max(Math.abs(amount3), Math.abs(amount4));
                } else {
-                  var23 = Math.sqrt(var19 * var19 + var21 * var21);
+                  amount5 = Math.sqrt(amount3 * amount3 + amount4 * amount4);
                }
 
-               boolean var27 = false;
-               if (var5 != 1 && var4) {
-                  var27 = var23 <= 1.0 && var23 >= 1.0 - var3 / Math.max(var12, var14);
+               boolean flag2 = false;
+               if (index2 != 1 && flag) {
+                  flag2 = amount5 <= 1.0 && amount5 >= 1.0 - index / Math.max(max2, max3);
                } else {
-                  var27 = var23 <= 1.0;
+                  flag2 = amount5 <= 1.0;
                }
 
-               if (var27) {
-                  var0.setBlockRaw(var17, var16, var18, var5 == 3 && var23 < 0.3 ? var2 : var1);
+               if (flag2) {
+                  studioDocument.setBlockRaw(index4, index3, index5, index2 == 3 && amount5 < 0.3 ? blockEntry2 : blockEntry);
                }
             }
          }
       }
    }
 
-   private static void genSphere(StudioDocument var0, BlockEntry var1, int var2, boolean var3, int var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getHeight();
-      int var7 = var0.getLength();
-      double var8 = (var5 - 1) / 2.0;
-      double var10 = (var7 - 1) / 2.0;
-      double var12 = var4 == 2 ? 0.0 : (var6 - 1) / 2.0;
-      double var14 = Math.max(1.0, var5 / 2.0);
-      double var16 = Math.max(1.0, var4 == 2 ? var6 - 1 : var6 / 2.0);
-      double var18 = Math.max(1.0, var7 / 2.0);
+   private static void genSphere(StudioDocument studioDocument, BlockEntry blockEntry, int index, boolean flag, int index2) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      double amount = (width2 - 1) / 2.0;
+      double amount2 = (length2 - 1) / 2.0;
+      double amount3 = index2 == 2 ? 0.0 : (height2 - 1) / 2.0;
+      double max2 = Math.max(1.0, width2 / 2.0);
+      double max3 = Math.max(1.0, index2 == 2 ? height2 - 1 : height2 / 2.0);
+      double max4 = Math.max(1.0, length2 / 2.0);
 
-      for (int var20 = 0; var20 < var6; var20++) {
-         for (int var21 = 0; var21 < var5; var21++) {
-            for (int var22 = 0; var22 < var7; var22++) {
-               double var23 = (var21 - var8) / var14;
-               double var25 = (var20 - var12) / var16;
-               double var27 = (var22 - var10) / var18;
-               if (var4 == 0) {
-                  double var29 = Math.min(var14, Math.min(var16, var18));
-                  var23 = (var21 - var8) / var29;
-                  var25 = (var20 - var12) / var29;
-                  var27 = (var22 - var10) / var29;
+      for (int index3 = 0; index3 < height2; index3++) {
+         for (int index4 = 0; index4 < width2; index4++) {
+            for (int index5 = 0; index5 < length2; index5++) {
+               double amount4 = (index4 - amount) / max2;
+               double amount5 = (index3 - amount3) / max3;
+               double amount6 = (index5 - amount2) / max4;
+               if (index2 == 0) {
+                  double min2 = Math.min(max2, Math.min(max3, max4));
+                  amount4 = (index4 - amount) / min2;
+                  amount5 = (index3 - amount3) / min2;
+                  amount6 = (index5 - amount2) / min2;
                }
 
-               double var31 = var4 == 3 ? Math.abs(var23) + Math.abs(var25) + Math.abs(var27) : Math.sqrt(var23 * var23 + var25 * var25 + var27 * var27);
-               if (var31 <= 1.0 && (!var3 || var31 >= 1.0 - var2 / Math.max(2.0, Math.min(var14, var16)))) {
-                  var0.setBlockRaw(var21, var20, var22, var1);
+               double amount7 = index2 == 3 ? Math.abs(amount4) + Math.abs(amount5) + Math.abs(amount6) : Math.sqrt(amount4 * amount4 + amount5 * amount5 + amount6 * amount6);
+               if (amount7 <= 1.0 && (!flag || amount7 >= 1.0 - index / Math.max(2.0, Math.min(max2, max3)))) {
+                  studioDocument.setBlockRaw(index4, index3, index5, blockEntry);
                }
             }
          }
       }
    }
 
-   private static void genDome(StudioDocument var0, BlockEntry var1, BlockEntry var2, int var3, boolean var4, int var5) {
-      int var6 = var0.getWidth();
-      int var7 = var0.getHeight();
-      int var8 = var0.getLength();
-      double var9 = (var6 - 1) / 2.0;
-      double var11 = (var8 - 1) / 2.0;
-      double var13 = Math.max(1.5, var6 / 2.0 - 0.1);
-      double var15 = Math.max(1.5, var8 / 2.0 - 0.1);
+   private static void genDome(StudioDocument studioDocument, BlockEntry blockEntry, BlockEntry blockEntry2, int index, boolean flag, int index2) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      double amount = (width2 - 1) / 2.0;
+      double amount2 = (length2 - 1) / 2.0;
+      double max2 = Math.max(1.5, width2 / 2.0 - 0.1);
+      double max3 = Math.max(1.5, length2 / 2.0 - 0.1);
 
-      for (int var17 = 0; var17 < var7; var17++) {
-         double var18 = var7 <= 1 ? 1.0 : (double)var17 / (var7 - 1);
-         double var20;
-         switch (Math.floorMod(var5, 9)) {
+      for (int index3 = 0; index3 < height2; index3++) {
+         double amount3 = height2 <= 1 ? 1.0 : (double)index3 / (height2 - 1);
+         double amount4;
+         switch (Math.floorMod(index2, 9)) {
             case 1:
-               var20 = Math.sin(Math.pow(1.0 - var18, 0.72) * Math.PI * 0.65) * 1.08;
-               if (var18 > 0.72) {
-                  var20 *= Math.max(0.0, (1.0 - var18) / 0.28);
+               amount4 = Math.sin(Math.pow(1.0 - amount3, 0.72) * Math.PI * 0.65) * 1.08;
+               if (amount3 > 0.72) {
+                  amount4 *= Math.max(0.0, (1.0 - amount3) / 0.28);
                }
                break;
             case 2:
-               var20 = 1.0 - var18;
+               amount4 = 1.0 - amount3;
                break;
             case 3:
-               var20 = Math.pow(1.0 - var18, 2.0);
+               amount4 = Math.pow(1.0 - amount3, 2.0);
                break;
             case 4:
-               var20 = Math.pow(1.0 - var18, 1.35) + (var18 < 0.2 ? (0.2 - var18) * 0.8 : 0.0);
+               amount4 = Math.pow(1.0 - amount3, 1.35) + (amount3 < 0.2 ? (0.2 - amount3) * 0.8 : 0.0);
                break;
             case 5:
-               var20 = 1.0 - var18 * 0.85;
+               amount4 = 1.0 - amount3 * 0.85;
                break;
             case 6:
-               var20 = Math.min(1.0, 0.45 + 1.2 * (1.0 - var18));
+               amount4 = Math.min(1.0, 0.45 + 1.2 * (1.0 - amount3));
                break;
             case 7:
-               var20 = Math.max(0.08, 1.0 - 0.23 * Math.floor(var18 * 4.0));
+               amount4 = Math.max(0.08, 1.0 - 0.23 * Math.floor(amount3 * 4.0));
                break;
             case 8:
-               var20 = var18 < 0.25 ? 1.0 : Math.sqrt(Math.max(0.0, 1.0 - Math.pow((var18 - 0.25) / 0.75, 2.0)));
+               amount4 = amount3 < 0.25 ? 1.0 : Math.sqrt(Math.max(0.0, 1.0 - Math.pow((amount3 - 0.25) / 0.75, 2.0)));
                break;
             default:
-               var20 = Math.sqrt(Math.max(0.0, 1.0 - var18 * var18));
+               amount4 = Math.sqrt(Math.max(0.0, 1.0 - amount3 * amount3));
          }
 
-         for (int var22 = 0; var22 < var6; var22++) {
-            for (int var23 = 0; var23 < var8; var23++) {
-               double var24 = (var22 - var9) / var13;
-               double var26 = (var23 - var11) / var15;
-               double var28;
-               if (var5 == 5) {
-                  var28 = Math.min(Math.abs(var24), Math.abs(var26)) * 0.15 + Math.max(Math.abs(var24), Math.abs(var26)) * 0.85;
+         for (int index4 = 0; index4 < width2; index4++) {
+            for (int index5 = 0; index5 < length2; index5++) {
+               double amount5 = (index4 - amount) / max2;
+               double amount6 = (index5 - amount2) / max3;
+               double amount7;
+               if (index2 == 5) {
+                  amount7 = Math.min(Math.abs(amount5), Math.abs(amount6)) * 0.15 + Math.max(Math.abs(amount5), Math.abs(amount6)) * 0.85;
                } else {
-                  var28 = Math.sqrt(var24 * var24 + var26 * var26);
+                  amount7 = Math.sqrt(amount5 * amount5 + amount6 * amount6);
                }
 
-               double var30 = Math.max(0.0, var20 - var3 / Math.max(2.0, Math.min(var13, var15)) * 1.2);
-               if (var28 <= var20 && (!var4 || var28 >= var30 || var17 == 0 && var5 == 5)) {
-                  var0.setBlockRaw(var22, var17, var23, var17 != var7 - 1 && (var5 != 4 || var17 % 3 != 0 || !(var28 > var20 - 0.18)) ? var1 : var2);
+               double max4 = Math.max(0.0, amount4 - index / Math.max(2.0, Math.min(max2, max3)) * 1.2);
+               if (amount7 <= amount4 && (!flag || amount7 >= max4 || index3 == 0 && index2 == 5)) {
+                  studioDocument.setBlockRaw(index4, index3, index5, index3 != height2 - 1 && (index2 != 4 || index3 % 3 != 0 || !(amount7 > amount4 - 0.18)) ? blockEntry : blockEntry2);
                }
             }
          }
       }
    }
 
-   private static void genRoof(StudioDocument var0, BlockEntry var1, BlockEntry var2, int var3) {
-      int var4 = var0.getWidth();
-      int var5 = var0.getHeight();
-      int var6 = var0.getLength();
+   private static void genRoof(StudioDocument studioDocument, BlockEntry blockEntry, BlockEntry blockEntry2, int index) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
 
-      for (int var7 = 0; var7 < var5; var7++) {
-         double var8 = var5 <= 1 ? 1.0 : (double)var7 / (var5 - 1);
+      for (int index2 = 0; index2 < height2; index2++) {
+         double amount = height2 <= 1 ? 1.0 : (double)index2 / (height2 - 1);
 
-         for (int var10 = 0; var10 < var4; var10++) {
-            for (int var11 = 0; var11 < var6; var11++) {
-               boolean var12 = false;
-               int var13 = (int)Math.round(var8 * ((Math.min(var4, var6) - 1) / 2.0));
-               if (var3 == 0) {
-                  int var14 = (int)Math.round(var8 * ((var4 - 1) / 2.0));
-                  var12 = var10 == var14 || var10 == var4 - 1 - var14 || (var11 == 0 || var11 == var6 - 1) && var10 >= var14 && var10 <= var4 - 1 - var14;
-               } else if (var3 == 1) {
-                  int var18 = (int)Math.round(var8 * Math.min((var4 - 1) / 2.0, (var6 - 1) / 4.0));
-                  var12 = var10 >= var18
-                     && var10 <= var4 - 1 - var18
-                     && var11 >= var13
-                     && var11 <= var6 - 1 - var13
-                     && (var10 == var18 || var10 == var4 - 1 - var18 || var11 == var13 || var11 == var6 - 1 - var13 || var7 == var5 - 1);
-               } else if (var3 == 2) {
-                  var12 = var10 >= var13
-                     && var10 <= var4 - 1 - var13
-                     && var11 >= var13
-                     && var11 <= var6 - 1 - var13
-                     && (var10 == var13 || var10 == var4 - 1 - var13 || var11 == var13 || var11 == var6 - 1 - var13);
-               } else if (var3 == 3) {
-                  int var19 = (int)Math.round((var8 < 0.5 ? var8 * 0.45 : 0.225 + (var8 - 0.5) * 0.55) * (var4 / 2.0));
-                  var12 = var10 == var19 || var10 == var4 - 1 - var19 || (var11 == 0 || var11 == var6 - 1) && var10 >= var19 && var10 <= var4 - 1 - var19;
-               } else if (var3 == 4) {
-                  int var20 = (int)Math.round(Math.pow(var8, 1.3) * (Math.min(var4, var6) / 2.0));
-                  var12 = var10 >= var20
-                     && var10 <= var4 - 1 - var20
-                     && var11 >= var20
-                     && var11 <= var6 - 1 - var20
-                     && (var10 == var20 || var10 == var4 - 1 - var20 || var11 == var20 || var11 == var6 - 1 - var20 || var7 == 0);
-               } else if (var3 == 6) {
-                  double var21 = 2.0 * var10 / (var4 - 1) - 1.0;
-                  int var16 = (int)Math.round((var5 - 1) * Math.sqrt(Math.max(0.0, 1.0 - var21 * var21)));
-                  var12 = var7 == var16 || (var11 == 0 || var11 == var6 - 1) && var7 <= var16;
-               } else if (var3 == 7) {
-                  var12 = var7 == 0 || var7 <= Math.max(1, var5 / 5) && (var10 == 0 || var10 == var4 - 1 || var11 == 0 || var11 == var6 - 1);
-               } else if (var3 == 8) {
-                  double var22 = Math.max(Math.abs(2.0 * var10 / (var4 - 1) - 1.0), Math.abs(2.0 * var11 / (var6 - 1) - 1.0));
-                  int var25 = (int)Math.round((var5 - 1) * Math.pow(1.0 - var22, 0.65));
-                  var12 = var7 == var25;
-               } else if (var3 == 9) {
-                  double var23 = Math.max(Math.abs(2.0 * var10 / (var4 - 1) - 1.0), Math.abs(2.0 * var11 / (var6 - 1) - 1.0));
-                  int var26 = (int)Math.round((var5 - 1) * Math.floor((1.0 - var23) * 4.0) / 4.0);
-                  var12 = var7 == var26;
+         for (int index3 = 0; index3 < width2; index3++) {
+            for (int index4 = 0; index4 < length2; index4++) {
+               boolean flag = false;
+               int round2 = (int)Math.round(amount * ((Math.min(width2, length2) - 1) / 2.0));
+               if (index == 0) {
+                  int round3 = (int)Math.round(amount * ((width2 - 1) / 2.0));
+                  flag = index3 == round3 || index3 == width2 - 1 - round3 || (index4 == 0 || index4 == length2 - 1) && index3 >= round3 && index3 <= width2 - 1 - round3;
+               } else if (index == 1) {
+                  int round5 = (int)Math.round(amount * Math.min((width2 - 1) / 2.0, (length2 - 1) / 4.0));
+                  flag = index3 >= round5
+                     && index3 <= width2 - 1 - round5
+                     && index4 >= round2
+                     && index4 <= length2 - 1 - round2
+                     && (index3 == round5 || index3 == width2 - 1 - round5 || index4 == round2 || index4 == length2 - 1 - round2 || index2 == height2 - 1);
+               } else if (index == 2) {
+                  flag = index3 >= round2
+                     && index3 <= width2 - 1 - round2
+                     && index4 >= round2
+                     && index4 <= length2 - 1 - round2
+                     && (index3 == round2 || index3 == width2 - 1 - round2 || index4 == round2 || index4 == length2 - 1 - round2);
+               } else if (index == 3) {
+                  int round6 = (int)Math.round((amount < 0.5 ? amount * 0.45 : 0.225 + (amount - 0.5) * 0.55) * (width2 / 2.0));
+                  flag = index3 == round6 || index3 == width2 - 1 - round6 || (index4 == 0 || index4 == length2 - 1) && index3 >= round6 && index3 <= width2 - 1 - round6;
+               } else if (index == 4) {
+                  int round7 = (int)Math.round(Math.pow(amount, 1.3) * (Math.min(width2, length2) / 2.0));
+                  flag = index3 >= round7
+                     && index3 <= width2 - 1 - round7
+                     && index4 >= round7
+                     && index4 <= length2 - 1 - round7
+                     && (index3 == round7 || index3 == width2 - 1 - round7 || index4 == round7 || index4 == length2 - 1 - round7 || index2 == 0);
+               } else if (index == 6) {
+                  double amount2 = 2.0 * index3 / (width2 - 1) - 1.0;
+                  int round4 = (int)Math.round((height2 - 1) * Math.sqrt(Math.max(0.0, 1.0 - amount2 * amount2)));
+                  flag = index2 == round4 || (index4 == 0 || index4 == length2 - 1) && index2 <= round4;
+               } else if (index == 7) {
+                  flag = index2 == 0 || index2 <= Math.max(1, height2 / 5) && (index3 == 0 || index3 == width2 - 1 || index4 == 0 || index4 == length2 - 1);
+               } else if (index == 8) {
+                  double max2 = Math.max(Math.abs(2.0 * index3 / (width2 - 1) - 1.0), Math.abs(2.0 * index4 / (length2 - 1) - 1.0));
+                  int round8 = (int)Math.round((height2 - 1) * Math.pow(1.0 - max2, 0.65));
+                  flag = index2 == round8;
+               } else if (index == 9) {
+                  double max3 = Math.max(Math.abs(2.0 * index3 / (width2 - 1) - 1.0), Math.abs(2.0 * index4 / (length2 - 1) - 1.0));
+                  int round9 = (int)Math.round((height2 - 1) * Math.floor((1.0 - max3) * 4.0) / 4.0);
+                  flag = index2 == round9;
                } else {
-                  int var24 = Math.max(4, var4 / 3);
-                  int var15 = var10 % var24;
-                  int var27 = (int)Math.round((double)var15 / var24 * (var5 - 1));
-                  var12 = var7 == var27 || var15 == 0 && var7 <= var27;
+                  int max4 = Math.max(4, width2 / 3);
+                  int index5 = index3 % max4;
+                  int round10 = (int)Math.round((double)index5 / max4 * (height2 - 1));
+                  flag = index2 == round10 || index5 == 0 && index2 <= round10;
                }
 
-               if (var12) {
-                  var0.setBlockRaw(var10, var7, var11, var7 != 0 && var7 != var5 - 1 ? var1 : var2);
+               if (flag) {
+                  studioDocument.setBlockRaw(index3, index2, index4, index2 != 0 && index2 != height2 - 1 ? blockEntry : blockEntry2);
                }
             }
          }
       }
    }
 
-   private static void genSpiral(StudioDocument var0, BlockEntry var1, BlockEntry var2, int var3) {
-      int var4 = var0.getWidth();
-      int var5 = var0.getHeight();
-      int var6 = var4 / 2;
-      int var7 = var4 / 2;
-      int var8 = Math.max(3, var4 / 2 - 1);
-      double var9 = var3 == 1 ? -1.0 : 1.0;
+   private static void genSpiral(StudioDocument studioDocument, BlockEntry blockEntry, BlockEntry blockEntry2, int index) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int index2 = width2 / 2;
+      int index3 = width2 / 2;
+      int max2 = Math.max(3, width2 / 2 - 1);
+      double amount = index == 1 ? -1.0 : 1.0;
 
-      for (int var11 = 0; var11 < var5; var11++) {
-         if (var3 == 2) {
-            var0.setBlockRaw(var6, var11, var7, var2);
-            var0.setBlockRaw(var6 + 1, var11, var7, var2);
-            var0.setBlockRaw(var6, var11, var7 + 1, var2);
+      for (int index4 = 0; index4 < height2; index4++) {
+         if (index == 2) {
+            studioDocument.setBlockRaw(index2, index4, index3, blockEntry2);
+            studioDocument.setBlockRaw(index2 + 1, index4, index3, blockEntry2);
+            studioDocument.setBlockRaw(index2, index4, index3 + 1, blockEntry2);
          } else {
-            var0.setBlockRaw(var6, var11, var7, var1);
+            studioDocument.setBlockRaw(index2, index4, index3, blockEntry);
          }
 
-         double var12 = var11 * 0.42 * var9;
+         double amount2 = index4 * 0.42 * amount;
 
-         for (int var14 = 1; var14 <= var8; var14++) {
-            int var15 = var6 + (int)Math.round(Math.cos(var12) * var14);
-            int var16 = var7 + (int)Math.round(Math.sin(var12) * var14);
-            var0.setBlockRaw(var15, var11, var16, var14 == var8 ? var2 : var1);
-            if (var3 == 3) {
-               int var17 = var6 + (int)Math.round(Math.cos(var12 + Math.PI) * var14);
-               int var18 = var7 + (int)Math.round(Math.sin(var12 + Math.PI) * var14);
-               var0.setBlockRaw(var17, var11, var18, var14 == var8 ? var2 : var1);
+         for (int index5 = 1; index5 <= max2; index5++) {
+            int index6 = index2 + (int)Math.round(Math.cos(amount2) * index5);
+            int index7 = index3 + (int)Math.round(Math.sin(amount2) * index5);
+            studioDocument.setBlockRaw(index6, index4, index7, index5 == max2 ? blockEntry2 : blockEntry);
+            if (index == 3) {
+               int index8 = index2 + (int)Math.round(Math.cos(amount2 + Math.PI) * index5);
+               int index9 = index3 + (int)Math.round(Math.sin(amount2 + Math.PI) * index5);
+               studioDocument.setBlockRaw(index8, index4, index9, index5 == max2 ? blockEntry2 : blockEntry);
             }
          }
       }
    }
 
-   private static void genTree(StudioDocument var0, int var1, Random var2) {
-      int var3 = var0.getWidth();
-      int var4 = var0.getHeight();
-      int var5 = var3 / 2;
-      int var6 = var3 / 2;
-      BlockEntry var7 = BlockEntry.parse(var1 == 1 ? "minecraft:log:1" : (var1 == 2 ? "minecraft:log:1" : (var1 == 4 ? "minecraft:log:3" : "minecraft:log:0")));
-      BlockEntry var8 = BlockEntry.parse(
-         var1 == 1 ? "minecraft:leaves:1" : (var1 == 2 ? "minecraft:stained_glass:6" : (var1 == 4 ? "minecraft:leaves:3" : "minecraft:leaves:0"))
+   private static void genTree(StudioDocument studioDocument, int index, Random random) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int index2 = width2 / 2;
+      int index3 = width2 / 2;
+      BlockEntry parse2 = BlockEntry.parse(index == 1 ? "minecraft:log:1" : (index == 2 ? "minecraft:log:1" : (index == 4 ? "minecraft:log:3" : "minecraft:log:0")));
+      BlockEntry parse3 = BlockEntry.parse(
+         index == 1 ? "minecraft:leaves:1" : (index == 2 ? "minecraft:stained_glass:6" : (index == 4 ? "minecraft:leaves:3" : "minecraft:leaves:0"))
       );
-      int var9 = Math.max(4, var4 / 2);
-      if (var1 == 4) {
-         double var25 = var5;
-         double var28 = var6;
+      int max2 = Math.max(4, height2 / 2);
+      if (index == 4) {
+         double amount6 = index2;
+         double amount7 = index3;
 
-         for (int var33 = 0; var33 < var4 - 2; var33++) {
-            var0.setBlockRaw((int)var25, var33, (int)var28, var7);
-            var25 += 0.12;
+         for (int index16 = 0; index16 < height2 - 2; index16++) {
+            studioDocument.setBlockRaw((int)amount6, index16, (int)amount7, parse2);
+            amount6 += 0.12;
          }
 
-         int var34 = (int)var25;
-         int var37 = (int)var28;
-         int var16 = var4 - 2;
+         int index17 = (int)amount6;
+         int index19 = (int)amount7;
+         int index7 = height2 - 2;
 
-         for (int var38 = 0; var38 < 6; var38++) {
-            double var18 = var38 * Math.PI / 3.0;
+         for (int index20 = 0; index20 < 6; index20++) {
+            double amount3 = index20 * Math.PI / 3.0;
 
-            for (int var20 = 1; var20 <= Math.max(3, var3 / 3); var20++) {
-               var0.setBlockRaw(
-                  var34 + (int)Math.round(Math.cos(var18) * var20), var16 - (var20 > 3 ? 1 : 0), var37 + (int)Math.round(Math.sin(var18) * var20), var8
+            for (int index8 = 1; index8 <= Math.max(3, width2 / 3); index8++) {
+               studioDocument.setBlockRaw(
+                  index17 + (int)Math.round(Math.cos(amount3) * index8), index7 - (index8 > 3 ? 1 : 0), index19 + (int)Math.round(Math.sin(amount3) * index8), parse3
                );
             }
          }
       } else {
-         for (int var10 = 0; var10 < var9 + 2 && var10 < var4; var10++) {
-            var0.setBlockRaw(var5, var10, var6, var7);
-            if (var1 == 5) {
-               var0.setBlockRaw(var5 + 1, var10, var6, var7);
-               var0.setBlockRaw(var5, var10, var6 + 1, var7);
-               var0.setBlockRaw(var5 + 1, var10, var6 + 1, var7);
+         for (int index4 = 0; index4 < max2 + 2 && index4 < height2; index4++) {
+            studioDocument.setBlockRaw(index2, index4, index3, parse2);
+            if (index == 5) {
+               studioDocument.setBlockRaw(index2 + 1, index4, index3, parse2);
+               studioDocument.setBlockRaw(index2, index4, index3 + 1, parse2);
+               studioDocument.setBlockRaw(index2 + 1, index4, index3 + 1, parse2);
             }
          }
 
-         if (var1 == 1) {
-            for (int var23 = 3; var23 < var4; var23++) {
-               double var11 = (double)(var23 - 3) / Math.max(1, var4 - 3);
-               int var13 = Math.max(0, (int)Math.round((1.0 - var11) * (var3 / 2.2)));
-               if (var23 % 2 == 0) {
-                  var13 = Math.max(0, var13 - 1);
+         if (index == 1) {
+            for (int index9 = 3; index9 < height2; index9++) {
+               double amount = (double)(index9 - 3) / Math.max(1, height2 - 3);
+               int max4 = Math.max(0, (int)Math.round((1.0 - amount) * (width2 / 2.2)));
+               if (index9 % 2 == 0) {
+                  max4 = Math.max(0, max4 - 1);
                }
 
-               for (int var14 = -var13; var14 <= var13; var14++) {
-                  for (int var15 = -var13; var15 <= var13; var15++) {
-                     if (var14 * var14 + var15 * var15 <= var13 * var13 + 1) {
-                        var0.setBlockRaw(var5 + var14, var23, var6 + var15, var8);
+               for (int index5 = -max4; index5 <= max4; index5++) {
+                  for (int index6 = -max4; index6 <= max4; index6++) {
+                     if (index5 * index5 + index6 * index6 <= max4 * max4 + 1) {
+                        studioDocument.setBlockRaw(index2 + index5, index9, index3 + index6, parse3);
                      }
                   }
                }
             }
          } else {
-            int var24 = var9 + Math.max(1, (var4 - var9) / 3);
-            int var26 = Math.max(3, var3 / 2 - 2);
+            int index10 = max2 + Math.max(1, (height2 - max2) / 3);
+            int max5 = Math.max(3, width2 / 2 - 2);
 
-            for (int var12 = Math.max(2, var24 - var26); var12 < var4; var12++) {
-               for (int var29 = 0; var29 < var3; var29++) {
-                  for (int var31 = 0; var31 < var3; var31++) {
-                     double var35 = (double)(var29 - var5) / var26;
-                     double var17 = (var12 - var24) / Math.max(2.0, var26 * 0.72);
-                     double var19 = (double)(var31 - var6) / var26;
-                     double var21 = var35 * var35 + var17 * var17 + var19 * var19;
-                     if (var21 <= 1.0 - var2.nextDouble() * 0.18) {
-                        var0.setBlockRaw(var29, var12, var31, var8);
+            for (int max3 = Math.max(2, index10 - max5); max3 < height2; max3++) {
+               for (int index12 = 0; index12 < width2; index12++) {
+                  for (int index14 = 0; index14 < width2; index14++) {
+                     double amount8 = (double)(index12 - index2) / max5;
+                     double amount2 = (max3 - index10) / Math.max(2.0, max5 * 0.72);
+                     double amount4 = (double)(index14 - index3) / max5;
+                     double amount5 = amount8 * amount8 + amount2 * amount2 + amount4 * amount4;
+                     if (amount5 <= 1.0 - random.nextDouble() * 0.18) {
+                        studioDocument.setBlockRaw(index12, max3, index14, parse3);
                      }
                   }
                }
             }
 
-            if (var1 == 3) {
-               for (int var27 = 1; var27 < var3 - 1; var27++) {
-                  for (int var30 = 1; var30 < var3 - 1; var30++) {
-                     if (var0.getBlock(var27, var24, var30).equals(var8) && var2.nextInt(4) == 0) {
-                        int var32 = 2 + var2.nextInt(Math.max(2, var24 - 2));
+            if (index == 3) {
+               for (int index11 = 1; index11 < width2 - 1; index11++) {
+                  for (int index13 = 1; index13 < width2 - 1; index13++) {
+                     if (studioDocument.getBlock(index11, index10, index13).equals(parse3) && random.nextInt(4) == 0) {
+                        int index15 = 2 + random.nextInt(Math.max(2, index10 - 2));
 
-                        for (int var36 = 1; var36 <= var32; var36++) {
-                           if (var24 - var36 >= 1) {
-                              var0.setBlockRaw(var27, var24 - var36, var30, var8);
+                        for (int index18 = 1; index18 <= index15; index18++) {
+                           if (index10 - index18 >= 1) {
+                              studioDocument.setBlockRaw(index11, index10 - index18, index13, parse3);
                            }
                         }
                      }
@@ -435,34 +434,34 @@ public final class AdvancedGenerators {
       }
    }
 
-   private static void genMushroom(StudioDocument var0, int var1, Random var2) {
-      int var3 = var0.getWidth();
-      int var4 = var0.getHeight();
-      int var5 = var3 / 2;
-      int var6 = var3 / 2;
-      BlockEntry var7 = BlockEntry.parse("minecraft:quartz_block");
-      BlockEntry var8 = BlockEntry.parse(
-         var1 == 1 ? "minecraft:stained_hardened_clay:12" : (var1 == 2 ? "minecraft:glowstone" : "minecraft:stained_hardened_clay:14")
+   private static void genMushroom(StudioDocument studioDocument, int index, Random random) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int index2 = width2 / 2;
+      int index3 = width2 / 2;
+      BlockEntry parse2 = BlockEntry.parse("minecraft:quartz_block");
+      BlockEntry parse3 = BlockEntry.parse(
+         index == 1 ? "minecraft:stained_hardened_clay:12" : (index == 2 ? "minecraft:glowstone" : "minecraft:stained_hardened_clay:14")
       );
-      BlockEntry var9 = BlockEntry.parse("minecraft:snow");
-      int var10 = var1 == 3 ? 3 : 1;
+      BlockEntry parse4 = BlockEntry.parse("minecraft:snow");
+      int index4 = index == 3 ? 3 : 1;
 
-      for (int var11 = 0; var11 < var10; var11++) {
-         int var12 = var5 + (var10 == 1 ? 0 : (var11 - 1) * Math.max(3, var3 / 4));
-         int var13 = var6 + (var10 == 1 ? 0 : (var11 % 2 == 0 ? -1 : 2));
-         int var14 = Math.max(4, var4 - 4 - (var10 == 1 ? 0 : var11 * 2));
-         int var15 = Math.max(3, var3 / (var10 == 1 ? 2 : 4) - 1);
+      for (int index5 = 0; index5 < index4; index5++) {
+         int index6 = index2 + (index4 == 1 ? 0 : (index5 - 1) * Math.max(3, width2 / 4));
+         int index7 = index3 + (index4 == 1 ? 0 : (index5 % 2 == 0 ? -1 : 2));
+         int max2 = Math.max(4, height2 - 4 - (index4 == 1 ? 0 : index5 * 2));
+         int max3 = Math.max(3, width2 / (index4 == 1 ? 2 : 4) - 1);
 
-         for (int var16 = 0; var16 < var14; var16++) {
-            var0.setBlockRaw(var12, var16, var13, var7);
+         for (int index8 = 0; index8 < max2; index8++) {
+            studioDocument.setBlockRaw(index6, index8, index7, parse2);
          }
 
-         for (int var21 = -var15; var21 <= var15; var21++) {
-            for (int var17 = -var15; var17 <= var15; var17++) {
-               for (int var18 = 0; var18 <= var15 / 2 + 1; var18++) {
-                  double var19 = Math.sqrt(var21 * var21 + var17 * var17) / var15 + var18 / (var15 * 0.9);
-                  if (var19 <= 1.15 && var19 >= 0.72) {
-                     var0.setBlockRaw(var12 + var21, var14 - 1 + var18, var13 + var17, var1 == 0 && var2.nextInt(6) == 0 ? var9 : var8);
+         for (int index11 = -max3; index11 <= max3; index11++) {
+            for (int index9 = -max3; index9 <= max3; index9++) {
+               for (int index10 = 0; index10 <= max3 / 2 + 1; index10++) {
+                  double amount = Math.sqrt(index11 * index11 + index9 * index9) / max3 + index10 / (max3 * 0.9);
+                  if (amount <= 1.15 && amount >= 0.72) {
+                     studioDocument.setBlockRaw(index6 + index11, max2 - 1 + index10, index7 + index9, index == 0 && random.nextInt(6) == 0 ? parse4 : parse3);
                   }
                }
             }
@@ -470,101 +469,101 @@ public final class AdvancedGenerators {
       }
    }
 
-   private static void genRock(StudioDocument var0, BlockEntry var1, BlockEntry var2, int var3, Random var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getHeight();
-      int var7 = var0.getLength();
-      double var8 = (var5 - 1) / 2.0;
-      double var10 = (var7 - 1) / 2.0;
+   private static void genRock(StudioDocument studioDocument, BlockEntry blockEntry, BlockEntry blockEntry2, int index, Random random) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      double amount = (width2 - 1) / 2.0;
+      double amount2 = (length2 - 1) / 2.0;
 
-      for (int var12 = 0; var12 < var6; var12++) {
-         double var13 = var6 <= 1 ? 0.0 : (double)var12 / (var6 - 1);
+      for (int index2 = 0; index2 < height2; index2++) {
+         double amount3 = height2 <= 1 ? 0.0 : (double)index2 / (height2 - 1);
 
-         for (int var15 = 0; var15 < var5; var15++) {
-            for (int var16 = 0; var16 < var7; var16++) {
-               double var17 = (var15 - var8) / (var5 / 2.0);
-               double var19 = (var16 - var10) / (var7 / 2.0);
-               double var21 = Math.sqrt(var17 * var17 + var19 * var19);
-               double var23 = (var4.nextDouble() - 0.5) * 0.16;
-               boolean var25 = false;
-               if (var3 == 1) {
-                  double var26 = (double)var12 / var6;
-                  var25 = var21 < 0.95 && var26 < 1.0 - Math.abs(var17) * 0.45 && (!(Math.abs(var17) < 0.38) || !(var26 < 0.55));
-               } else if (var3 == 2) {
-                  var25 = var21 < Math.pow(1.0 - var13, 1.35) + var23;
-               } else if (var3 == 4) {
-                  var25 = var21 < 1.05 - var13 * 0.85 + var23;
+         for (int index3 = 0; index3 < width2; index3++) {
+            for (int index4 = 0; index4 < length2; index4++) {
+               double amount4 = (index3 - amount) / (width2 / 2.0);
+               double amount5 = (index4 - amount2) / (length2 / 2.0);
+               double sqrt2 = Math.sqrt(amount4 * amount4 + amount5 * amount5);
+               double amount6 = (random.nextDouble() - 0.5) * 0.16;
+               boolean flag = false;
+               if (index == 1) {
+                  double amount7 = (double)index2 / height2;
+                  flag = sqrt2 < 0.95 && amount7 < 1.0 - Math.abs(amount4) * 0.45 && (!(Math.abs(amount4) < 0.38) || !(amount7 < 0.55));
+               } else if (index == 2) {
+                  flag = sqrt2 < Math.pow(1.0 - amount3, 1.35) + amount6;
+               } else if (index == 4) {
+                  flag = sqrt2 < 1.05 - amount3 * 0.85 + amount6;
                } else {
-                  var25 = var21 < Math.sin((1.0 - var13 * 0.88) * Math.PI * 0.6) + var23;
+                  flag = sqrt2 < Math.sin((1.0 - amount3 * 0.88) * Math.PI * 0.6) + amount6;
                }
 
-               if (var25) {
-                  var0.setBlockRaw(var15, var12, var16, var4.nextInt(4) == 0 ? var2 : var1);
+               if (flag) {
+                  studioDocument.setBlockRaw(index3, index2, index4, random.nextInt(4) == 0 ? blockEntry2 : blockEntry);
                }
             }
          }
       }
    }
 
-   private static void genFloor(StudioDocument var0, BlockEntry var1, BlockEntry var2, int var3) {
-      int var4 = var0.getWidth();
-      int var5 = var0.getLength();
-      int var6 = var4 / 2;
-      int var7 = var5 / 2;
+   private static void genFloor(StudioDocument studioDocument, BlockEntry blockEntry, BlockEntry blockEntry2, int index) {
+      int width2 = studioDocument.getWidth();
+      int length2 = studioDocument.getLength();
+      int index2 = width2 / 2;
+      int index3 = length2 / 2;
 
-      for (int var8 = 0; var8 < var4; var8++) {
-         for (int var9 = 0; var9 < var5; var9++) {
-            boolean var10;
-            switch (var3 % 12) {
+      for (int index4 = 0; index4 < width2; index4++) {
+         for (int index5 = 0; index5 < length2; index5++) {
+            boolean flag;
+            switch (index % 12) {
                case 1:
-                  var10 = (var8 + var9) / 2 % 2 == 0;
+                  flag = (index4 + index5) / 2 % 2 == 0;
                   break;
                case 2:
-                  var10 = var8 == 0
-                     || var9 == 0
-                     || var8 == var4 - 1
-                     || var9 == var5 - 1
-                     || var8 == 2 && var9 >= 2 && var9 <= var5 - 3
-                     || var9 == 2 && var8 >= 2 && var8 <= var4 - 3;
+                  flag = index4 == 0
+                     || index5 == 0
+                     || index4 == width2 - 1
+                     || index5 == length2 - 1
+                     || index4 == 2 && index5 >= 2 && index5 <= length2 - 3
+                     || index5 == 2 && index4 >= 2 && index4 <= width2 - 3;
                   break;
                case 3:
-                  var10 = var8 % 4 == 0 && var9 % 4 != 2 || var9 % 4 == 0 && var8 % 4 != 2;
+                  flag = index4 % 4 == 0 && index5 % 4 != 2 || index5 % 4 == 0 && index4 % 4 != 2;
                   break;
                case 4:
-                  var10 = var8 % 5 == 2 || var9 % 5 == 2;
+                  flag = index4 % 5 == 2 || index5 % 5 == 2;
                   break;
                case 5:
-                  var10 = (int)Math.sqrt((var8 - var6) * (var8 - var6) + (var9 - var7) * (var9 - var7)) % 2 == 0;
+                  flag = (int)Math.sqrt((index4 - index2) * (index4 - index2) + (index5 - index3) * (index5 - index3)) % 2 == 0;
                   break;
                case 6:
-                  var10 = var9 % 2 == 0 ? var8 % 4 == 0 : (var8 + 2) % 4 == 0;
+                  flag = index5 % 2 == 0 ? index4 % 4 == 0 : (index4 + 2) % 4 == 0;
                   break;
                case 7:
-                  var10 = var8 % 3 == 0;
+                  flag = index4 % 3 == 0;
                   break;
                case 8:
-                  var10 = (Math.abs(var8 - var6) + Math.abs(var9 - var7)) % 4 < 2;
+                  flag = (Math.abs(index4 - index2) + Math.abs(index5 - index3)) % 4 < 2;
                   break;
                case 9:
-                  var10 = var8 % 4 == 0 || var9 % 4 == 0;
+                  flag = index4 % 4 == 0 || index5 % 4 == 0;
                   break;
                case 10:
-                  var10 = (var8 + Math.abs(var9 - var7)) % 4 == 0;
+                  flag = (index4 + Math.abs(index5 - index3)) % 4 == 0;
                   break;
                case 11:
-                  var10 = Math.min(Math.min(var8, var4 - 1 - var8), Math.min(var9, var5 - 1 - var9)) % 2 == 0;
+                  flag = Math.min(Math.min(index4, width2 - 1 - index4), Math.min(index5, length2 - 1 - index5)) % 2 == 0;
                   break;
                default:
-                  var10 = (var8 + var9) % 2 == 0;
+                  flag = (index4 + index5) % 2 == 0;
             }
 
-            var0.setBlockRaw(var8, 0, var9, var10 ? var1 : var2);
+            studioDocument.setBlockRaw(index4, 0, index5, flag ? blockEntry : blockEntry2);
          }
       }
    }
 
-   private static void genGradient(StudioDocument var0, int var1, Random var2) {
-      BlockEntry[] var3 = new BlockEntry[]{
+   private static void genGradient(StudioDocument studioDocument, int index, Random random) {
+      BlockEntry[] blockEntry = new BlockEntry[]{
          BlockEntry.parse("minecraft:obsidian"),
          BlockEntry.parse("minecraft:coal_block"),
          BlockEntry.parse("minecraft:stonebrick"),
@@ -572,8 +571,8 @@ public final class AdvancedGenerators {
          BlockEntry.parse("minecraft:quartz_block"),
          BlockEntry.parse("minecraft:snow")
       };
-      if (var1 == 3) {
-         BlockEntry[] var14 = new BlockEntry[]{
+      if (index == 3) {
+         BlockEntry[] blockEntry2 = new BlockEntry[]{
             BlockEntry.parse("minecraft:stained_glass:10"),
             BlockEntry.parse("minecraft:stained_glass:2"),
             BlockEntry.parse("minecraft:stained_glass:6"),
@@ -581,102 +580,102 @@ public final class AdvancedGenerators {
             BlockEntry.parse("minecraft:stained_glass:0")
          };
 
-         for (int var15 = 0; var15 < var0.getHeight(); var15++) {
-            BlockEntry var16 = var14[var15 % var14.length];
+         for (int index4 = 0; index4 < studioDocument.getHeight(); index4++) {
+            BlockEntry blockEntry3 = blockEntry2[index4 % blockEntry2.length];
 
-            for (int var17 = 0; var17 < var0.getWidth(); var17++) {
-               for (int var18 = 0; var18 < var0.getLength(); var18++) {
-                  var0.setBlockRaw(var17, var15, var18, var15 == 0 ? BlockEntry.parse("minecraft:glowstone") : var16);
+            for (int index5 = 0; index5 < studioDocument.getWidth(); index5++) {
+               for (int index6 = 0; index6 < studioDocument.getLength(); index6++) {
+                  studioDocument.setBlockRaw(index5, index4, index6, index4 == 0 ? BlockEntry.parse("minecraft:glowstone") : blockEntry3);
                }
             }
          }
       } else {
-         int var4 = var0.getWidth();
-         int var5 = var0.getHeight();
+         int width2 = studioDocument.getWidth();
+         int height2 = studioDocument.getHeight();
 
-         for (int var6 = 0; var6 < var5; var6++) {
-            for (int var7 = 0; var7 < var4; var7++) {
-               double var8;
-               if (var1 == 1) {
-                  double var10 = (var7 - var4 / 2.0) / (var4 / 2.0);
-                  double var12 = (var6 - var5 / 2.0) / (var5 / 2.0);
-                  var8 = Math.min(1.0, Math.sqrt(var10 * var10 + var12 * var12));
-               } else if (var1 == 2) {
-                  var8 = ((double)var7 / var4 + (double)var6 / var5) * 0.5;
+         for (int index2 = 0; index2 < height2; index2++) {
+            for (int index3 = 0; index3 < width2; index3++) {
+               double amount;
+               if (index == 1) {
+                  double amount2 = (index3 - width2 / 2.0) / (width2 / 2.0);
+                  double amount3 = (index2 - height2 / 2.0) / (height2 / 2.0);
+                  amount = Math.min(1.0, Math.sqrt(amount2 * amount2 + amount3 * amount3));
+               } else if (index == 2) {
+                  amount = ((double)index3 / width2 + (double)index2 / height2) * 0.5;
                } else {
-                  var8 = (double)var6 / Math.max(1, var5 - 1);
+                  amount = (double)index2 / Math.max(1, height2 - 1);
                }
 
-               int var19 = Math.max(0, Math.min(var3.length - 1, (int)Math.round(var8 * (var3.length - 1) + (var2.nextDouble() - 0.5) * 0.6)));
-               var0.setBlockRaw(var7, var6, 0, var3[var19]);
+               int max2 = Math.max(0, Math.min(blockEntry.length - 1, (int)Math.round(amount * (blockEntry.length - 1) + (random.nextDouble() - 0.5) * 0.6)));
+               studioDocument.setBlockRaw(index3, index2, 0, blockEntry[max2]);
             }
          }
       }
    }
 
-   private static void genFlag(StudioDocument var0, int var1) {
-      int var2 = var0.getWidth();
-      int var3 = var0.getHeight();
+   private static void genFlag(StudioDocument studioDocument, int index) {
+      int width2 = studioDocument.getWidth();
+      int height2 = studioDocument.getHeight();
 
-      for (int var4 = 0; var4 < var3; var4++) {
-         for (int var5 = 0; var5 < var2; var5++) {
-            BlockEntry var6;
-            switch (var1 % 7) {
+      for (int index2 = 0; index2 < height2; index2++) {
+         for (int index3 = 0; index3 < width2; index3++) {
+            BlockEntry blockEntry;
+            switch (index % 7) {
                case 0:
-                  var6 = BlockEntry.parse(var4 < var3 / 2 ? "minecraft:wool:4" : "minecraft:wool:3");
+                  blockEntry = BlockEntry.parse(index2 < height2 / 2 ? "minecraft:wool:4" : "minecraft:wool:3");
                   break;
                case 1:
-                  double var7 = Math.atan2(var4 - var3 / 2.0, var5 - var2 / 2.0);
-                  double var9 = Math.hypot((var5 - var2 / 2.0) / (var2 * 0.25), (var4 - var3 / 2.0) / (var3 * 0.35));
-                  var6 = BlockEntry.parse(Math.abs(var9 - 1.0) < 0.22 && (int)Math.round(var7 * 2.0) % 2 == 0 ? "minecraft:wool:4" : "minecraft:wool:11");
+                  double atan22 = Math.atan2(index2 - height2 / 2.0, index3 - width2 / 2.0);
+                  double hypot2 = Math.hypot((index3 - width2 / 2.0) / (width2 * 0.25), (index2 - height2 / 2.0) / (height2 * 0.35));
+                  blockEntry = BlockEntry.parse(Math.abs(hypot2 - 1.0) < 0.22 && (int)Math.round(atan22 * 2.0) % 2 == 0 ? "minecraft:wool:4" : "minecraft:wool:11");
                   break;
                case 2:
-                  double var11 = Math.hypot(var5 - var2 / 2.0, var4 - var3 / 2.0);
-                  var6 = BlockEntry.parse(var11 < var3 * 0.3 ? "minecraft:wool:14" : "minecraft:wool:0");
+                  double hypot3 = Math.hypot(index3 - width2 / 2.0, index2 - height2 / 2.0);
+                  blockEntry = BlockEntry.parse(hypot3 < height2 * 0.3 ? "minecraft:wool:14" : "minecraft:wool:0");
                   break;
                case 3:
-                  boolean var13 = var5 < var2 * 0.4 && var4 >= var3 * 0.45;
-                  var6 = BlockEntry.parse(
-                     var13 ? ((var5 + var4) % 2 == 0 ? "minecraft:wool:11" : "minecraft:wool:0") : (var4 % 2 == 0 ? "minecraft:wool:14" : "minecraft:wool:0")
+                  boolean flag = index3 < width2 * 0.4 && index2 >= height2 * 0.45;
+                  blockEntry = BlockEntry.parse(
+                     flag ? ((index3 + index2) % 2 == 0 ? "minecraft:wool:11" : "minecraft:wool:0") : (index2 % 2 == 0 ? "minecraft:wool:14" : "minecraft:wool:0")
                   );
                   break;
                case 4:
-                  var6 = BlockEntry.parse(var4 < var3 / 3 ? "minecraft:wool:4" : (var4 < 2 * var3 / 3 ? "minecraft:wool:14" : "minecraft:wool:15"));
+                  blockEntry = BlockEntry.parse(index2 < height2 / 3 ? "minecraft:wool:4" : (index2 < 2 * height2 / 3 ? "minecraft:wool:14" : "minecraft:wool:15"));
                   break;
                case 5:
-                  var6 = BlockEntry.parse(Math.abs(var5 - var2 / 3) > 1 && Math.abs(var4 - var3 / 2) > 1 ? "minecraft:wool:3" : "minecraft:wool:4");
+                  blockEntry = BlockEntry.parse(Math.abs(index3 - width2 / 3) > 1 && Math.abs(index2 - height2 / 2) > 1 ? "minecraft:wool:3" : "minecraft:wool:4");
                   break;
                default:
-                  var6 = BlockEntry.parse(var5 < var2 / 3 ? "minecraft:wool:11" : (var5 < 2 * var2 / 3 ? "minecraft:wool:0" : "minecraft:wool:14"));
+                  blockEntry = BlockEntry.parse(index3 < width2 / 3 ? "minecraft:wool:11" : (index3 < 2 * width2 / 3 ? "minecraft:wool:0" : "minecraft:wool:14"));
             }
 
-            var0.setBlockRaw(var5, var4, 0, var6);
+            studioDocument.setBlockRaw(index3, index2, 0, blockEntry);
          }
       }
    }
 
-   private static void genText(StudioDocument var0, String var1, BlockEntry var2, BlockEntry var3) {
-      byte var4 = 1;
+   private static void genText(StudioDocument studioDocument, String text, BlockEntry blockEntry, BlockEntry blockEntry2) {
+      byte value = 1;
 
-      for (int var5 = 0; var5 < var1.length(); var5++) {
-         String[] var6 = glyph(var1.charAt(var5));
+      for (int index = 0; index < text.length(); index++) {
+         String[] glyph2 = glyph(text.charAt(index));
 
-         for (int var7 = 0; var7 < var6.length; var7++) {
-            for (int var8 = 0; var8 < var6[var7].length(); var8++) {
-               if (var6[var7].charAt(var8) == '#') {
-                  for (int var9 = 0; var9 < var0.getLength(); var9++) {
-                     var0.setBlockRaw(var4 + var8, 7 - var7, var9, var9 == 0 ? var2 : var3);
+         for (int index2 = 0; index2 < glyph2.length; index2++) {
+            for (int index3 = 0; index3 < glyph2[index2].length(); index3++) {
+               if (glyph2[index2].charAt(index3) == '#') {
+                  for (int index4 = 0; index4 < studioDocument.getLength(); index4++) {
+                     studioDocument.setBlockRaw(value + index3, 7 - index2, index4, index4 == 0 ? blockEntry : blockEntry2);
                   }
                }
             }
          }
 
-         var4 += 6;
+         value += 6;
       }
    }
 
-   private static String[] glyph(char var0) {
-      switch (Character.toUpperCase(var0)) {
+   private static String[] glyph(char ch) {
+      switch (Character.toUpperCase(ch)) {
          case '0':
             return new String[]{" ### ", "#  ##", "# # #", "##  #", " ### "};
          case '1':
@@ -733,41 +732,41 @@ public final class AdvancedGenerators {
       }
    }
 
-   private static StudioDocument genUnicodeText(String var0, BlockEntry var1, BlockEntry var2, int var3, int var4) {
+   private static StudioDocument genUnicodeText(String text, BlockEntry blockEntry, BlockEntry blockEntry2, int index, int index2) {
       try {
-         Font var5 = new Font("SansSerif", 1, var4);
-         BufferedImage var19 = new BufferedImage(1, 1, 2);
-         Graphics2D var20 = var19.createGraphics();
-         var20.setFont(var5);
-         FontMetrics var8 = var20.getFontMetrics();
-         int var9 = Math.max(6, Math.min(96, var8.stringWidth(var0) + 4));
-         int var10 = Math.max(8, Math.min(28, var8.getHeight() + 2));
-         var20.dispose();
-         BufferedImage var11 = new BufferedImage(var9, var10, 2);
-         Graphics2D var12 = var11.createGraphics();
-         var12.setFont(var5);
-         var12.setColor(Color.WHITE);
-         var12.drawString(var0, 2, var8.getAscent() + 1);
-         var12.dispose();
-         StudioDocument var13 = new StudioDocument("Text_" + var0.replaceAll("\\s+", "_"), var9, var10, var3);
+         Font font = new Font("SansSerif", 1, index2);
+         BufferedImage bufferedImage2 = new BufferedImage(1, 1, 2);
+         Graphics2D graphics2 = bufferedImage2.createGraphics();
+         graphics2.setFont(font);
+         FontMetrics fontMetrics = graphics2.getFontMetrics();
+         int max3 = Math.max(6, Math.min(96, fontMetrics.stringWidth(text) + 4));
+         int max4 = Math.max(8, Math.min(28, fontMetrics.getHeight() + 2));
+         graphics2.dispose();
+         BufferedImage bufferedImage = new BufferedImage(max3, max4, 2);
+         Graphics2D graphics = bufferedImage.createGraphics();
+         graphics.setFont(font);
+         graphics.setColor(Color.WHITE);
+         graphics.drawString(text, 2, fontMetrics.getAscent() + 1);
+         graphics.dispose();
+         StudioDocument studioDocument2 = new StudioDocument("Text_" + text.replaceAll("\\s+", "_"), max3, max4, index);
 
-         for (int var14 = 0; var14 < var10; var14++) {
-            for (int var15 = 0; var15 < var9; var15++) {
-               int var16 = var11.getRGB(var15, var14) >>> 24 & 0xFF;
-               if (var16 >= 96) {
-                  for (int var17 = 0; var17 < var3; var17++) {
-                     var13.setBlockRaw(var15, var10 - 1 - var14, var17, var17 == 0 ? var1 : var2);
+         for (int index3 = 0; index3 < max4; index3++) {
+            for (int index4 = 0; index4 < max3; index4++) {
+               int index5 = bufferedImage.getRGB(index4, index3) >>> 24 & 0xFF;
+               if (index5 >= 96) {
+                  for (int index6 = 0; index6 < index; index6++) {
+                     studioDocument2.setBlockRaw(index4, max4 - 1 - index3, index6, index6 == 0 ? blockEntry : blockEntry2);
                   }
                }
             }
          }
 
-         return var13;
-      } catch (Throwable var18) {
-         int var6 = Math.max(8, var0.length() * 6 + 2);
-         StudioDocument var7 = new StudioDocument("Text", var6, 9, var3);
-         genText(var7, var0, var1, var2);
-         return var7;
+         return studioDocument2;
+      } catch (Throwable throwable) {
+         int max2 = Math.max(8, text.length() * 6 + 2);
+         StudioDocument studioDocument = new StudioDocument("Text", max2, 9, index);
+         genText(studioDocument, text, blockEntry, blockEntry2);
+         return studioDocument;
       }
    }
 

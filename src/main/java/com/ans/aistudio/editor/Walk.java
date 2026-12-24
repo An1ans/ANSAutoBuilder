@@ -13,44 +13,44 @@ public final class Walk {
    public boolean frozen; public int speed=2;
    public void resetTime(){last=System.nanoTime();}
 
-   public Walk(StudioDocument var1) {
-      this.x = var1.getWidth() / 2.0;
-      this.z = var1.getLength() / 2.0;
+   public Walk(StudioDocument studioDocument) {
+      this.x = studioDocument.getWidth() / 2.0;
+      this.z = studioDocument.getLength() / 2.0;
       this.y = 1.0;
-      double var2 = Double.MAX_VALUE;
+      double amount = Double.MAX_VALUE;
 
-      for (int var4 = 1; var4 < var1.getHeight(); var4++) {
-         for (int var5 = 0; var5 < var1.getWidth(); var5++) {
-            for (int var6 = 0; var6 < var1.getLength(); var6++) {
-               if (!var1.getBlock(var5, var4 - 1, var6).isAir() && this.free(var1, var5 + 0.5, var4, var6 + 0.5)) {
-                  double var7 = var5 + 0.5 - var1.getWidth() / 2.0;
-                  double var9 = var6 + 0.5 - var1.getLength() / 2.0;
-                  double var11 = var7 * var7 + var9 * var9 + var4 * var4;
-                  if (var11 < var2) {
-                     var2 = var11;
-                     this.x = var5 + 0.5;
-                     this.z = var6 + 0.5;
-                     this.y = var4;
+      for (int index = 1; index < studioDocument.getHeight(); index++) {
+         for (int index2 = 0; index2 < studioDocument.getWidth(); index2++) {
+            for (int index3 = 0; index3 < studioDocument.getLength(); index3++) {
+               if (!studioDocument.getBlock(index2, index - 1, index3).isAir() && this.free(studioDocument, index2 + 0.5, index, index3 + 0.5)) {
+                  double amount2 = index2 + 0.5 - studioDocument.getWidth() / 2.0;
+                  double amount3 = index3 + 0.5 - studioDocument.getLength() / 2.0;
+                  double amount4 = amount2 * amount2 + amount3 * amount3 + index * index;
+                  if (amount4 < amount) {
+                     amount = amount4;
+                     this.x = index2 + 0.5;
+                     this.z = index3 + 0.5;
+                     this.y = index;
                   }
                }
             }
          }
       }
 
-      if (var2 == Double.MAX_VALUE) {
+      if (amount == Double.MAX_VALUE) {
          this.x = -2.0;
-         this.z = var1.getLength() / 2.0;
+         this.z = studioDocument.getLength() / 2.0;
          this.yaw = 90.0F;
       }
 
       this.last = System.nanoTime();
    }
 
-   private boolean free(StudioDocument var1, double var2, double var4, double var6) {
-      for (int var8 = (int)Math.floor(var2 - 0.22); var8 <= Math.floor(var2 + 0.22); var8++) {
-         for (int var9 = (int)Math.floor(var4); var9 <= Math.floor(var4 + 1.78); var9++) {
-            for (int var10 = (int)Math.floor(var6 - 0.22); var10 <= Math.floor(var6 + 0.22); var10++) {
-               if (!var1.getBlock(var8, var9, var10).isAir()) {
+   private boolean free(StudioDocument studioDocument, double amount, double amount2, double amount3) {
+      for (int floor2 = (int)Math.floor(amount - 0.22); floor2 <= Math.floor(amount + 0.22); floor2++) {
+         for (int floor3 = (int)Math.floor(amount2); floor3 <= Math.floor(amount2 + 1.78); floor3++) {
+            for (int floor4 = (int)Math.floor(amount3 - 0.22); floor4 <= Math.floor(amount3 + 0.22); floor4++) {
+               if (!studioDocument.getBlock(floor2, floor3, floor4).isAir()) {
                   return false;
                }
             }
@@ -60,24 +60,28 @@ public final class Walk {
       return true;
    }
 
-   private int axis(int var1, int var2) {
-      return (Keyboard.isKeyDown(var1) ? 1 : 0) - (Keyboard.isKeyDown(var2) ? 1 : 0);
+   private int axis(int index, int index2) {
+      return (Keyboard.isKeyDown(index) ? 1 : 0) - (Keyboard.isKeyDown(index2) ? 1 : 0);
    }
 
-   public void step(StudioDocument var1) {
-      if(frozen){resetTime();return;}long var2 = System.nanoTime();
-      double var4 = Math.min(0.06, (var2 - this.last) * 1.0E-9);
-      this.last = var2;
-      this.yaw = (float)(this.yaw + var4 * 95.0 * this.axis(205, 203));
-      this.pitch = Math.max(-88.0F, Math.min(88.0F, this.pitch + (float)var4 * 85.0F * this.axis(208, 200)));
-      double var6 = Math.toRadians(this.yaw);
-      double var8 = var4 * 5.0 * this.axis(17, 31);
-      double var10 = var4 * 5.0 * this.axis(32, 30);
-      double var12 = this.x + Math.sin(var6) * var8 + Math.cos(var6) * var10;
-      double var14 = this.z - Math.cos(var6) * var8 + Math.sin(var6) * var10;
-      double var16 = this.y + var4 * 4.0 * this.axis(57, 42);
-      x += (var12-x)*speed;
-      z += (var14-z)*speed;
-      y += (var16-y)*speed;
+   public void step(StudioDocument studioDocument) {
+      if(frozen){resetTime();return;}long nanoTime2 = System.nanoTime();
+      double min2 = Math.min(0.06, (nanoTime2 - this.last) * 1.0E-9);
+      this.last = nanoTime2;
+      this.yaw = (float)(this.yaw + min2 * 95.0 * this.axis(205, 203));
+      this.pitch = Math.max(-88.0F, Math.min(88.0F, this.pitch + (float)min2 * 85.0F * this.axis(208, 200)));
+      double radians = Math.toRadians(this.yaw);
+      double amount = min2 * 5.0 * this.axis(17, 31);
+      double amount2 = min2 * 5.0 * this.axis(32, 30);
+      double amount3 = this.x + Math.sin(radians) * amount + Math.cos(radians) * amount2;
+      double amount4 = this.z - Math.cos(radians) * amount + Math.sin(radians) * amount2;
+      double amount5 = this.y + min2 * 4.0 * this.axis(57, 42);
+      x += (amount3-x)*speed;
+      z += (amount4-z)*speed;
+      y += (amount5-y)*speed;
+      // Never drift out of sight of the build.
+      x = Math.max(-32.0, Math.min(studioDocument.getWidth() + 32.0, x));
+      y = Math.max(-8.0, Math.min(studioDocument.getHeight() + 32.0, y));
+      z = Math.max(-32.0, Math.min(studioDocument.getLength() + 32.0, z));
    }
 }

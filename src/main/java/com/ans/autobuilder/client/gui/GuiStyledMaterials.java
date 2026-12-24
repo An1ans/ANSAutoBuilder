@@ -62,35 +62,35 @@ public class GuiStyledMaterials extends GuiScreen {
    private static final int BTN_BACK = 2;
    private static final int BTN_CABLE_TIERS = 3;
 
-   public GuiStyledMaterials(GuiScreen var1) {
-      this.parentScreen = var1;
-      SchematicWorld var2 = ClientProxy.schematic;
-      String var3 = var2 != null && var2.name != null ? var2.name : "modified_schematic";
-      int var4 = var3.lastIndexOf(46);
-      if (var4 > 0) {
-         var3 = var3.substring(0, var4);
+   public GuiStyledMaterials(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
+      SchematicWorld schematicWorld = ClientProxy.schematic;
+      String text = schematicWorld != null && schematicWorld.name != null ? schematicWorld.name : "modified_schematic";
+      int lastIndexOf2 = text.lastIndexOf(46);
+      if (lastIndexOf2 > 0) {
+         text = text.substring(0, lastIndexOf2);
       }
 
-      this.currentNameText = var3;
+      this.currentNameText = text;
       this.rebuildList();
    }
 
-   private String resolveModId(Block var1, ItemStack var2) {
+   private String resolveModId(Block block2, ItemStack itemStack) {
       try {
-         if (var2 != null && var2.func_77973_b() != null) {
-            UniqueIdentifier var3 = GameRegistry.findUniqueIdentifierFor(var2.func_77973_b());
-            if (var3 != null && var3.modId != null) {
-               return var3.modId;
+         if (itemStack != null && itemStack.getItem() != null) {
+            UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(itemStack.getItem());
+            if (uniqueIdentifier != null && uniqueIdentifier.modId != null) {
+               return uniqueIdentifier.modId;
             }
          }
 
-         if (var1 != null) {
-            UniqueIdentifier var5 = GameRegistry.findUniqueIdentifierFor(var1);
-            if (var5 != null && var5.modId != null) {
-               return var5.modId;
+         if (block2 != null) {
+            UniqueIdentifier uniqueIdentifier2 = GameRegistry.findUniqueIdentifierFor(block2);
+            if (uniqueIdentifier2 != null && uniqueIdentifier2.modId != null) {
+               return uniqueIdentifier2.modId;
             }
          }
-      } catch (Throwable var4) {
+      } catch (Throwable throwable) {
       }
 
       return "minecraft";
@@ -98,70 +98,70 @@ public class GuiStyledMaterials extends GuiScreen {
 
    public void rebuildList() {
       this.rows.clear();
-      SchematicWorld var1 = ClientProxy.schematic;
-      ISchematic var2 = SchematicaHelper.getUnderlyingSchematic(var1);
-      if (var1 != null && var2 != null) {
-         int var3 = var2.getWidth();
-         int var4 = var2.getHeight();
-         int var5 = var2.getLength();
-         LinkedHashMap var6 = new LinkedHashMap();
+      SchematicWorld schematicWorld = ClientProxy.schematic;
+      ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+      if (schematicWorld != null && iSchematic != null) {
+         int width2 = iSchematic.getWidth();
+         int height2 = iSchematic.getHeight();
+         int length2 = iSchematic.getLength();
+         LinkedHashMap<String, GuiStyledMaterials.MaterialRow> map = new LinkedHashMap<>();
 
-         for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-               for (int var9 = 0; var9 < var5; var9++) {
-                  Block var10 = var2.getBlock(var8, var7, var9);
-                  if (var10 != null && var10 != Blocks.field_150350_a && !ModTileCompat.isLiquidBlock(var10)) {
-                     int var11 = var2.getBlockMetadata(var8, var7, var9);
-                     TileEntity var12 = var2.getTileEntity(var8, var7, var9);
-                     NBTTagCompound var13 = ModTileCompat.captureAndSanitizeTileNbt(var12);
-                     List var14 = ModTileCompat.resolveItemStacks(var10, var11, var13);
-                     if (!var14.isEmpty()) {
-                        for (int var32 = 0; var32 < var14.size(); var32++) {
-                           ItemStack var33 = (ItemStack)var14.get(var32);
-                           if (var33 != null && var33.func_77973_b() != null) {
-                              String var34 = Block.func_149682_b(var10)
+         for (int index = 0; index < height2; index++) {
+            for (int index2 = 0; index2 < width2; index2++) {
+               for (int index3 = 0; index3 < length2; index3++) {
+                  Block block2 = iSchematic.getBlock(index2, index, index3);
+                  if (block2 != null && block2 != Blocks.air && !ModTileCompat.isLiquidBlock(block2)) {
+                     int blockMetadata = iSchematic.getBlockMetadata(index2, index, index3);
+                     TileEntity tileEntity = iSchematic.getTileEntity(index2, index, index3);
+                     NBTTagCompound nbtTagCompound = ModTileCompat.captureAndSanitizeTileNbt(tileEntity);
+                     List list = ModTileCompat.resolveItemStacks(block2, blockMetadata, nbtTagCompound);
+                     if (!list.isEmpty()) {
+                        for (int index4 = 0; index4 < list.size(); index4++) {
+                           ItemStack itemStack = (ItemStack)list.get(index4);
+                           if (itemStack != null && itemStack.getItem() != null) {
+                              String text = Block.getIdFromBlock(block2)
                                  + ":"
-                                 + var11
+                                 + blockMetadata
                                  + ":"
-                                 + Item.func_150891_b(var33.func_77973_b())
+                                 + Item.getIdFromItem(itemStack.getItem())
                                  + ":"
-                                 + var33.func_77960_j();
-                              GuiStyledMaterials.MaterialRow var35 = (GuiStyledMaterials.MaterialRow)var6.get(var34);
-                              if (var35 == null) {
-                                 String var36;
+                                 + itemStack.getItemDamage();
+                              GuiStyledMaterials.MaterialRow materialRow = (GuiStyledMaterials.MaterialRow)map.get(text);
+                              if (materialRow == null) {
+                                 String text2;
                                  try {
-                                    var36 = var33.func_82833_r();
-                                 } catch (Throwable var21) {
-                                    var36 = var10.func_149739_a();
+                                    text2 = itemStack.getDisplayName();
+                                 } catch (Throwable throwable) {
+                                    text2 = block2.getUnlocalizedName();
                                  }
 
-                                 String var37 = Item.func_150891_b(var33.func_77973_b()) + ":" + var33.func_77960_j();
-                                 var6.put(var34, new GuiStyledMaterials.MaterialRow(this.resolveModId(var10, var33), var10, var11, var33, var36, var37, 1));
+                                 String text3 = Item.getIdFromItem(itemStack.getItem()) + ":" + itemStack.getItemDamage();
+                                 map.put(text, new GuiStyledMaterials.MaterialRow(this.resolveModId(block2, itemStack), block2, blockMetadata, itemStack, text2, text3, 1));
                               } else {
-                                 var35.count++;
+                                 materialRow.count++;
                               }
                            }
                         }
                      } else {
-                        String var15 = Block.func_149682_b(var10) + ":" + var11;
-                        GuiStyledMaterials.MaterialRow var16 = (GuiStyledMaterials.MaterialRow)var6.get(var15);
-                        if (var16 == null) {
-                           Item var17 = Item.func_150898_a(var10);
-                           ItemStack var18 = var17 != null ? new ItemStack(var17, 1, var10.func_149692_a(var11)) : null;
+                        String text4 = Block.getIdFromBlock(block2) + ":" + blockMetadata;
+                        GuiStyledMaterials.MaterialRow materialRow2 = (GuiStyledMaterials.MaterialRow)map.get(text4);
+                        if (materialRow2 == null) {
+                           Item item2 = Item.getItemFromBlock(block2);
+                           ItemStack itemStack2 = item2 != null ? new ItemStack(item2, 1, block2.damageDropped(blockMetadata)) : null;
 
-                           String var19;
+                           String text5;
                            try {
-                              var19 = var18 != null ? var18.func_82833_r() : var10.func_149732_F();
-                           } catch (Throwable var22) {
-                              var19 = var10.func_149739_a();
+                              text5 = itemStack2 != null ? itemStack2.getDisplayName() : block2.getLocalizedName();
+                           } catch (Throwable throwable2) {
+                              text5 = block2.getUnlocalizedName();
                            }
 
-                           String var20 = var18 != null && var18.func_77973_b() != null
-                              ? Item.func_150891_b(var18.func_77973_b()) + ":" + var18.func_77960_j()
+                           String text6 = itemStack2 != null && itemStack2.getItem() != null
+                              ? Item.getIdFromItem(itemStack2.getItem()) + ":" + itemStack2.getItemDamage()
                               : "";
-                           var6.put(var15, new GuiStyledMaterials.MaterialRow(this.resolveModId(var10, var18), var10, var11, var18, var19, var20, 1));
+                           map.put(text4, new GuiStyledMaterials.MaterialRow(this.resolveModId(block2, itemStack2), block2, blockMetadata, itemStack2, text5, text6, 1));
                         } else {
-                           var16.count++;
+                           materialRow2.count++;
                         }
                      }
                   }
@@ -169,191 +169,191 @@ public class GuiStyledMaterials extends GuiScreen {
             }
          }
 
-         TreeMap var23 = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-         ArrayList var24 = new ArrayList();
+         TreeMap<String, List<GuiStyledMaterials.MaterialRow>> map2 = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+         ArrayList<String> stringList = new ArrayList<>();
 
-         for (GuiStyledMaterials.MaterialRow var28 : var6.values()) {
-            Object var31 = (List)var23.get(var28.modId);
-            if (var31 == null) {
-               var31 = new ArrayList();
-               var23.put(var28.modId, var31);
+         for (GuiStyledMaterials.MaterialRow materialRow3 : map.values()) {
+            List<GuiStyledMaterials.MaterialRow> materialRowList = map2.get(materialRow3.modId);
+            if (materialRowList == null) {
+               materialRowList = new ArrayList();
+               map2.put(materialRow3.modId, materialRowList);
             }
 
-            var31.add(var28);
-            if (!var28.statusKey.isEmpty() && !var24.contains(var28.statusKey)) {
-               var24.add(var28.statusKey);
+            materialRowList.add(materialRow3);
+            if (!materialRow3.statusKey.isEmpty() && !stringList.contains(materialRow3.statusKey)) {
+               stringList.add(materialRow3.statusKey);
             }
          }
 
-         for (Entry var29 : var23.entrySet()) {
-            this.rows.add(new GuiStyledMaterials.MaterialRow((String)var29.getKey()));
-            this.rows.addAll((Collection<? extends GuiStyledMaterials.MaterialRow>)var29.getValue());
+         for (Entry<String, List<GuiStyledMaterials.MaterialRow>> entry : map2.entrySet()) {
+            this.rows.add(new GuiStyledMaterials.MaterialRow((String)entry.getKey()));
+            this.rows.addAll((Collection<? extends GuiStyledMaterials.MaterialRow>)entry.getValue());
          }
 
          this.scrollOffset = Math.min(this.scrollOffset, Math.max(0, this.rows.size() - Math.max(1, this.visibleRows)));
-         if (!var24.isEmpty() && this.field_146297_k != null && this.field_146297_k.field_71439_g != null) {
-            boolean var27 = GuiStyledControl.hasActiveKey(this.field_146297_k.field_71439_g);
-            long var30 = GuiStyledControl.resolveActiveSecurityKey(this.field_146297_k.field_71439_g);
-            PacketHandler.INSTANCE.sendToServer(new PacketRequestMaterialsStatus(var27, var30, var24));
+         if (!stringList.isEmpty() && this.mc != null && this.mc.thePlayer != null) {
+            boolean activeKey = GuiStyledControl.hasActiveKey(this.mc.thePlayer);
+            long resolveActiveSecurityKey2 = GuiStyledControl.resolveActiveSecurityKey(this.mc.thePlayer);
+            PacketHandler.INSTANCE.sendToServer(new PacketRequestMaterialsStatus(activeKey, resolveActiveSecurityKey2, stringList));
          }
       }
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.panelW = Math.min(this.field_146294_l - 20, 560);
-      this.panelH = Math.min(this.field_146295_m - 20, 340);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
+   public void initGui() {
+      this.buttonList.clear();
+      this.panelW = Math.min(this.width - 20, 560);
+      this.panelH = Math.min(this.height - 20, 340);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
       this.listX = this.panelX + 16;
       this.listY = this.panelY + 42;
       this.listW = this.panelW - 32;
       this.listH = this.panelH - 114;
       this.visibleRows = Math.max(3, (this.listH - 6) / 26);
-      this.tfSchematicName = new GuiTextField(this.field_146289_q, this.panelX + 16, this.panelY + this.panelH - 58, this.panelW - 210, 18);
-      this.tfSchematicName.func_146203_f(64);
-      this.tfSchematicName.func_146180_a(this.currentNameText);
-      DarkPurpleStyle.StyledButton var1 = new DarkPurpleStyle.StyledButton(
+      this.tfSchematicName = new GuiTextField(this.fontRendererObj, this.panelX + 16, this.panelY + this.panelH - 58, this.panelW - 210, 18);
+      this.tfSchematicName.setMaxStringLength(64);
+      this.tfSchematicName.setText(this.currentNameText);
+      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(
          1, this.panelX + this.panelW - 186, this.panelY + this.panelH - 60, 170, 22, "Зберегти зміни", true
       );
-      var1.field_146124_l = ClientProxy.schematic != null;
-      this.field_146292_n.add(var1);
-      DarkPurpleStyle.StyledButton var2 = new DarkPurpleStyle.StyledButton(
+      styledButton.enabled = ClientProxy.schematic != null;
+      this.buttonList.add(styledButton);
+      DarkPurpleStyle.StyledButton styledButton2 = new DarkPurpleStyle.StyledButton(
          3, this.panelX + 16, this.panelY + this.panelH - 30, 170, 20, "Тіри кабелів / труб ↑↓", false
       );
-      var2.field_146124_l = ClientProxy.schematic != null;
-      this.field_146292_n.add(var2);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 146, this.panelY + this.panelH - 30, 130, 20, "Назад", false));
+      styledButton2.enabled = ClientProxy.schematic != null;
+      this.buttonList.add(styledButton2);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 146, this.panelY + this.panelH - 30, 130, 20, "Назад", false));
       this.rebuildList();
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 2) {
-         this.field_146297_k.func_147108_a(this.parentScreen);
-      } else if (var1.field_146127_k == 1) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 2) {
+         this.mc.displayGuiScreen(this.parentScreen);
+      } else if (guiButton.id == 1) {
          this.saveModifiedSchematic();
-      } else if (var1.field_146127_k == 3) {
-         this.field_146297_k.func_147108_a(new GuiCableTierSwap(this, false));
+      } else if (guiButton.id == 3) {
+         this.mc.displayGuiScreen(new GuiCableTierSwap(this, false));
       }
    }
 
    private void saveModifiedSchematic() {
-      SchematicWorld var1 = ClientProxy.schematic;
-      ISchematic var2 = SchematicaHelper.getUnderlyingSchematic(var1);
-      if (var1 != null && var2 != null) {
-         String var3 = this.tfSchematicName.func_146179_b().trim();
-         if (var3.isEmpty()) {
-            var3 = "modified_schematic";
+      SchematicWorld schematicWorld = ClientProxy.schematic;
+      ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+      if (schematicWorld != null && iSchematic != null) {
+         String text = this.tfSchematicName.getText().trim();
+         if (text.isEmpty()) {
+            text = "modified_schematic";
          }
 
-         this.currentNameText = var3;
-         String var4 = var3.toLowerCase().endsWith(".schematic") ? var3 : var3 + ".schematic";
-         File var5 = ConfigurationHandler.schematicDirectory;
-         if (var5 == null) {
-            var5 = new File(this.field_146297_k.field_71412_D, "schematics");
+         this.currentNameText = text;
+         String text2 = text.toLowerCase().endsWith(".schematic") ? text : text + ".schematic";
+         File file = ConfigurationHandler.schematicDirectory;
+         if (file == null) {
+            file = new File(this.mc.mcDataDir, "schematics");
          }
 
-         if (!var5.exists()) {
-            var5.mkdirs();
+         if (!file.exists()) {
+            file.mkdirs();
          }
 
-         File var6 = new File(var5, var4);
-         boolean var7 = SchematicFormat.writeToFile(var6, var2, this.field_146297_k.field_71441_e);
-         if (var7) {
-            var1.name = var4;
+         File file2 = new File(file, text2);
+         boolean writeToFile2 = SchematicFormat.writeToFile(file2, iSchematic, this.mc.theWorld);
+         if (writeToFile2) {
+            schematicWorld.name = text2;
          }
 
-         if (this.field_146297_k.field_71439_g != null) {
-            this.field_146297_k
-               .field_71439_g
-               .func_145747_a(
+         if (this.mc.thePlayer != null) {
+            this.mc
+               .thePlayer
+               .addChatMessage(
                   new ChatComponentText(
-                     var7 ? "§a[ANS AutoBuilder]§f Схему збережено з новими блоками: §e" + var4 : "§c[ANS AutoBuilder]§f Помилка збереження схеми!"
+                     writeToFile2 ? "§a[ANS AutoBuilder]§f Схему збережено з новими блоками: §e" + text2 : "§c[ANS AutoBuilder]§f Помилка збереження схеми!"
                   )
                );
          }
       }
    }
 
-   private void deleteBlockFromSchematic(Block var1, int var2, String var3) {
-      SchematicWorld var4 = ClientProxy.schematic;
-      ISchematic var5 = SchematicaHelper.getUnderlyingSchematic(var4);
-      if (var4 != null && var5 != null && var1 != null) {
-         int var6 = var5.getWidth();
-         int var7 = var5.getHeight();
-         int var8 = var5.getLength();
-         int var9 = 0;
+   private void deleteBlockFromSchematic(Block block2, int value, String text) {
+      SchematicWorld schematicWorld = ClientProxy.schematic;
+      ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+      if (schematicWorld != null && iSchematic != null && block2 != null) {
+         int width2 = iSchematic.getWidth();
+         int height2 = iSchematic.getHeight();
+         int length2 = iSchematic.getLength();
+         int value2 = 0;
 
-         for (int var10 = 0; var10 < var7; var10++) {
-            for (int var11 = 0; var11 < var6; var11++) {
-               for (int var12 = 0; var12 < var8; var12++) {
-                  Block var13 = var5.getBlock(var11, var10, var12);
-                  int var14 = var5.getBlockMetadata(var11, var10, var12);
-                  if (var13 == var1 && var14 == var2) {
-                     var5.setBlock(var11, var10, var12, Blocks.field_150350_a, 0);
+         for (int index = 0; index < height2; index++) {
+            for (int index2 = 0; index2 < width2; index2++) {
+               for (int index3 = 0; index3 < length2; index3++) {
+                  Block block3 = iSchematic.getBlock(index2, index, index3);
+                  int blockMetadata = iSchematic.getBlockMetadata(index2, index, index3);
+                  if (block3 == block2 && blockMetadata == value) {
+                     iSchematic.setBlock(index2, index, index3, Blocks.air, 0);
 
                      try {
-                        var5.removeTileEntity(var11, var10, var12);
-                     } catch (Throwable var16) {
+                        iSchematic.removeTileEntity(index2, index, index3);
+                     } catch (Throwable throwable) {
                      }
 
-                     var9++;
+                     value2++;
                   }
                }
             }
          }
 
-         RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var4);
+         RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
          SchematicPrinter.INSTANCE.refresh();
          this.rebuildList();
-         if (this.field_146297_k.field_71439_g != null) {
-            this.field_146297_k
-               .field_71439_g
-               .func_145747_a(new ChatComponentText("§e[ANS AutoBuilder]§f Видалено зі схеми §c" + var9 + "§f блоків: §7" + var3));
+         if (this.mc.thePlayer != null) {
+            this.mc
+               .thePlayer
+               .addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Видалено зі схеми §c" + value2 + "§f блоків: §7" + text));
          }
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (this.tfSchematicName.func_146206_l()) {
-         this.tfSchematicName.func_146201_a(var1, var2);
-         this.currentNameText = this.tfSchematicName.func_146179_b();
+   protected void keyTyped(char character, int value) {
+      if (this.tfSchematicName.isFocused()) {
+         this.tfSchematicName.textboxKeyTyped(character, value);
+         this.currentNameText = this.tfSchematicName.getText();
       }
 
-      super.func_73869_a(var1, var2);
+      super.keyTyped(character, value);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
-      this.tfSchematicName.func_146192_a(var1, var2, var3);
-      if (var3 == 0) {
-         byte var4 = 64;
-         byte var5 = 18;
-         int var6 = this.listX + this.listW - var4 - 6;
-         int var7 = var6 - var4 - 4;
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      this.tfSchematicName.mouseClicked(value, value2, value3);
+      if (value3 == 0) {
+         byte value4 = 64;
+         byte value5 = 18;
+         int value6 = this.listX + this.listW - value4 - 6;
+         int value7 = value6 - value4 - 4;
 
-         for (int var8 = 0; var8 < this.visibleRows; var8++) {
-            int var9 = this.scrollOffset + var8;
-            if (var9 >= this.rows.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value8 = this.scrollOffset + index;
+            if (value8 >= this.rows.size()) {
                break;
             }
 
-            GuiStyledMaterials.MaterialRow var10 = this.rows.get(var9);
-            if (!var10.isHeader) {
-               int var11 = this.listY + 4 + var8 * 26;
-               int var12 = var11 + 3;
-               if (var1 >= var7 && var1 <= var7 + var4 && var2 >= var12 && var2 <= var12 + var5) {
-                  this.field_146297_k.func_147108_a(new GuiBlockPicker(this, var10.block, var10.meta, var10.displayName));
+            GuiStyledMaterials.MaterialRow materialRow = this.rows.get(value8);
+            if (!materialRow.isHeader) {
+               int value9 = this.listY + 4 + index * 26;
+               int value10 = value9 + 3;
+               if (value >= value7 && value <= value7 + value4 && value2 >= value10 && value2 <= value10 + value5) {
+                  this.mc.displayGuiScreen(new GuiBlockPicker(this, materialRow.block, materialRow.meta, materialRow.displayName));
                   return;
                }
 
-               if (var1 >= var6 && var1 <= var6 + var4 && var2 >= var12 && var2 <= var12 + var5) {
-                  this.deleteBlockFromSchematic(var10.block, var10.meta, var10.displayName);
+               if (value >= value6 && value <= value6 + value4 && value2 >= value10 && value2 <= value10 + value5) {
+                  this.deleteBlockFromSchematic(materialRow.block, materialRow.meta, materialRow.displayName);
                   return;
                }
 
-               if (var1 >= this.listX && var1 < var7 && var2 >= var11 && var2 <= var11 + 26) {
-                  SchematicEditorState.toggleHighlightMaterial(var10.block, var10.meta, var10.displayName);
+               if (value >= this.listX && value < value7 && value2 >= value9 && value2 <= value9 + 26) {
+                  SchematicEditorState.toggleHighlightMaterial(materialRow.block, materialRow.meta, materialRow.displayName);
                   return;
                }
             }
@@ -361,137 +361,137 @@ public class GuiStyledMaterials extends GuiScreen {
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, this.rows.size() - this.visibleRows);
-         if (var1 > 0 && this.scrollOffset > 0) {
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, this.rows.size() - this.visibleRows);
+         if (eventDWheel > 0 && this.scrollOffset > 0) {
             this.scrollOffset--;
          }
 
-         if (var1 < 0 && this.scrollOffset < var2) {
+         if (eventDWheel < 0 && this.scrollOffset < max2) {
             this.scrollOffset++;
          }
       }
    }
 
-   private int countInInventory(ItemStack var1) {
-      if (var1 != null && var1.func_77973_b() != null && this.field_146297_k.field_71439_g != null) {
-         int var2 = 0;
-         Item var3 = var1.func_77973_b();
-         int var4 = var1.func_77960_j();
-         ItemStack[] var5 = this.field_146297_k.field_71439_g.field_71071_by.field_70462_a;
+   private int countInInventory(ItemStack itemStack) {
+      if (itemStack != null && itemStack.getItem() != null && this.mc.thePlayer != null) {
+         int value = 0;
+         Item item2 = itemStack.getItem();
+         int itemDamage = itemStack.getItemDamage();
+         ItemStack[] itemStackArray = this.mc.thePlayer.inventory.mainInventory;
 
-         for (int var6 = 0; var6 < var5.length; var6++) {
-            ItemStack var7 = var5[var6];
-            if (var7 != null && var7.func_77973_b() == var3 && var7.func_77960_j() == var4) {
-               var2 += var7.field_77994_a;
+         for (int index = 0; index < itemStackArray.length; index++) {
+            ItemStack itemStack2 = itemStackArray[index];
+            if (itemStack2 != null && itemStack2.getItem() == item2 && itemStack2.getItemDamage() == itemDamage) {
+               value += itemStack2.stackSize;
             }
          }
 
-         return var2;
+         return value;
       } else {
          return 0;
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lМатеріали схеми (за модами) та заміна блоків", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      this.func_73732_a(
-         this.field_146289_q,
+      this.drawCenteredString(this.fontRendererObj, "§lМатеріали схеми (за модами) та заміна блоків", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(
+         this.fontRendererObj,
          "§7Показано наявність в інвентарі, МЄ-мережі та можливість автокрафту AE2",
          this.panelX + this.panelW / 2,
          this.panelY + 26,
          -7035976
       );
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.rows.isEmpty()) {
-         this.func_73732_a(this.field_146289_q, "Схема не завантажена або порожня", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
+         this.drawCenteredString(this.fontRendererObj, "Схема не завантажена або порожня", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
       } else {
-         byte var4 = 64;
-         byte var5 = 18;
-         int var6 = this.listX + this.listW - var4 - 6;
-         int var7 = var6 - var4 - 4;
+         byte value3 = 64;
+         byte value4 = 18;
+         int value5 = this.listX + this.listW - value3 - 6;
+         int value6 = value5 - value3 - 4;
 
-         for (int var8 = 0; var8 < this.visibleRows; var8++) {
-            int var9 = this.scrollOffset + var8;
-            if (var9 >= this.rows.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value7 = this.scrollOffset + index;
+            if (value7 >= this.rows.size()) {
                break;
             }
 
-            GuiStyledMaterials.MaterialRow var10 = this.rows.get(var9);
-            int var11 = this.listY + 4 + var8 * 26;
-            if (var10.isHeader) {
-               Gui.func_73734_a(this.listX + 2, var11 + 2, this.listX + this.listW - 2, var11 + 26 - 3, 2000035420);
-               this.field_146289_q.func_78276_b("§d§l[" + var10.modId + "]", this.listX + 8, var11 + 8, DarkPurpleStyle.ACCENT_GLOW);
+            GuiStyledMaterials.MaterialRow materialRow = this.rows.get(value7);
+            int value8 = this.listY + 4 + index * 26;
+            if (materialRow.isHeader) {
+               Gui.drawRect(this.listX + 2, value8 + 2, this.listX + this.listW - 2, value8 + 26 - 3, 2000035420);
+               this.fontRendererObj.drawString("§d§l[" + materialRow.modId + "]", this.listX + 8, value8 + 8, DarkPurpleStyle.ACCENT_GLOW);
             } else {
-               boolean var12 = var10.block != null
-                  && SchematicEditorState.highlightBlockId == Block.func_149682_b(var10.block)
-                  && SchematicEditorState.highlightMeta == var10.meta;
-               if (var12) {
-                  Gui.func_73734_a(this.listX + 2, var11, this.listX + this.listW - 2, var11 + 26 - 1, 1427683544);
+               boolean idFromBlock = materialRow.block != null
+                  && SchematicEditorState.highlightBlockId == Block.getIdFromBlock(materialRow.block)
+                  && SchematicEditorState.highlightMeta == materialRow.meta;
+               if (idFromBlock) {
+                  Gui.drawRect(this.listX + 2, value8, this.listX + this.listW - 2, value8 + 26 - 1, 1427683544);
                }
 
-               if (var10.stack != null) {
-                  RenderHelper.func_74520_c();
+               if (materialRow.stack != null) {
+                  RenderHelper.enableGUIStandardItemLighting();
 
                   try {
-                     ITEM_RENDERER.func_82406_b(this.field_146289_q, this.field_146297_k.func_110434_K(), var10.stack, this.listX + 6, var11 + 3);
-                  } catch (Throwable var27) {
+                     ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), materialRow.stack, this.listX + 6, value8 + 3);
+                  } catch (Throwable throwable) {
                   }
 
-                  RenderHelper.func_74518_a();
+                  RenderHelper.disableStandardItemLighting();
                   GL11.glDisable(2896);
                }
 
-               this.field_146289_q.func_78276_b(var10.displayName, this.listX + 28, var11 + 2, -1906448);
-               int var13 = this.countInInventory(var10.stack);
-               ClientStatusCache.MaterialMEStatus var14 = ClientStatusCache.MATERIAL_STATUS.get(var10.statusKey);
-               long var15 = var14 != null ? var14.inME : 0L;
-               boolean var17 = var14 != null && var14.craftable;
-               boolean var18 = var13 + var15 >= var10.count;
-               String var19 = (var18 ? "§a" : (var17 ? "§e" : "§c"))
+               this.fontRendererObj.drawString(materialRow.displayName, this.listX + 28, value8 + 2, -1906448);
+               int countInInventory2 = this.countInInventory(materialRow.stack);
+               ClientStatusCache.MaterialMEStatus materialMEStatus = ClientStatusCache.MATERIAL_STATUS.get(materialRow.statusKey);
+               long value9 = materialMEStatus != null ? materialMEStatus.inME : 0L;
+               boolean flag = materialMEStatus != null && materialMEStatus.craftable;
+               boolean flag2 = countInInventory2 + value9 >= materialRow.count;
+               String text = (flag2 ? "§a" : (flag ? "§e" : "§c"))
                   + "Потрібно: "
-                  + var10.count
+                  + materialRow.count
                   + " §7| Інв: §f"
-                  + var13
+                  + countInInventory2
                   + " §7| МЕ: §b"
-                  + var15
-                  + (var17 ? " §7| §aМожна скрафтити" : "");
-               this.field_146289_q.func_78276_b(var19, this.listX + 28, var11 + 13, -7035976);
-               int var20 = var11 + 3;
-               boolean var21 = var1 >= var7 && var1 <= var7 + var4 && var2 >= var20 && var2 <= var20 + var5;
-               int var22 = var21 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG;
-               int var23 = var21 ? DarkPurpleStyle.BORDER_PURPLE : DarkPurpleStyle.BORDER_MUTED;
-               Gui.func_73734_a(var7, var20, var7 + var4, var20 + var5, var22);
-               Gui.func_73734_a(var7, var20, var7 + var4, var20 + 1, var23);
-               Gui.func_73734_a(var7, var20 + var5 - 1, var7 + var4, var20 + var5, var23);
-               Gui.func_73734_a(var7, var20, var7 + 1, var20 + var5, var23);
-               Gui.func_73734_a(var7 + var4 - 1, var20, var7 + var4, var20 + var5, var23);
-               this.func_73732_a(this.field_146289_q, "Замінити", var7 + var4 / 2, var20 + 5, -1906448);
-               boolean var24 = var1 >= var6 && var1 <= var6 + var4 && var2 >= var20 && var2 <= var20 + var5;
-               int var25 = var24 ? -865395409 : -1439034078;
-               int var26 = var24 ? -43674 : -8771525;
-               Gui.func_73734_a(var6, var20, var6 + var4, var20 + var5, var25);
-               Gui.func_73734_a(var6, var20, var6 + var4, var20 + 1, var26);
-               Gui.func_73734_a(var6, var20 + var5 - 1, var6 + var4, var20 + var5, var26);
-               Gui.func_73734_a(var6, var20, var6 + 1, var20 + var5, var26);
-               Gui.func_73734_a(var6 + var4 - 1, var20, var6 + var4, var20 + var5, var26);
-               this.func_73732_a(this.field_146289_q, "Видалити", var6 + var4 / 2, var20 + 5, -19523);
+                  + value9
+                  + (flag ? " §7| §aМожна скрафтити" : "");
+               this.fontRendererObj.drawString(text, this.listX + 28, value8 + 13, -7035976);
+               int value10 = value8 + 3;
+               boolean flag3 = value >= value6 && value <= value6 + value3 && value2 >= value10 && value2 <= value10 + value4;
+               int value11 = flag3 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG;
+               int value12 = flag3 ? DarkPurpleStyle.BORDER_PURPLE : DarkPurpleStyle.BORDER_MUTED;
+               Gui.drawRect(value6, value10, value6 + value3, value10 + value4, value11);
+               Gui.drawRect(value6, value10, value6 + value3, value10 + 1, value12);
+               Gui.drawRect(value6, value10 + value4 - 1, value6 + value3, value10 + value4, value12);
+               Gui.drawRect(value6, value10, value6 + 1, value10 + value4, value12);
+               Gui.drawRect(value6 + value3 - 1, value10, value6 + value3, value10 + value4, value12);
+               this.drawCenteredString(this.fontRendererObj, "Замінити", value6 + value3 / 2, value10 + 5, -1906448);
+               boolean flag4 = value >= value5 && value <= value5 + value3 && value2 >= value10 && value2 <= value10 + value4;
+               int value13 = flag4 ? -865395409 : -1439034078;
+               int value14 = flag4 ? -43674 : -8771525;
+               Gui.drawRect(value5, value10, value5 + value3, value10 + value4, value13);
+               Gui.drawRect(value5, value10, value5 + value3, value10 + 1, value14);
+               Gui.drawRect(value5, value10 + value4 - 1, value5 + value3, value10 + value4, value14);
+               Gui.drawRect(value5, value10, value5 + 1, value10 + value4, value14);
+               Gui.drawRect(value5 + value3 - 1, value10, value5 + value3, value10 + value4, value14);
+               this.drawCenteredString(this.fontRendererObj, "Видалити", value5 + value3 / 2, value10 + 5, -19523);
             }
          }
       }
 
-      this.field_146289_q.func_78276_b("Перейменувати / зберегти як (.schematic):", this.panelX + 16, this.panelY + this.panelH - 70, -7035976);
-      this.tfSchematicName.func_146194_f();
-      super.func_73863_a(var1, var2, var3);
+      this.fontRendererObj.drawString("Перейменувати / зберегти як (.schematic):", this.panelX + 16, this.panelY + this.panelH - 70, -7035976);
+      this.tfSchematicName.drawTextBox();
+      super.drawScreen(value, value2, amount);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 
@@ -505,26 +505,26 @@ public class GuiStyledMaterials extends GuiScreen {
       final String statusKey;
       int count;
 
-      MaterialRow(String var1) {
+      MaterialRow(String text) {
          this.isHeader = true;
-         this.modId = var1;
+         this.modId = text;
          this.block = null;
          this.meta = 0;
          this.stack = null;
-         this.displayName = var1;
+         this.displayName = text;
          this.statusKey = "";
          this.count = 0;
       }
 
-      MaterialRow(String var1, Block var2, int var3, ItemStack var4, String var5, String var6, int var7) {
+      MaterialRow(String text, Block block2, int value, ItemStack itemStack, String text2, String text3, int value2) {
          this.isHeader = false;
-         this.modId = var1;
-         this.block = var2;
-         this.meta = var3;
-         this.stack = var4;
-         this.displayName = var5;
-         this.statusKey = var6;
-         this.count = var7;
+         this.modId = text;
+         this.block = block2;
+         this.meta = value;
+         this.stack = itemStack;
+         this.displayName = text2;
+         this.statusKey = text3;
+         this.count = value2;
       }
    }
 }

@@ -28,160 +28,160 @@ public final class StudioPersistence {
    }
 
    private static File getDir() {
-      File var0 = new File(Minecraft.func_71410_x().field_71412_D, "config/ans_ai_studio");
-      if (!var0.exists()) {
-         var0.mkdirs();
+      File minecraft5 = new File(Minecraft.getMinecraft().mcDataDir, "config/ans_ai_studio");
+      if (!minecraft5.exists()) {
+         minecraft5.mkdirs();
       }
 
-      return var0;
+      return minecraft5;
    }
 
-   static void writeAtomic(Path var0, byte[] var1) throws IOException {
-      Path var2 = var0.toAbsolutePath().getParent();
-      Files.createDirectories(var2);
-      Path var3 = Files.createTempFile(var2, ".ans-studio-", ".tmp");
+   static void writeAtomic(Path path7, byte[] byteArray8) throws IOException {
+      Path parent3 = path7.toAbsolutePath().getParent();
+      Files.createDirectories(parent3);
+      Path path8 = Files.createTempFile(parent3, ".ans-studio-", ".tmp");
 
       try {
-         Files.write(var3, var1);
+         Files.write(path8, byteArray8);
 
          try {
-            Files.move(var3, var0, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-         } catch (AtomicMoveNotSupportedException var8) {
-            Files.move(var3, var0, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(path8, path7, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+         } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException4) {
+            Files.move(path8, path7, StandardCopyOption.REPLACE_EXISTING);
          }
       } finally {
-         Files.deleteIfExists(var3);
+         Files.deleteIfExists(path8);
       }
    }
 
-   public static void saveChat(List<StudioPersistence.SavedChatLine> var0) {
+   public static void saveChat(List<StudioPersistence.SavedChatLine> list12) {
       try {
-         JsonArray var1 = new JsonArray();
-         int var2 = Math.max(0, var0.size() - 100);
+         JsonArray jsonArray5 = new JsonArray();
+         int value239 = Math.max(0, list12.size() - 100);
 
-         for (int var3 = var2; var3 < var0.size(); var3++) {
-            StudioPersistence.SavedChatLine var4 = (StudioPersistence.SavedChatLine)var0.get(var3);
-            JsonObject var5 = new JsonObject();
-            var5.addProperty("u", var4.isUser);
-            var5.addProperty("t", var4.text);
-            var5.addProperty("c", var4.color);
-            var1.add(var5);
+         for (int index306 = value239; index306 < list12.size(); index306++) {
+            StudioPersistence.SavedChatLine savedChatLine = (StudioPersistence.SavedChatLine)list12.get(index306);
+            JsonObject jsonObject20 = new JsonObject();
+            jsonObject20.addProperty("u", savedChatLine.isUser);
+            jsonObject20.addProperty("t", savedChatLine.text);
+            jsonObject20.addProperty("c", savedChatLine.color);
+            jsonArray5.add(jsonObject20);
          }
 
-         File var7 = new File(getDir(), "chat_history.json");
-         writeAtomic(var7.toPath(), GSON.toJson(var1).getBytes(StandardCharsets.UTF_8));
-      } catch (Exception var6) {
-         AnsAiStudio.LOG.warn("Failed to save chat history", var6);
+         File dir2 = new File(getDir(), "chat_history.json");
+         writeAtomic(dir2.toPath(), GSON.toJson(jsonArray5).getBytes(StandardCharsets.UTF_8));
+      } catch (Exception exception5) {
+         AnsAiStudio.LOG.warn("Failed to save chat history", exception5);
       }
    }
 
    public static List<StudioPersistence.SavedChatLine> loadChat() {
-      ArrayList var0 = new ArrayList();
+      ArrayList arrayList8 = new ArrayList();
 
       try {
-         File var1 = new File(getDir(), "chat_history.json");
-         if (!var1.exists()) {
-            return var0;
+         File dir2 = new File(getDir(), "chat_history.json");
+         if (!dir2.exists()) {
+            return arrayList8;
          }
 
-         String var2 = new String(Files.readAllBytes(var1.toPath()), StandardCharsets.UTF_8);
+         String string96 = new String(Files.readAllBytes(dir2.toPath()), StandardCharsets.UTF_8);
 
-         for (JsonElement var5 : new JsonParser().parse(var2).getAsJsonArray()) {
-            JsonObject var6 = var5.getAsJsonObject();
-            var0.add(new StudioPersistence.SavedChatLine(var6.get("u").getAsBoolean(), var6.get("t").getAsString(), var6.get("c").getAsInt()));
+         for (JsonElement jsonElement6 : new JsonParser().parse(string96).getAsJsonArray()) {
+            JsonObject asJsonObject7 = jsonElement6.getAsJsonObject();
+            arrayList8.add(new StudioPersistence.SavedChatLine(asJsonObject7.get("u").getAsBoolean(), asJsonObject7.get("t").getAsString(), asJsonObject7.get("c").getAsInt()));
          }
-      } catch (Exception var7) {
+      } catch (Exception exception5) {
       }
 
-      return var0;
+      return arrayList8;
    }
 
-   public static void addRecent(String var0) {
-      if (var0 != null && !var0.trim().isEmpty()) {
-         List var1 = loadRecents();
-         var1.remove(var0);
-         var1.add(0, var0);
+   public static void addRecent(String string96) {
+      if (string96 != null && !string96.trim().isEmpty()) {
+         List<String> list12 = loadRecents();
+         list12.remove(string96);
+         list12.add(0, string96);
 
-         while (var1.size() > 10) {
-            var1.remove(var1.size() - 1);
+         while (list12.size() > 10) {
+            list12.remove(list12.size() - 1);
          }
 
          try {
-            JsonArray var2 = new JsonArray();
+            JsonArray jsonArray5 = new JsonArray();
 
-            for (String var4 : var1) {
-               var2.add(new JsonPrimitive(var4));
+            for (String string97 : list12) {
+               jsonArray5.add(new JsonPrimitive(string97));
             }
 
-            File var6 = new File(getDir(), "recent_files.json");
-            writeAtomic(var6.toPath(), GSON.toJson(var2).getBytes(StandardCharsets.UTF_8));
-         } catch (Exception var5) {
+            File dir2 = new File(getDir(), "recent_files.json");
+            writeAtomic(dir2.toPath(), GSON.toJson(jsonArray5).getBytes(StandardCharsets.UTF_8));
+         } catch (Exception exception5) {
          }
       }
    }
 
    public static List<String> loadRecents() {
-      ArrayList var0 = new ArrayList();
+      ArrayList arrayList8 = new ArrayList();
 
       try {
-         File var1 = new File(getDir(), "recent_files.json");
-         if (!var1.exists()) {
-            return var0;
+         File dir2 = new File(getDir(), "recent_files.json");
+         if (!dir2.exists()) {
+            return arrayList8;
          }
 
-         String var2 = new String(Files.readAllBytes(var1.toPath()), StandardCharsets.UTF_8);
+         String string96 = new String(Files.readAllBytes(dir2.toPath()), StandardCharsets.UTF_8);
 
-         for (JsonElement var5 : new JsonParser().parse(var2).getAsJsonArray()) {
-            var0.add(var5.getAsString());
+         for (JsonElement jsonElement6 : new JsonParser().parse(string96).getAsJsonArray()) {
+            arrayList8.add(jsonElement6.getAsString());
          }
-      } catch (Exception var6) {
+      } catch (Exception exception5) {
       }
 
-      return var0;
+      return arrayList8;
    }
 
-   public static void savePalette(String var0, BlockEntry[] var1) {
-      if (var0 != null && !var0.trim().isEmpty() && var1 != null) {
-         List var2 = loadPalettes();
-         String[] var3 = new String[10];
+   public static void savePalette(String string96, BlockEntry[] blockEntryArray2) {
+      if (string96 != null && !string96.trim().isEmpty() && blockEntryArray2 != null) {
+         List<StudioPersistence.NamedPalette> list12 = loadPalettes();
+         String[] stringArray15 = new String[10];
 
-         for (int var4 = 0; var4 < 10; var4++) {
-            var3[var4] = var4 < var1.length && var1[var4] != null ? var1[var4].getSpec() : "minecraft:stonebrick";
+         for (int index306 = 0; index306 < 10; index306++) {
+            stringArray15[index306] = index306 < blockEntryArray2.length && blockEntryArray2[index306] != null ? blockEntryArray2[index306].getSpec() : "minecraft:stonebrick";
          }
 
-         var2.removeIf(var1x -> var1x.name.equalsIgnoreCase(var0.trim()));
-         var2.add(new StudioPersistence.NamedPalette(var0.trim(), var3));
+         list12.removeIf(item6 -> item6.name.equalsIgnoreCase(string96.trim()));
+         list12.add(new StudioPersistence.NamedPalette(string96.trim(), stringArray15));
 
          try {
-            JsonArray var14 = new JsonArray();
+            JsonArray jsonArray5 = new JsonArray();
 
-            for (StudioPersistence.NamedPalette var6 : var2) {
-               JsonObject var7 = new JsonObject();
-               var7.addProperty("name", var6.name);
-               JsonArray var8 = new JsonArray();
+            for (StudioPersistence.NamedPalette namedPalette : list12) {
+               JsonObject jsonObject20 = new JsonObject();
+               jsonObject20.addProperty("name", namedPalette.name);
+               JsonArray jsonArray6 = new JsonArray();
 
-               for (String var12 : var6.specs) {
-                  var8.add(new JsonPrimitive(var12));
+               for (String string97 : namedPalette.specs) {
+                  jsonArray6.add(new JsonPrimitive(string97));
                }
 
-               var7.add("slots", var8);
-               var14.add(var7);
+               jsonObject20.add("slots", jsonArray6);
+               jsonArray5.add(jsonObject20);
             }
 
-            File var15 = new File(getDir(), "palettes.json");
-            writeAtomic(var15.toPath(), GSON.toJson(var14).getBytes(StandardCharsets.UTF_8));
-         } catch (Exception var13) {
+            File dir2 = new File(getDir(), "palettes.json");
+            writeAtomic(dir2.toPath(), GSON.toJson(jsonArray5).getBytes(StandardCharsets.UTF_8));
+         } catch (Exception exception5) {
          }
       }
    }
 
    public static List<StudioPersistence.NamedPalette> loadPalettes() {
-      ArrayList var0 = new ArrayList();
+      ArrayList arrayList8 = new ArrayList();
 
       try {
-         File var1 = new File(getDir(), "palettes.json");
-         if (!var1.exists()) {
-            var0.add(
+         File dir2 = new File(getDir(), "palettes.json");
+         if (!dir2.exists()) {
+            arrayList8.add(
                new StudioPersistence.NamedPalette(
                   "GTNH Цех",
                   new String[]{
@@ -198,7 +198,7 @@ public final class StudioPersistence {
                   }
                )
             );
-            var0.add(
+            arrayList8.add(
                new StudioPersistence.NamedPalette(
                   "База / Дім",
                   new String[]{
@@ -215,70 +215,70 @@ public final class StudioPersistence {
                   }
                )
             );
-            return var0;
+            return arrayList8;
          }
 
-         String var2 = new String(Files.readAllBytes(var1.toPath()), StandardCharsets.UTF_8);
+         String string96 = new String(Files.readAllBytes(dir2.toPath()), StandardCharsets.UTF_8);
 
-         for (JsonElement var5 : new JsonParser().parse(var2).getAsJsonArray()) {
-            JsonObject var6 = var5.getAsJsonObject();
-            JsonArray var7 = var6.getAsJsonArray("slots");
-            String[] var8 = new String[10];
+         for (JsonElement jsonElement6 : new JsonParser().parse(string96).getAsJsonArray()) {
+            JsonObject asJsonObject7 = jsonElement6.getAsJsonObject();
+            JsonArray asJsonArray3 = asJsonObject7.getAsJsonArray("slots");
+            String[] stringArray15 = new String[10];
 
-            for (int var9 = 0; var9 < 10; var9++) {
-               var8[var9] = var7 != null && var9 < var7.size() ? var7.get(var9).getAsString() : "minecraft:stonebrick";
+            for (int index306 = 0; index306 < 10; index306++) {
+               stringArray15[index306] = asJsonArray3 != null && index306 < asJsonArray3.size() ? asJsonArray3.get(index306).getAsString() : "minecraft:stonebrick";
             }
 
-            var0.add(new StudioPersistence.NamedPalette(var6.get("name").getAsString(), var8));
+            arrayList8.add(new StudioPersistence.NamedPalette(asJsonObject7.get("name").getAsString(), stringArray15));
          }
-      } catch (Exception var10) {
+      } catch (Exception exception5) {
       }
 
-      return var0;
+      return arrayList8;
    }
 
-   public static String exportBom(StudioDocument var0, StudioStats var1) {
-      StringBuilder var2 = new StringBuilder();
-      var2.append("=== BOM: ")
-         .append(var0.getName())
+   public static String exportBom(StudioDocument studioDocument30, StudioStats studioStats4) {
+      StringBuilder stringBuilder8 = new StringBuilder();
+      stringBuilder8.append("=== BOM: ")
+         .append(studioDocument30.getName())
          .append(" (")
-         .append(var0.getWidth())
+         .append(studioDocument30.getWidth())
          .append("x")
-         .append(var0.getHeight())
+         .append(studioDocument30.getHeight())
          .append("x")
-         .append(var0.getLength())
+         .append(studioDocument30.getLength())
          .append(") ===\n");
-      var2.append("Всього блоків: ").append(var1.solidBlocks).append("\n\n");
+      stringBuilder8.append("Всього блоків: ").append(studioStats4.solidBlocks).append("\n\n");
 
-      for (StudioStats.MaterialCount var4 : var1.materials) {
-         int var5 = var4.count / 64;
-         int var6 = var4.count % 64;
-         var2.append(String.format("- %s (%s): %d (%d ст. + %d)\n", var4.entry.getDisplayName(), var4.entry.getSpec(), var4.count, var5, var6));
+      for (StudioStats.MaterialCount materialCount : studioStats4.materials) {
+         int value239 = materialCount.count / 64;
+         int value240 = materialCount.count % 64;
+         stringBuilder8.append(String.format("- %s (%s): %d (%d ст. + %d)\n", materialCount.entry.getDisplayName(), materialCount.entry.getSpec(), materialCount.count, value239, value240));
       }
 
-      String var9 = var2.toString();
+      String string96 = stringBuilder8.toString();
 
       try {
-         File var10 = new File(getDir(), "bom_" + var0.getName().replaceAll("[^a-zA-Z0-9._-]", "_") + ".txt");
-         Files.write(var10.toPath(), var9.getBytes(StandardCharsets.UTF_8));
-      } catch (Exception var8) {
+         File name11 = new File(getDir(), "bom_" + studioDocument30.getName().replaceAll("[^a-zA-Z0-9._-]", "_") + ".txt");
+         Files.write(name11.toPath(), string96.getBytes(StandardCharsets.UTF_8));
+      } catch (Exception exception5) {
       }
 
       try {
-         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(var9), null);
-      } catch (Exception var7) {
+         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(string96), null);
+      } catch (Exception exception6) {
       }
 
-      return var9;
+      return string96;
    }
 
    public static class NamedPalette {
       public String name;
       public String[] specs;
 
-      public NamedPalette(String var1, String[] var2) {
-         this.name = var1;
-         this.specs = var2;
+      public NamedPalette(String string96, String[] stringArray15) {
+         this.name = string96;
+         this.specs = stringArray15;
       }
    }
 
@@ -287,10 +287,10 @@ public final class StudioPersistence {
       public String text;
       public int color;
 
-      public SavedChatLine(boolean var1, String var2, int var3) {
-         this.isUser = var1;
-         this.text = var2;
-         this.color = var3;
+      public SavedChatLine(boolean flag37, String string96, int value239) {
+         this.isUser = flag37;
+         this.text = string96;
+         this.color = value239;
       }
    }
 }

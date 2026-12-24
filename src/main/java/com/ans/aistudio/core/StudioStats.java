@@ -13,52 +13,52 @@ public class StudioStats {
    public final int airBlocks;
    public final List<StudioStats.MaterialCount> materials;
 
-   private StudioStats(int var1, int var2, int var3, List<StudioStats.MaterialCount> var4) {
-      this.volume = var1;
-      this.solidBlocks = var2;
-      this.airBlocks = var3;
-      this.materials = var4;
+   private StudioStats(int value247, int value248, int value249, List<StudioStats.MaterialCount> list13) {
+      this.volume = value247;
+      this.solidBlocks = value248;
+      this.airBlocks = value249;
+      this.materials = list13;
    }
 
-   public static StudioStats compute(StudioDocument var0) {
-      int var1 = var0.getWidth() * var0.getHeight() * var0.getLength();
-      int var2 = 0;
-      HashMap var3 = new HashMap();
+   public static StudioStats compute(StudioDocument studioDocument33) {
+      int length12 = studioDocument33.getWidth() * studioDocument33.getHeight() * studioDocument33.getLength();
+      int value247 = 0;
+      HashMap hashMap9 = new HashMap();
 
-      for (int var4 = 0; var4 < var0.getHeight(); var4++) {
-         for (int var5 = 0; var5 < var0.getLength(); var5++) {
-            for (int var6 = 0; var6 < var0.getWidth(); var6++) {
-               BlockEntry var7 = var0.getBlock(var6, var4, var5);
-               if (!var7.isAir()) {
-                  var2++;
-                  Integer var8 = (Integer)var3.get(var7);
-                  var3.put(var7, var8 == null ? 1 : var8 + 1);
+      for (int index308 = 0; index308 < studioDocument33.getHeight(); index308++) {
+         for (int index309 = 0; index309 < studioDocument33.getLength(); index309++) {
+            for (int index310 = 0; index310 < studioDocument33.getWidth(); index310++) {
+               BlockEntry block13 = studioDocument33.getBlock(index310, index308, index309);
+               if (!block13.isAir()) {
+                  value247++;
+                  Integer integer6 = (Integer)hashMap9.get(block13);
+                  hashMap9.put(block13, integer6 == null ? 1 : integer6 + 1);
                }
             }
          }
       }
 
-      ArrayList var9 = new ArrayList(var3.size());
+      ArrayList arrayList10 = new ArrayList(hashMap9.size());
 
-      for (Entry var11 : var3.entrySet()) {
-         var9.add(new StudioStats.MaterialCount((BlockEntry)var11.getKey(), (Integer)var11.getValue()));
+      for (Entry entry7 : (java.util.Set<Entry>)hashMap9.entrySet()) {
+         arrayList10.add(new StudioStats.MaterialCount((BlockEntry)entry7.getKey(), (Integer)entry7.getValue()));
       }
 
-      Collections.sort(var9, new Comparator<StudioStats.MaterialCount>() {
-         public int compare(StudioStats.MaterialCount var1, StudioStats.MaterialCount var2x) {
-            return Integer.compare(var2x.count, var1.count);
+      Collections.sort(arrayList10, new Comparator<StudioStats.MaterialCount>() {
+         public int compare(StudioStats.MaterialCount length12, StudioStats.MaterialCount materialCount2) {
+            return Integer.compare(materialCount2.count, length12.count);
          }
       });
-      return new StudioStats(var1, var2, var1 - var2, var9);
+      return new StudioStats(length12, value247, length12 - value247, arrayList10);
    }
 
    public static class MaterialCount {
       public final BlockEntry entry;
       public final int count;
 
-      public MaterialCount(BlockEntry var1, int var2) {
-         this.entry = var1;
-         this.count = var2;
+      public MaterialCount(BlockEntry blockEntry61, int value247) {
+         this.entry = blockEntry61;
+         this.count = value247;
       }
    }
 }

@@ -43,19 +43,19 @@ public final class GuiLiveLibrary extends GuiScreen {
    private boolean publish;
    private String selected;
 
-   public GuiLiveLibrary(GuiScreen var1, StudioDocument var2) {
-      this.parent = var1;
-      this.document = var2;
+   public GuiLiveLibrary(GuiScreen guiScreen, StudioDocument studioDocument) {
+      this.parent = guiScreen;
+      this.document = studioDocument;
    }
 
    private void refresh() {
-      if (this.field_146297_k.field_71439_g != null) {
+      if (this.mc.thePlayer != null) {
          PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest());
          this.requestAt = System.currentTimeMillis();
       }
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       Keyboard.enableRepeatEvents(true);
       if (!this.publish) {
          this.refresh();
@@ -64,16 +64,16 @@ public final class GuiLiveLibrary extends GuiScreen {
       this.rebuild();
    }
 
-   private GuiButton btn(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      DarkPurpleStyle.StyledButton var7 = new DarkPurpleStyle.StyledButton(var1, var2, var3, Math.max(1, var4), 18, var5, var6);
-      this.field_146292_n.add(var7);
-      return var7;
+   private GuiButton btn(int value, int value2, int value3, int value4, String text2, boolean flag) {
+      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(value, value2, value3, Math.max(1, value4), 18, text2, flag);
+      this.buttonList.add(styledButton);
+      return styledButton;
    }
 
    private ClientPublicCache.PublicItem entry() {
-      for (ClientPublicCache.PublicItem var2 : this.available) {
-         if (var2.id.equals(this.selected)) {
-            return var2;
+      for (ClientPublicCache.PublicItem publicItem : this.available) {
+         if (publicItem.id.equals(this.selected)) {
+            return publicItem;
          }
       }
 
@@ -82,68 +82,68 @@ public final class GuiLiveLibrary extends GuiScreen {
 
    private void rebuild() {
       this.x = 8;
-      this.w = this.field_146294_l - 16;
-      this.rows = Math.max(1, (this.field_146295_m - 111) / 19);
-      this.field_146292_n.clear();
+      this.w = this.width - 16;
+      this.rows = Math.max(1, (this.height - 111) / 19);
+      this.buttonList.clear();
       if (this.publish) {
-         String var4 = this.name == null ? this.document.getName() : this.name.func_146179_b();
-         String var7 = this.members == null ? "" : this.members.func_146179_b();
-         this.name = new GuiTextField(this.field_146289_q, this.x + 6, 44, this.w - 12, 18);
-         this.name.func_146203_f(72);
-         this.name.func_146180_a(var4);
-         this.members = new GuiTextField(this.field_146289_q, this.x + 6, 91, this.w - 12, 18);
-         this.members.func_146203_f(700);
-         this.members.func_146180_a(var7);
+         String text2 = this.name == null ? this.document.getName() : this.name.getText();
+         String text3 = this.members == null ? "" : this.members.getText();
+         this.name = new GuiTextField(this.fontRendererObj, this.x + 6, 44, this.w - 12, 18);
+         this.name.setMaxStringLength(72);
+         this.name.setText(text2);
+         this.members = new GuiTextField(this.fontRendererObj, this.x + 6, 91, this.w - 12, 18);
+         this.members.setMaxStringLength(700);
+         this.members.setText(text3);
          this.btn(10, this.x + 6, 65, this.w - 12, "Доступ: " + PublicSchematicManager.visibilityName(this.visibility), true);
-         this.btn(11, this.x + this.w - 114, this.field_146295_m - 26, 108, "Підтвердити публікацію", true);
-         this.btn(12, this.x + 6, this.field_146295_m - 26, 76, "Скасувати", false);
+         this.btn(11, this.x + this.w - 114, this.height - 26, 108, "Підтвердити публікацію", true);
+         this.btn(12, this.x + 6, this.height - 26, 76, "Скасувати", false);
       } else {
-         this.search = new GuiTextField(this.field_146289_q, this.x + 4, 30, this.w - 102, 18);
-         this.search.func_146203_f(100);
-         this.search.func_146180_a(this.query);
+         this.search = new GuiTextField(this.fontRendererObj, this.x + 4, 30, this.w - 102, 18);
+         this.search.setMaxStringLength(100);
+         this.search.setText(this.query);
          this.btn(1, this.x + this.w - 94, 30, 94, "Оновити", false);
          this.available.clear();
-         String var1 = this.query.toLowerCase(Locale.ROOT);
+         String text4 = this.query.toLowerCase(Locale.ROOT);
 
-         for (ClientPublicCache.PublicItem var3 : ClientPublicCache.items) {
-            if (var3.head && (var3.name + " " + var3.authorName).toLowerCase(Locale.ROOT).contains(var1)) {
-               this.available.add(var3);
+         for (ClientPublicCache.PublicItem publicItem : ClientPublicCache.items) {
+            if (publicItem.head && (publicItem.name + " " + publicItem.authorName).toLowerCase(Locale.ROOT).contains(text4)) {
+               this.available.add(publicItem);
             }
          }
 
-         Collections.sort(this.available, (var0, var1x) -> var0.name.compareToIgnoreCase(var1x.name));
+         Collections.sort(this.available, (arg, arg2) -> arg.name.compareToIgnoreCase(arg2.name));
          this.page = Math.max(0, Math.min(this.page, Math.max(0, (this.available.size() - 1) / this.rows)));
 
-         for (int var5 = 0; var5 < this.rows && this.page * this.rows + var5 < this.available.size(); var5++) {
-            ClientPublicCache.PublicItem var8 = this.available.get(this.page * this.rows + var5);
+         for (int index = 0; index < this.rows && this.page * this.rows + index < this.available.size(); index++) {
+            ClientPublicCache.PublicItem publicItem2 = this.available.get(this.page * this.rows + index);
             this.btn(
-               100 + var5,
+               100 + index,
                this.x + 4,
-               53 + var5 * 19,
+               53 + index * 19,
                this.w - 8,
-               (var8.canEdit ? "✎ " : "◉ ") + var8.name + " • " + var8.authorName + " v" + var8.revision,
-               var8.id.equals(this.selected)
+               (publicItem2.canEdit ? "✎ " : "◉ ") + publicItem2.name + " • " + publicItem2.authorName + " v" + publicItem2.revision,
+               publicItem2.id.equals(this.selected)
             );
          }
 
-         this.btn(2, this.x + 4, this.field_146295_m - 56, 36, "‹", false).field_146124_l = this.page > 0;
-         this.btn(3, this.x + 44, this.field_146295_m - 56, 36, "›", false).field_146124_l = (this.page + 1) * this.rows < this.available.size();
-         int var6 = (this.w - 12) / 4;
-         this.btn(4, this.x, this.field_146295_m - 25, var6, "Назад", false);
-         this.btn(5, this.x + var6 + 4, this.field_146295_m - 25, var6, "Опублікувати", false).field_146124_l = this.document != null;
-         this.btn(6, this.x + 2 * (var6 + 4), this.field_146295_m - 25, var6, "Доступ", false).field_146124_l = this.entry() != null;
-         this.btn(7, this.x + 3 * (var6 + 4), this.field_146295_m - 25, var6, "Live", true).field_146124_l = this.entry() != null;
+         this.btn(2, this.x + 4, this.height - 56, 36, "‹", false).enabled = this.page > 0;
+         this.btn(3, this.x + 44, this.height - 56, 36, "›", false).enabled = (this.page + 1) * this.rows < this.available.size();
+         int value = (this.w - 12) / 4;
+         this.btn(4, this.x, this.height - 25, value, "Назад", false);
+         this.btn(5, this.x + value + 4, this.height - 25, value, "Опублікувати", false).enabled = this.document != null;
+         this.btn(6, this.x + 2 * (value + 4), this.height - 25, value, "Доступ", false).enabled = this.entry() != null;
+         this.btn(7, this.x + 3 * (value + 4), this.height - 25, value, "Live", true).enabled = this.entry() != null;
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         int var2 = var1.field_146127_k;
-         if (var2 >= 100 && var2 < 100 + this.rows) {
-            this.selected = this.available.get(this.page * this.rows + var2 - 100).id;
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         int value = guiButton.id;
+         if (value >= 100 && value < 100 + this.rows) {
+            this.selected = this.available.get(this.page * this.rows + value - 100).id;
             this.rebuild();
          } else {
-            switch (var2) {
+            switch (value) {
                case 1:
                   this.refresh();
                   this.status = "Запит списку...";
@@ -157,7 +157,7 @@ public final class GuiLiveLibrary extends GuiScreen {
                   this.rebuild();
                   break;
                case 4:
-                  this.field_146297_k.func_147108_a(this.parent);
+                  this.mc.displayGuiScreen(this.parent);
                   break;
                case 5:
                   this.publish = true;
@@ -169,12 +169,12 @@ public final class GuiLiveLibrary extends GuiScreen {
                   break;
                case 6:
                   if (this.entry() != null) {
-                     this.field_146297_k.func_147108_a(new GuiSharedProject(this, this.entry().id));
+                     this.mc.displayGuiScreen(new GuiSharedProject(this, this.entry().id));
                   }
                   break;
                case 7:
                   if (this.entry() != null) {
-                     this.field_146297_k.func_147108_a(new GuiLiveEditor(this, this.entry()));
+                     this.mc.displayGuiScreen(new GuiLiveEditor(this, this.entry()));
                   }
                case 8:
                case 9:
@@ -196,36 +196,36 @@ public final class GuiLiveLibrary extends GuiScreen {
    }
 
    private void publishCurrent() {
-      if (this.field_146297_k.field_71439_g != null && this.document != null) {
-         String var1 = this.name.func_146179_b().trim().replaceAll("[^\\p{L}\\p{N}._ -]", "_");
-         if (var1.isEmpty()) {
+      if (this.mc.thePlayer != null && this.document != null) {
+         String text2 = this.name.getText().trim().replaceAll("[^\\p{L}\\p{N}._ -]", "_");
+         if (text2.isEmpty()) {
             this.status = "Вкажіть назву";
-         } else if (this.visibility == 2 && this.members.func_146179_b().trim().isEmpty()) {
+         } else if (this.visibility == 2 && this.members.getText().trim().isEmpty()) {
             this.status = "Вкажіть учасників";
          } else {
-            File var2 = null;
+            File file2 = null;
 
             try {
-               var2 = File.createTempFile("ans-live-", ".schematic");
-               if (!SchematicFormat.writeToFile(var2, this.document.toISchematic(), this.field_146297_k.field_71441_e)
-                  || var2.length() == 0L
-                  || var2.length() > 4194304L) {
+               file2 = File.createTempFile("ans-live-", ".schematic");
+               if (!SchematicFormat.writeToFile(file2, this.document.toISchematic(), this.mc.theWorld)
+                  || file2.length() == 0L
+                  || file2.length() > 4194304L) {
                   throw new IOException("Схема завелика або не записана");
                }
 
-               byte[] var3 = Files.readAllBytes(var2.toPath());
-               if (!var1.endsWith(".schematic")) {
-                  var1 = var1 + ".schematic";
+               byte[] byteArray = Files.readAllBytes(file2.toPath());
+               if (!text2.endsWith(".schematic")) {
+                  text2 = text2 + ".schematic";
                }
 
-               SchematicGuard.validate(var1, var3);
+               SchematicGuard.validate(text2, byteArray);
 
-               for (int var4 = 0; var4 < var3.length; var4 += 16384) {
-                  int var5 = Math.min(var4 + 16384, var3.length);
+               for (int index = 0; index < byteArray.length; index += 16384) {
+                  int min2 = Math.min(index + 16384, byteArray.length);
                   PacketHandler.INSTANCE
                      .sendToServer(
                         new PacketPublicUploadChunk(
-                           var1, "Інші", var4 == 0, var5 == var3.length, Arrays.copyOfRange(var3, var4, var5), this.visibility, this.members.func_146179_b()
+                           text2, "Інші", index == 0, min2 == byteArray.length, Arrays.copyOfRange(byteArray, index, min2), this.visibility, this.members.getText()
                         )
                      );
                }
@@ -233,11 +233,11 @@ public final class GuiLiveLibrary extends GuiScreen {
                this.publish = false;
                this.status = "Публікація надіслана. Результат у чаті; оновіть список.";
                this.rebuild();
-            } catch (Exception var9) {
-               this.status = "Помилка: " + var9.getMessage();
+            } catch (Exception exception) {
+               this.status = "Помилка: " + exception.getMessage();
             } finally {
-               if (var2 != null) {
-                  var2.delete();
+               if (file2 != null) {
+                  file2.delete();
                }
             }
          }
@@ -246,7 +246,7 @@ public final class GuiLiveLibrary extends GuiScreen {
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (!this.publish && ClientPublicCache.lastUpdatedMs != this.seen) {
          this.seen = ClientPublicCache.lastUpdatedMs;
          this.rebuild();
@@ -258,67 +258,67 @@ public final class GuiLiveLibrary extends GuiScreen {
       }
 
       if (this.publish) {
-         this.name.func_146178_a();
-         this.members.func_146178_a();
+         this.name.updateCursorCounter();
+         this.members.updateCursorCounter();
       } else {
-         this.search.func_146178_a();
+         this.search.updateCursorCounter();
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char character, int value) {
+      if (value == 1) {
          if (this.publish) {
             this.publish = false;
             this.rebuild();
          } else {
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
          }
       } else {
          if (this.publish) {
-            if (this.name.func_146201_a(var1, var2)) {
+            if (this.name.textboxKeyTyped(character, value)) {
                return;
             }
 
             if (this.visibility == 2) {
-               this.members.func_146201_a(var1, var2);
+               this.members.textboxKeyTyped(character, value);
             }
-         } else if (this.search.func_146201_a(var1, var2)) {
-            int var3 = this.search.func_146198_h();
-            this.query = this.search.func_146179_b();
+         } else if (this.search.textboxKeyTyped(character, value)) {
+            int cursorPosition = this.search.getCursorPosition();
+            this.query = this.search.getText();
             this.page = 0;
             this.rebuild();
-            this.search.func_146195_b(true);
-            this.search.func_146190_e(var3);
+            this.search.setFocused(true);
+            this.search.setCursorPosition(cursorPosition);
          }
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
+   protected void mouseClicked(int value, int value2, int value3) {
       if (this.publish) {
-         this.name.func_146192_a(var1, var2, var3);
+         this.name.mouseClicked(value, value2, value3);
          if (this.visibility == 2) {
-            this.members.func_146192_a(var1, var2, var3);
+            this.members.mouseClicked(value, value2, value3);
          }
       } else {
-         this.search.func_146192_a(var1, var2, var3);
+         this.search.mouseClicked(value, value2, value3);
       }
 
-      super.func_73864_a(var1, var2, var3);
+      super.mouseClicked(value, value2, value3);
    }
 
-   private void text(String var1, int var2, int var3, int var4) {
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, this.x + this.w - var2 - 4), var2, var3, var4);
+   private void text(String text2, int value, int value2, int value3) {
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(text2, this.x + this.w - value - 4), value, value2, value3);
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      DarkPurpleStyle.drawOrnatePanel(this.x, 8, this.w, this.field_146295_m - 16);
+   public void drawScreen(int value, int value2, float amount) {
+      DarkPurpleStyle.drawOrnatePanel(this.x, 8, this.w, this.height - 16);
       this.text("ANS / Спільне редагування" + (this.publish ? " / Публікація" : ""), this.x + 4, 15, DarkPurpleStyle.ACCENT_GLOW);
       if (this.publish) {
          this.text("Назва проєкту", this.x + 6, 32, -7035976);
-         this.name.func_146194_f();
+         this.name.drawTextBox();
          if (this.visibility == 2) {
             this.text("Імена онлайн / UUID через кому", this.x + 6, 83, -7035976);
-            this.members.func_146194_f();
+            this.members.drawTextBox();
             this.text("Права редактора призначаються в меню «Доступ».", this.x + 6, 114, -7035976);
          }
 
@@ -326,10 +326,10 @@ public final class GuiLiveLibrary extends GuiScreen {
             this.text("Усі гравці бачитимуть цю схему.", this.x + 6, 92, -20855);
          }
 
-         this.text(this.status, this.x + 6, this.field_146295_m - 42, -1906448);
+         this.text(this.status, this.x + 6, this.height - 42, -1906448);
       } else {
-         this.search.func_146194_f();
-         if (this.search.func_146179_b().isEmpty() && !this.search.func_146206_l()) {
+         this.search.drawTextBox();
+         if (this.search.getText().isEmpty() && !this.search.isFocused()) {
             this.text("Пошук назви / автора", this.x + 8, 35, -7035976);
          }
 
@@ -342,20 +342,20 @@ public final class GuiLiveLibrary extends GuiScreen {
                + this.available.size()
                + " | ✎ редактор / ◉ перегляд",
             this.x + 86,
-            this.field_146295_m - 51,
+            this.height - 51,
             -7035976
          );
-         this.text(this.status, this.x + 4, this.field_146295_m - 36, -7035976);
+         this.text(this.status, this.x + 4, this.height - 36, -7035976);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       Keyboard.enableRepeatEvents(false);
    }
 }

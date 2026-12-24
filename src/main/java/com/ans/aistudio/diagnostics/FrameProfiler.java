@@ -15,15 +15,15 @@ public final class FrameProfiler {
       return enabled ? System.nanoTime() : 0L;
    }
 
-   public static synchronized void end(long var0) {
-      if (var0 != 0L && enabled) {
-         record(System.nanoTime() - var0);
+   public static synchronized void end(long time) {
+      if (time != 0L && enabled) {
+         record(System.nanoTime() - time);
       }
    }
 
-   public static synchronized void record(long var0) {
-      if (var0 >= 0L) {
-         samples[cursor] = var0;
+   public static synchronized void record(long time) {
+      if (time >= 0L) {
+         samples[cursor] = time;
          cursor = (cursor + 1) % samples.length;
          count = Math.min(samples.length, count + 1);
       }
@@ -38,22 +38,22 @@ public final class FrameProfiler {
       return enabled;
    }
 
-   public static synchronized void enabled(boolean var0) {
-      enabled = var0;
+   public static synchronized void enabled(boolean flag) {
+      enabled = flag;
    }
 
    public static synchronized FrameProfiler.Snapshot snapshot() {
-      long[] var0 = Arrays.copyOf(samples, count);
-      Arrays.sort(var0);
-      long var1 = 0L;
+      long[] copyOf2 = Arrays.copyOf(samples, count);
+      Arrays.sort(copyOf2);
+      long time = 0L;
 
-      for (long var6 : var0) {
-         var1 += var6;
+      for (long time2 : copyOf2) {
+         time += time2;
       }
 
       return count == 0
          ? new FrameProfiler.Snapshot(0, 0.0, 0.0, 0.0)
-         : new FrameProfiler.Snapshot(count, var1 / (1000000.0 * count), var0[(int)Math.ceil(count * 0.95) - 1] / 1000000.0, var0[count - 1] / 1000000.0);
+         : new FrameProfiler.Snapshot(count, time / (1000000.0 * count), copyOf2[(int)Math.ceil(count * 0.95) - 1] / 1000000.0, copyOf2[count - 1] / 1000000.0);
    }
 
    public static final class Snapshot {
@@ -62,11 +62,11 @@ public final class FrameProfiler {
       public final double p95;
       public final double max;
 
-      Snapshot(int var1, double var2, double var4, double var6) {
-         this.count = var1;
-         this.mean = var2;
-         this.p95 = var4;
-         this.max = var6;
+      Snapshot(int index, double amount, double amount2, double amount3) {
+         this.count = index;
+         this.mean = amount;
+         this.p95 = amount2;
+         this.max = amount3;
       }
    }
 }

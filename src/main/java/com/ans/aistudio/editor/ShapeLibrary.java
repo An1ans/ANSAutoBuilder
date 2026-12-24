@@ -7,237 +7,237 @@ final class ShapeLibrary {
    private ShapeLibrary() {
    }
 
-   static StudioDocument build(AdvancedGenerators.Params var0, int var1, int var2, int var3, BlockEntry var4, BlockEntry var5) {
-      int var6 = Math.floorMod(var0.variant, var0.type.variants.length);
-      StudioDocument var7 = new StudioDocument(var0.type.name() + "_" + (var6 + 1) + "_" + var1 + "x" + var2 + "x" + var3, var1, var2, var3);
-      boolean[] var8 = new boolean[var1 * var2 * var3];
+   static StudioDocument build(AdvancedGenerators.Params params, int index, int index2, int index3, BlockEntry blockEntry, BlockEntry blockEntry2) {
+      int floorMod2 = Math.floorMod(params.variant, params.type.variants.length);
+      StudioDocument studioDocument = new StudioDocument(params.type.name() + "_" + (floorMod2 + 1) + "_" + index + "x" + index2 + "x" + index3, index, index2, index3);
+      boolean[] booleanArray = new boolean[index * index2 * index3];
 
-      for (int var9 = 0; var9 < var2; var9++) {
-         for (int var10 = 0; var10 < var3; var10++) {
-            for (int var11 = 0; var11 < var1; var11++) {
-               double var12 = (2 * var11 + 1.0) / var1 - 1.0;
-               double var14 = (var9 + 0.5) / var2;
-               double var16 = (2 * var10 + 1.0) / var3 - 1.0;
-               var8[(var9 * var3 + var10) * var1 + var11] = inside(var0.type, var6, var12, var14, var16);
+      for (int index4 = 0; index4 < index2; index4++) {
+         for (int index5 = 0; index5 < index3; index5++) {
+            for (int index6 = 0; index6 < index; index6++) {
+               double amount = (2 * index6 + 1.0) / index - 1.0;
+               double amount2 = (index4 + 0.5) / index2;
+               double amount3 = (2 * index5 + 1.0) / index3 - 1.0;
+               booleanArray[(index4 * index3 + index5) * index + index6] = inside(params.type, floorMod2, amount, amount2, amount3);
             }
          }
       }
 
-      int var18 = Math.max(1, Math.min(6, var0.thickness));
-      int var19 = 3 + Math.floorMod(var0.seed, 5);
+      int max2 = Math.max(1, Math.min(6, params.thickness));
+      int index8 = 3 + Math.floorMod(params.seed, 5);
 
-      for (int var20 = 0; var20 < var2; var20++) {
-         for (int var21 = 0; var21 < var3; var21++) {
-            for (int var13 = 0; var13 < var1; var13++) {
-               int var22 = (var20 * var3 + var21) * var1 + var13;
-               if (var8[var22]) {
-                  boolean var15 = var13 < var18 || var21 < var18 || var20 < var18 || var13 >= var1 - var18 || var21 >= var3 - var18 || var20 >= var2 - var18;
+      for (int index9 = 0; index9 < index2; index9++) {
+         for (int index10 = 0; index10 < index3; index10++) {
+            for (int index7 = 0; index7 < index; index7++) {
+               int index11 = (index9 * index3 + index10) * index + index7;
+               if (booleanArray[index11]) {
+                  boolean flag = index7 < max2 || index10 < max2 || index9 < max2 || index7 >= index - max2 || index10 >= index3 - max2 || index9 >= index2 - max2;
 
-                  for (int var23 = 1; var23 <= var18 && !var15; var23++) {
-                     var15 = !var8[var22 - var23]
-                        || !var8[var22 + var23]
-                        || !var8[var22 - var23 * var1]
-                        || !var8[var22 + var23 * var1]
-                        || !var8[var22 - var23 * var1 * var3]
-                        || !var8[var22 + var23 * var1 * var3];
+                  for (int index12 = 1; index12 <= max2 && !flag; index12++) {
+                     flag = !booleanArray[index11 - index12]
+                        || !booleanArray[index11 + index12]
+                        || !booleanArray[index11 - index12 * index]
+                        || !booleanArray[index11 + index12 * index]
+                        || !booleanArray[index11 - index12 * index * index3]
+                        || !booleanArray[index11 + index12 * index * index3];
                   }
 
-                  if (!var0.hollow || var15) {
-                     var7.setBlockRaw(var13, var20, var21, (var20 + 1) % var19 == 0 ? var5 : var4);
+                  if (!params.hollow || flag) {
+                     studioDocument.setBlockRaw(index7, index9, index10, (index9 + 1) % index8 == 0 ? blockEntry2 : blockEntry);
                   }
                }
             }
          }
       }
 
-      return var7;
+      return studioDocument;
    }
 
-   private static double poly(double var0, double var2, int var4, double var5) {
-      double var7 = (Math.PI * 2) / var4;
-      double var9 = Math.atan2(var2, var0) + var5;
-      return Math.hypot(var0, var2) * Math.cos(var9 - var7 * Math.rint(var9 / var7)) / Math.cos(Math.PI / var4);
+   private static double poly(double amount, double amount2, int index, double amount3) {
+      double amount4 = (Math.PI * 2) / index;
+      double amount5 = Math.atan2(amount2, amount) + amount3;
+      return Math.hypot(amount, amount2) * Math.cos(amount5 - amount4 * Math.rint(amount5 / amount4)) / Math.cos(Math.PI / index);
    }
 
-   private static boolean inside(AdvancedGenerators.GenType var0, int var1, double var2, double var4, double var6) {
-      double var8 = Math.abs(var2);
-      double var10 = Math.abs(var6);
-      double var12 = Math.hypot(var2, var6);
-      double var14 = Math.atan2(var6, var2);
-      double var16 = 2.0 * var4 - 1.0;
-      int var18 = var1 + 3;
-      switch (var0) {
+   private static boolean inside(AdvancedGenerators.GenType genType, int index, double amount, double amount2, double amount3) {
+      double abs2 = Math.abs(amount);
+      double abs3 = Math.abs(amount3);
+      double hypot2 = Math.hypot(amount, amount3);
+      double atan22 = Math.atan2(amount3, amount);
+      double amount4 = 2.0 * amount2 - 1.0;
+      int index2 = index + 3;
+      switch (genType) {
          case PRISM:
-            return poly(var2, var6, var18, 0.0) <= 1.0;
+            return poly(amount, amount3, index2, 0.0) <= 1.0;
          case PYRAMID:
-            return poly(var2, var6, var18, 0.0) <= 1.0 - var4 * 0.91;
+            return poly(amount, amount3, index2, 0.0) <= 1.0 - amount2 * 0.91;
          case TWIST:
-            return poly(var2, var6, var18, var4 * Math.PI * 0.65) <= 0.87;
+            return poly(amount, amount3, index2, amount2 * Math.PI * 0.65) <= 0.87;
          case STAR:
-            return var12 < 0.69 + 0.3 * Math.cos(var18 * var14);
+            return hypot2 < 0.69 + 0.3 * Math.cos(index2 * atan22);
          case TORUS:
-            double var46 = 0.63 + 0.1 * Math.cos((var1 + 1) * var14);
-            return Math.pow((var12 - var46) / 0.265, 2.0) + var16 * var16 < 1.0;
+            double amount17 = 0.63 + 0.1 * Math.cos((index + 1) * atan22);
+            return Math.pow((hypot2 - amount17) / 0.265, 2.0) + amount4 * amount4 < 1.0;
          case ARCH:
-            double var45 = var1 == 0
-               ? Math.sqrt(Math.max(0.0, 1.0 - var2 * var2))
+            double amount16 = index == 0
+               ? Math.sqrt(Math.max(0.0, 1.0 - amount * amount))
                : (
-                  var1 == 1
-                     ? 1.0 - var8
+                  index == 1
+                     ? 1.0 - abs2
                      : (
-                        var1 == 2
-                           ? 1.0 - var2 * var2
+                        index == 2
+                           ? 1.0 - amount * amount
                            : (
-                              var1 == 3
-                                 ? 1.0 - Math.pow(var8, 4.0)
+                              index == 3
+                                 ? 1.0 - Math.pow(abs2, 4.0)
                                  : (
-                                    var1 == 4
-                                       ? 1.0 - Math.sqrt(var8)
+                                    index == 4
+                                       ? 1.0 - Math.sqrt(abs2)
                                        : (
-                                          var1 == 5
-                                             ? Math.abs(Math.sin(Math.PI * var2))
+                                          index == 5
+                                             ? Math.abs(Math.sin(Math.PI * amount))
                                              : (
-                                                var1 == 6
-                                                   ? 1.0 - Math.abs(Math.sin(Math.PI * var2))
-                                                   : Math.sqrt(Math.max(0.0, 1.0 - Math.pow(2.0 * var8 - 1.0, 2.0)))
+                                                index == 6
+                                                   ? 1.0 - Math.abs(Math.sin(Math.PI * amount))
+                                                   : Math.sqrt(Math.max(0.0, 1.0 - Math.pow(2.0 * abs2 - 1.0, 2.0)))
                                              )
                                        )
                                  )
                            )
                      )
                );
-            double var50 = 0.3 + 0.7 * var45;
-            return var4 <= var50 && (var4 >= var50 - 0.19 || var8 >= 0.83);
+            double amount20 = 0.3 + 0.7 * amount16;
+            return amount2 <= amount20 && (amount2 >= amount20 - 0.19 || abs2 >= 0.83);
          case HELIX:
-            double var44 = var14 + (Math.PI * 2) * var4 * (1 + var1 % 4);
-            return var12 < 0.14 || var12 <= 1.0 && var12 > 0.22 && (var1 < 4 ? Math.cos(var44) : Math.abs(Math.cos(var44))) > 0.46;
+            double amount15 = atan22 + (Math.PI * 2) * amount2 * (1 + index % 4);
+            return hypot2 < 0.14 || hypot2 <= 1.0 && hypot2 > 0.22 && (index < 4 ? Math.cos(amount15) : Math.abs(Math.cos(amount15))) > 0.46;
          case VESSEL:
-            double var43 = var1 == 0
-               ? 0.95 - 0.61 * var4
+            double amount14 = index == 0
+               ? 0.95 - 0.61 * amount2
                : (
-                  var1 == 1
-                     ? 0.34 + 0.62 * var4
+                  index == 1
+                     ? 0.34 + 0.62 * amount2
                      : (
-                        var1 == 2
-                           ? 0.4 + 0.55 * var16 * var16
+                        index == 2
+                           ? 0.4 + 0.55 * amount4 * amount4
                            : (
-                              var1 == 3
-                                 ? 0.96 - 0.65 * var16 * var16
+                              index == 3
+                                 ? 0.96 - 0.65 * amount4 * amount4
                                  : (
-                                    var1 == 4
-                                       ? 0.66 + 0.26 * Math.cos((Math.PI * 4) * var4)
+                                    index == 4
+                                       ? 0.66 + 0.26 * Math.cos((Math.PI * 4) * amount2)
                                        : (
-                                          var1 == 5
-                                             ? 0.48 + 0.44 * Math.abs(var16)
-                                             : (var1 == 6 ? 0.35 + 0.6 * Math.sqrt(var4) : 0.88 - 0.48 * Math.sqrt(var4))
+                                          index == 5
+                                             ? 0.48 + 0.44 * Math.abs(amount4)
+                                             : (index == 6 ? 0.35 + 0.6 * Math.sqrt(amount2) : 0.88 - 0.48 * Math.sqrt(amount2))
                                        )
                                  )
                            )
                      )
                );
-            return var12 <= var43;
+            return hypot2 <= amount14;
          case GEAR:
-            return var12 >= 0.23 && var12 < 0.76 + 0.23 * (Math.cos(var14 * (6 + var1 * 2)) > 0.0 ? 1 : 0);
+            return hypot2 >= 0.23 && hypot2 < 0.76 + 0.23 * (Math.cos(atan22 * (6 + index * 2)) > 0.0 ? 1 : 0);
          case WAVE:
-            double var42 = 0.53 + 0.34 * Math.sin((var1 % 4 + 1) * Math.PI * (var1 < 4 ? var2 : var12));
-            return Math.abs(var4 - var42) < 0.115;
+            double amount13 = 0.53 + 0.34 * Math.sin((index % 4 + 1) * Math.PI * (index < 4 ? amount : hypot2));
+            return Math.abs(amount2 - amount13) < 0.115;
          case CRYSTAL:
-            return poly(var2, var6, var18, Math.PI / var18) <= 0.98 * (1.0 - Math.abs(var16)) + 0.07;
+            return poly(amount, amount3, index2, Math.PI / index2) <= 0.98 * (1.0 - Math.abs(amount4)) + 0.07;
          case TRUSS:
-            double var41 = (var2 + 1.0) * (var1 + 2) / 2.0;
-            double var49 = Math.abs(2.0 * (var41 - Math.floor(var41)) - 1.0);
-            return var10 > 0.78 && (Math.abs(var4 - var49) < 0.12 || var4 < 0.1 || var4 > 0.9) || var4 < 0.09;
+            double amount12 = (amount + 1.0) * (index + 2) / 2.0;
+            double abs7 = Math.abs(2.0 * (amount12 - Math.floor(amount12)) - 1.0);
+            return abs3 > 0.78 && (Math.abs(amount2 - abs7) < 0.12 || amount2 < 0.1 || amount2 > 0.9) || amount2 < 0.09;
          case VAULT:
-            double var40 = var1 == 0
-               ? 1.0 - Math.min(var8, var10)
+            double amount11 = index == 0
+               ? 1.0 - Math.min(abs2, abs3)
                : (
-                  var1 == 1
-                     ? 1.0 - Math.max(var8, var10)
+                  index == 1
+                     ? 1.0 - Math.max(abs2, abs3)
                      : (
-                        var1 == 2
-                           ? Math.sqrt(Math.max(0.0, 1.0 - Math.min(var2 * var2, var6 * var6)))
+                        index == 2
+                           ? Math.sqrt(Math.max(0.0, 1.0 - Math.min(amount * amount, amount3 * amount3)))
                            : (
-                              var1 == 3
-                                 ? Math.sqrt(Math.max(0.0, 1.0 - Math.max(var2 * var2, var6 * var6)))
+                              index == 3
+                                 ? Math.sqrt(Math.max(0.0, 1.0 - Math.max(amount * amount, amount3 * amount3)))
                                  : (
-                                    var1 == 4
-                                       ? 1.0 - Math.abs(var8 - var10)
+                                    index == 4
+                                       ? 1.0 - Math.abs(abs2 - abs3)
                                        : (
-                                          var1 == 5
-                                             ? 1.0 - var8 * var10
-                                             : (var1 == 6 ? 0.5 + 0.44 * Math.cos((Math.PI * 2) * var12) : 0.5 + 0.45 * (var2 * var2 - var6 * var6))
+                                          index == 5
+                                             ? 1.0 - abs2 * abs3
+                                             : (index == 6 ? 0.5 + 0.44 * Math.cos((Math.PI * 2) * hypot2) : 0.5 + 0.45 * (amount * amount - amount3 * amount3))
                                        )
                                  )
                            )
                      )
                );
-            return Math.abs(var4 - var40) < 0.125;
+            return Math.abs(amount2 - amount11) < 0.125;
          case LATTICE:
-            double var39 = (var1 % 4 + 1) * Math.PI;
-            double var48 = Math.sin(var2 * var39) * Math.cos(var16 * var39)
-               + Math.sin(var16 * var39) * Math.cos(var6 * var39)
-               + Math.sin(var6 * var39) * Math.cos(var2 * var39);
-            return var1 < 4 ? Math.abs(var48) < 0.39 : var48 > 0.18;
+            double amount10 = (index % 4 + 1) * Math.PI;
+            double amount19 = Math.sin(amount * amount10) * Math.cos(amount4 * amount10)
+               + Math.sin(amount4 * amount10) * Math.cos(amount3 * amount10)
+               + Math.sin(amount3 * amount10) * Math.cos(amount * amount10);
+            return index < 4 ? Math.abs(amount19) < 0.39 : amount19 > 0.18;
          case SUPERELLIPSOID:
-            double var38 = new double[]{1.3, 3.5, 5.5, 7.0, 1.1, 4.5}[var1];
-            double var47 = var1 == 3 ? 8.0 : (var1 == 4 ? 2.5 : var38);
-            double var51 = var1 == 5 ? var4 : Math.abs(var16);
-            return Math.pow(var8, var38) + Math.pow(var10, var38) + Math.pow(var51, var47) <= 1.0;
+            double amount9 = new double[]{1.3, 3.5, 5.5, 7.0, 1.1, 4.5}[index];
+            double amount18 = index == 3 ? 8.0 : (index == 4 ? 2.5 : amount9);
+            double amount21 = index == 5 ? amount2 : Math.abs(amount4);
+            return Math.pow(abs2, amount9) + Math.pow(abs3, amount9) + Math.pow(amount21, amount18) <= 1.0;
          case POLYHEDRON:
-            if (var1 == 0) {
-               return var2 + var6 + var16 <= 1.0 && var2 - var6 - var16 <= 1.0 && -var2 + var6 - var16 <= 1.0 && -var2 - var6 + var16 <= 1.0;
-            } else if (var1 == 1) {
-               return var8 + var10 + Math.abs(var16) <= 1.0;
-            } else if (var1 == 2) {
-               return var8 + var10 + Math.abs(var16) <= 1.8 && Math.max(var8, Math.max(var10, Math.abs(var16))) <= 0.84;
+            if (index == 0) {
+               return amount + amount3 + amount4 <= 1.0 && amount - amount3 - amount4 <= 1.0 && -amount + amount3 - amount4 <= 1.0 && -amount - amount3 + amount4 <= 1.0;
+            } else if (index == 1) {
+               return abs2 + abs3 + Math.abs(amount4) <= 1.0;
+            } else if (index == 2) {
+               return abs2 + abs3 + Math.abs(amount4) <= 1.8 && Math.max(abs2, Math.max(abs3, Math.abs(amount4))) <= 0.84;
             } else {
-               double var19 = (1.0 + Math.sqrt(5.0)) / 2.0;
-               if (var1 == 3) {
-                  return var8 + var10 + Math.abs(var16) <= 1.7
-                     && Math.max(var19 * var8 + var10, Math.max(var19 * var10 + Math.abs(var16), var19 * Math.abs(var16) + var8)) <= 1.75;
+               double amount5 = (1.0 + Math.sqrt(5.0)) / 2.0;
+               if (index == 3) {
+                  return abs2 + abs3 + Math.abs(amount4) <= 1.7
+                     && Math.max(amount5 * abs2 + abs3, Math.max(amount5 * abs3 + Math.abs(amount4), amount5 * Math.abs(amount4) + abs2)) <= 1.75;
                } else {
-                  if (var1 == 4) {
-                     return Math.max(var8 + var10, Math.max(var10 + Math.abs(var16), Math.abs(var16) + var8)) <= 1.3;
+                  if (index == 4) {
+                     return Math.max(abs2 + abs3, Math.max(abs3 + Math.abs(amount4), Math.abs(amount4) + abs2)) <= 1.3;
                   }
 
-                  return var8 + var10 + Math.abs(var16) <= 2.2 && Math.max(var8, Math.max(var10, Math.abs(var16))) <= 0.88;
+                  return abs2 + abs3 + Math.abs(amount4) <= 2.2 && Math.max(abs2, Math.max(abs3, Math.abs(amount4))) <= 0.88;
                }
             }
          case CURVATURE:
-            if (var1 == 0) {
-               return Math.abs(var4 - (0.1 + 0.8 * var12 * var12)) < 0.1;
-            } else if (var1 == 1) {
-               return Math.abs(var4 - (0.5 + 0.36 * (var2 * var2 - var6 * var6))) < 0.1;
-            } else if (var1 == 2) {
-               return Math.abs(var12 - 0.24 * Math.cosh(1.6 * var16)) < 0.1;
+            if (index == 0) {
+               return Math.abs(amount2 - (0.1 + 0.8 * hypot2 * hypot2)) < 0.1;
+            } else if (index == 1) {
+               return Math.abs(amount2 - (0.5 + 0.36 * (amount * amount - amount3 * amount3))) < 0.1;
+            } else if (index == 2) {
+               return Math.abs(hypot2 - 0.24 * Math.cosh(1.6 * amount4)) < 0.1;
             } else {
-               if (var1 != 3) {
-                  if (var1 == 4) {
-                     return Math.abs(var12 - Math.sqrt(0.12 + 0.65 * var16 * var16)) < 0.1;
+               if (index != 3) {
+                  if (index == 4) {
+                     return Math.abs(hypot2 - Math.sqrt(0.12 + 0.65 * amount4 * amount4)) < 0.1;
                   }
 
-                  return Math.abs(var4 - (0.16 + 0.62 * (var2 * var2 + 0.4 * var6 * var6))) < 0.1;
+                  return Math.abs(amount2 - (0.16 + 0.62 * (amount * amount + 0.4 * amount3 * amount3))) < 0.1;
                }
 
-               return Math.abs(Math.sin(var14 - (Math.PI * 2) * var4)) < 0.21 && var12 <= 0.95;
+               return Math.abs(Math.sin(atan22 - (Math.PI * 2) * amount2)) < 0.21 && hypot2 <= 0.95;
             }
          case GEODESIC:
-            double var21 = var1 >= 3 ? var16 : var4;
-            double var23 = Math.sqrt(var2 * var2 + var21 * var21 + var6 * var6);
-            if (!(var23 < 0.72) && !(var23 > 1.05)) {
-               double var25 = Math.asin(Math.max(-1.0, Math.min(1.0, var21 / var23)));
-               int var27 = 4 + var1 % 3 * 4;
-               double var28 = var25 * var27 / Math.PI;
-               double var30 = var14 * var27 / (Math.PI * 2);
-               double var32 = Math.abs(var28 - Math.rint(var28));
-               double var34 = Math.abs(var30 - Math.rint(var30));
-               double var36 = Math.abs(var28 + var30 - Math.rint(var28 + var30));
-               return var32 < 0.17 || var34 < 0.15 || var36 < 0.12;
+            double amount6 = index >= 3 ? amount4 : amount2;
+            double sqrt2 = Math.sqrt(amount * amount + amount6 * amount6 + amount3 * amount3);
+            if (!(sqrt2 < 0.72) && !(sqrt2 > 1.05)) {
+               double asin2 = Math.asin(Math.max(-1.0, Math.min(1.0, amount6 / sqrt2)));
+               int index3 = 4 + index % 3 * 4;
+               double amount7 = asin2 * index3 / Math.PI;
+               double amount8 = atan22 * index3 / (Math.PI * 2);
+               double abs4 = Math.abs(amount7 - Math.rint(amount7));
+               double abs5 = Math.abs(amount8 - Math.rint(amount8));
+               double abs6 = Math.abs(amount7 + amount8 - Math.rint(amount7 + amount8));
+               return abs4 < 0.17 || abs5 < 0.15 || abs6 < 0.12;
             }
 
             return false;
          default:
-            throw new IllegalArgumentException(var0.name());
+            throw new IllegalArgumentException(genType.name());
       }
    }
 }

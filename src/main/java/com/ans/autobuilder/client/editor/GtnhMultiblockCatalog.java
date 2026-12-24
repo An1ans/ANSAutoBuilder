@@ -21,136 +21,136 @@ import net.minecraft.nbt.NBTTagCompound;
 public class GtnhMultiblockCatalog {
    private static List<GtnhMultiblockCatalog.DiscoveredMultiblock> CACHE = null;
 
-   public static GtnhMultiblockCatalog.MultiblockCaps detectCaps(GtnhMultiblockCatalog.DiscoveredMultiblock var0) {
-      GtnhMultiblockCatalog.MultiblockCaps var1 = new GtnhMultiblockCatalog.MultiblockCaps();
-      if (var0 == null) {
-         return var1;
+   public static GtnhMultiblockCatalog.MultiblockCaps detectCaps(GtnhMultiblockCatalog.DiscoveredMultiblock discoveredMultiblock) {
+      GtnhMultiblockCatalog.MultiblockCaps multiblockCaps = new GtnhMultiblockCatalog.MultiblockCaps();
+      if (discoveredMultiblock == null) {
+         return multiblockCaps;
       } else {
          try {
-            Object[] var2 = fetchMetaTileEntitiesArray();
-            if (var2 == null || var0.mId < 0 || var0.mId >= var2.length || var2[var0.mId] == null) {
-               return var1;
+            Object[] fetchMetaTileEntitiesArrayArray = fetchMetaTileEntitiesArray();
+            if (fetchMetaTileEntitiesArrayArray == null || discoveredMultiblock.mId < 0 || discoveredMultiblock.mId >= fetchMetaTileEntitiesArrayArray.length || fetchMetaTileEntitiesArrayArray[discoveredMultiblock.mId] == null) {
+               return multiblockCaps;
             }
 
-            Object var3 = var2[var0.mId];
-            StringBuilder var4 = new StringBuilder();
-            var4.append(var0.displayName).append(" ").append(var0.className).append(" ");
+            Object value = fetchMetaTileEntitiesArrayArray[discoveredMultiblock.mId];
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.append(discoveredMultiblock.displayName).append(" ").append(discoveredMultiblock.className).append(" ");
 
             try {
-               Method var5 = var3.getClass().getMethod("getDescription");
-               Object var6 = var5.invoke(var3);
-               if (var6 instanceof String[]) {
-                  String[] var7 = (String[])var6;
+               Method method = value.getClass().getMethod("getDescription");
+               Object invoke2 = method.invoke(value);
+               if (invoke2 instanceof String[]) {
+                  String[] textArray = (String[])invoke2;
 
-                  for (int var8 = 0; var8 < var7.length; var8++) {
-                     if (var7[var8] != null) {
-                        var4.append(var7[var8]).append(" ");
+                  for (int index = 0; index < textArray.length; index++) {
+                     if (textArray[index] != null) {
+                        stringBuilder.append(textArray[index]).append(" ");
                      }
                   }
                }
-            } catch (Throwable var10) {
+            } catch (Throwable throwable) {
             }
 
             try {
-               Method var12 = var3.getClass().getMethod("getStructureDescription", ItemStack.class);
-               Object var14 = var12.invoke(var3, var0.iconStack);
-               if (var14 instanceof String[]) {
-                  String[] var15 = (String[])var14;
+               Method method2 = value.getClass().getMethod("getStructureDescription", ItemStack.class);
+               Object invoke3 = method2.invoke(value, discoveredMultiblock.iconStack);
+               if (invoke3 instanceof String[]) {
+                  String[] textArray2 = (String[])invoke3;
 
-                  for (int var16 = 0; var16 < var15.length; var16++) {
-                     if (var15[var16] != null) {
-                        var4.append(var15[var16]).append(" ");
+                  for (int index2 = 0; index2 < textArray2.length; index2++) {
+                     if (textArray2[index2] != null) {
+                        stringBuilder.append(textArray2[index2]).append(" ");
                      }
                   }
                }
-            } catch (Throwable var9) {
+            } catch (Throwable throwable2) {
             }
 
-            String var13 = var4.toString().toLowerCase();
-            if (var13.length() > 40) {
-               var1.hasCoils = var13.contains("coil")
-                  || var13.contains("heating")
-                  || var13.contains("катушк")
-                  || var13.contains("котушк")
-                  || var13.contains("нагреват");
-               var1.hasEnergy = var13.contains("energy")
-                  || var13.contains("dynamo")
-                  || var13.contains("laser")
-                  || var13.contains("power")
-                  || var13.contains("энерг")
-                  || var13.contains("енерг")
-                  || var13.contains("динамо");
-               var1.hasInputBus = var13.contains("input bus")
-                  || var13.contains("входная шина")
-                  || var13.contains("входной шлюз")
-                  || var13.contains("item input")
-                  || var13.contains("bus")
-                  || var13.contains("шин");
-               var1.hasOutputBus = var13.contains("output bus")
-                  || var13.contains("выходная шина")
-                  || var13.contains("выходной шлюз")
-                  || var13.contains("item output")
-                  || var13.contains("bus")
-                  || var13.contains("шин");
-               var1.hasInputHatch = var13.contains("input hatch")
-                  || var13.contains("входной люк")
-                  || var13.contains("fluid input")
-                  || var13.contains("hatch")
-                  || var13.contains("люк");
-               var1.hasOutputHatch = var13.contains("output hatch")
-                  || var13.contains("выходной люк")
-                  || var13.contains("fluid output")
-                  || var13.contains("hatch")
-                  || var13.contains("люк");
-               var1.hasMaint = var13.contains("maintenance") || var13.contains("обслуживан") || var13.contains("обслугов") || var13.contains("ремонт");
-               var1.hasMuffler = var13.contains("muffler") || var13.contains("выхлоп") || var13.contains("вихлоп") || var13.contains("глушит");
-               var1.hasGlass = var13.contains("glass")
-                  || var13.contains("borosilicate")
-                  || var13.contains("стекл")
-                  || var13.contains("скло")
-                  || var13.contains("боросил");
-               var1.hasCatalyst = var13.contains("catalyst") || var13.contains("катализ") || var13.contains("каталіз") || var13.contains("chemical plant");
-               var1.hasData = var13.contains("data access")
-                  || var13.contains("data bank")
-                  || var13.contains("optical")
-                  || var13.contains("доступ")
-                  || var13.contains("оптич");
-               var1.hasParam = var13.contains("param") || var13.contains("rack") || var13.contains("overclock") || var13.contains("quantum computer");
-               var1.hasRotor = var13.contains("rotor") || var13.contains("turbine") || var13.contains("ротор") || var13.contains("турбин");
-               var1.hasCapacitor = var13.contains("capacitor") || var13.contains("lapotronic") || var13.contains("tfft") || var13.contains("конденсатор");
-               var1.hasPipeCasing = var13.contains("pipe casing") || var13.contains("item pipe") || var13.contains("трубн");
-               var1.hasUnitCasing = var13.contains("unit casing")
-                  || var13.contains("component casing")
-                  || var13.contains("motor")
-                  || var13.contains("space elevator")
-                  || var13.contains("assembly line");
-               var1.hasManipulator = var13.contains("manipulator")
-                  || var13.contains("shielding")
-                  || var13.contains("eye of harmony")
-                  || var13.contains("spacetime");
-               var1.hasPiston = var13.contains("piston") || var13.contains("protective") || var13.contains("super chest") || var13.contains("implosion");
-               var1.hasEssentia = var13.contains("essentia") || var13.contains("alchem") || var13.contains("эссенц") || var13.contains("алхим");
-               if (var13.contains("max") || var13.contains("uxv") || var13.contains("umv") || var13.contains("uev") || var13.contains("uiv")) {
-                  var1.maxTier = 16;
-               } else if (!var13.contains("tier")
-                  && !var13.contains("тир")
-                  && !var13.contains("height")
-                  && !var13.contains("length")
-                  && !var13.contains("layer")
-                  && !var13.contains("высот")
-                  && !var13.contains("длин")
-                  && !var13.contains("слой")
-                  && !var1.hasCoils
-                  && !var1.hasGlass) {
-                  var1.maxTier = 1;
+            String text = stringBuilder.toString().toLowerCase();
+            if (text.length() > 40) {
+               multiblockCaps.hasCoils = text.contains("coil")
+                  || text.contains("heating")
+                  || text.contains("катушк")
+                  || text.contains("котушк")
+                  || text.contains("нагреват");
+               multiblockCaps.hasEnergy = text.contains("energy")
+                  || text.contains("dynamo")
+                  || text.contains("laser")
+                  || text.contains("power")
+                  || text.contains("энерг")
+                  || text.contains("енерг")
+                  || text.contains("динамо");
+               multiblockCaps.hasInputBus = text.contains("input bus")
+                  || text.contains("входная шина")
+                  || text.contains("входной шлюз")
+                  || text.contains("item input")
+                  || text.contains("bus")
+                  || text.contains("шин");
+               multiblockCaps.hasOutputBus = text.contains("output bus")
+                  || text.contains("выходная шина")
+                  || text.contains("выходной шлюз")
+                  || text.contains("item output")
+                  || text.contains("bus")
+                  || text.contains("шин");
+               multiblockCaps.hasInputHatch = text.contains("input hatch")
+                  || text.contains("входной люк")
+                  || text.contains("fluid input")
+                  || text.contains("hatch")
+                  || text.contains("люк");
+               multiblockCaps.hasOutputHatch = text.contains("output hatch")
+                  || text.contains("выходной люк")
+                  || text.contains("fluid output")
+                  || text.contains("hatch")
+                  || text.contains("люк");
+               multiblockCaps.hasMaint = text.contains("maintenance") || text.contains("обслуживан") || text.contains("обслугов") || text.contains("ремонт");
+               multiblockCaps.hasMuffler = text.contains("muffler") || text.contains("выхлоп") || text.contains("вихлоп") || text.contains("глушит");
+               multiblockCaps.hasGlass = text.contains("glass")
+                  || text.contains("borosilicate")
+                  || text.contains("стекл")
+                  || text.contains("скло")
+                  || text.contains("боросил");
+               multiblockCaps.hasCatalyst = text.contains("catalyst") || text.contains("катализ") || text.contains("каталіз") || text.contains("chemical plant");
+               multiblockCaps.hasData = text.contains("data access")
+                  || text.contains("data bank")
+                  || text.contains("optical")
+                  || text.contains("доступ")
+                  || text.contains("оптич");
+               multiblockCaps.hasParam = text.contains("param") || text.contains("rack") || text.contains("overclock") || text.contains("quantum computer");
+               multiblockCaps.hasRotor = text.contains("rotor") || text.contains("turbine") || text.contains("ротор") || text.contains("турбин");
+               multiblockCaps.hasCapacitor = text.contains("capacitor") || text.contains("lapotronic") || text.contains("tfft") || text.contains("конденсатор");
+               multiblockCaps.hasPipeCasing = text.contains("pipe casing") || text.contains("item pipe") || text.contains("трубн");
+               multiblockCaps.hasUnitCasing = text.contains("unit casing")
+                  || text.contains("component casing")
+                  || text.contains("motor")
+                  || text.contains("space elevator")
+                  || text.contains("assembly line");
+               multiblockCaps.hasManipulator = text.contains("manipulator")
+                  || text.contains("shielding")
+                  || text.contains("eye of harmony")
+                  || text.contains("spacetime");
+               multiblockCaps.hasPiston = text.contains("piston") || text.contains("protective") || text.contains("super chest") || text.contains("implosion");
+               multiblockCaps.hasEssentia = text.contains("essentia") || text.contains("alchem") || text.contains("эссенц") || text.contains("алхим");
+               if (text.contains("max") || text.contains("uxv") || text.contains("umv") || text.contains("uev") || text.contains("uiv")) {
+                  multiblockCaps.maxTier = 16;
+               } else if (!text.contains("tier")
+                  && !text.contains("тир")
+                  && !text.contains("height")
+                  && !text.contains("length")
+                  && !text.contains("layer")
+                  && !text.contains("высот")
+                  && !text.contains("длин")
+                  && !text.contains("слой")
+                  && !multiblockCaps.hasCoils
+                  && !multiblockCaps.hasGlass) {
+                  multiblockCaps.maxTier = 1;
                } else {
-                  var1.maxTier = 14;
+                  multiblockCaps.maxTier = 14;
                }
             }
-         } catch (Throwable var11) {
+         } catch (Throwable throwable3) {
          }
 
-         return var1;
+         return multiblockCaps;
       }
    }
 
@@ -162,33 +162,33 @@ public class GtnhMultiblockCatalog {
       if (CACHE != null) {
          return CACHE;
       } else {
-         ArrayList var0 = new ArrayList();
-         Block var1 = null;
+         ArrayList arrayList = new ArrayList();
+         Block block2 = null;
 
          try {
-            Object var2 = Block.field_149771_c.func_82594_a("gregtech:gt.blockmachines");
-            if (var2 instanceof Block) {
-               var1 = (Block)var2;
+            Object object = Block.blockRegistry.getObject("gregtech:gt.blockmachines");
+            if (object instanceof Block) {
+               block2 = (Block)object;
             }
-         } catch (Throwable var12) {
+         } catch (Throwable throwable) {
          }
 
-         Item var13 = var1 != null ? Item.func_150898_a(var1) : null;
-         Object[] var3 = fetchMetaTileEntitiesArray();
-         if (var3 != null) {
-            for (int var4 = 0; var4 < var3.length; var4++) {
-               Object var5 = var3[var4];
-               if (var5 != null) {
-                  Class var6 = var5.getClass();
-                  if (isMultiblockControllerClass(var6)) {
-                     String var7 = var6.getName();
-                     String var8 = var7.toLowerCase();
-                     if (!var8.contains("hatch") && !var8.contains("bus") && !var8.contains("cable") && !var8.contains("pipe") && !var8.contains("wire")) {
-                        ItemStack var9 = var13 != null ? new ItemStack(var13, 1, var4) : new ItemStack(Blocks.field_150339_S);
-                        String var10 = resolveName(var5, var9, var6.getSimpleName());
-                        if (var10 != null && !var10.isEmpty() && !var10.startsWith("tile.null")) {
-                           String var11 = detectSourceMod(var7);
-                           var0.add(new GtnhMultiblockCatalog.DiscoveredMultiblock(var4, var10, var6.getSimpleName(), var9, var11));
+         Item item2 = block2 != null ? Item.getItemFromBlock(block2) : null;
+         Object[] fetchMetaTileEntitiesArrayArray = fetchMetaTileEntitiesArray();
+         if (fetchMetaTileEntitiesArrayArray != null) {
+            for (int index = 0; index < fetchMetaTileEntitiesArrayArray.length; index++) {
+               Object value = fetchMetaTileEntitiesArrayArray[index];
+               if (value != null) {
+                  Class class2 = value.getClass();
+                  if (isMultiblockControllerClass(class2)) {
+                     String text = class2.getName();
+                     String text2 = text.toLowerCase();
+                     if (!text2.contains("hatch") && !text2.contains("bus") && !text2.contains("cable") && !text2.contains("pipe") && !text2.contains("wire")) {
+                        ItemStack itemStack = item2 != null ? new ItemStack(item2, 1, index) : new ItemStack(Blocks.iron_block);
+                        String text3 = resolveName(value, itemStack, class2.getSimpleName());
+                        if (text3 != null && !text3.isEmpty() && !text3.startsWith("tile.null")) {
+                           String text4 = detectSourceMod(text);
+                           arrayList.add(new GtnhMultiblockCatalog.DiscoveredMultiblock(index, text3, class2.getSimpleName(), itemStack, text4));
                         }
                      }
                   }
@@ -196,54 +196,54 @@ public class GtnhMultiblockCatalog {
             }
          }
 
-         Collections.sort(var0, new Comparator<GtnhMultiblockCatalog.DiscoveredMultiblock>() {
-            public int compare(GtnhMultiblockCatalog.DiscoveredMultiblock var1, GtnhMultiblockCatalog.DiscoveredMultiblock var2) {
-               return var1.displayName.compareToIgnoreCase(var2.displayName);
+         Collections.sort(arrayList, new Comparator<GtnhMultiblockCatalog.DiscoveredMultiblock>() {
+            public int compare(GtnhMultiblockCatalog.DiscoveredMultiblock block2, GtnhMultiblockCatalog.DiscoveredMultiblock object) {
+               return block2.displayName.compareToIgnoreCase(object.displayName);
             }
          });
-         CACHE = var0;
+         CACHE = arrayList;
          return CACHE;
       }
    }
 
    private static Object[] fetchMetaTileEntitiesArray() {
-      String[] var0 = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
+      String[] textArray = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
 
-      for (int var1 = 0; var1 < var0.length; var1++) {
+      for (int index = 0; index < textArray.length; index++) {
          try {
-            Class var2 = Class.forName(var0[var1]);
-            Field var3 = var2.getField("METATILEENTITIES");
-            Object var4 = var3.get(null);
-            if (var4 instanceof Object[]) {
-               return (Object[])var4;
+            Class class2 = Class.forName(textArray[index]);
+            Field field = class2.getField("METATILEENTITIES");
+            Object get2 = field.get(null);
+            if (get2 instanceof Object[]) {
+               return (Object[])get2;
             }
-         } catch (Throwable var5) {
+         } catch (Throwable throwable) {
          }
       }
 
       return null;
    }
 
-   private static boolean isMultiblockControllerClass(Class<?> var0) {
-      for (Class var1 = var0; var1 != null && var1 != Object.class; var1 = var1.getSuperclass()) {
-         String var2 = var1.getSimpleName();
-         if (var2.contains("MultiBlockBase")
-            || var2.contains("MultiblockBase")
-            || var2.contains("MTEMultiBlockBase")
-            || var2.contains("EnhancedMultiBlockBase")
-            || var2.contains("GT_MetaTileEntity_MultiBlockBase")
-            || var2.contains("ExtendedPowerMultiBlockBase")) {
+   private static boolean isMultiblockControllerClass(Class<?> class2) {
+      for (Class class3 = class2; class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
+         String text = class3.getSimpleName();
+         if (text.contains("MultiBlockBase")
+            || text.contains("MultiblockBase")
+            || text.contains("MTEMultiBlockBase")
+            || text.contains("EnhancedMultiBlockBase")
+            || text.contains("GT_MetaTileEntity_MultiBlockBase")
+            || text.contains("ExtendedPowerMultiBlockBase")) {
             return true;
          }
 
-         Class[] var3 = var1.getInterfaces();
+         Class[] classArray = class3.getInterfaces();
 
-         for (int var4 = 0; var4 < var3.length; var4++) {
-            String var5 = var3[var4].getSimpleName();
-            if (var5.equals("IConstructable")
-               || var5.equals("ISurvivalConstructable")
-               || var5.equals("IMultiblockInfoContainer")
-               || var5.equals("IAlignmentProvider")) {
+         for (int index = 0; index < classArray.length; index++) {
+            String text2 = classArray[index].getSimpleName();
+            if (text2.equals("IConstructable")
+               || text2.equals("ISurvivalConstructable")
+               || text2.equals("IMultiblockInfoContainer")
+               || text2.equals("IAlignmentProvider")) {
                return true;
             }
          }
@@ -252,81 +252,81 @@ public class GtnhMultiblockCatalog {
       return false;
    }
 
-   private static String resolveName(Object var0, ItemStack var1, String var2) {
+   private static String resolveName(Object value, ItemStack itemStack, String text) {
       try {
-         String var3 = var1.func_82833_r();
-         if (var3 != null && !var3.isEmpty() && !var3.startsWith("tile.") && !var3.startsWith("gt.blockmachines")) {
-            return var3;
+         String text2 = itemStack.getDisplayName();
+         if (text2 != null && !text2.isEmpty() && !text2.startsWith("tile.") && !text2.startsWith("gt.blockmachines")) {
+            return text2;
          }
-      } catch (Throwable var6) {
+      } catch (Throwable throwable) {
       }
 
       try {
-         Method var7 = var0.getClass().getMethod("getLocalName");
-         Object var4 = var7.invoke(var0);
-         if (var4 instanceof String && !((String)var4).isEmpty()) {
-            return (String)var4;
+         Method method = value.getClass().getMethod("getLocalName");
+         Object invoke2 = method.invoke(value);
+         if (invoke2 instanceof String && !((String)invoke2).isEmpty()) {
+            return (String)invoke2;
          }
-      } catch (Throwable var5) {
+      } catch (Throwable throwable2) {
       }
 
-      return var2.replace("MTE", "").replace("GT_MetaTileEntity_", "");
+      return text.replace("MTE", "").replace("GT_MetaTileEntity_", "");
    }
 
-   private static String detectSourceMod(String var0) {
-      String var1 = var0.toLowerCase();
-      if (var1.contains("gtplusplus")) {
+   private static String detectSourceMod(String text) {
+      String text2 = text.toLowerCase();
+      if (text2.contains("gtplusplus")) {
          return "GT++";
-      } else if (var1.contains("bartworks")) {
+      } else if (text2.contains("bartworks")) {
          return "BartWorks";
-      } else if (var1.contains("goodgenerator")) {
+      } else if (text2.contains("goodgenerator")) {
          return "GoodGen";
-      } else if (var1.contains("tectech")) {
+      } else if (text2.contains("tectech")) {
          return "TecTech";
-      } else if (var1.contains("kekztech")) {
+      } else if (text2.contains("kekztech")) {
          return "KekzTech";
-      } else if (var1.contains("galaxyspace") || var1.contains("amunra")) {
+      } else if (text2.contains("galaxyspace") || text2.contains("amunra")) {
          return "Space";
-      } else if (var1.contains("kubatech")) {
+      } else if (text2.contains("kubatech")) {
          return "KubaTech";
-      } else if (var1.contains("bwcrossmod")) {
+      } else if (text2.contains("bwcrossmod")) {
          return "BW+";
-      } else if (var1.contains("gtnhintergalactic")) {
+      } else if (text2.contains("gtnhintergalactic")) {
          return "Intergalactic";
       } else {
-         return var1.contains("boxplusplus") ? "Box++" : "GT5U";
+         return text2.contains("boxplusplus") ? "Box++" : "GT5U";
       }
    }
 
-   public static GtnhPresets.BuiltPreset buildGenericWithController(GtnhMultiblockCatalog.DiscoveredMultiblock var0, GtnhPresets.PresetConfig var1) {
-      String var2 = var0.displayName.replaceAll("[^A-Za-z0-9_\\- ]", "").trim();
-      if (var2.isEmpty()) {
-         var2 = "GT_Multi_" + var0.mId;
+   public static GtnhPresets.BuiltPreset buildGenericWithController(GtnhMultiblockCatalog.DiscoveredMultiblock discoveredMultiblock, GtnhPresets.PresetConfig presetConfig) {
+      String text = discoveredMultiblock.displayName.replaceAll("[^A-Za-z0-9_\\- ]", "").trim();
+      if (text.isEmpty()) {
+         text = "GT_Multi_" + discoveredMultiblock.mId;
       }
 
-      if (var2.length() > 28) {
-         var2 = var2.substring(0, 28).trim();
+      if (text.length() > 28) {
+         text = text.substring(0, 28).trim();
       }
 
-      var2 = var2.replace(' ', '_');
-      int var3 = Math.max(1, var1.sizeParam);
-      GtnhPresets.BuiltPreset var4 = StructureLibCapture.tryCapture(var0.mId, var2, var3, var1);
-      if (var4 != null && var4.blockCount > 1) {
-         applyChoices(var4, var1, var0.mId);
-         return var4;
+      text = text.replace(' ', '_');
+      int max2 = Math.max(1, presetConfig.sizeParam);
+      GtnhPresets.BuiltPreset builtPreset = StructureLibCapture.tryCapture(discoveredMultiblock.mId, text, max2, presetConfig);
+      if (builtPreset != null && builtPreset.blockCount > 1) {
+         applyChoices(builtPreset, presetConfig, discoveredMultiblock.mId);
+         return builtPreset;
       } else {
          return null;
       }
    }
 
-   public static boolean hasCoils(GtnhPresets.BuiltPreset var0) {
-      if (var0 == null) {
+   public static boolean hasCoils(GtnhPresets.BuiltPreset builtPreset) {
+      if (builtPreset == null) {
          return false;
       } else {
-         HashSet var1 = new HashSet();
+         HashSet hashSet = new HashSet();
 
-         for (SchematicEditorState.BlockCell var3 : var0.cells.values()) {
-            if (var1.add(var3.blockId << 8 | var3.meta) && GuiRegistryBlockPicker.isCoil(Block.func_149729_e(var3.blockId), var3.meta)) {
+         for (SchematicEditorState.BlockCell blockCell : builtPreset.cells.values()) {
+            if (hashSet.add(blockCell.blockId << 8 | blockCell.meta) && GuiRegistryBlockPicker.isCoil(Block.getBlockById(blockCell.blockId), blockCell.meta)) {
                return true;
             }
          }
@@ -335,39 +335,39 @@ public class GtnhMultiblockCatalog {
       }
    }
 
-   private static void applyChoices(GtnhPresets.BuiltPreset var0, GtnhPresets.PresetConfig var1, int var2) {
-      GuiRegistryBlockPicker.PickResult[] var3 = new GuiRegistryBlockPicker.PickResult[]{
-         var1.customCoil,
-         var1.customEnergy,
-         var1.customInputBus,
-         var1.customOutputBus,
-         var1.customInputHatch,
-         var1.customOutputHatch,
-         var1.customMaint,
-         var1.customMuffler,
-         var1.customGlass,
-         var1.customCatalyst,
-         var1.customData,
-         var1.customParam,
-         var1.customRotor,
-         var1.customCapacitor,
-         var1.customPipeCasing,
-         var1.customUnitCasing,
-         var1.customManipulator,
-         var1.customPiston,
-         var1.customEssentia,
-         var1.customCasing
+   private static void applyChoices(GtnhPresets.BuiltPreset builtPreset, GtnhPresets.PresetConfig presetConfig, int value) {
+      GuiRegistryBlockPicker.PickResult[] pickResultArray = new GuiRegistryBlockPicker.PickResult[]{
+         presetConfig.customCoil,
+         presetConfig.customEnergy,
+         presetConfig.customInputBus,
+         presetConfig.customOutputBus,
+         presetConfig.customInputHatch,
+         presetConfig.customOutputHatch,
+         presetConfig.customMaint,
+         presetConfig.customMuffler,
+         presetConfig.customGlass,
+         presetConfig.customCatalyst,
+         presetConfig.customData,
+         presetConfig.customParam,
+         presetConfig.customRotor,
+         presetConfig.customCapacitor,
+         presetConfig.customPipeCasing,
+         presetConfig.customUnitCasing,
+         presetConfig.customManipulator,
+         presetConfig.customPiston,
+         presetConfig.customEssentia,
+         presetConfig.customCasing
       };
-      boolean var4 = false;
+      boolean flag = false;
 
-      for (GuiRegistryBlockPicker.PickResult var8 : var3) {
-         if (var8 != null) {
-            var4 = true;
+      for (GuiRegistryBlockPicker.PickResult pickResult : pickResultArray) {
+         if (pickResult != null) {
+            flag = true;
          }
       }
 
-      if (var4) {
-         GuiRegistryBlockPicker.FilterMode[] var22 = new GuiRegistryBlockPicker.FilterMode[]{
+      if (flag) {
+         GuiRegistryBlockPicker.FilterMode[] filterModeArray = new GuiRegistryBlockPicker.FilterMode[]{
             GuiRegistryBlockPicker.FilterMode.COILS,
             GuiRegistryBlockPicker.FilterMode.ENERGY,
             GuiRegistryBlockPicker.FilterMode.INPUT_BUS,
@@ -389,77 +389,77 @@ public class GtnhMultiblockCatalog {
             GuiRegistryBlockPicker.FilterMode.ESSENTIA,
             GuiRegistryBlockPicker.FilterMode.CASING
          };
-         boolean[] var23 = new boolean[var3.length];
-         HashMap var24 = new HashMap();
+         boolean[] booleanArray = new boolean[pickResultArray.length];
+         HashMap map = new HashMap();
 
-         for (long var9 : new ArrayList<>(var0.cells.keySet())) {
-            SchematicEditorState.BlockCell var11 = var0.cells.get(var9);
-            Block var12 = Block.func_149729_e(var11.blockId);
-            int var13 = var11.tileNbt != null && var11.tileNbt.func_74764_b("mID") ? var11.tileNbt.func_74765_d("mID") & '\uffff' : -1;
-            if (var12 != null && var13 != var2) {
-               long var14 = (long)var11.blockId << 32 | var13 + 1L << 8 | var11.meta;
-               Integer var16 = (Integer)var24.get(var14);
-               if (var16 == null) {
-                  var16 = -1;
-                  if (GuiRegistryBlockPicker.isCoil(var12, var11.meta)) {
-                     var16 = 0;
-                  } else if (Item.func_150898_a(var12) != null) {
+         for (long index : new ArrayList<>(builtPreset.cells.keySet())) {
+            SchematicEditorState.BlockCell blockCell = builtPreset.cells.get(index);
+            Block block2 = Block.getBlockById(blockCell.blockId);
+            int short2 = blockCell.tileNbt != null && blockCell.tileNbt.hasKey("mID") ? blockCell.tileNbt.getShort("mID") & '\uffff' : -1;
+            if (block2 != null && short2 != value) {
+               long value2 = (long)blockCell.blockId << 32 | short2 + 1L << 8 | blockCell.meta;
+               Integer integer = (Integer)map.get(value2);
+               if (integer == null) {
+                  integer = -1;
+                  if (GuiRegistryBlockPicker.isCoil(block2, blockCell.meta)) {
+                     integer = 0;
+                  } else if (Item.getItemFromBlock(block2) != null) {
                      try {
-                        ItemStack var17 = new ItemStack(var12, 1, var13 >= 0 ? var13 : var11.meta);
-                        String var18 = Block.field_149771_c.func_148750_c(var12);
-                        GuiRegistryBlockPicker.PickResult var19 = new GuiRegistryBlockPicker.PickResult(
-                           var12, var11.meta, var13, var17.func_82833_r(), var18 + " " + var17.func_77977_a(), var18.split(":")[0], var17
+                        ItemStack itemStack = new ItemStack(block2, 1, short2 >= 0 ? short2 : blockCell.meta);
+                        String text = Block.blockRegistry.getNameForObject(block2);
+                        GuiRegistryBlockPicker.PickResult pickResult2 = new GuiRegistryBlockPicker.PickResult(
+                           block2, blockCell.meta, short2, itemStack.getDisplayName(), text + " " + itemStack.getUnlocalizedName(), text.split(":")[0], itemStack
                         );
 
-                        for (int var20 = 1; var20 < var22.length; var20++) {
-                           if (GuiRegistryBlockPicker.matchesSlot(var22[var20], var19)) {
-                              var16 = var20;
+                        for (int index2 = 1; index2 < filterModeArray.length; index2++) {
+                           if (GuiRegistryBlockPicker.matchesSlot(filterModeArray[index2], pickResult2)) {
+                              integer = index2;
                               break;
                            }
                         }
-                     } catch (Exception var21) {
+                     } catch (Exception exception) {
                      }
                   }
 
-                  var24.put(var14, var16);
+                  map.put(value2, integer);
                }
 
-               if (var16 >= 0 && var3[var16] != null) {
-                  var23[var16] = true;
-                  int var27 = (int)(var9 >> 40);
-                  int var28 = (int)(var9 >> 20 & 1048575L);
-                  int var29 = (int)(var9 & 1048575L);
-                  if (var3[var16] == GtnhPresets.SKIP_SLOT) {
-                     var0.set(var27, var28, var29, Blocks.field_150350_a, 0, null);
+               if (integer >= 0 && pickResultArray[integer] != null) {
+                  booleanArray[integer] = true;
+                  int value3 = (int)(index >> 40);
+                  int value4 = (int)(index >> 20 & 1048575L);
+                  int value5 = (int)(index & 1048575L);
+                  if (pickResultArray[integer] == GtnhPresets.SKIP_SLOT) {
+                     builtPreset.set(value3, value4, value5, Blocks.air, 0, null);
                   } else {
-                     placePickedIfPresent(var0, var27, var28, var29, var3[var16], var11.tileNbt == null ? 2 : var11.tileNbt.func_74771_c("mFacing"));
+                     placePickedIfPresent(builtPreset, value3, value4, value5, pickResultArray[integer], blockCell.tileNbt == null ? 2 : blockCell.tileNbt.getByte("mFacing"));
                   }
                }
             }
          }
 
-         for (int var26 = 0; var26 < var3.length; var26++) {
-            if (var3[var26] != null && var3[var26] != GtnhPresets.SKIP_SLOT && !var23[var26]) {
-               var0.missingSlots = var0.missingSlots + (var0.missingSlots.isEmpty() ? "" : ", ") + var22[var26].title;
+         for (int index3 = 0; index3 < pickResultArray.length; index3++) {
+            if (pickResultArray[index3] != null && pickResultArray[index3] != GtnhPresets.SKIP_SLOT && !booleanArray[index3]) {
+               builtPreset.missingSlots = builtPreset.missingSlots + (builtPreset.missingSlots.isEmpty() ? "" : ", ") + filterModeArray[index3].title;
             }
          }
       }
    }
 
-   private static void placePickedIfPresent(GtnhPresets.BuiltPreset var0, int var1, int var2, int var3, GuiRegistryBlockPicker.PickResult var4, byte var5) {
-      if (var4 != null && var4 != GtnhPresets.SKIP_SLOT && var4.block != null) {
-         if (var4.gtMid >= 0) {
-            NBTTagCompound var6 = new NBTTagCompound();
-            var6.func_74778_a("id", "BaseMetaTileEntity");
-            var6.func_74768_a("x", var1);
-            var6.func_74768_a("y", var2);
-            var6.func_74768_a("z", var3);
-            var6.func_74777_a("mID", (short)var4.gtMid);
-            var6.func_74774_a("mFacing", var5);
-            var6.func_74774_a("mColor", (byte)0);
-            var0.set(var1, var2, var3, var4.block, var4.meta, var6);
+   private static void placePickedIfPresent(GtnhPresets.BuiltPreset builtPreset, int value, int value2, int value3, GuiRegistryBlockPicker.PickResult pickResult, byte value4) {
+      if (pickResult != null && pickResult != GtnhPresets.SKIP_SLOT && pickResult.block != null) {
+         if (pickResult.gtMid >= 0) {
+            NBTTagCompound nbtTagCompound = new NBTTagCompound();
+            nbtTagCompound.setString("id", "BaseMetaTileEntity");
+            nbtTagCompound.setInteger("x", value);
+            nbtTagCompound.setInteger("y", value2);
+            nbtTagCompound.setInteger("z", value3);
+            nbtTagCompound.setShort("mID", (short)pickResult.gtMid);
+            nbtTagCompound.setByte("mFacing", value4);
+            nbtTagCompound.setByte("mColor", (byte)0);
+            builtPreset.set(value, value2, value3, pickResult.block, pickResult.meta, nbtTagCompound);
          } else {
-            var0.set(var1, var2, var3, var4.block, var4.meta, null);
+            builtPreset.set(value, value2, value3, pickResult.block, pickResult.meta, null);
          }
       }
    }
@@ -471,12 +471,12 @@ public class GtnhMultiblockCatalog {
       public final ItemStack iconStack;
       public final String sourceTag;
 
-      public DiscoveredMultiblock(int var1, String var2, String var3, ItemStack var4, String var5) {
-         this.mId = var1;
-         this.displayName = var2;
-         this.className = var3;
-         this.iconStack = var4;
-         this.sourceTag = var5;
+      public DiscoveredMultiblock(int value, String text, String text2, ItemStack itemStack, String text3) {
+         this.mId = value;
+         this.displayName = text;
+         this.className = text2;
+         this.iconStack = itemStack;
+         this.sourceTag = text3;
       }
    }
 

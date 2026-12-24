@@ -53,35 +53,35 @@ public class GuiBlockPicker extends GuiScreen {
    private static final int BTN_SELECT = 1;
    private static final int BTN_BACK = 2;
 
-   public GuiBlockPicker(GuiStyledMaterials var1, Block var2, int var3, String var4) {
-      this.parentScreen = var1;
-      this.targetBlock = var2;
-      this.targetMeta = var3;
-      this.targetName = var4;
+   public GuiBlockPicker(GuiStyledMaterials guiStyledMaterials, Block block2, int value, String text) {
+      this.parentScreen = guiStyledMaterials;
+      this.targetBlock = block2;
+      this.targetMeta = value;
+      this.targetName = text;
 
-      for (Object var6 : Block.field_149771_c) {
-         if (var6 instanceof Block) {
-            Block var7 = (Block)var6;
-            if (var7 != Blocks.field_150350_a) {
-               Item var8 = Item.func_150898_a(var7);
-               if (var8 != null) {
-                  String var9 = String.valueOf(Block.field_149771_c.func_148750_c(var7));
-                  ArrayList var10 = new ArrayList();
+      for (Object value2 : Block.blockRegistry) {
+         if (value2 instanceof Block) {
+            Block block3 = (Block)value2;
+            if (block3 != Blocks.air) {
+               Item item2 = Item.getItemFromBlock(block3);
+               if (item2 != null) {
+                  String text2 = String.valueOf(Block.blockRegistry.getNameForObject(block3));
+                  ArrayList<ItemStack> itemStackList = new ArrayList<>();
 
                   try {
-                     var7.func_149666_a(var8, null, var10);
-                  } catch (Throwable var14) {
+                     block3.getSubBlocks(item2, null, itemStackList);
+                  } catch (Throwable throwable) {
                   }
 
-                  if (var10.isEmpty()) {
-                     ItemStack var15 = new ItemStack(var8, 1, 0);
-                     String var16 = safeDisplayName(var15, var9);
-                     this.allBlocks.add(new GuiBlockPicker.BlockOption(var7, 0, var15, var16, var9));
+                  if (itemStackList.isEmpty()) {
+                     ItemStack itemStack = new ItemStack(item2, 1, 0);
+                     String text3 = safeDisplayName(itemStack, text2);
+                     this.allBlocks.add(new GuiBlockPicker.BlockOption(block3, 0, itemStack, text3, text2));
                   } else {
-                     for (ItemStack var12 : var10) {
-                        if (var12 != null) {
-                           String var13 = safeDisplayName(var12, var9);
-                           this.allBlocks.add(new GuiBlockPicker.BlockOption(var7, var12.func_77960_j(), var12, var13, var9));
+                     for (ItemStack itemStack2 : itemStackList) {
+                        if (itemStack2 != null) {
+                           String text4 = safeDisplayName(itemStack2, text2);
+                           this.allBlocks.add(new GuiBlockPicker.BlockOption(block3, itemStack2.getItemDamage(), itemStack2, text4, text2));
                         }
                      }
                   }
@@ -93,194 +93,194 @@ public class GuiBlockPicker extends GuiScreen {
       this.applyFilter("");
    }
 
-   private static String safeDisplayName(ItemStack var0, String var1) {
+   private static String safeDisplayName(ItemStack itemStack, String text) {
       try {
-         String var2 = var0.func_82833_r();
-         return var2 != null && !var2.isEmpty() ? var2 : var1;
-      } catch (Throwable var3) {
-         return var1;
+         String text2 = itemStack.getDisplayName();
+         return text2 != null && !text2.isEmpty() ? text2 : text;
+      } catch (Throwable throwable) {
+         return text;
       }
    }
 
-   private void applyFilter(String var1) {
+   private void applyFilter(String text) {
       this.filteredBlocks.clear();
-      String var2 = var1 == null ? "" : var1.trim().toLowerCase();
+      String text2 = text == null ? "" : text.trim().toLowerCase();
 
-      for (int var3 = 0; var3 < this.allBlocks.size(); var3++) {
-         GuiBlockPicker.BlockOption var4 = this.allBlocks.get(var3);
-         if (var2.isEmpty() || var4.displayName.toLowerCase().contains(var2) || var4.regName.toLowerCase().contains(var2)) {
-            this.filteredBlocks.add(var4);
+      for (int index = 0; index < this.allBlocks.size(); index++) {
+         GuiBlockPicker.BlockOption blockOption = this.allBlocks.get(index);
+         if (text2.isEmpty() || blockOption.displayName.toLowerCase().contains(text2) || blockOption.regName.toLowerCase().contains(text2)) {
+            this.filteredBlocks.add(blockOption);
          }
       }
 
       this.scrollOffset = 0;
       this.selectedIndex = -1;
       if (this.btnSelect != null) {
-         this.btnSelect.field_146124_l = false;
+         this.btnSelect.enabled = false;
       }
    }
 
-   public void func_73866_w_() {
-      this.field_146292_n.clear();
-      this.panelW = Math.min(this.field_146294_l - 20, 500);
-      this.panelH = Math.min(this.field_146295_m - 20, 320);
-      this.panelX = (this.field_146294_l - this.panelW) / 2;
-      this.panelY = (this.field_146295_m - this.panelH) / 2;
-      this.tfSearch = new GuiTextField(this.field_146289_q, this.panelX + 16, this.panelY + 42, this.panelW - 32, 18);
-      this.tfSearch.func_146203_f(64);
-      this.tfSearch.func_146195_b(true);
-      this.tfSearch.func_146180_a(this.lastQuery);
+   public void initGui() {
+      this.buttonList.clear();
+      this.panelW = Math.min(this.width - 20, 500);
+      this.panelH = Math.min(this.height - 20, 320);
+      this.panelX = (this.width - this.panelW) / 2;
+      this.panelY = (this.height - this.panelH) / 2;
+      this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 16, this.panelY + 42, this.panelW - 32, 18);
+      this.tfSearch.setMaxStringLength(64);
+      this.tfSearch.setFocused(true);
+      this.tfSearch.setText(this.lastQuery);
       this.listX = this.panelX + 16;
       this.listY = this.panelY + 66;
       this.listW = this.panelW - 32;
       this.listH = this.panelH - 108;
       this.visibleRows = Math.max(4, (this.listH - 6) / 22);
       this.btnSelect = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, this.panelY + this.panelH - 32, 180, 22, "Замінити на обраний", true);
-      this.btnSelect.field_146124_l = this.selectedIndex >= 0 && this.selectedIndex < this.filteredBlocks.size();
-      this.field_146292_n.add(this.btnSelect);
-      this.field_146292_n
+      this.btnSelect.enabled = this.selectedIndex >= 0 && this.selectedIndex < this.filteredBlocks.size();
+      this.buttonList.add(this.btnSelect);
+      this.buttonList
          .add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 146, this.panelY + this.panelH - 32, 130, 22, "Скасувати", false));
    }
 
    private void replaceSelected() {
       if (this.selectedIndex >= 0 && this.selectedIndex < this.filteredBlocks.size()) {
-         GuiBlockPicker.BlockOption var1 = this.filteredBlocks.get(this.selectedIndex);
-         SchematicWorld var2 = ClientProxy.schematic;
-         ISchematic var3 = SchematicaHelper.getUnderlyingSchematic(var2);
-         if (var2 != null && var3 != null) {
-            int var4 = var3.getWidth();
-            int var5 = var3.getHeight();
-            int var6 = var3.getLength();
-            int var7 = 0;
+         GuiBlockPicker.BlockOption blockOption = this.filteredBlocks.get(this.selectedIndex);
+         SchematicWorld schematicWorld = ClientProxy.schematic;
+         ISchematic iSchematic = SchematicaHelper.getUnderlyingSchematic(schematicWorld);
+         if (schematicWorld != null && iSchematic != null) {
+            int width2 = iSchematic.getWidth();
+            int height2 = iSchematic.getHeight();
+            int length = iSchematic.getLength();
+            int value = 0;
 
-            for (int var8 = 0; var8 < var5; var8++) {
-               for (int var9 = 0; var9 < var4; var9++) {
-                  for (int var10 = 0; var10 < var6; var10++) {
-                     Block var11 = var3.getBlock(var9, var8, var10);
-                     int var12 = var3.getBlockMetadata(var9, var8, var10);
-                     if (var11 == this.targetBlock && var12 == this.targetMeta) {
-                        var3.setBlock(var9, var8, var10, var1.block, var1.meta);
-                        var7++;
+            for (int index = 0; index < height2; index++) {
+               for (int index2 = 0; index2 < width2; index2++) {
+                  for (int index3 = 0; index3 < length; index3++) {
+                     Block block2 = iSchematic.getBlock(index2, index, index3);
+                     int blockMetadata = iSchematic.getBlockMetadata(index2, index, index3);
+                     if (block2 == this.targetBlock && blockMetadata == this.targetMeta) {
+                        iSchematic.setBlock(index2, index, index3, blockOption.block, blockOption.meta);
+                        value++;
                      }
                   }
                }
             }
 
-            RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(var2);
+            RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
             SchematicPrinter.INSTANCE.refresh();
-            if (this.field_146297_k.field_71439_g != null) {
-               this.field_146297_k
-                  .field_71439_g
-                  .func_145747_a(
-                     new ChatComponentText("§a[ANS AutoBuilder]§f Замінено §e" + var7 + "§f блоків: §7" + this.targetName + "§f -> §a" + var1.displayName)
+            if (this.mc.thePlayer != null) {
+               this.mc
+                  .thePlayer
+                  .addChatMessage(
+                     new ChatComponentText("§a[ANS AutoBuilder]§f Замінено §e" + value + "§f блоків: §7" + this.targetName + "§f -> §a" + blockOption.displayName)
                   );
             }
 
             this.parentScreen.rebuildList();
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
          }
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 2) {
-         this.field_146297_k.func_147108_a(this.parentScreen);
-      } else if (var1.field_146127_k == 1) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 2) {
+         this.mc.displayGuiScreen(this.parentScreen);
+      } else if (guiButton.id == 1) {
          this.replaceSelected();
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (this.tfSearch.func_146206_l()) {
-         this.tfSearch.func_146201_a(var1, var2);
-         String var3 = this.tfSearch.func_146179_b();
-         if (!var3.equals(this.lastQuery)) {
-            this.lastQuery = var3;
-            this.applyFilter(var3);
+   protected void keyTyped(char character, int value) {
+      if (this.tfSearch.isFocused()) {
+         this.tfSearch.textboxKeyTyped(character, value);
+         String text = this.tfSearch.getText();
+         if (!text.equals(this.lastQuery)) {
+            this.lastQuery = text;
+            this.applyFilter(text);
          }
       }
 
-      super.func_73869_a(var1, var2);
+      super.keyTyped(character, value);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
-      this.tfSearch.func_146192_a(var1, var2, var3);
-      if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
-         int var4 = (var2 - this.listY - 4) / 22;
-         int var5 = this.scrollOffset + var4;
-         if (var5 >= 0 && var5 < this.filteredBlocks.size()) {
-            long var6 = System.currentTimeMillis();
-            if (var5 == this.lastClickedIndex && var6 - this.lastClickTime < 350L) {
-               this.selectedIndex = var5;
+   protected void mouseClicked(int value, int value2, int value3) {
+      super.mouseClicked(value, value2, value3);
+      this.tfSearch.mouseClicked(value, value2, value3);
+      if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
+         int value4 = (value2 - this.listY - 4) / 22;
+         int value5 = this.scrollOffset + value4;
+         if (value5 >= 0 && value5 < this.filteredBlocks.size()) {
+            long currentTimeMillis2 = System.currentTimeMillis();
+            if (value5 == this.lastClickedIndex && currentTimeMillis2 - this.lastClickTime < 350L) {
+               this.selectedIndex = value5;
                this.replaceSelected();
                return;
             }
 
-            this.selectedIndex = var5;
-            this.lastClickedIndex = var5;
-            this.lastClickTime = var6;
-            this.btnSelect.field_146124_l = true;
+            this.selectedIndex = value5;
+            this.lastClickedIndex = value5;
+            this.lastClickTime = currentTimeMillis2;
+            this.btnSelect.enabled = true;
          }
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, this.filteredBlocks.size() - this.visibleRows);
-         if (var1 > 0 && this.scrollOffset > 0) {
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, this.filteredBlocks.size() - this.visibleRows);
+         if (eventDWheel > 0 && this.scrollOffset > 0) {
             this.scrollOffset--;
          }
 
-         if (var1 < 0 && this.scrollOffset < var2) {
+         if (eventDWheel < 0 && this.scrollOffset < max2) {
             this.scrollOffset++;
          }
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lВибір блоку для заміни: §e" + this.targetName, this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      this.func_73732_a(
-         this.field_146289_q, "§7Пошук за назвою або ID (напр. diamond, алмаз, stone):", this.panelX + this.panelW / 2, this.panelY + 26, -7035976
+      this.drawCenteredString(this.fontRendererObj, "§lВибір блоку для заміни: §e" + this.targetName, this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(
+         this.fontRendererObj, "§7Пошук за назвою або ID (напр. diamond, алмаз, stone):", this.panelX + this.panelW / 2, this.panelY + 26, -7035976
       );
-      this.tfSearch.func_146194_f();
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      this.tfSearch.drawTextBox();
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
 
-      for (int var4 = 0; var4 < this.visibleRows; var4++) {
-         int var5 = this.scrollOffset + var4;
-         if (var5 >= this.filteredBlocks.size()) {
+      for (int index = 0; index < this.visibleRows; index++) {
+         int value3 = this.scrollOffset + index;
+         if (value3 >= this.filteredBlocks.size()) {
             break;
          }
 
-         GuiBlockPicker.BlockOption var6 = this.filteredBlocks.get(var5);
-         int var7 = this.listY + 4 + var4 * 22;
-         if (var5 == this.selectedIndex) {
-            Gui.func_73734_a(this.listX + 2, var7 - 1, this.listX + this.listW - 2, var7 + 22 - 3, -1435686695);
+         GuiBlockPicker.BlockOption blockOption = this.filteredBlocks.get(value3);
+         int value4 = this.listY + 4 + index * 22;
+         if (value3 == this.selectedIndex) {
+            Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 22 - 3, -1435686695);
          }
 
-         RenderHelper.func_74520_c();
+         RenderHelper.enableGUIStandardItemLighting();
 
          try {
-            ITEM_RENDERER.func_82406_b(this.field_146289_q, this.field_146297_k.func_110434_K(), var6.stack, this.listX + 6, var7 + 1);
-         } catch (Throwable var9) {
+            ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), blockOption.stack, this.listX + 6, value4 + 1);
+         } catch (Throwable throwable) {
          }
 
-         RenderHelper.func_74518_a();
+         RenderHelper.disableStandardItemLighting();
          GL11.glDisable(2896);
-         this.field_146289_q.func_78276_b(var6.displayName, this.listX + 28, var7 + 5, -1906448);
-         int var8 = this.field_146289_q.func_78256_a(var6.regName);
-         this.field_146289_q.func_78276_b("§7" + var6.regName, this.listX + this.listW - var8 - 8, var7 + 5, -7035976);
+         this.fontRendererObj.drawString(blockOption.displayName, this.listX + 28, value4 + 5, -1906448);
+         int stringWidth = this.fontRendererObj.getStringWidth(blockOption.regName);
+         this.fontRendererObj.drawString("§7" + blockOption.regName, this.listX + this.listW - stringWidth - 8, value4 + 5, -7035976);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(value, value2, amount);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 
@@ -291,12 +291,12 @@ public class GuiBlockPicker extends GuiScreen {
       final String displayName;
       final String regName;
 
-      BlockOption(Block var1, int var2, ItemStack var3, String var4, String var5) {
-         this.block = var1;
-         this.meta = var2;
-         this.stack = var3;
-         this.displayName = var4;
-         this.regName = var5;
+      BlockOption(Block block2, int value, ItemStack itemStack, String text, String text2) {
+         this.block = block2;
+         this.meta = value;
+         this.stack = itemStack;
+         this.displayName = text;
+         this.regName = text2;
       }
    }
 }

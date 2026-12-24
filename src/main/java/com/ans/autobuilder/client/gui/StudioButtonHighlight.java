@@ -8,32 +8,32 @@ public final class StudioButtonHighlight {
    private StudioButtonHighlight() {
    }
 
-   static int color(double var0) {
-      return java.awt.Color.HSBtoRGB((float)(var0 / (2 * Math.PI)), 0.78f, 1f);
+   static int color(double amount) {
+      return java.awt.Color.HSBtoRGB((float)(amount / (2 * Math.PI)), 0.78f, 1f);
    }
 
-   private static void v(Tessellator var0, int var1, int var2, int var3) {
-      var0.func_78370_a(var3 >> 16 & 0xFF, var3 >> 8 & 0xFF, var3 & 0xFF, 225);
-      var0.func_78377_a(var1, var2, 0.0);
+   private static void v(Tessellator tessellator, int value, int value2, int value3) {
+      tessellator.setColorRGBA(value3 >> 16 & 0xFF, value3 >> 8 & 0xFF, value3 & 0xFF, 225);
+      tessellator.addVertex(value, value2, 0.0);
    }
 
-   private static void quad(Tessellator var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8) {
-      v(var0, var1, var4, var8);
-      v(var0, var3, var4, var7);
-      v(var0, var3, var2, var6);
-      v(var0, var1, var2, var5);
+   private static void quad(Tessellator tessellator, int value, int value2, int value3, int value4, int value5, int value6, int value7, int value8) {
+      v(tessellator, value, value4, value8);
+      v(tessellator, value3, value4, value7);
+      v(tessellator, value3, value2, value6);
+      v(tessellator, value, value2, value5);
    }
 
-   public static void draw(GuiButton var0, int var1, int var2) {
-      if (var0.field_146127_k == 609 && var0.field_146124_l) {
-         int var3 = var0.field_146128_h;
-         int var4 = var0.field_146129_i;
-         if (var1 >= 5 && var2 >= 5) {
-            double var5 = System.currentTimeMillis() % 4400L * 0.0014279966607226332;
-            int var7 = color(var5);
-            int var8 = color(var5 + 1.6);
-            int var9 = color(var5 + 3.2);
-            int var10 = color(var5 + 4.8);
+   public static void draw(GuiButton guiButton, int value, int value2) {
+      if (guiButton.id == 609 && guiButton.enabled) {
+         int value3 = guiButton.xPosition;
+         int value4 = guiButton.yPosition;
+         if (value >= 5 && value2 >= 5) {
+            double currentTimeMillis2 = System.currentTimeMillis() % 4400L * 0.0014279966607226332;
+            int color2 = color(currentTimeMillis2);
+            int color3 = color(currentTimeMillis2 + 1.6);
+            int color4 = color(currentTimeMillis2 + 3.2);
+            int color5 = color(currentTimeMillis2 + 4.8);
             GL11.glPushAttrib(24641);
 
             try {
@@ -41,13 +41,13 @@ public final class StudioButtonHighlight {
                GL11.glEnable(3042);
                GL11.glBlendFunc(770, 771);
                GL11.glShadeModel(7425);
-               Tessellator var11 = Tessellator.field_78398_a;
-               var11.func_78382_b();
-               quad(var11, var3, var4, var3 + var1, var4 + 1, var7, var8, var8, var7);
-               quad(var11, var3 + var1 - 1, var4 + 1, var3 + var1, var4 + var2 - 1, var8, var8, var9, var9);
-               quad(var11, var3, var4 + var2 - 1, var3 + var1, var4 + var2, var10, var9, var9, var10);
-               quad(var11, var3, var4 + 1, var3 + 1, var4 + var2 - 1, var7, var7, var10, var10);
-               var11.func_78381_a();
+               Tessellator tessellator = Tessellator.instance;
+               tessellator.startDrawingQuads();
+               quad(tessellator, value3, value4, value3 + value, value4 + 1, color2, color3, color3, color2);
+               quad(tessellator, value3 + value - 1, value4 + 1, value3 + value, value4 + value2 - 1, color3, color3, color4, color4);
+               quad(tessellator, value3, value4 + value2 - 1, value3 + value, value4 + value2, color5, color4, color4, color5);
+               quad(tessellator, value3, value4 + 1, value3 + 1, value4 + value2 - 1, color2, color2, color5, color5);
+               tessellator.draw();
             } finally {
                GL11.glPopAttrib();
             }

@@ -35,78 +35,78 @@ public final class GuiPresetImport extends GuiScreen {
       {"Abfielder", "https://www.abfielder.com/Products/BrowseProducts.php"}
    };
 
-   static String siteUrl(int var0) {
-      int var1 = var0 - 3;
-      return var1 >= 0 && var1 < SITES.length ? SITES[var1][1] : null;
+   static String siteUrl(int index) {
+      int index2 = index - 3;
+      return index2 >= 0 && index2 < SITES.length ? SITES[index2][1] : null;
    }
 
-   GuiPresetImport(GuiPresetCatalog var1) {
-      this.parent = var1;
+   GuiPresetImport(GuiPresetCatalog guiPresetCatalog) {
+      this.parent = guiPresetCatalog;
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       this.closed = false;
       Keyboard.enableRepeatEvents(true);
       this.layout();
    }
 
-   private void button(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(
-         var1, this.x + var2, this.y + var3, var4, 19, this.field_146289_q.func_78269_a(var5, var4 - 8), UiTheme.ACCENT_CYAN
+   private void button(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(
+         index, this.x + index2, this.y + index3, index4, 19, this.fontRendererObj.trimStringToWidth(text, index4 - 8), UiTheme.ACCENT_CYAN
       );
-      var7.field_146124_l = var6;
-      this.field_146292_n.add(var7);
+      flatButton.enabled = flag;
+      this.buttonList.add(flatButton);
    }
 
    private void layout() {
       if (this.url != null) {
-         this.draft = this.url.func_146179_b();
+         this.draft = this.url.getText();
       }
 
-      this.w = Math.min(470, this.field_146294_l - 16);
-      this.x = (this.field_146294_l - this.w) / 2;
-      this.y = Math.max(2, (this.field_146295_m - 224) / 2);
-      this.field_146292_n.clear();
+      this.w = Math.min(470, this.width - 16);
+      this.x = (this.width - this.w) / 2;
+      this.y = Math.max(2, (this.height - 224) / 2);
+      this.buttonList.clear();
       this.button(0, this.w - 74, 6, 65, "Назад", true);
       this.button(1, 9, 38, this.w - 18, "Вибрати файл на комп’ютері", !this.busy);
-      this.url = new GuiTextField(this.field_146289_q, this.x + 10, this.y + 76, this.w - 113, 19);
-      this.url.func_146203_f(1500);
-      this.url.func_146180_a(this.draft);
+      this.url = new GuiTextField(this.fontRendererObj, this.x + 10, this.y + 76, this.w - 113, 19);
+      this.url.setMaxStringLength(1500);
+      this.url.setText(this.draft);
       this.button(2, this.w - 99, 76, 90, "Відкрити URL", !this.busy);
-      int var1 = (this.w - 22) / 2;
+      int index = (this.w - 22) / 2;
 
-      for (int var2 = 0; var2 < SITES.length; var2++) {
-         int var3 = var2 % 2;
-         this.button(3 + var2, var3 == 0 ? 9 : 13 + var1, 143 + 22 * (var2 / 2), var3 == 0 ? var1 : this.w - 22 - var1, SITES[var2][0], !this.busy);
+      for (int index2 = 0; index2 < SITES.length; index2++) {
+         int index3 = index2 % 2;
+         this.button(3 + index2, index3 == 0 ? 9 : 13 + index, 143 + 22 * (index2 / 2), index3 == 0 ? index : this.w - 22 - index, SITES[index2][0], !this.busy);
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         int var2 = var1.field_146127_k;
-         if (var2 == 0) {
-            this.field_146297_k.func_147108_a(this.parent);
+   protected void actionPerformed(GuiButton var1) {
+      if (var1.enabled) {
+         int id2 = var1.id;
+         if (id2 == 0) {
+            this.mc.displayGuiScreen(this.parent);
          } else if (!this.busy) {
-            String var3 = siteUrl(var2);
-            if (var3 == null) {
-               if (var2 == 1 || var2 == 2) {
-                  String var4 = this.url.func_146179_b().trim();
-                  if (var2 == 2 && !var4.toLowerCase(Locale.ROOT).startsWith("https://")) {
+            String siteUrl2 = siteUrl(id2);
+            if (siteUrl2 == null) {
+               if (id2 == 1 || id2 == 2) {
+                  String trim2 = this.url.getText().trim();
+                  if (id2 == 2 && !trim2.toLowerCase(Locale.ROOT).startsWith("https://")) {
                      this.status = "Встав пряме HTTPS-посилання на файл схеми.";
                   } else {
-                     File var5 = this.field_146297_k.field_71412_D;
+                     File mcDataDir2 = this.mc.mcDataDir;
                      this.busy = true;
                      this.status = "Читаю файл…";
                      this.layout();
-                     Thread var6 = new Thread(
+                     Thread thread = new Thread(
                         () -> {
                            try {
-                              File var4x;
-                              if (var2 == 1) {
-                                 File[] var5x = new File[]{null};
+                              File file;
+                              if (id2 == 1) {
+                                 File[] file2 = new File[]{null};
                                  SwingUtilities.invokeAndWait(() -> {
-                                    JFileChooser var3xx = new JFileChooser(new File(var5, "schematics"));
-                                    var3xx.setFileFilter(new FileFilter() {
+                                    JFileChooser jFileChooser = new JFileChooser(new File(mcDataDir2, "schematics"));
+                                    jFileChooser.setFileFilter(new FileFilter() {
                                        @Override
                                        public boolean accept(File var1) {
                                           return var1.isDirectory() || SchematicImport.supports(var1.getName());
@@ -117,34 +117,34 @@ public final class GuiPresetImport extends GuiScreen {
                                           return "Minecraft blueprint (.schematic / .schem / .litematic / .nbt)";
                                        }
                                     });
-                                    if (var3xx.showOpenDialog(null) == 0) {
-                                       var5x[0] = var3xx.getSelectedFile();
+                                    if (jFileChooser.showOpenDialog(null) == 0) {
+                                       file2[0] = jFileChooser.getSelectedFile();
                                     }
                                  });
-                                 var4x = var5x[0];
+                                 file = file2[0];
                               } else {
-                                 var4x = SchematicDownload.download(var4, new File(var5, "ans-studio-imports"));
+                                 file = SchematicDownload.download(trim2, new File(mcDataDir2, "ans-studio-imports"));
                               }
 
-                              if (var4x == null) {
+                              if (file == null) {
                                  this.finish(null, null, "Файл не вибрано.");
                                  return;
                               }
 
-                              SchematicImport.Result var7x = SchematicImport.read(var4x);
-                              this.finish(var7x, var4x.getName(), null);
-                           } catch (Exception var6x) {
+                              SchematicImport.Result read2 = SchematicImport.read(file);
+                              this.finish(read2, file.getName(), null);
+                           } catch (Exception exception) {
                               this.finish(
                                  null,
                                  null,
-                                 "Не вдалося відкрити файл: " + (var6x.getMessage() == null ? var6x.getClass().getSimpleName() : var6x.getMessage())
+                                 "Не вдалося відкрити файл: " + (exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage())
                               );
                            }
                         },
                         "ANS Preset Import"
                      );
-                     var6.setDaemon(true);
-                     var6.start();
+                     thread.setDaemon(true);
+                     thread.start();
                   }
                }
             } else {
@@ -153,37 +153,37 @@ public final class GuiPresetImport extends GuiScreen {
                      throw new IOException();
                   }
 
-                  Desktop.getDesktop().browse(URI.create(var3));
-               } catch (Exception var7) {
-                  this.status = "Не вдалося відкрити браузер. " + var3;
+                  Desktop.getDesktop().browse(URI.create(siteUrl2));
+               } catch (Exception exception2) {
+                  this.status = "Не вдалося відкрити браузер. " + siteUrl2;
                }
             }
          }
       }
    }
 
-   private void finish(SchematicImport.Result var1, String var2, String var3) {
-      this.field_146297_k.func_152344_a(() -> {
-         if (!this.closed && this.field_146297_k.field_71462_r == this) {
+   private void finish(SchematicImport.Result result, String text, String text2) {
+      this.mc.func_152344_a(() -> {
+         if (!this.closed && this.mc.currentScreen == this) {
             this.busy = false;
-            if (var1 != null) {
+            if (result != null) {
                LocalPresets.invalidate();
-               this.parent.showImported(var1, var2);
-               this.field_146297_k.func_147108_a(this.parent);
+               this.parent.showImported(result, text);
+               this.mc.displayGuiScreen(this.parent);
             } else {
-               this.status = var3 == null ? "Імпорт не вдався." : var3;
+               this.status = text2 == null ? "Імпорт не вдався." : text2;
                this.layout();
             }
          }
       });
    }
 
-   private void line(String var1, int var2, int var3) {
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var1, this.w - 18), this.x + 9, this.y + var2, var3);
+   private void line(String text, int index, int index2) {
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(text, this.w - 18), this.x + 9, this.y + index, index2);
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
+   public void drawScreen(int index, int index2, float scale) {
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
       UiTheme.drawPanel(this.x, this.y, this.w, 224, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       this.line("Імпорт у пресети", 11, UiTheme.TEXT_PRIMARY);
       this.line("Пряме посилання на файл (HTTPS)", 64, UiTheme.TEXT_DIM);
@@ -191,7 +191,7 @@ public final class GuiPresetImport extends GuiScreen {
       this.line("Для GTNH шукай файли Minecraft Java 1.7.10.", 116, UiTheme.TEXT_DIM);
       this.line("Сайти зі схемами · відкриються у браузері", 131, UiTheme.TEXT_PRIMARY);
       if (this.url != null) {
-         this.url.func_146194_f();
+         this.url.drawTextBox();
       }
 
       this.line(this.status.isEmpty() ? "Нові схеми можуть потребувати адаптації блоків." : this.status, 190, UiTheme.ACCENT_CYAN);
@@ -199,36 +199,36 @@ public final class GuiPresetImport extends GuiScreen {
          this.line("Якщо URL не видно повністю, знайди сайт за назвою.", 206, UiTheme.TEXT_DIM);
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int index, int index2, int index3) {
+      super.mouseClicked(index, index2, index3);
       if (!this.busy && this.url != null) {
-         this.url.func_146192_a(var1, var2, var3);
+         this.url.mouseClicked(index, index2, index3);
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
+         this.mc.displayGuiScreen(this.parent);
       } else if (!this.busy && this.url != null) {
-         this.url.func_146201_a(var1, var2);
+         this.url.textboxKeyTyped(ch, index);
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (this.url != null) {
-         this.url.func_146178_a();
+         this.url.updateCursorCounter();
       }
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       this.closed = true;
       Keyboard.enableRepeatEvents(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

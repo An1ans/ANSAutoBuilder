@@ -76,149 +76,149 @@ public class GuiSchematicEditor extends GuiScreen {
    private int logicalW;
    private int logicalH;
 
-   public GuiSchematicEditor(GuiScreen var1) {
-      this.parentScreen = var1;
+   public GuiSchematicEditor(GuiScreen guiScreen) {
+      this.parentScreen = guiScreen;
       SchematicEditorState.editorMode = true;
       SchematicEditorState.ensureInitializedFromActiveSchematic();
    }
 
-   public void func_73866_w_() {
-      this.uiScale = Math.min(1.0F, Math.min(this.field_146294_l / 576.0F, this.field_146295_m / 354.0F));
-      this.logicalW = (int)(this.field_146294_l / this.uiScale);
-      this.logicalH = (int)(this.field_146295_m / this.uiScale);
-      this.field_146292_n.clear();
+   public void initGui() {
+      this.uiScale = Math.min(1.0F, Math.min(this.width / 576.0F, this.height / 354.0F));
+      this.logicalW = (int)(this.width / this.uiScale);
+      this.logicalH = (int)(this.height / this.uiScale);
+      this.buttonList.clear();
       this.panelW = Math.min(this.logicalW - 14, 560);
       this.panelH = Math.min(this.logicalH - 14, 336);
       this.panelX = (this.logicalW - this.panelW) / 2;
       this.panelY = (this.logicalH - this.panelH) / 2;
-      int var1 = this.panelY + 20;
-      this.btnUndo = new DarkPurpleStyle.StyledButton(2, this.panelX + 12, var1, 62, 18, "Скасувати", false);
-      this.btnRedo = new DarkPurpleStyle.StyledButton(3, this.panelX + 78, var1, 62, 18, "Повторити", false);
-      this.field_146292_n.add(this.btnUndo);
-      this.field_146292_n.add(this.btnRedo);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(23, this.panelX + 144, var1, 102, 18, "Кабелі/труби ↑↓", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(24, this.panelX + 250, var1, 116, 18, "Пресети GT §e(BETA)", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 76, var1, 64, 18, "Готово", true));
-      short var2 = 194;
+      int value = this.panelY + 20;
+      this.btnUndo = new DarkPurpleStyle.StyledButton(2, this.panelX + 12, value, 62, 18, "Скасувати", false);
+      this.btnRedo = new DarkPurpleStyle.StyledButton(3, this.panelX + 78, value, 62, 18, "Повторити", false);
+      this.buttonList.add(this.btnUndo);
+      this.buttonList.add(this.btnRedo);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(23, this.panelX + 144, value, 102, 18, "Кабелі/труби ↑↓", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, this.panelX + 250, value, 116, 18, "Пресети GT §e(BETA)", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 76, value, 64, 18, "Готово", true));
+      short value2 = 194;
       this.listX = this.panelX + 12;
       this.listY = this.panelY + 54;
-      this.listW = var2;
+      this.listW = value2;
       this.listH = 166;
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(4, this.listX, this.listY + this.listH + 6, var2, 20, "+ Додати схему (усі формати)", false));
-      int var3 = (var2 - 4) / 2;
-      this.btnDup = new DarkPurpleStyle.StyledButton(7, this.listX, this.listY + this.listH + 30, var3, 20, "Дублювати", false);
-      this.btnDel = new DarkPurpleStyle.StyledButton(8, this.listX + var3 + 4, this.listY + this.listH + 30, var3, 20, "§cВидалити", false);
-      this.field_146292_n.add(this.btnDup);
-      this.field_146292_n.add(this.btnDel);
-      int var4 = this.listX + var2 + 12;
-      int var5 = this.panelX + this.panelW - 12 - var4;
-      int var6 = this.panelY + 54;
-      int var7 = (var5 - 8) / 3;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.listX, this.listY + this.listH + 6, value2, 20, "+ Додати схему (усі формати)", false));
+      int value3 = (value2 - 4) / 2;
+      this.btnDup = new DarkPurpleStyle.StyledButton(7, this.listX, this.listY + this.listH + 30, value3, 20, "Дублювати", false);
+      this.btnDel = new DarkPurpleStyle.StyledButton(8, this.listX + value3 + 4, this.listY + this.listH + 30, value3, 20, "§cВидалити", false);
+      this.buttonList.add(this.btnDup);
+      this.buttonList.add(this.btnDel);
+      int value4 = this.listX + value2 + 12;
+      int value5 = this.panelX + this.panelW - 12 - value4;
+      int value6 = this.panelY + 54;
+      int value7 = (value5 - 8) / 3;
 
-      for (int var8 = 0; var8 < 6; var8++) {
-         int var9 = var8 % 3;
-         int var10 = var8 / 3;
-         this.dirButtons[var8] = new DarkPurpleStyle.StyledButton(
-            40 + var8, var4 + var9 * (var7 + 4), var6 + var10 * 20, var7, 18, SchematicEditorState.PLACE_DIR_LABELS[var8], false
+      for (int index = 0; index < 6; index++) {
+         int value8 = index % 3;
+         int value9 = index / 3;
+         this.dirButtons[index] = new DarkPurpleStyle.StyledButton(
+            40 + index, value4 + value8 * (value7 + 4), value6 + value9 * 20, value7, 18, SchematicEditorState.PLACE_DIR_LABELS[index], false
          );
-         this.field_146292_n.add(this.dirButtons[var8]);
+         this.buttonList.add(this.dirButtons[index]);
       }
 
-      this.btnGapMinus = new DarkPurpleStyle.StyledButton(29, var4 + 82, var6 + 44, 24, 16, "-", false);
-      this.btnGapPlus = new DarkPurpleStyle.StyledButton(30, var4 + 148, var6 + 44, 24, 16, "+", false);
-      this.field_146292_n.add(this.btnGapMinus);
-      this.field_146292_n.add(this.btnGapPlus);
-      int var13 = var6 + 74;
-      int var14 = (var5 - 6) / 2;
-      this.tfTargetBlock = new GuiTextField(this.field_146289_q, var4, var13 + 10, var14 - 22, 16);
-      this.tfTargetBlock.func_146203_f(64);
-      this.tfTargetBlock.func_146180_a(this.targetBlockText);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(25, var4 + var14 - 20, var13 + 10, 20, 16, "...", false));
-      int var15 = var4 + var14 + 6;
-      this.tfMaskBlock = new GuiTextField(this.field_146289_q, var15, var13 + 10, var14 - 22, 16);
-      this.tfMaskBlock.func_146203_f(64);
-      this.tfMaskBlock.func_146180_a(this.maskBlockText);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(26, var15 + var14 - 20, var13 + 10, 20, 16, "...", false));
-      int var11 = (var5 - 8) / 3;
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(13, var4, var13 + 31, var11, 18, "Заповнити", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(14, var4 + var11 + 4, var13 + 31, var11, 18, "Замінити", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(15, var4 + (var11 + 4) * 2, var13 + 31, var11, 18, "Очистити", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(17, var4, var13 + 53, var5, 18, "Прибрати приховане (всередині)", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(10, var4, var13 + 75, var11, 18, "Дзеркало X", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(11, var4 + var11 + 4, var13 + 75, var11, 18, "Дзеркало Y", false));
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(12, var4 + (var11 + 4) * 2, var13 + 75, var11, 18, "Дзеркало Z", false));
-      this.btnBlockEdit = new DarkPurpleStyle.StyledButton(27, var4, var13 + 98, var5, 20, "", false);
-      this.field_146292_n.add(this.btnBlockEdit);
-      this.btnHighlightMode = new DarkPurpleStyle.StyledButton(31, this.panelX + 370, var1, 108, 18, "", false);
-      this.field_146292_n.add(this.btnHighlightMode);
-      int var12 = this.panelY + this.panelH - 32;
-      this.tfSaveName = new GuiTextField(this.field_146289_q, this.panelX + 12, var12 + 2, 224, 18);
-      this.tfSaveName.func_146203_f(64);
-      this.tfSaveName.func_146180_a(this.saveName);
-      this.btnFormat = new DarkPurpleStyle.StyledButton(28, this.panelX + 242, var12, 114, 22, "", false);
-      this.field_146292_n.add(this.btnFormat);
-      this.field_146292_n.add(new DarkPurpleStyle.StyledButton(22, this.panelX + 362, var12, this.panelW - 374, 22, "Зберегти зміни", true));
+      this.btnGapMinus = new DarkPurpleStyle.StyledButton(29, value4 + 82, value6 + 44, 24, 16, "-", false);
+      this.btnGapPlus = new DarkPurpleStyle.StyledButton(30, value4 + 148, value6 + 44, 24, 16, "+", false);
+      this.buttonList.add(this.btnGapMinus);
+      this.buttonList.add(this.btnGapPlus);
+      int value10 = value6 + 74;
+      int value11 = (value5 - 6) / 2;
+      this.tfTargetBlock = new GuiTextField(this.fontRendererObj, value4, value10 + 10, value11 - 22, 16);
+      this.tfTargetBlock.setMaxStringLength(64);
+      this.tfTargetBlock.setText(this.targetBlockText);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(25, value4 + value11 - 20, value10 + 10, 20, 16, "...", false));
+      int value12 = value4 + value11 + 6;
+      this.tfMaskBlock = new GuiTextField(this.fontRendererObj, value12, value10 + 10, value11 - 22, 16);
+      this.tfMaskBlock.setMaxStringLength(64);
+      this.tfMaskBlock.setText(this.maskBlockText);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(26, value12 + value11 - 20, value10 + 10, 20, 16, "...", false));
+      int value13 = (value5 - 8) / 3;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(13, value4, value10 + 31, value13, 18, "Заповнити", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(14, value4 + value13 + 4, value10 + 31, value13, 18, "Замінити", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(15, value4 + (value13 + 4) * 2, value10 + 31, value13, 18, "Очистити", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(17, value4, value10 + 53, value5, 18, "Прибрати приховане (всередині)", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(10, value4, value10 + 75, value13, 18, "Дзеркало X", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(11, value4 + value13 + 4, value10 + 75, value13, 18, "Дзеркало Y", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(12, value4 + (value13 + 4) * 2, value10 + 75, value13, 18, "Дзеркало Z", false));
+      this.btnBlockEdit = new DarkPurpleStyle.StyledButton(27, value4, value10 + 98, value5, 20, "", false);
+      this.buttonList.add(this.btnBlockEdit);
+      this.btnHighlightMode = new DarkPurpleStyle.StyledButton(31, this.panelX + 370, value, 108, 18, "", false);
+      this.buttonList.add(this.btnHighlightMode);
+      int value14 = this.panelY + this.panelH - 32;
+      this.tfSaveName = new GuiTextField(this.fontRendererObj, this.panelX + 12, value14 + 2, 224, 18);
+      this.tfSaveName.setMaxStringLength(64);
+      this.tfSaveName.setText(this.saveName);
+      this.btnFormat = new DarkPurpleStyle.StyledButton(28, this.panelX + 242, value14, 114, 22, "", false);
+      this.buttonList.add(this.btnFormat);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(22, this.panelX + 362, value14, this.panelW - 374, 22, "Зберегти зміни", true));
       this.refreshButtons();
    }
 
    private void refreshButtons() {
-      this.btnUndo.field_146124_l = SchematicEditorState.canUndo();
-      this.btnRedo.field_146124_l = SchematicEditorState.canRedo();
-      boolean var1 = SchematicEditorState.getSelected() != null;
+      this.btnUndo.enabled = SchematicEditorState.canUndo();
+      this.btnRedo.enabled = SchematicEditorState.canRedo();
+      boolean selected = SchematicEditorState.getSelected() != null;
       if (this.btnDup != null) {
-         this.btnDup.field_146124_l = var1;
+         this.btnDup.enabled = selected;
       }
 
       if (this.btnDel != null) {
-         this.btnDel.field_146124_l = var1;
+         this.btnDel.enabled = selected;
       }
 
-      for (int var2 = 0; var2 < 6; var2++) {
-         boolean var3 = SchematicEditorState.placeDir == var2;
-         this.dirButtons[var2].field_146126_j = (var3 ? "§a● " : "§7") + SchematicEditorState.PLACE_DIR_LABELS[var2];
+      for (int index = 0; index < 6; index++) {
+         boolean flag = SchematicEditorState.placeDir == index;
+         this.dirButtons[index].displayString = (flag ? "§a● " : "§7") + SchematicEditorState.PLACE_DIR_LABELS[index];
       }
 
       if (this.btnHighlightMode != null) {
-         this.btnHighlightMode.field_146126_j = !MultiblockHighlighter.enabled
+         this.btnHighlightMode.displayString = !MultiblockHighlighter.enabled
             ? "Позиції: §cВИМК."
             : (MultiblockHighlighter.collapsed ? "Позиції: §eЗгор." : "Позиції: §aУВІМК.");
       }
 
-      this.btnBlockEdit.field_146126_j = SchematicEditorState.blockEditMode ? "§aЗаміна блока: УВІМК. (ЛКМ по блоку)" : "Замінити блок у схемі (рукою / NEI)";
-      this.btnFormat.field_146126_j = "Формат: " + this.saveFormat.label;
+      this.btnBlockEdit.displayString = SchematicEditorState.blockEditMode ? "§aЗаміна блока: УВІМК. (ЛКМ по блоку)" : "Замінити блок у схемі (рукою / NEI)";
+      this.btnFormat.displayString = "Формат: " + this.saveFormat.label;
    }
 
-   private Block parseBlock(String var1, int[] var2) {
-      if (var1 == null) {
+   private Block parseBlock(String text, int[] intArray) {
+      if (text == null) {
          return null;
       } else {
-         String var3 = var1.trim();
-         if (var3.isEmpty()) {
+         String text2 = text.trim();
+         if (text2.isEmpty()) {
             return null;
          } else {
-            int var4 = 0;
-            int var5 = var3.lastIndexOf(58);
-            if (var5 > 0) {
-               String var6 = var3.substring(var5 + 1);
+            int value = 0;
+            int lastIndexOf2 = text2.lastIndexOf(58);
+            if (lastIndexOf2 > 0) {
+               String text3 = text2.substring(lastIndexOf2 + 1);
 
                try {
-                  var4 = Integer.parseInt(var6);
-                  var3 = var3.substring(0, var5);
-               } catch (NumberFormatException var9) {
-                  var4 = 0;
+                  value = Integer.parseInt(text3);
+                  text2 = text2.substring(0, lastIndexOf2);
+               } catch (NumberFormatException numberFormatException) {
+                  value = 0;
                }
             }
 
-            if (var4 >= 0 && var4 <= 15) {
-               var2[0] = var4;
-               Object var10 = Block.field_149771_c.func_82594_a(var3);
-               if (var10 instanceof Block && var10 != Blocks.field_150350_a) {
-                  return (Block)var10;
+            if (value >= 0 && value <= 15) {
+               intArray[0] = value;
+               Object object = Block.blockRegistry.getObject(text2);
+               if (object instanceof Block && object != Blocks.air) {
+                  return (Block)object;
                } else {
                   try {
-                     Block var7 = Block.func_149729_e(Integer.parseInt(var3));
-                     return var7 == Blocks.field_150350_a ? null : var7;
-                  } catch (NumberFormatException var8) {
+                     Block block2 = Block.getBlockById(Integer.parseInt(text2));
+                     return block2 == Blocks.air ? null : block2;
+                  } catch (NumberFormatException numberFormatException2) {
                      return null;
                   }
                }
@@ -229,46 +229,46 @@ public class GuiSchematicEditor extends GuiScreen {
       }
    }
 
-   private String formatPick(GuiRegistryBlockPicker.PickResult var1) {
-      UniqueIdentifier var2 = GameRegistry.findUniqueIdentifierFor(var1.block);
-      String var3 = var2 != null ? var2.modId + ":" + var2.name : String.valueOf(Block.func_149682_b(var1.block));
-      return var1.meta > 0 ? var3 + ":" + var1.meta : var3;
+   private String formatPick(GuiRegistryBlockPicker.PickResult pickResult) {
+      UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(pickResult.block);
+      String text = uniqueIdentifier != null ? uniqueIdentifier.modId + ":" + uniqueIdentifier.name : String.valueOf(Block.getIdFromBlock(pickResult.block));
+      return pickResult.meta > 0 ? text + ":" + pickResult.meta : text;
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         if (var1.field_146127_k != 27 && SchematicEditorState.hasPendingBlockEdit) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         if (guiButton.id != 27 && SchematicEditorState.hasPendingBlockEdit) {
             SchematicEditorState.commitPendingBlockEdit();
          }
 
-         if (var1.field_146127_k == 29) {
-            int var10 = func_146272_n() ? 5 : 1;
-            SchematicEditorState.placeGap = Math.max(0, SchematicEditorState.placeGap - var10);
-         } else if (var1.field_146127_k == 30) {
-            int var9 = func_146272_n() ? 5 : 1;
-            SchematicEditorState.placeGap = Math.min(64, SchematicEditorState.placeGap + var9);
-         } else if (var1.field_146127_k >= 40 && var1.field_146127_k < 46) {
-            SchematicEditorState.placeDir = var1.field_146127_k - 40;
+         if (guiButton.id == 29) {
+            int shiftKeyDown = isShiftKeyDown() ? 5 : 1;
+            SchematicEditorState.placeGap = Math.max(0, SchematicEditorState.placeGap - shiftKeyDown);
+         } else if (guiButton.id == 30) {
+            int shiftKeyDown2 = isShiftKeyDown() ? 5 : 1;
+            SchematicEditorState.placeGap = Math.min(64, SchematicEditorState.placeGap + shiftKeyDown2);
+         } else if (guiButton.id >= 40 && guiButton.id < 46) {
+            SchematicEditorState.placeDir = guiButton.id - 40;
             this.refreshButtons();
          } else {
-            switch (var1.field_146127_k) {
+            switch (guiButton.id) {
                case 1:
-                  this.field_146297_k.func_147108_a(this.parentScreen);
+                  this.mc.displayGuiScreen(this.parentScreen);
                   break;
                case 2:
                   if (SchematicEditorState.undo()) {
                      SchematicEditorState.syncToActiveHologram();
-                     this.func_73866_w_();
+                     this.initGui();
                   }
                   break;
                case 3:
                   if (SchematicEditorState.redo()) {
                      SchematicEditorState.syncToActiveHologram();
-                     this.func_73866_w_();
+                     this.initGui();
                   }
                   break;
                case 4:
-                  this.field_146297_k.func_147108_a(new GuiEditorAddSchematic(this));
+                  this.mc.displayGuiScreen(new GuiEditorAddSchematic(this));
                case 5:
                case 6:
                case 9:
@@ -291,12 +291,12 @@ public class GuiSchematicEditor extends GuiScreen {
                         + SchematicEditorState.placeGap
                         + "). Гізмо увімкнено."
                   );
-                  this.func_73866_w_();
+                  this.initGui();
                   break;
                case 8:
                   SchematicEditorState.deleteSelected();
                   SchematicEditorState.syncToActiveHologram();
-                  this.func_73866_w_();
+                  this.initGui();
                   break;
                case 10:
                   SchematicEditorState.mirrorSelected(0);
@@ -317,30 +317,30 @@ public class GuiSchematicEditor extends GuiScreen {
                   this.refreshButtons();
                   break;
                case 13:
-                  int[] var8 = new int[1];
-                  Block var12 = this.parseBlock(this.tfTargetBlock.func_146179_b(), var8);
-                  if (var12 != null) {
-                     SchematicEditorState.fillRegion(var12, var8[0]);
+                  int[] intArray = new int[1];
+                  Block block2 = this.parseBlock(this.tfTargetBlock.getText(), intArray);
+                  if (block2 != null) {
+                     SchematicEditorState.fillRegion(block2, intArray[0]);
                      SchematicEditorState.syncToActiveHologram();
                      this.say("§aОбласть заповнено.");
                   } else {
-                     this.say("§cНевідомий блок: " + this.tfTargetBlock.func_146179_b());
+                     this.say("§cНевідомий блок: " + this.tfTargetBlock.getText());
                   }
 
                   this.refreshButtons();
                   break;
                case 14:
-                  int[] var7 = new int[1];
-                  Block var11 = this.parseBlock(this.tfTargetBlock.func_146179_b(), var7);
-                  int[] var13 = new int[]{-1};
-                  Block var5 = this.parseBlock(this.tfMaskBlock.func_146179_b(), var13);
-                  if (var5 == null) {
+                  int[] intArray2 = new int[1];
+                  Block block3 = this.parseBlock(this.tfTargetBlock.getText(), intArray2);
+                  int[] intArray3 = new int[]{-1};
+                  Block block4 = this.parseBlock(this.tfMaskBlock.getText(), intArray3);
+                  if (block4 == null) {
                      this.say("§cВкажи чинний блок у полі «Що замінити». Для всього об’єму обери Заповнити.");
                      return;
                   }
 
-                  if (var11 != null) {
-                     SchematicEditorState.replaceRegion(var5, this.tfMaskBlock.func_146179_b().trim().matches(".*:[0-9]+") ? var13[0] : -1, var11, var7[0]);
+                  if (block3 != null) {
+                     SchematicEditorState.replaceRegion(block4, this.tfMaskBlock.getText().trim().matches(".*:[0-9]+") ? intArray3[0] : -1, block3, intArray2[0]);
                      SchematicEditorState.syncToActiveHologram();
                      this.say("§aЗаміну виконано.");
                   } else {
@@ -356,10 +356,10 @@ public class GuiSchematicEditor extends GuiScreen {
                   this.refreshButtons();
                   break;
                case 17:
-                  int var6 = SchematicEditorState.removeHiddenInterior();
-                  if (var6 > 0) {
+                  int removeHiddenInterior2 = SchematicEditorState.removeHiddenInterior();
+                  if (removeHiddenInterior2 > 0) {
                      SchematicEditorState.syncToActiveHologram();
-                     this.say("§aПрибрано прихованих внутрішніх блоків: §e" + var6);
+                     this.say("§aПрибрано прихованих внутрішніх блоків: §e" + removeHiddenInterior2);
                   } else {
                      this.say("§7Прихованих блоків усередині не знайдено.");
                   }
@@ -367,48 +367,48 @@ public class GuiSchematicEditor extends GuiScreen {
                   this.refreshButtons();
                   break;
                case 22:
-                  File var2 = ConfigurationHandler.schematicDirectory;
-                  if (var2 == null) {
-                     var2 = new File(this.field_146297_k.field_71412_D, "schematics");
+                  File file = ConfigurationHandler.schematicDirectory;
+                  if (file == null) {
+                     file = new File(this.mc.mcDataDir, "schematics");
                   }
 
-                  String var3 = this.tfSaveName.func_146179_b().trim();
-                  boolean var4 = SchematicEditorState.saveSceneWithFormat(this.field_146297_k.field_71439_g, var2, var3, this.saveFormat);
-                  if (var4) {
+                  String text = this.tfSaveName.getText().trim();
+                  boolean saveSceneWithFormat2 = SchematicEditorState.saveSceneWithFormat(this.mc.thePlayer, file, text, this.saveFormat);
+                  if (saveSceneWithFormat2) {
                      SchematicEditorState.exitEditorVisuals();
-                     this.say("§aЗбережено зміни: §e" + var3 + this.saveFormat.ext + " §7(рамки та Гізмо вимкнено)");
-                     this.field_146297_k.func_147108_a(null);
+                     this.say("§aЗбережено зміни: §e" + text + this.saveFormat.ext + " §7(рамки та Гізмо вимкнено)");
+                     this.mc.displayGuiScreen(null);
                   } else {
                      this.say("§cПомилка збереження.");
                   }
                   break;
                case 23:
-                  this.field_146297_k.func_147108_a(new GuiCableTierSwap(this, true));
+                  this.mc.displayGuiScreen(new GuiCableTierSwap(this, true));
                   break;
                case 24:
-                  this.field_146297_k.func_147108_a(new GuiGtnhPresets(this));
+                  this.mc.displayGuiScreen(new GuiGtnhPresets(this));
                   break;
                case 25:
-                  this.field_146297_k
-                     .func_147108_a(
+                  this.mc
+                     .displayGuiScreen(
                         new GuiRegistryBlockPicker(
                            this, "Вибір цільового блока (NEI)", GuiRegistryBlockPicker.FilterMode.ALL, "", new GuiRegistryBlockPicker.Callback() {
                               @Override
-                              public void onPicked(GuiRegistryBlockPicker.PickResult var1) {
-                                 GuiSchematicEditor.this.targetBlockText = GuiSchematicEditor.this.formatPick(var1);
+                              public void onPicked(GuiRegistryBlockPicker.PickResult guiButton) {
+                                 GuiSchematicEditor.this.targetBlockText = GuiSchematicEditor.this.formatPick(guiButton);
                               }
                            }
                         )
                      );
                   break;
                case 26:
-                  this.field_146297_k
-                     .func_147108_a(
+                  this.mc
+                     .displayGuiScreen(
                         new GuiRegistryBlockPicker(
                            this, "Вибір маски для заміни (NEI)", GuiRegistryBlockPicker.FilterMode.ALL, "", new GuiRegistryBlockPicker.Callback() {
                               @Override
-                              public void onPicked(GuiRegistryBlockPicker.PickResult var1) {
-                                 GuiSchematicEditor.this.maskBlockText = GuiSchematicEditor.this.formatPick(var1);
+                              public void onPicked(GuiRegistryBlockPicker.PickResult guiButton) {
+                                 GuiSchematicEditor.this.maskBlockText = GuiSchematicEditor.this.formatPick(guiButton);
                               }
                            }
                         )
@@ -418,7 +418,7 @@ public class GuiSchematicEditor extends GuiScreen {
                   if (!SchematicEditorState.blockEditMode) {
                      SchematicEditorState.blockEditMode = true;
                      this.say("§aРежим заміни блока увімкнено! Наведіть на блок у схемі і натисніть §eЛКМ§f (відкриє NEI).");
-                     this.field_146297_k.func_147108_a(null);
+                     this.mc.displayGuiScreen(null);
                   } else {
                      SchematicEditorState.setBlockEditMode(false);
                      this.say("§7Режим заміни блока вимкнено.");
@@ -445,159 +445,159 @@ public class GuiSchematicEditor extends GuiScreen {
       }
    }
 
-   private void say(String var1) {
-      if (this.field_146297_k.field_71439_g != null) {
-         this.field_146297_k.field_71439_g.func_145747_a(new ChatComponentText("§d[Редактор]§f " + var1));
+   private void say(String text) {
+      if (this.mc.thePlayer != null) {
+         this.mc.thePlayer.addChatMessage(new ChatComponentText("§d[Редактор]§f " + text));
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 != 1 || !this.tfSaveName.func_146206_l() && !this.tfTargetBlock.func_146206_l() && !this.tfMaskBlock.func_146206_l()) {
-         if (this.tfSaveName.func_146206_l()) {
-            this.tfSaveName.func_146201_a(var1, var2);
-            this.saveName = this.tfSaveName.func_146179_b();
-         } else if (this.tfTargetBlock.func_146206_l()) {
-            this.tfTargetBlock.func_146201_a(var1, var2);
-            this.targetBlockText = this.tfTargetBlock.func_146179_b();
-         } else if (this.tfMaskBlock.func_146206_l()) {
-            this.tfMaskBlock.func_146201_a(var1, var2);
-            this.maskBlockText = this.tfMaskBlock.func_146179_b();
+   protected void keyTyped(char character, int value) {
+      if (value != 1 || !this.tfSaveName.isFocused() && !this.tfTargetBlock.isFocused() && !this.tfMaskBlock.isFocused()) {
+         if (this.tfSaveName.isFocused()) {
+            this.tfSaveName.textboxKeyTyped(character, value);
+            this.saveName = this.tfSaveName.getText();
+         } else if (this.tfTargetBlock.isFocused()) {
+            this.tfTargetBlock.textboxKeyTyped(character, value);
+            this.targetBlockText = this.tfTargetBlock.getText();
+         } else if (this.tfMaskBlock.isFocused()) {
+            this.tfMaskBlock.textboxKeyTyped(character, value);
+            this.maskBlockText = this.tfMaskBlock.getText();
          } else {
-            if (func_146271_m()) {
-               switch (var2) {
+            if (isCtrlKeyDown()) {
+               switch (value) {
                   case 21:
-                     this.func_146284_a(this.btnRedo);
+                     this.actionPerformed(this.btnRedo);
                      return;
                   case 31:
-                     for (Object var4 : this.field_146292_n) {
-                        if (var4 instanceof GuiButton && ((GuiButton)var4).field_146127_k == 22) {
-                           this.func_146284_a((GuiButton)var4);
+                     for (Object value2 : this.buttonList) {
+                        if (value2 instanceof GuiButton && ((GuiButton)value2).id == 22) {
+                           this.actionPerformed((GuiButton)value2);
                            break;
                         }
                      }
 
                      return;
                   case 32:
-                     this.func_146284_a(this.btnDup);
+                     this.actionPerformed(this.btnDup);
                      return;
                   case 44:
-                     this.func_146284_a(this.btnUndo);
+                     this.actionPerformed(this.btnUndo);
                      return;
                }
             }
 
-            super.func_73869_a(var1, var2);
+            super.keyTyped(character, value);
          }
       } else {
-         this.tfSaveName.func_146195_b(false);
-         this.tfTargetBlock.func_146195_b(false);
-         this.tfMaskBlock.func_146195_b(false);
+         this.tfSaveName.setFocused(false);
+         this.tfTargetBlock.setFocused(false);
+         this.tfMaskBlock.setFocused(false);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      var1 = (int)(var1 / this.uiScale);
-      var2 = (int)(var2 / this.uiScale);
-      super.func_73864_a(var1, var2, var3);
-      this.tfSaveName.func_146192_a(var1, var2, var3);
-      this.tfTargetBlock.func_146192_a(var1, var2, var3);
-      this.tfMaskBlock.func_146192_a(var1, var2, var3);
-      if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
-         int var4 = (var2 - this.listY - 2) / 18;
-         int var5 = this.scrollOffset + var4;
-         if (var5 >= 0 && var5 < SchematicEditorState.sceneItems.size()) {
+   protected void mouseClicked(int value, int value2, int value3) {
+      value = (int)(value / this.uiScale);
+      value2 = (int)(value2 / this.uiScale);
+      super.mouseClicked(value, value2, value3);
+      this.tfSaveName.mouseClicked(value, value2, value3);
+      this.tfTargetBlock.mouseClicked(value, value2, value3);
+      this.tfMaskBlock.mouseClicked(value, value2, value3);
+      if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
+         int value4 = (value2 - this.listY - 2) / 18;
+         int value5 = this.scrollOffset + value4;
+         if (value5 >= 0 && value5 < SchematicEditorState.sceneItems.size()) {
             SchematicEditorState.commitPendingBlockEdit();
-            SchematicEditorState.selectedIndex = var5;
-            this.func_73866_w_();
+            SchematicEditorState.selectedIndex = value5;
+            this.initGui();
          }
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, SchematicEditorState.sceneItems.size() - 9);
-         if (var1 > 0 && this.scrollOffset > 0) {
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, SchematicEditorState.sceneItems.size() - 9);
+         if (eventDWheel > 0 && this.scrollOffset > 0) {
             this.scrollOffset--;
          }
 
-         if (var1 < 0 && this.scrollOffset < var2) {
+         if (eventDWheel < 0 && this.scrollOffset < max2) {
             this.scrollOffset++;
          }
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       GL11.glPushMatrix();
 
       try {
          GL11.glScalef(this.uiScale, this.uiScale, 1.0F);
-         this.renderPanel((int)(var1 / this.uiScale), (int)(var2 / this.uiScale), var3);
+         this.renderPanel((int)(value / this.uiScale), (int)(value2 / this.uiScale), amount);
       } finally {
          GL11.glPopMatrix();
       }
    }
 
-   private void renderPanel(int var1, int var2, float var3) {
+   private void renderPanel(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§lРедактор схем / Злиття", this.panelX + this.panelW / 2, this.panelY + 7, -1906448);
-      this.field_146289_q.func_78276_b("Схеми в сцені (" + SchematicEditorState.sceneItems.size() + "):", this.listX, this.listY - 10, -7035976);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      this.drawCenteredString(this.fontRendererObj, "§lРедактор схем / Злиття", this.panelX + this.panelW / 2, this.panelY + 7, -1906448);
+      this.fontRendererObj.drawString("Схеми в сцені (" + SchematicEditorState.sceneItems.size() + "):", this.listX, this.listY - 10, -7035976);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
 
-      for (int var4 = 0; var4 < 9; var4++) {
-         int var5 = this.scrollOffset + var4;
-         if (var5 >= SchematicEditorState.sceneItems.size()) {
+      for (int index = 0; index < 9; index++) {
+         int value3 = this.scrollOffset + index;
+         if (value3 >= SchematicEditorState.sceneItems.size()) {
             break;
          }
 
-         SchematicEditorState.SceneItem var6 = SchematicEditorState.sceneItems.get(var5);
-         int var7 = this.listY + 2 + var4 * 18;
-         boolean var8 = var5 == SchematicEditorState.selectedIndex;
-         if (var8) {
-            Gui.func_73734_a(this.listX + 2, var7, this.listX + this.listW - 2, var7 + 17, DarkPurpleStyle.CARD_HOVER);
+         SchematicEditorState.SceneItem sceneItem = SchematicEditorState.sceneItems.get(value3);
+         int value4 = this.listY + 2 + index * 18;
+         boolean flag = value3 == SchematicEditorState.selectedIndex;
+         if (flag) {
+            Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 17, DarkPurpleStyle.CARD_HOVER);
          }
 
-         String var9 = var6.width + "×" + var6.height + "×" + var6.length;
-         int var10 = this.field_146289_q.func_78256_a(var9);
-         String var11 = this.field_146289_q.func_78269_a(var6.name, Math.max(10, this.listW - var10 - 22));
-         if (var8) {
-            Gui.func_73734_a(this.listX + 2, var7, this.listX + 4, var7 + 17, DarkPurpleStyle.ACCENT_GLOW);
+         String text = sceneItem.width + "×" + sceneItem.height + "×" + sceneItem.length;
+         int stringWidth = this.fontRendererObj.getStringWidth(text);
+         String text2 = this.fontRendererObj.trimStringToWidth(sceneItem.name, Math.max(10, this.listW - stringWidth - 22));
+         if (flag) {
+            Gui.drawRect(this.listX + 2, value4, this.listX + 4, value4 + 17, DarkPurpleStyle.ACCENT_GLOW);
          }
 
-         this.field_146289_q.func_78276_b(var11, this.listX + 8, var7 + 4, -1906448);
-         this.field_146289_q.func_78276_b(var9, this.listX + this.listW - var10 - 6, var7 + 4, var8 ? -1906448 : -7035976);
+         this.fontRendererObj.drawString(text2, this.listX + 8, value4 + 4, -1906448);
+         this.fontRendererObj.drawString(text, this.listX + this.listW - stringWidth - 6, value4 + 4, flag ? -1906448 : -7035976);
       }
 
-      int var12 = this.listX + this.listW + 12;
-      int var13 = this.panelY + 54;
-      this.field_146289_q.func_78276_b("Куди ставити при додаванні / дублюванні:", var12, var13 - 10, -7035976);
-      this.field_146289_q.func_78276_b("Відступ (бл.):", var12, var13 + 48, -7035976);
-      Gui.func_73734_a(var12 + 108, var13 + 44, var12 + 146, var13 + 60, -871231716);
-      this.func_73732_a(this.field_146289_q, "§e" + SchematicEditorState.placeGap, var12 + 127, var13 + 48, -1906448);
-      this.field_146289_q.func_78276_b("§7(Shift: ±5)", var12 + 178, var13 + 48, -7035976);
-      int var14 = var13 + 74;
-      this.field_146289_q.func_78276_b("Новий блок", var12, var14 - 1, -7035976);
-      this.field_146289_q.func_78276_b("Що замінити", var12 + (this.panelX + this.panelW - 12 - var12 - 6) / 2 + 6, var14 - 1, -7035976);
-      this.field_146289_q.func_78276_b("Ctrl+Z / Y   Історія     Ctrl+D   Копія     Ctrl+S   Зберегти", var12, this.panelY + this.panelH - 63, -7035976);
-      this.tfTargetBlock.func_146194_f();
-      this.tfMaskBlock.func_146194_f();
-      this.field_146289_q.func_78276_b("Назва файлу для збереження:", this.panelX + 12, this.panelY + this.panelH - 44, -7035976);
-      this.tfSaveName.func_146194_f();
-      super.func_73863_a(var1, var2, var3);
+      int value5 = this.listX + this.listW + 12;
+      int value6 = this.panelY + 54;
+      this.fontRendererObj.drawString("Куди ставити при додаванні / дублюванні:", value5, value6 - 10, -7035976);
+      this.fontRendererObj.drawString("Відступ (бл.):", value5, value6 + 48, -7035976);
+      Gui.drawRect(value5 + 108, value6 + 44, value5 + 146, value6 + 60, -871231716);
+      this.drawCenteredString(this.fontRendererObj, "§e" + SchematicEditorState.placeGap, value5 + 127, value6 + 48, -1906448);
+      this.fontRendererObj.drawString("§7(Shift: ±5)", value5 + 178, value6 + 48, -7035976);
+      int value7 = value6 + 74;
+      this.fontRendererObj.drawString("Новий блок", value5, value7 - 1, -7035976);
+      this.fontRendererObj.drawString("Що замінити", value5 + (this.panelX + this.panelW - 12 - value5 - 6) / 2 + 6, value7 - 1, -7035976);
+      this.fontRendererObj.drawString("Ctrl+Z / Y   Історія     Ctrl+D   Копія     Ctrl+S   Зберегти", value5, this.panelY + this.panelH - 63, -7035976);
+      this.tfTargetBlock.drawTextBox();
+      this.tfMaskBlock.drawTextBox();
+      this.fontRendererObj.drawString("Назва файлу для збереження:", this.panelX + 12, this.panelY + this.panelH - 44, -7035976);
+      this.tfSaveName.drawTextBox();
+      super.drawScreen(value, value2, amount);
    }
 
-   private String trim(String var1, int var2) {
-      if (var1 == null) {
+   private String trim(String text, int value) {
+      if (text == null) {
          return "";
       } else {
-         return var1.length() > var2 ? var1.substring(0, var2 - 1) + "…" : var1;
+         return text.length() > value ? text.substring(0, value - 1) + "…" : text;
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

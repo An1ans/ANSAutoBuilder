@@ -14,301 +14,301 @@ public final class MegaBaseArchitect {
    private MegaBaseArchitect() {
    }
 
-   private static void limits(MegaBaseArchitect.Params var0) {
-      if (var0 == null
-         || var0.cellsX < 3
-         || var0.cellsX > 7
-         || var0.cellsZ < 3
-         || var0.cellsZ > 7
-         || var0.bay < 13
-         || var0.bay > 31
-         || var0.bay % 2 == 0
-         || var0.floors < 1
-         || var0.floors > 8
-         || var0.storey < 5
-         || var0.storey > 12
-         || var0.basements < 0
-         || var0.basements > 3
-         || var0.towerFloors < 0
-         || var0.towerFloors > 4
-         || var0.expansion < 0
-         || var0.expansion > 2
-         || var0.layout < 0
-         || var0.layout >= LAYOUTS.length
-         || var0.palette < 0
-         || var0.palette >= PALETTES.length) {
+   private static void limits(MegaBaseArchitect.Params params) {
+      if (params == null
+         || params.cellsX < 3
+         || params.cellsX > 7
+         || params.cellsZ < 3
+         || params.cellsZ > 7
+         || params.bay < 13
+         || params.bay > 31
+         || params.bay % 2 == 0
+         || params.floors < 1
+         || params.floors > 8
+         || params.storey < 5
+         || params.storey > 12
+         || params.basements < 0
+         || params.basements > 3
+         || params.towerFloors < 0
+         || params.towerFloors > 4
+         || params.expansion < 0
+         || params.expansion > 2
+         || params.layout < 0
+         || params.layout >= LAYOUTS.length
+         || params.palette < 0
+         || params.palette >= PALETTES.length) {
          throw new IllegalArgumentException("Сітка 3–7; проліт непарний 13–31; поверхи 1–8; висота 5–12; підземні 0–3; башти 0–4; резерв 0–2");
       }
    }
 
-   public static MegaBaseArchitect.Plan plan(MegaBaseArchitect.Params var0) {
-      limits(var0);
-      int var1 = var0.cellsX / 2;
-      int var2 = var0.cellsZ / 2;
-      byte[][] var3 = new byte[var0.cellsX + var0.expansion][var0.cellsZ];
-      int var4 = 0;
-      int var5 = 0;
-      int var6 = 0;
+   public static MegaBaseArchitect.Plan plan(MegaBaseArchitect.Params params) {
+      limits(params);
+      int index = params.cellsX / 2;
+      int index2 = params.cellsZ / 2;
+      byte[][] byteArray = new byte[params.cellsX + params.expansion][params.cellsZ];
+      int index3 = 0;
+      int index4 = 0;
+      int index5 = 0;
 
-      for (int var7 = 0; var7 < var0.cellsX; var7++) {
-         for (int var8 = 0; var8 < var0.cellsZ; var8++) {
-            boolean var9;
-            switch (var0.layout) {
+      for (int index6 = 0; index6 < params.cellsX; index6++) {
+         for (int index7 = 0; index7 < params.cellsZ; index7++) {
+            boolean flag;
+            switch (params.layout) {
                case 0:
-                  var9 = var7 == 0 || var8 == 0 || var7 == var0.cellsX - 1 || var8 == var0.cellsZ - 1;
+                  flag = index6 == 0 || index7 == 0 || index6 == params.cellsX - 1 || index7 == params.cellsZ - 1;
                   break;
                case 1:
-                  var9 = var7 == var1 || var8 == var2;
+                  flag = index6 == index || index7 == index2;
                   break;
                case 2:
-                  var9 = var7 == 0 || var7 == var0.cellsX - 1 || var8 == var2;
+                  flag = index6 == 0 || index6 == params.cellsX - 1 || index7 == index2;
                   break;
                case 3:
-                  var9 = var7 + var8 <= var1 + var2 || var7 == var1 || var8 == var2;
+                  flag = index6 + index7 <= index + index2 || index6 == index || index7 == index2;
                   break;
                case 4:
-                  var9 = true;
+                  flag = true;
                   break;
                default:
-                  var9 = Math.abs(var7 - var1) <= 1 && Math.abs(var8 - var2) <= 1 || var7 == var1 || var8 == var2;
+                  flag = Math.abs(index6 - index) <= 1 && Math.abs(index7 - index2) <= 1 || index6 == index || index7 == index2;
             }
 
-            if (var9) {
-               boolean var10 = var0.towerFloors > 0
+            if (flag) {
+               boolean flag2 = params.towerFloors > 0
                   && (
-                     var0.layout == 0
-                        ? (var7 == 0 || var7 == var0.cellsX - 1) && (var8 == 0 || var8 == var0.cellsZ - 1)
+                     params.layout == 0
+                        ? (index6 == 0 || index6 == params.cellsX - 1) && (index7 == 0 || index7 == params.cellsZ - 1)
                         : (
-                           var0.layout == 1
-                              ? var7 == var1 && var8 == var2
+                           params.layout == 1
+                              ? index6 == index && index7 == index2
                               : (
-                                 var0.layout == 2
-                                    ? var8 == var2 && (var7 == 0 || var7 == var0.cellsX - 1)
-                                    : (var0.layout == 3 ? var7 == 0 && var8 == 0 : (var0.layout == 4 ? (var7 + var8) % 3 == 0 : var7 == var1 && var8 == var2))
+                                 params.layout == 2
+                                    ? index7 == index2 && (index6 == 0 || index6 == params.cellsX - 1)
+                                    : (params.layout == 3 ? index6 == 0 && index7 == 0 : (params.layout == 4 ? (index6 + index7) % 3 == 0 : index6 == index && index7 == index2))
                               )
                         )
                   );
-               var3[var7][var8] = (byte)(var10 ? 2 : 1);
-               if (var10) {
-                  var5++;
+               byteArray[index6][index7] = (byte)(flag2 ? 2 : 1);
+               if (flag2) {
+                  index4++;
                } else {
-                  var4++;
+                  index3++;
                }
             }
          }
       }
 
-      for (int var11 = var0.cellsX; var11 < var3.length; var11++) {
-         for (int var13 = 0; var13 < var0.cellsZ; var13++) {
-            var3[var11][var13] = 3;
-            var6++;
+      for (int cellsX2 = params.cellsX; cellsX2 < byteArray.length; cellsX2++) {
+         for (int index9 = 0; index9 < params.cellsZ; index9++) {
+            byteArray[cellsX2][index9] = 3;
+            index5++;
          }
       }
 
-      int var12 = var0.bay + 5;
-      int var14 = var3.length * var12 - 5;
-      int var15 = var0.cellsZ * var12 - 5;
-      int var16 = (var0.basements + var0.floors + (var5 > 0 ? var0.towerFloors : 0)) * var0.storey + 3;
-      if (Math.max(var14, Math.max(var16, var15)) <= 512 && (long)var14 * var16 * var15 <= 2097152L) {
-         return new MegaBaseArchitect.Plan(var0, var3, var4, var5, var6, var14, var16, var15);
+      int index8 = params.bay + 5;
+      int index10 = byteArray.length * index8 - 5;
+      int index11 = params.cellsZ * index8 - 5;
+      int index12 = (params.basements + params.floors + (index4 > 0 ? params.towerFloors : 0)) * params.storey + 3;
+      if (Math.max(index10, Math.max(index12, index11)) <= 512 && (long)index10 * index12 * index11 <= 2097152L) {
+         return new MegaBaseArchitect.Plan(params, byteArray, index3, index4, index5, index10, index12, index11);
       } else {
-         throw new IllegalArgumentException("Завелика база: " + var14 + "×" + var16 + "×" + var15 + " (ліміт " + 2097152 + " вокселів)");
+         throw new IllegalArgumentException("Завелика база: " + index10 + "×" + index12 + "×" + index11 + " (ліміт " + 2097152 + " вокселів)");
       }
    }
 
-   private static BlockEntry block(String var0) {
-      return BlockEntry.parse("minecraft:" + var0);
+   private static BlockEntry block(String text) {
+      return BlockEntry.parse("minecraft:" + text);
    }
 
-   private static BlockEntry exact(String var0) {
-      if (var0 != null && var0.trim().length() != 0) {
-         var0 = var0.trim();
-         if (var0.length() > 160) {
+   private static BlockEntry exact(String text) {
+      if (text != null && text.trim().length() != 0) {
+         text = text.trim();
+         if (text.length() > 160) {
             return null;
          } else {
-            if (!var0.contains(":")) {
-               var0 = "minecraft:" + var0;
-            } else if (var0.matches("[A-Za-z0-9_]+:[0-9]{1,2}")) {
-               var0 = "minecraft:" + var0;
+            if (!text.contains(":")) {
+               text = "minecraft:" + text;
+            } else if (text.matches("[A-Za-z0-9_]+:[0-9]{1,2}")) {
+               text = "minecraft:" + text;
             }
 
-            if (var0.matches(".*:0$")) {
-               var0 = var0.substring(0, var0.length() - 2);
+            if (text.matches(".*:0$")) {
+               text = text.substring(0, text.length() - 2);
             }
 
-            BlockEntry var1 = BlockEntry.parse(var0);
-            return var1 != null && !var1.isAir() && var1.getSpec().equals(var0) ? var1 : null;
+            BlockEntry parse2 = BlockEntry.parse(text);
+            return parse2 != null && !parse2.isAir() && parse2.getSpec().equals(text) ? parse2 : null;
          }
       } else {
          return null;
       }
    }
 
-   private static boolean room(byte var0) {
-      return var0 == 1 || var0 == 2;
+   private static boolean room(byte value) {
+      return value == 1 || value == 2;
    }
 
-   private static boolean roomAt(MegaBaseArchitect.Plan var0, int var1, int var2) {
-      return var1 >= 0 && var2 >= 0 && var1 < var0.cells.length && var2 < var0.cells[var1].length && room(var0.cells[var1][var2]);
+   private static boolean roomAt(MegaBaseArchitect.Plan plan2, int index, int index2) {
+      return index >= 0 && index2 >= 0 && index < plan2.cells.length && index2 < plan2.cells[index].length && room(plan2.cells[index][index2]);
    }
 
-   private static int levels(MegaBaseArchitect.Params var0, MegaBaseArchitect.Plan var1, int var2, int var3) {
-      return !roomAt(var1, var2, var3) ? 0 : var0.floors + (var1.cells[var2][var3] == 2 ? var0.towerFloors : 0);
+   private static int levels(MegaBaseArchitect.Params params, MegaBaseArchitect.Plan plan2, int index, int index2) {
+      return !roomAt(plan2, index, index2) ? 0 : params.floors + (plan2.cells[index][index2] == 2 ? params.towerFloors : 0);
    }
 
-   private static void set(StudioDocument var0, int var1, int var2, int var3, BlockEntry var4) {
-      if (var0.inBounds(var1, var2, var3)) {
-         var0.setBlockRaw(var1, var2, var3, var4);
+   private static void set(StudioDocument studioDocument, int index, int index2, int index3, BlockEntry blockEntry) {
+      if (studioDocument.inBounds(index, index2, index3)) {
+         studioDocument.setBlockRaw(index, index2, index3, blockEntry);
       }
    }
 
-   private static void box(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      if (var1 <= var4 && var2 <= var5 && var3 <= var6) {
-         for (int var8 = Math.max(0, var2); var8 <= Math.min(var5, var0.getHeight() - 1); var8++) {
-            for (int var9 = Math.max(0, var1); var9 <= Math.min(var4, var0.getWidth() - 1); var9++) {
-               for (int var10 = Math.max(0, var3); var10 <= Math.min(var6, var0.getLength() - 1); var10++) {
-                  var0.setBlockRaw(var9, var8, var10, var7);
+   private static void box(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6, BlockEntry blockEntry) {
+      if (index <= index4 && index2 <= index5 && index3 <= index6) {
+         for (int max2 = Math.max(0, index2); max2 <= Math.min(index5, studioDocument.getHeight() - 1); max2++) {
+            for (int max3 = Math.max(0, index); max3 <= Math.min(index4, studioDocument.getWidth() - 1); max3++) {
+               for (int max4 = Math.max(0, index3); max4 <= Math.min(index6, studioDocument.getLength() - 1); max4++) {
+                  studioDocument.setBlockRaw(max3, max2, max4, blockEntry);
                }
             }
          }
       }
    }
 
-   public static StudioDocument build(MegaBaseArchitect.Params var0) {
-      MegaBaseArchitect.Plan var1 = plan(var0);
-      MegaBaseArchitect.Palette var2 = new MegaBaseArchitect.Palette(var0);
-      int var3 = var1.pitch;
-      int var4 = var0.bay;
-      int var5 = var1.ground;
-      int var6 = var0.storey;
-      StudioDocument var7 = new StudioDocument("Mega_Base_" + var0.layout, var1.width, var1.height, var1.length);
-      box(var7, 0, var5, 0, var1.width - 1, var5, var1.length - 1, var2.floor);
+   public static StudioDocument build(MegaBaseArchitect.Params params) {
+      MegaBaseArchitect.Plan plan2 = plan(params);
+      MegaBaseArchitect.Palette palette2 = new MegaBaseArchitect.Palette(params);
+      int pitch2 = plan2.pitch;
+      int bay2 = params.bay;
+      int ground2 = plan2.ground;
+      int storey2 = params.storey;
+      StudioDocument studioDocument = new StudioDocument("Mega_Base_" + params.layout, plan2.width, plan2.height, plan2.length);
+      box(studioDocument, 0, ground2, 0, plan2.width - 1, ground2, plan2.length - 1, palette2.floor);
 
-      for (int var8 = 0; var8 < var1.cells.length; var8++) {
-         for (int var9 = 0; var9 < var0.cellsZ; var9++) {
-            byte var10 = var1.cells[var8][var9];
-            int var11 = var8 * var3;
-            int var12 = var9 * var3;
-            int var13 = var11 + var4 - 1;
-            int var14 = var12 + var4 - 1;
-            if (var10 == 3) {
-               for (int var31 = 0; var31 < var4; var31++) {
-                  set(var7, var11 + var31, var5, var12, var2.accent);
-                  set(var7, var11 + var31, var5, var14, var2.accent);
-                  set(var7, var11, var5, var12 + var31, var2.accent);
-                  set(var7, var13, var5, var12 + var31, var2.accent);
+      for (int index = 0; index < plan2.cells.length; index++) {
+         for (int index2 = 0; index2 < params.cellsZ; index2++) {
+            byte value = plan2.cells[index][index2];
+            int index3 = index * pitch2;
+            int index4 = index2 * pitch2;
+            int index5 = index3 + bay2 - 1;
+            int index6 = index4 + bay2 - 1;
+            if (value == 3) {
+               for (int index19 = 0; index19 < bay2; index19++) {
+                  set(studioDocument, index3 + index19, ground2, index4, palette2.accent);
+                  set(studioDocument, index3 + index19, ground2, index6, palette2.accent);
+                  set(studioDocument, index3, ground2, index4 + index19, palette2.accent);
+                  set(studioDocument, index5, ground2, index4 + index19, palette2.accent);
                }
 
-               for (int var18 : new int[]{var11 + 1, var13 - 1}) {
-                  for (int var22 : new int[]{var12 + 1, var14 - 1}) {
-                     set(var7, var18, var5 + 1, var22, var2.light);
+               for (int index9 : new int[]{index3 + 1, index5 - 1}) {
+                  for (int index10 : new int[]{index4 + 1, index6 - 1}) {
+                     set(studioDocument, index9, ground2 + 1, index10, palette2.light);
                   }
                }
-            } else if (room(var10)) {
-               int var15 = levels(var0, var1, var8, var9);
+            } else if (room(value)) {
+               int levels2 = levels(params, plan2, index, index2);
 
-               for (int var16 = -var0.basements; var16 < var15; var16++) {
-                  int var17 = var5 + var16 * var6;
-                  chamber(var7, var11, var12, var4, var17, var6, var2, var16 >= 0);
-                  if (var16 == 0) {
-                     doorX(var7, var11, var12, var4, var17);
-                     doorX(var7, var13, var12, var4, var17);
-                     doorZ(var7, var11, var12, var4, var17);
-                     doorZ(var7, var11, var14, var4, var17);
+               for (int index7 = -params.basements; index7 < levels2; index7++) {
+                  int index8 = ground2 + index7 * storey2;
+                  chamber(studioDocument, index3, index4, bay2, index8, storey2, palette2, index7 >= 0);
+                  if (index7 == 0) {
+                     doorX(studioDocument, index3, index4, bay2, index8);
+                     doorX(studioDocument, index5, index4, bay2, index8);
+                     doorZ(studioDocument, index3, index4, bay2, index8);
+                     doorZ(studioDocument, index3, index6, bay2, index8);
                   }
 
-                  if (var16 > 0) {
-                     if (levels(var0, var1, var8 + 1, var9) > var16) {
-                        doorX(var7, var13, var12, var4, var17);
+                  if (index7 > 0) {
+                     if (levels(params, plan2, index + 1, index2) > index7) {
+                        doorX(studioDocument, index5, index4, bay2, index8);
                      }
 
-                     if (levels(var0, var1, var8 - 1, var9) > var16) {
-                        doorX(var7, var11, var12, var4, var17);
+                     if (levels(params, plan2, index - 1, index2) > index7) {
+                        doorX(studioDocument, index3, index4, bay2, index8);
                      }
 
-                     if (levels(var0, var1, var8, var9 + 1) > var16) {
-                        doorZ(var7, var11, var14, var4, var17);
+                     if (levels(params, plan2, index, index2 + 1) > index7) {
+                        doorZ(studioDocument, index3, index6, bay2, index8);
                      }
 
-                     if (levels(var0, var1, var8, var9 - 1) > var16) {
-                        doorZ(var7, var11, var12, var4, var17);
+                     if (levels(params, plan2, index, index2 - 1) > index7) {
+                        doorZ(studioDocument, index3, index4, bay2, index8);
                      }
                   }
 
-                  if (var16 < 0 && var0.tunnels) {
-                     if (roomAt(var1, var8 + 1, var9)) {
-                        doorX(var7, var13, var12, var4, var17);
+                  if (index7 < 0 && params.tunnels) {
+                     if (roomAt(plan2, index + 1, index2)) {
+                        doorX(studioDocument, index5, index4, bay2, index8);
                      }
 
-                     if (roomAt(var1, var8 - 1, var9)) {
-                        doorX(var7, var11, var12, var4, var17);
+                     if (roomAt(plan2, index - 1, index2)) {
+                        doorX(studioDocument, index3, index4, bay2, index8);
                      }
 
-                     if (roomAt(var1, var8, var9 + 1)) {
-                        doorZ(var7, var11, var14, var4, var17);
+                     if (roomAt(plan2, index, index2 + 1)) {
+                        doorZ(studioDocument, index3, index6, bay2, index8);
                      }
 
-                     if (roomAt(var1, var8, var9 - 1)) {
-                        doorZ(var7, var11, var12, var4, var17);
+                     if (roomAt(plan2, index, index2 - 1)) {
+                        doorZ(studioDocument, index3, index4, bay2, index8);
                      }
                   }
                }
 
-               int var34 = var5 + var15 * var6;
+               int index21 = ground2 + levels2 * storey2;
 
-               for (int var37 = 0; var37 < var4; var37 += 2) {
-                  set(var7, var11 + var37, var34 + 1, var12, var2.frame);
-                  set(var7, var11 + var37, var34 + 1, var14, var2.frame);
-                  set(var7, var11, var34 + 1, var12 + var37, var2.frame);
-                  set(var7, var13, var34 + 1, var12 + var37, var2.frame);
+               for (int index22 = 0; index22 < bay2; index22 += 2) {
+                  set(studioDocument, index3 + index22, index21 + 1, index4, palette2.frame);
+                  set(studioDocument, index3 + index22, index21 + 1, index6, palette2.frame);
+                  set(studioDocument, index3, index21 + 1, index4 + index22, palette2.frame);
+                  set(studioDocument, index5, index21 + 1, index4 + index22, palette2.frame);
                }
 
-               if (var10 == 2) {
-                  int var38 = var4 / 2;
-                  box(var7, var11 + var38 - 1, var34 + 1, var12 + var38 - 1, var11 + var38 + 1, var34 + 2, var12 + var38 + 1, var2.glass);
-                  set(var7, var11 + var38, var34 + 2, var12 + var38, var2.light);
+               if (value == 2) {
+                  int index23 = bay2 / 2;
+                  box(studioDocument, index3 + index23 - 1, index21 + 1, index4 + index23 - 1, index3 + index23 + 1, index21 + 2, index4 + index23 + 1, palette2.glass);
+                  set(studioDocument, index3 + index23, index21 + 2, index4 + index23, palette2.light);
                }
 
-               for (int var39 = -var0.basements; var39 < var15 - 1; var39++) {
-                  stair(var7, var11, var12, var4, var5 + var39 * var6, var6, var2);
+               for (int index24 = -params.basements; index24 < levels2 - 1; index24++) {
+                  stair(studioDocument, index3, index4, bay2, ground2 + index24 * storey2, storey2, palette2);
                }
             }
          }
       }
 
-      for (int var24 = 0; var24 < var1.cells.length; var24++) {
-         for (int var25 = 0; var25 < var0.cellsZ; var25++) {
-            if (roomAt(var1, var24, var25)) {
-               for (int var26 = 0; var26 < 2; var26++) {
-                  int var27 = var24 + (var26 == 0 ? 1 : 0);
-                  int var28 = var25 + (var26 == 1 ? 1 : 0);
-                  if (roomAt(var1, var27, var28)) {
-                     int var29 = var24 * var3;
-                     int var30 = var25 * var3;
-                     int var33 = var4 / 2;
-                     int var36 = Math.min(levels(var0, var1, var24, var25), levels(var0, var1, var27, var28));
+      for (int index12 = 0; index12 < plan2.cells.length; index12++) {
+         for (int index13 = 0; index13 < params.cellsZ; index13++) {
+            if (roomAt(plan2, index12, index13)) {
+               for (int index14 = 0; index14 < 2; index14++) {
+                  int index15 = index12 + (index14 == 0 ? 1 : 0);
+                  int index16 = index13 + (index14 == 1 ? 1 : 0);
+                  if (roomAt(plan2, index15, index16)) {
+                     int index17 = index12 * pitch2;
+                     int index18 = index13 * pitch2;
+                     int index20 = bay2 / 2;
+                     int min2 = Math.min(levels(params, plan2, index12, index13), levels(params, plan2, index15, index16));
 
-                     for (int var41 = var0.tunnels ? -var0.basements : 0; var41 < var36; var41++) {
-                        int var42 = var5 + var41 * var6;
+                     for (int index25 = params.tunnels ? -params.basements : 0; index25 < min2; index25++) {
+                        int index26 = ground2 + index25 * storey2;
 
-                        for (int var43 = var4; var43 < var3; var43++) {
-                           for (int var44 = -2; var44 <= 2; var44++) {
-                              int var45 = var29 + (var26 == 0 ? var43 : var33 + var44);
-                              int var46 = var30 + (var26 == 0 ? var33 + var44 : var43);
-                              set(var7, var45, var42, var46, var2.floor);
-                              if (var41 != 0) {
-                                 set(var7, var45, var42 + 4, var46, var41 < 0 ? var2.wall : var2.glass);
-                                 if (Math.abs(var44) == 2) {
-                                    for (int var23 = 1; var23 <= 3; var23++) {
-                                       set(var7, var45, var42 + var23, var46, var41 < 0 ? var2.wall : var2.glass);
+                        for (int index27 = bay2; index27 < pitch2; index27++) {
+                           for (int index28 = -2; index28 <= 2; index28++) {
+                              int index29 = index17 + (index14 == 0 ? index27 : index20 + index28);
+                              int index30 = index18 + (index14 == 0 ? index20 + index28 : index27);
+                              set(studioDocument, index29, index26, index30, palette2.floor);
+                              if (index25 != 0) {
+                                 set(studioDocument, index29, index26 + 4, index30, index25 < 0 ? palette2.wall : palette2.glass);
+                                 if (Math.abs(index28) == 2) {
+                                    for (int index11 = 1; index11 <= 3; index11++) {
+                                       set(studioDocument, index29, index26 + index11, index30, index25 < 0 ? palette2.wall : palette2.glass);
                                     }
                                  }
 
-                                 if (var44 == 0 && var43 == var4 + 2) {
-                                    set(var7, var45, var42 + 4, var46, var2.light);
+                                 if (index28 == 0 && index27 == bay2 + 2) {
+                                    set(studioDocument, index29, index26 + 4, index30, palette2.light);
                                  }
-                              } else if (Math.abs(var44) == 2) {
-                                 set(var7, var45, var42, var46, var2.accent);
+                              } else if (Math.abs(index28) == 2) {
+                                 set(studioDocument, index29, index26, index30, palette2.accent);
                               }
                            }
                         }
@@ -319,70 +319,70 @@ public final class MegaBaseArchitect {
          }
       }
 
-      return var7;
+      return studioDocument;
    }
 
-   private static void chamber(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, MegaBaseArchitect.Palette var6, boolean var7) {
-      int var8 = var1 + var3 - 1;
-      int var9 = var2 + var3 - 1;
-      box(var0, var1, var4, var2, var8, var4, var9, var6.floor);
-      box(var0, var1, var4 + var5, var2, var8, var4 + var5, var9, var6.floor);
+   private static void chamber(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, MegaBaseArchitect.Palette palette2, boolean flag) {
+      int index6 = index + index3 - 1;
+      int index7 = index2 + index3 - 1;
+      box(studioDocument, index, index4, index2, index6, index4, index7, palette2.floor);
+      box(studioDocument, index, index4 + index5, index2, index6, index4 + index5, index7, palette2.floor);
 
-      for (int var10 = 1; var10 < var5; var10++) {
-         for (int var11 = 0; var11 < var3; var11++) {
-            BlockEntry var12 = var11 % 6 != 0 && var11 != var3 - 1 && var10 != var5 - 1
-               ? (var7 && var10 >= 2 && var10 < var5 - 1 ? var6.glass : var6.wall)
-               : var6.frame;
-            set(var0, var1 + var11, var4 + var10, var2, var12);
-            set(var0, var1 + var11, var4 + var10, var9, var12);
-            set(var0, var1, var4 + var10, var2 + var11, var12);
-            set(var0, var8, var4 + var10, var2 + var11, var12);
+      for (int index8 = 1; index8 < index5; index8++) {
+         for (int index9 = 0; index9 < index3; index9++) {
+            BlockEntry blockEntry = index9 % 6 != 0 && index9 != index3 - 1 && index8 != index5 - 1
+               ? (flag && index8 >= 2 && index8 < index5 - 1 ? palette2.glass : palette2.wall)
+               : palette2.frame;
+            set(studioDocument, index + index9, index4 + index8, index2, blockEntry);
+            set(studioDocument, index + index9, index4 + index8, index7, blockEntry);
+            set(studioDocument, index, index4 + index8, index2 + index9, blockEntry);
+            set(studioDocument, index6, index4 + index8, index2 + index9, blockEntry);
          }
       }
 
-      for (int var13 = var1 + 3; var13 < var8 - 1; var13 += 7) {
-         set(var0, var13, var4 + var5 - 1, var2, var6.light);
-         set(var0, var13, var4 + var5 - 1, var9, var6.light);
+      for (int index10 = index + 3; index10 < index6 - 1; index10 += 7) {
+         set(studioDocument, index10, index4 + index5 - 1, index2, palette2.light);
+         set(studioDocument, index10, index4 + index5 - 1, index7, palette2.light);
       }
 
-      for (int var14 = var2 + 3; var14 < var9 - 1; var14 += 7) {
-         set(var0, var1, var4 + var5 - 1, var14, var6.light);
-         set(var0, var8, var4 + var5 - 1, var14, var6.light);
+      for (int index11 = index2 + 3; index11 < index7 - 1; index11 += 7) {
+         set(studioDocument, index, index4 + index5 - 1, index11, palette2.light);
+         set(studioDocument, index6, index4 + index5 - 1, index11, palette2.light);
       }
    }
 
-   private static void doorX(StudioDocument var0, int var1, int var2, int var3, int var4) {
-      int var5 = var2 + var3 / 2;
-      box(var0, var1, var4 + 1, var5 - 1, var1, var4 + 3, var5 + 1, BlockEntry.AIR);
+   private static void doorX(StudioDocument studioDocument, int index, int index2, int index3, int index4) {
+      int index5 = index2 + index3 / 2;
+      box(studioDocument, index, index4 + 1, index5 - 1, index, index4 + 3, index5 + 1, BlockEntry.AIR);
    }
 
-   private static void doorZ(StudioDocument var0, int var1, int var2, int var3, int var4) {
-      int var5 = var1 + var3 / 2;
-      box(var0, var5 - 1, var4 + 1, var2, var5 + 1, var4 + 3, var2, BlockEntry.AIR);
+   private static void doorZ(StudioDocument studioDocument, int index, int index2, int index3, int index4) {
+      int index5 = index + index3 / 2;
+      box(studioDocument, index5 - 1, index4 + 1, index2, index5 + 1, index4 + 3, index2, BlockEntry.AIR);
    }
 
-   private static void stair(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, MegaBaseArchitect.Palette var6) {
-      int var7 = (var5 + 1) / 2;
+   private static void stair(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, MegaBaseArchitect.Palette palette2) {
+      int index6 = (index5 + 1) / 2;
 
-      for (int var8 = 0; var8 < var5; var8++) {
-         int var9 = var1 + 2 + (var8 < var7 ? var8 : var5 - 1 - var8);
-         int var10 = var2 + (var8 < var7 ? 2 : 4);
-         int var11 = var4 + var8 + 1;
-         BlockEntry var12 = block(var8 < var7 ? "stone_brick_stairs" : "stone_brick_stairs:1");
+      for (int index7 = 0; index7 < index5; index7++) {
+         int index8 = index + 2 + (index7 < index6 ? index7 : index5 - 1 - index7);
+         int index9 = index2 + (index7 < index6 ? 2 : 4);
+         int index10 = index4 + index7 + 1;
+         BlockEntry block2 = block(index7 < index6 ? "stone_brick_stairs" : "stone_brick_stairs:1");
 
-         for (int var13 = var10; var13 <= var10 + 1; var13++) {
-            for (int var14 = 1; var14 <= 3; var14++) {
-               set(var0, var9, var11 + var14, var13, BlockEntry.AIR);
+         for (int index11 = index9; index11 <= index9 + 1; index11++) {
+            for (int index12 = 1; index12 <= 3; index12++) {
+               set(studioDocument, index8, index10 + index12, index11, BlockEntry.AIR);
             }
 
-            set(var0, var9, var11, var13, var12);
+            set(studioDocument, index8, index10, index11, block2);
          }
 
-         if (var8 == var7 - 1) {
-            set(var0, var9, var11, var10 + 2, var6.frame);
+         if (index7 == index6 - 1) {
+            set(studioDocument, index8, index10, index9 + 2, palette2.frame);
 
-            for (int var15 = 1; var15 <= 3; var15++) {
-               set(var0, var9, var11 + var15, var10 + 2, BlockEntry.AIR);
+            for (int index13 = 1; index13 <= 3; index13++) {
+               set(studioDocument, index8, index10 + index13, index9 + 2, BlockEntry.AIR);
             }
          }
       }
@@ -396,22 +396,22 @@ public final class MegaBaseArchitect {
       final BlockEntry glass;
       final BlockEntry light;
 
-      Palette(MegaBaseArchitect.Params var1) {
-         BlockEntry var2 = MegaBaseArchitect.exact("gregtech:gt.blockcasings");
-         BlockEntry var3 = MegaBaseArchitect.exact(var1.wall);
-         if (var1.wall != null && !var1.wall.trim().isEmpty() && var3 == null) {
+      Palette(MegaBaseArchitect.Params params) {
+         BlockEntry exact2 = MegaBaseArchitect.exact("gregtech:gt.blockcasings");
+         BlockEntry exact3 = MegaBaseArchitect.exact(params.wall);
+         if (params.wall != null && !params.wall.trim().isEmpty() && exact3 == null) {
             throw new IllegalArgumentException("Блок стіни не знайдено");
          } else {
-            this.wall = var3 != null
-               ? var3
+            this.wall = exact3 != null
+               ? exact3
                : (
-                  var1.palette == 1
+                  params.palette == 1
                      ? MegaBaseArchitect.block("quartz_block")
-                     : (var1.palette == 2 && var2 != null ? var2 : MegaBaseArchitect.block("stonebrick"))
+                     : (params.palette == 2 && exact2 != null ? exact2 : MegaBaseArchitect.block("stonebrick"))
                );
-            this.frame = MegaBaseArchitect.block(var1.palette == 1 ? "stained_hardened_clay:7" : "iron_block");
-            this.floor = MegaBaseArchitect.block(var1.palette == 1 ? "quartz_block:1" : "stonebrick");
-            this.accent = MegaBaseArchitect.block(var1.palette == 1 ? "stained_hardened_clay:3" : "stained_hardened_clay:4");
+            this.frame = MegaBaseArchitect.block(params.palette == 1 ? "stained_hardened_clay:7" : "iron_block");
+            this.floor = MegaBaseArchitect.block(params.palette == 1 ? "quartz_block:1" : "stonebrick");
+            this.accent = MegaBaseArchitect.block(params.palette == 1 ? "stained_hardened_clay:3" : "stained_hardened_clay:4");
             this.glass = MegaBaseArchitect.block("glass");
             this.light = MegaBaseArchitect.block("glowstone");
          }
@@ -445,17 +445,17 @@ public final class MegaBaseArchitect {
       public final int towers;
       public final int reserved;
 
-      private Plan(MegaBaseArchitect.Params var1, byte[][] var2, int var3, int var4, int var5, int var6, int var7, int var8) {
-         this.cells = var2;
-         this.halls = var3;
-         this.towers = var4;
-         this.reserved = var5;
-         this.width = var6;
-         this.height = var7;
-         this.length = var8;
-         this.ground = var1.basements * var1.storey;
-         this.pitch = var1.bay + 5;
-         this.bay = var1.bay;
+      private Plan(MegaBaseArchitect.Params params, byte[][] byteArray, int index, int index2, int index3, int index4, int index5, int index6) {
+         this.cells = byteArray;
+         this.halls = index;
+         this.towers = index2;
+         this.reserved = index3;
+         this.width = index4;
+         this.height = index5;
+         this.length = index6;
+         this.ground = params.basements * params.storey;
+         this.pitch = params.bay + 5;
+         this.bay = params.bay;
       }
    }
 }

@@ -9,71 +9,71 @@ public final class Modules {
    public int z;
    public static final String[] names = new String[]{"Пусто", "Корпус", "Коридор X", "Коридор Z", "Перехрестя", "Ангар"};
 
-   public static boolean port(int var0, boolean var1) {
-      return var0 > 0 && var0 != (var1 ? 3 : 2);
+   public static boolean port(int index, boolean flag) {
+      return index > 0 && index != (flag ? 3 : 2);
    }
 
    public StudioDocument build() {
-      int var1 = 0;
-      int var2 = 0;
+      int index = 0;
+      int index2 = 0;
 
-      for (int var3 = 0; var3 < 8; var3++) {
-         for (int var4 = 0; var4 < 8; var4++) {
-            if (this.cells[var3][var4] > 0) {
-               var1 = Math.max(var1, var3 + 1);
-               var2 = Math.max(var2, var4 + 1);
+      for (int index3 = 0; index3 < 8; index3++) {
+         for (int index4 = 0; index4 < 8; index4++) {
+            if (this.cells[index3][index4] > 0) {
+               index = Math.max(index, index3 + 1);
+               index2 = Math.max(index2, index4 + 1);
             }
          }
       }
 
-      if (var1 == 0) {
+      if (index == 0) {
          return null;
       } else {
-         StudioDocument var20 = new StudioDocument("Modules", 16 * var1, 13, 16 * var2);
-         BlockEntry var21 = BlockEntry.parse("minecraft:stonebrick");
-         BlockEntry var5 = BlockEntry.parse("minecraft:iron_block");
-         BlockEntry var6 = BlockEntry.parse("minecraft:glass");
-         BlockEntry var7 = BlockEntry.parse("minecraft:glowstone");
+         StudioDocument studioDocument = new StudioDocument("Modules", 16 * index, 13, 16 * index2);
+         BlockEntry parse5 = BlockEntry.parse("minecraft:stonebrick");
+         BlockEntry parse2 = BlockEntry.parse("minecraft:iron_block");
+         BlockEntry parse3 = BlockEntry.parse("minecraft:glass");
+         BlockEntry parse4 = BlockEntry.parse("minecraft:glowstone");
 
-         for (int var8 = 0; var8 < var1; var8++) {
-            for (int var9 = 0; var9 < var2; var9++) {
-               int var10 = this.cells[var8][var9];
-               if (var10 != 0) {
-                  int var11 = var10 == 5 ? 12 : (var10 == 1 ? 8 : 5);
+         for (int index5 = 0; index5 < index; index5++) {
+            for (int index6 = 0; index6 < index2; index6++) {
+               int index7 = this.cells[index5][index6];
+               if (index7 != 0) {
+                  int index8 = index7 == 5 ? 12 : (index7 == 1 ? 8 : 5);
 
-                  for (int var12 = 0; var12 < 16; var12++) {
-                     for (int var13 = 0; var13 < 16; var13++) {
-                        boolean var14 = var12 >= 5 && var12 <= 10;
-                        boolean var15 = var13 >= 5 && var13 <= 10;
-                        if ((var10 != 2 || var15) && (var10 != 3 || var14) && (var10 != 4 || var14 || var15)) {
-                           boolean var16 = var12 == 0
-                              || var12 == 15
-                              || var13 == 0
-                              || var13 == 15
-                              || (var10 == 2 || var10 == 4 && !var14) && (var13 == 5 || var13 == 10)
-                              || (var10 == 3 || var10 == 4 && !var15) && (var12 == 5 || var12 == 10);
-                           boolean var17 = port(var10, true) && (var12 == 0 || var12 == 15) && var13 >= 6 && var13 <= 9
-                              || port(var10, false) && (var13 == 0 || var13 == 15) && var12 >= 6 && var12 <= 9;
+                  for (int index9 = 0; index9 < 16; index9++) {
+                     for (int index10 = 0; index10 < 16; index10++) {
+                        boolean flag = index9 >= 5 && index9 <= 10;
+                        boolean flag2 = index10 >= 5 && index10 <= 10;
+                        if ((index7 != 2 || flag2) && (index7 != 3 || flag) && (index7 != 4 || flag || flag2)) {
+                           boolean flag3 = index9 == 0
+                              || index9 == 15
+                              || index10 == 0
+                              || index10 == 15
+                              || (index7 == 2 || index7 == 4 && !flag) && (index10 == 5 || index10 == 10)
+                              || (index7 == 3 || index7 == 4 && !flag2) && (index9 == 5 || index9 == 10);
+                           boolean flag4 = port(index7, true) && (index9 == 0 || index9 == 15) && index10 >= 6 && index10 <= 9
+                              || port(index7, false) && (index10 == 0 || index10 == 15) && index9 >= 6 && index9 <= 9;
 
-                           for (int var18 = 0; var18 <= var11; var18++) {
-                              BlockEntry var19;
-                              if (var18 == 0) {
-                                 var19 = var21;
-                              } else if (var18 == var11) {
-                                 var19 = var12 % 8 == 0 && var13 % 8 == 0 ? var7 : var5;
+                           for (int index11 = 0; index11 <= index8; index11++) {
+                              BlockEntry blockEntry;
+                              if (index11 == 0) {
+                                 blockEntry = parse5;
+                              } else if (index11 == index8) {
+                                 blockEntry = index9 % 8 == 0 && index10 % 8 == 0 ? parse4 : parse2;
                               } else {
-                                 if (!var16 || var17 && var18 <= 3) {
+                                 if (!flag3 || flag4 && index11 <= 3) {
                                     continue;
                                  }
 
-                                 var19 = var18 >= 2 && var18 <= var11 - 2 && var12 % 5 != 0 && var13 % 5 != 0 ? var6 : var5;
+                                 blockEntry = index11 >= 2 && index11 <= index8 - 2 && index9 % 5 != 0 && index10 % 5 != 0 ? parse3 : parse2;
                               }
 
-                              if (var16 && var18 == 3 && (var12 != 0 && var12 != 15 ? var12 : var13) % 5 != 0 && !var17) {
-                                 var19 = var6;
+                              if (flag3 && index11 == 3 && (index9 != 0 && index9 != 15 ? index9 : index10) % 5 != 0 && !flag4) {
+                                 blockEntry = parse3;
                               }
 
-                              var20.setBlockRaw(var8 * 16 + var12, var18, var9 * 16 + var13, var19);
+                              studioDocument.setBlockRaw(index5 * 16 + index9, index11, index6 * 16 + index10, blockEntry);
                            }
                         }
                      }
@@ -82,7 +82,7 @@ public final class Modules {
             }
          }
 
-         return var20;
+         return studioDocument;
       }
    }
 }

@@ -98,7 +98,7 @@ public final class LicenseGuard {
 
    private static boolean checkServerInternal(MinecraftServer server) {
       // Allow singleplayer / integrated server for local testing
-      if (!server.func_71262_S()) {
+      if (!server.isDedicatedServer()) {
          return true;
       }
       String token = loadToken();
@@ -196,7 +196,7 @@ public final class LicenseGuard {
          }
 
          if (!"*".equals(boundIp)) {
-            String serverIp = server.func_71211_r();
+            String serverIp = server.getServerHostname();
             if (serverIp == null || !boundIp.equalsIgnoreCase(serverIp.trim())) {
                FMLLog.warning("[ANS License] Token IP binding mismatch (expected=%s).", boundIp);
                return false;
@@ -220,7 +220,7 @@ public final class LicenseGuard {
    }
 
    public static void notifyPlayersOnce(MinecraftServer server) {
-      if (server == null || server.func_71203_ab() == null) {
+      if (server == null || server.getConfigurationManager() == null) {
          return;
       }
       long now = System.currentTimeMillis();
@@ -230,9 +230,9 @@ public final class LicenseGuard {
       lastPlayerNotifyMs = now;
       String msg = "§c[ANS AutoBuilder]§f Не знайдено або недійсний підписаний токен ліцензії (" + TOKEN_FILE_PATH + "). Автобудування вимкнено.";
       try {
-         for (Object obj : server.func_71203_ab().field_72404_b) {
+         for (Object obj : server.getConfigurationManager().playerEntityList) {
             if (obj instanceof EntityPlayerMP) {
-               ((EntityPlayerMP)obj).func_145747_a(new ChatComponentText(msg));
+               ((EntityPlayerMP)obj).addChatMessage(new ChatComponentText(msg));
             }
          }
       } catch (Throwable err) {

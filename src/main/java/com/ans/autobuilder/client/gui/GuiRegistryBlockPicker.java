@@ -63,82 +63,82 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       if (MASTER_CACHE != null) {
          return MASTER_CACHE;
       } else {
-         ArrayList var0 = new ArrayList(2048);
+         ArrayList arrayList = new ArrayList(2048);
 
-         for (Object var2 : Block.field_149771_c) {
-            if (var2 instanceof Block) {
-               Block var3 = (Block)var2;
-               if (var3 != Blocks.field_150350_a) {
-                  Item var4 = Item.func_150898_a(var3);
-                  if (var4 != null) {
-                     String var5 = "minecraft";
-                     String var6 = "";
+         for (Object value : Block.blockRegistry) {
+            if (value instanceof Block) {
+               Block block2 = (Block)value;
+               if (block2 != Blocks.air) {
+                  Item item2 = Item.getItemFromBlock(block2);
+                  if (item2 != null) {
+                     String text = "minecraft";
+                     String text2 = "";
 
                      try {
-                        UniqueIdentifier var7 = GameRegistry.findUniqueIdentifierFor(var3);
-                        if (var7 != null) {
-                           var5 = var7.modId;
-                           var6 = var7.name;
+                        UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(block2);
+                        if (uniqueIdentifier != null) {
+                           text = uniqueIdentifier.modId;
+                           text2 = uniqueIdentifier.name;
                         }
-                     } catch (Throwable var20) {
+                     } catch (Throwable throwable) {
                      }
 
-                     boolean var25 = "gregtech".equalsIgnoreCase(var5) && "gt.blockmachines".equalsIgnoreCase(var6);
-                     ArrayList var8 = new ArrayList();
+                     boolean equalsIgnoreCase2 = "gregtech".equalsIgnoreCase(text) && "gt.blockmachines".equalsIgnoreCase(text2);
+                     ArrayList arrayList2 = new ArrayList();
 
                      try {
-                        if (var4.func_77614_k()) {
-                           var4.func_150895_a(var4, CreativeTabs.field_78027_g, var8);
-                           if (var8.isEmpty()) {
-                              var4.func_150895_a(var4, null, var8);
+                        if (item2.getHasSubtypes()) {
+                           item2.getSubItems(item2, CreativeTabs.tabAllSearch, arrayList2);
+                           if (arrayList2.isEmpty()) {
+                              item2.getSubItems(item2, null, arrayList2);
                            }
                         }
-                     } catch (Throwable var23) {
+                     } catch (Throwable throwable2) {
                      }
 
-                     if (var8.isEmpty()) {
-                        var8.add(new ItemStack(var4, 1, 0));
+                     if (arrayList2.isEmpty()) {
+                        arrayList2.add(new ItemStack(item2, 1, 0));
                      }
 
-                     int var9 = var25 ? '鱀' : 128;
-                     int var10 = 0;
+                     int value2 = equalsIgnoreCase2 ? '鱀' : 128;
+                     int value3 = 0;
 
-                     for (int var11 = 0; var11 < var8.size() && var10 < var9; var11++) {
-                        ItemStack var12 = (ItemStack)var8.get(var11);
-                        if (var12 != null && var12.func_77973_b() == var4) {
-                           int var13 = var12.func_77960_j();
+                     for (int index = 0; index < arrayList2.size() && value3 < value2; index++) {
+                        ItemStack itemStack = (ItemStack)arrayList2.get(index);
+                        if (itemStack != null && itemStack.getItem() == item2) {
+                           int itemDamage = itemStack.getItemDamage();
 
-                           String var14;
+                           String text3;
                            try {
-                              var14 = var12.func_82833_r();
-                           } catch (Throwable var22) {
-                              var14 = var6;
+                              text3 = itemStack.getDisplayName();
+                           } catch (Throwable throwable3) {
+                              text3 = text2;
                            }
 
-                           if (var14 != null && !var14.isEmpty() && !var14.startsWith("tile.null")) {
-                              String var15 = "";
+                           if (text3 != null && !text3.isEmpty() && !text3.startsWith("tile.null")) {
+                              String text4 = "";
 
                               try {
-                                 var15 = var12.func_77977_a();
-                                 if (var15 == null) {
-                                    var15 = "";
+                                 text4 = itemStack.getUnlocalizedName();
+                                 if (text4 == null) {
+                                    text4 = "";
                                  }
-                              } catch (Throwable var21) {
+                              } catch (Throwable throwable4) {
                               }
 
-                              String var16 = var15 + " " + var6;
-                              int var17 = var25 ? var13 : -1;
+                              String text5 = text4 + " " + text2;
+                              int value4 = equalsIgnoreCase2 ? itemDamage : -1;
 
-                              int var18;
+                              int value5;
                               try {
-                                 var18 = var25 ? 0 : var4.func_77647_b(var13);
-                              } catch (RuntimeException var24) {
+                                 value5 = equalsIgnoreCase2 ? 0 : item2.getMetadata(itemDamage);
+                              } catch (RuntimeException runtimeException) {
                                  continue;
                               }
 
-                              if (var18 >= 0 && var18 <= 15) {
-                                 var0.add(new GuiRegistryBlockPicker.PickResult(var3, var18, var17, var14, var16, var5, var12));
-                                 var10++;
+                              if (value5 >= 0 && value5 <= 15) {
+                                 arrayList.add(new GuiRegistryBlockPicker.PickResult(block2, value5, value4, text3, text5, text, itemStack));
+                                 value3++;
                               }
                            }
                         }
@@ -148,309 +148,309 @@ public class GuiRegistryBlockPicker extends GuiScreen {
             }
          }
 
-         MASTER_CACHE = var0;
+         MASTER_CACHE = arrayList;
          return MASTER_CACHE;
       }
    }
 
-   public GuiRegistryBlockPicker(GuiScreen var1, String var2, GuiRegistryBlockPicker.FilterMode var3, String var4, GuiRegistryBlockPicker.Callback var5) {
-      this.parentScreen = var1;
-      this.title = var2;
-      this.filterMode = var3 != null ? var3 : GuiRegistryBlockPicker.FilterMode.ALL;
-      this.searchText = var4 != null ? var4 : "";
-      this.callback = var5;
+   public GuiRegistryBlockPicker(GuiScreen guiScreen, String text, GuiRegistryBlockPicker.FilterMode filterMode2, String text2, GuiRegistryBlockPicker.Callback callback2) {
+      this.parentScreen = guiScreen;
+      this.title = text;
+      this.filterMode = filterMode2 != null ? filterMode2 : GuiRegistryBlockPicker.FilterMode.ALL;
+      this.searchText = text2 != null ? text2 : "";
+      this.callback = callback2;
    }
 
-   public void func_73866_w_() {
-      this.uiScale = Math.min(1.0F, Math.min(this.field_146294_l / 578.0F, this.field_146295_m / 350.0F));
-      this.logicalW = (int)(this.field_146294_l / this.uiScale);
-      this.logicalH = (int)(this.field_146295_m / this.uiScale);
-      this.field_146292_n.clear();
+   public void initGui() {
+      this.uiScale = Math.min(1.0F, Math.min(this.width / 578.0F, this.height / 350.0F));
+      this.logicalW = (int)(this.width / this.uiScale);
+      this.logicalH = (int)(this.height / this.uiScale);
+      this.buttonList.clear();
       this.panelW = Math.min(this.logicalW - 18, 560);
       this.panelH = Math.min(this.logicalH - 18, 332);
       this.panelX = (this.logicalW - this.panelW) / 2;
       this.panelY = (this.logicalH - this.panelH) / 2;
-      this.tfSearch = new GuiTextField(this.field_146289_q, this.panelX + 12, this.panelY + 34, this.panelW - 156, 18);
-      this.tfSearch.func_146203_f(64);
-      this.tfSearch.func_146180_a(this.searchText);
-      this.tfSearch.func_146195_b(true);
+      this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 12, this.panelY + 34, this.panelW - 156, 18);
+      this.tfSearch.setMaxStringLength(64);
+      this.tfSearch.setText(this.searchText);
+      this.tfSearch.setFocused(true);
       this.btnToggleAll = new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 138, this.panelY + 33, 126, 20, "", false);
-      this.btnToggleAll.field_146124_l = true;
-      this.field_146292_n.add(this.btnToggleAll);
+      this.btnToggleAll.enabled = true;
+      this.buttonList.add(this.btnToggleAll);
       this.listX = this.panelX + 12;
       this.listY = this.panelY + 58;
       this.listW = this.panelW - 24;
       this.listH = this.panelH - 96;
       this.visibleRows = Math.max(3, (this.listH - 4) / 22);
-      this.field_146292_n
+      this.buttonList
          .add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 122, this.panelY + this.panelH - 30, 110, 20, "Скасувати", false));
       this.rebuildFiltered();
    }
 
-   private static String getGtMteClassName(int var0) {
-      if (var0 < 0) {
+   private static String getGtMteClassName(int value) {
+      if (value < 0) {
          return "";
       } else {
          if (!GT_MTES_CHECKED) {
             GT_MTES_CHECKED = true;
-            String[] var1 = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
+            String[] textArray = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
 
-            for (int var2 = 0; var2 < var1.length; var2++) {
+            for (int index = 0; index < textArray.length; index++) {
                try {
-                  Class var3 = Class.forName(var1[var2]);
-                  Field var4 = var3.getField("METATILEENTITIES");
-                  Object var5 = var4.get(null);
-                  if (var5 instanceof Object[]) {
-                     GT_MTES_CACHE = (Object[])var5;
+                  Class class2 = Class.forName(textArray[index]);
+                  Field field = class2.getField("METATILEENTITIES");
+                  Object get2 = field.get(null);
+                  if (get2 instanceof Object[]) {
+                     GT_MTES_CACHE = (Object[])get2;
                      break;
                   }
-               } catch (Throwable var6) {
+               } catch (Throwable throwable) {
                }
             }
          }
 
-         if (GT_MTES_CACHE != null && var0 < GT_MTES_CACHE.length && GT_MTES_CACHE[var0] != null) {
-            Class var7 = GT_MTES_CACHE[var0].getClass();
+         if (GT_MTES_CACHE != null && value < GT_MTES_CACHE.length && GT_MTES_CACHE[value] != null) {
+            Class class3 = GT_MTES_CACHE[value].getClass();
 
-            StringBuilder var8;
-            for (var8 = new StringBuilder(); var7 != null && var7 != Object.class; var7 = var7.getSuperclass()) {
-               var8.append(var7.getSimpleName()).append(' ');
+            StringBuilder stringBuilder;
+            for (stringBuilder = new StringBuilder(); class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
+               stringBuilder.append(class3.getSimpleName()).append(' ');
             }
 
-            return var8.toString().toLowerCase(Locale.ROOT);
+            return stringBuilder.toString().toLowerCase(Locale.ROOT);
          } else {
             return "";
          }
       }
    }
 
-   public static boolean isCoil(Block var0, int var1) {
-      if (var0 == null || var0 == Blocks.field_150350_a || var1 < 0 || var1 > 15) {
+   public static boolean isCoil(Block block2, int value) {
+      if (block2 == null || block2 == Blocks.air || value < 0 || value > 15) {
          return false;
-      } else if (var0 == Block.field_149771_c.func_82594_a("gregtech:gt.blockcasings5")) {
-         return GtnhPresets.coilTier(var1) >= 0;
+      } else if (block2 == Block.blockRegistry.getObject("gregtech:gt.blockcasings5")) {
+         return GtnhPresets.coilTier(value) >= 0;
       } else {
          try {
-            Object var2 = var0.getClass().getMethod("getCoilHeat", int.class).invoke(var0, var1);
-            return var2 instanceof Enum && !((Enum)var2).name().equalsIgnoreCase("None");
-         } catch (Exception var3) {
+            Object invoke2 = block2.getClass().getMethod("getCoilHeat", int.class).invoke(block2, value);
+            return invoke2 instanceof Enum && !((Enum)invoke2).name().equalsIgnoreCase("None");
+         } catch (Exception exception) {
             return false;
          }
       }
    }
 
    private static List<GuiRegistryBlockPicker.PickResult> heatingCoils() {
-      ArrayList var0 = new ArrayList();
-      Object var1 = Block.field_149771_c.func_82594_a("gregtech:gt.blockcasings5");
-      if (var1 instanceof Block && var1 != Blocks.field_150350_a) {
-         Block var2 = (Block)var1;
+      ArrayList arrayList = new ArrayList();
+      Object object = Block.blockRegistry.getObject("gregtech:gt.blockcasings5");
+      if (object instanceof Block && object != Blocks.air) {
+         Block block2 = (Block)object;
 
-         for (int var3 = 0; var3 < GtnhPresets.COIL_METAS.length; var3++) {
-            int var4 = GtnhPresets.COIL_METAS[var3];
-            ItemStack var5 = new ItemStack(var2, 1, var4);
-            if (var5.func_77973_b() != null) {
-               String var6 = GtnhPresets.COIL_NAMES[var3];
+         for (int index = 0; index < GtnhPresets.COIL_METAS.length; index++) {
+            int value = GtnhPresets.COIL_METAS[index];
+            ItemStack itemStack = new ItemStack(block2, 1, value);
+            if (itemStack.getItem() != null) {
+               String text = GtnhPresets.COIL_NAMES[index];
 
                try {
-                  String var7 = var5.func_82833_r();
-                  if (var7 != null && !var7.contains(".name")) {
-                     var6 = var7;
+                  String text2 = itemStack.getDisplayName();
+                  if (text2 != null && !text2.contains(".name")) {
+                     text = text2;
                   }
-               } catch (Exception var8) {
+               } catch (Exception exception) {
                }
 
-               var0.add(new GuiRegistryBlockPicker.PickResult(var2, var4, -1, var6, "gt.blockcasings5 " + GtnhPresets.COIL_NAMES[var3], "gregtech", var5));
+               arrayList.add(new GuiRegistryBlockPicker.PickResult(block2, value, -1, text, "gt.blockcasings5 " + GtnhPresets.COIL_NAMES[index], "gregtech", itemStack));
             }
          }
       }
 
-      return var0;
+      return arrayList;
    }
 
-   private boolean matchesFilter(GuiRegistryBlockPicker.PickResult var1) {
-      return this.showAllOverride || matchesSlot(this.filterMode, var1);
+   private boolean matchesFilter(GuiRegistryBlockPicker.PickResult pickResult) {
+      return this.showAllOverride || matchesSlot(this.filterMode, pickResult);
    }
 
-   public static boolean matchesSlot(GuiRegistryBlockPicker.FilterMode var0, GuiRegistryBlockPicker.PickResult var1) {
-      if (var0 == GuiRegistryBlockPicker.FilterMode.ALL) {
+   public static boolean matchesSlot(GuiRegistryBlockPicker.FilterMode filterMode2, GuiRegistryBlockPicker.PickResult pickResult) {
+      if (filterMode2 == GuiRegistryBlockPicker.FilterMode.ALL) {
          return true;
-      } else if (var0 == GuiRegistryBlockPicker.FilterMode.COILS) {
-         return isCoil(var1.block, var1.meta);
-      } else if (var0.ordinal() >= GuiRegistryBlockPicker.FilterMode.ENERGY.ordinal()
-         && var0.ordinal() <= GuiRegistryBlockPicker.FilterMode.MUFFLER.ordinal()
-         && var1.gtMid < 0) {
+      } else if (filterMode2 == GuiRegistryBlockPicker.FilterMode.COILS) {
+         return isCoil(pickResult.block, pickResult.meta);
+      } else if (filterMode2.ordinal() >= GuiRegistryBlockPicker.FilterMode.ENERGY.ordinal()
+         && filterMode2.ordinal() <= GuiRegistryBlockPicker.FilterMode.MUFFLER.ordinal()
+         && pickResult.gtMid < 0) {
          return false;
       } else {
-         String var2 = var1.displayName != null ? var1.displayName.toLowerCase() : "";
-         String var3 = var1.unlocalizedName != null ? var1.unlocalizedName.toLowerCase() : "";
-         String var4 = getGtMteClassName(var1.gtMid);
-         String var5 = var2 + " " + var3;
-         boolean var6 = var5.contains("input") || var5.contains("вход") || var5.contains("вхід") || var5.contains("stocking") || var5.contains("загруз");
-         boolean var7 = var5.contains("output") || var5.contains("выход") || var5.contains("вихід") || var5.contains("выгруз") || var5.contains("вигруз");
-         switch (var0) {
+         String text = pickResult.displayName != null ? pickResult.displayName.toLowerCase() : "";
+         String text2 = pickResult.unlocalizedName != null ? pickResult.unlocalizedName.toLowerCase() : "";
+         String text3 = getGtMteClassName(pickResult.gtMid);
+         String text4 = text + " " + text2;
+         boolean contains2 = text4.contains("input") || text4.contains("вход") || text4.contains("вхід") || text4.contains("stocking") || text4.contains("загруз");
+         boolean contains3 = text4.contains("output") || text4.contains("выход") || text4.contains("вихід") || text4.contains("выгруз") || text4.contains("вигруз");
+         switch (filterMode2) {
             case ENERGY:
-               if (!var4.isEmpty()) {
-                  boolean var8 = var4.contains("energy") || var4.contains("dynamo") || var4.contains("laser");
-                  boolean var9 = var4.contains("hatch")
-                     || var4.contains("target")
-                     || var4.contains("source")
-                     || var4.contains("tunnel")
-                     || var4.contains("dynamo");
-                  return var8
-                     && var9
-                     && !var4.contains("multiblock")
-                     && !var4.contains("turbine")
-                     && !var4.contains("battery")
-                     && !var4.contains("generator")
-                     && !var4.contains("reactor")
-                     && !var4.contains("transformer");
+               if (!text3.isEmpty()) {
+                  boolean contains4 = text3.contains("energy") || text3.contains("dynamo") || text3.contains("laser");
+                  boolean contains5 = text3.contains("hatch")
+                     || text3.contains("target")
+                     || text3.contains("source")
+                     || text3.contains("tunnel")
+                     || text3.contains("dynamo");
+                  return contains4
+                     && contains5
+                     && !text3.contains("multiblock")
+                     && !text3.contains("turbine")
+                     && !text3.contains("battery")
+                     && !text3.contains("generator")
+                     && !text3.contains("reactor")
+                     && !text3.contains("transformer");
                } else {
-                  return var1.gtMid < 0
+                  return pickResult.gtMid < 0
                      ? false
-                     : var3.contains("hatch.energy")
-                        || var3.contains("hatch.dynamo")
-                        || var5.contains("energy hatch")
-                        || var5.contains("dynamo hatch")
-                        || var5.contains("laser target")
-                        || var5.contains("laser source")
-                        || var5.contains("энерголюк")
-                        || var5.contains("енерголюк")
-                        || var5.contains("енерговвод")
-                        || var5.contains("энерговвод");
+                     : text2.contains("hatch.energy")
+                        || text2.contains("hatch.dynamo")
+                        || text4.contains("energy hatch")
+                        || text4.contains("dynamo hatch")
+                        || text4.contains("laser target")
+                        || text4.contains("laser source")
+                        || text4.contains("энерголюк")
+                        || text4.contains("енерголюк")
+                        || text4.contains("енерговвод")
+                        || text4.contains("энерговвод");
                }
             case BUS:
-               if (!var4.isEmpty()) {
-                  return var4.contains("inputbus")
-                     || var4.contains("outputbus")
-                     || var4.contains("bus") && (var4.contains("input") || var4.contains("output") || var4.contains("stocking"));
+               if (!text3.isEmpty()) {
+                  return text3.contains("inputbus")
+                     || text3.contains("outputbus")
+                     || text3.contains("bus") && (text3.contains("input") || text3.contains("output") || text3.contains("stocking"));
                }
 
-               return var3.contains("bus.input") || var3.contains("bus.output") || (var5.contains("bus") || var5.contains("шин")) && (var6 || var7);
+               return text2.contains("bus.input") || text2.contains("bus.output") || (text4.contains("bus") || text4.contains("шин")) && (contains2 || contains3);
             case INPUT_BUS:
-               if (!var4.isEmpty()) {
-                  return (var4.contains("inputbus") || var4.contains("bus") && (var4.contains("input") || var4.contains("stocking")))
-                     && !var4.contains("output");
+               if (!text3.isEmpty()) {
+                  return (text3.contains("inputbus") || text3.contains("bus") && (text3.contains("input") || text3.contains("stocking")))
+                     && !text3.contains("output");
                }
 
-               return var3.contains("bus.input")
-                  || var3.contains("hatch.input.bus")
+               return text2.contains("bus.input")
+                  || text2.contains("hatch.input.bus")
                   || (
-                        var5.contains("input bus")
-                           || var5.contains("шин") && var6
-                           || var5.contains("шлюз") && var6 && !var5.contains("жидкост") && !var5.contains("рідин")
+                        text4.contains("input bus")
+                           || text4.contains("шин") && contains2
+                           || text4.contains("шлюз") && contains2 && !text4.contains("жидкост") && !text4.contains("рідин")
                      )
-                     && !var5.contains("output")
-                     && !var5.contains("выход");
+                     && !text4.contains("output")
+                     && !text4.contains("выход");
             case OUTPUT_BUS:
-               if (!var4.isEmpty()) {
-                  return (var4.contains("outputbus") || var4.contains("bus") && var4.contains("output")) && !var4.contains("input");
+               if (!text3.isEmpty()) {
+                  return (text3.contains("outputbus") || text3.contains("bus") && text3.contains("output")) && !text3.contains("input");
                }
 
-               return var3.contains("bus.output")
-                  || var3.contains("hatch.output.bus")
+               return text2.contains("bus.output")
+                  || text2.contains("hatch.output.bus")
                   || (
-                        var5.contains("output bus")
-                           || var5.contains("шин") && var7
-                           || var5.contains("шлюз") && var7 && !var5.contains("жидкост") && !var5.contains("рідин")
+                        text4.contains("output bus")
+                           || text4.contains("шин") && contains3
+                           || text4.contains("шлюз") && contains3 && !text4.contains("жидкост") && !text4.contains("рідин")
                      )
-                     && !var5.contains("input")
-                     && !var5.contains("вход");
+                     && !text4.contains("input")
+                     && !text4.contains("вход");
             case HATCH:
-               if (!var4.isEmpty()) {
+               if (!text3.isEmpty()) {
                   return (
-                        var4.contains("hatchinput")
-                           || var4.contains("hatchoutput")
-                           || (var4.contains("input") || var4.contains("output")) && var4.contains("hatch")
+                        text3.contains("hatchinput")
+                           || text3.contains("hatchoutput")
+                           || (text3.contains("input") || text3.contains("output")) && text3.contains("hatch")
                      )
-                     && !var4.contains("bus");
+                     && !text3.contains("bus");
                }
 
-               return (var3.contains("hatch.input") || var3.contains("hatch.output")) && !var3.contains("bus");
+               return (text2.contains("hatch.input") || text2.contains("hatch.output")) && !text2.contains("bus");
             case INPUT_HATCH:
-               if (!var4.isEmpty()) {
+               if (!text3.isEmpty()) {
                   return (
-                        var4.contains("hatchinput")
-                           || var4.contains("input") && var4.contains("hatch")
-                           || var4.contains("multiinput")
-                           || var4.contains("stockinginputhatch")
+                        text3.contains("hatchinput")
+                           || text3.contains("input") && text3.contains("hatch")
+                           || text3.contains("multiinput")
+                           || text3.contains("stockinginputhatch")
                      )
-                     && !var4.contains("bus")
-                     && !var4.contains("output")
-                     && !var4.contains("energy")
-                     && !var4.contains("dynamo");
+                     && !text3.contains("bus")
+                     && !text3.contains("output")
+                     && !text3.contains("energy")
+                     && !text3.contains("dynamo");
                }
 
-               return var3.contains("hatch.input") && !var3.contains("bus")
-                  || (var5.contains("input hatch") || var5.contains("люк") && var6)
-                     && !var5.contains("bus")
-                     && !var5.contains("шин")
-                     && !var5.contains("output");
+               return text2.contains("hatch.input") && !text2.contains("bus")
+                  || (text4.contains("input hatch") || text4.contains("люк") && contains2)
+                     && !text4.contains("bus")
+                     && !text4.contains("шин")
+                     && !text4.contains("output");
             case OUTPUT_HATCH:
-               if (!var4.isEmpty()) {
-                  return (var4.contains("hatchoutput") || var4.contains("output") && var4.contains("hatch"))
-                     && !var4.contains("bus")
-                     && !var4.contains("input")
-                     && !var4.contains("energy")
-                     && !var4.contains("dynamo");
+               if (!text3.isEmpty()) {
+                  return (text3.contains("hatchoutput") || text3.contains("output") && text3.contains("hatch"))
+                     && !text3.contains("bus")
+                     && !text3.contains("input")
+                     && !text3.contains("energy")
+                     && !text3.contains("dynamo");
                }
 
-               return var3.contains("hatch.output") && !var3.contains("bus")
-                  || (var5.contains("output hatch") || var5.contains("люк") && var7)
-                     && !var5.contains("bus")
-                     && !var5.contains("шин")
-                     && !var5.contains("input");
+               return text2.contains("hatch.output") && !text2.contains("bus")
+                  || (text4.contains("output hatch") || text4.contains("люк") && contains3)
+                     && !text4.contains("bus")
+                     && !text4.contains("шин")
+                     && !text4.contains("input");
             case MAINT:
-               if (!var4.isEmpty()) {
-                  return var4.contains("maintenance") || var4.contains("drone");
+               if (!text3.isEmpty()) {
+                  return text3.contains("maintenance") || text3.contains("drone");
                }
 
-               return var5.contains("maintenance")
-                  || var5.contains("drone")
-                  || var5.contains("downlink")
-                  || var5.contains("auto-taping")
-                  || var5.contains("taping")
-                  || var5.contains("обслугов")
-                  || var5.contains("обслуживан")
-                  || var5.contains("дрон")
-                  || var5.contains("ремонт")
-                  || var3.contains("hatch.maintenance");
+               return text4.contains("maintenance")
+                  || text4.contains("drone")
+                  || text4.contains("downlink")
+                  || text4.contains("auto-taping")
+                  || text4.contains("taping")
+                  || text4.contains("обслугов")
+                  || text4.contains("обслуживан")
+                  || text4.contains("дрон")
+                  || text4.contains("ремонт")
+                  || text2.contains("hatch.maintenance");
             case MUFFLER:
-               if ("extrautilities".equalsIgnoreCase(var1.modId)) {
+               if ("extrautilities".equalsIgnoreCase(pickResult.modId)) {
                   return false;
-               } else if (!var4.isEmpty()) {
-                  return var4.contains("muffler");
+               } else if (!text3.isEmpty()) {
+                  return text3.contains("muffler");
                } else {
-                  if (var1.gtMid >= 0) {
+                  if (pickResult.gtMid >= 0) {
                      return false;
                   }
 
-                  return var3.contains("hatch.muffler") || var5.contains("muffler hatch") || var5.contains("вихлоп") || var5.contains("выхлоп");
+                  return text2.contains("hatch.muffler") || text4.contains("muffler hatch") || text4.contains("вихлоп") || text4.contains("выхлоп");
                }
             case GLASS:
-               if (!"minecraft".equalsIgnoreCase(var1.modId) && var1.gtMid < 0) {
-                  if (!var5.contains("glass") && !var5.contains("glas") && !var5.contains("скл") && !var5.contains("стек") && !var5.contains("боросил")) {
+               if (!"minecraft".equalsIgnoreCase(pickResult.modId) && pickResult.gtMid < 0) {
+                  if (!text4.contains("glass") && !text4.contains("glas") && !text4.contains("скл") && !text4.contains("стек") && !text4.contains("боросил")) {
                      return false;
                   }
 
-                  if (!var5.contains("pane") && !var5.contains("панель")) {
-                     return var3.contains("bw.glas")
-                        || var3.contains("glass")
-                        || var5.contains("borosilicate")
-                        || var5.contains("боросил")
-                        || var5.contains("reinforced")
-                        || var5.contains("укреплен")
-                        || var5.contains("укріплен")
-                        || var5.contains("laminate")
-                        || var5.contains("ламин")
-                        || var5.contains("ламін")
-                        || var5.contains("optical")
-                        || var5.contains("оптич")
-                        || var5.contains("warded")
-                        || var5.contains("кварцев")
-                        || var5.contains("кварцов")
-                        || var5.contains("glas")
-                        || var5.contains("стекл")
-                        || var5.contains("скло");
+                  if (!text4.contains("pane") && !text4.contains("панель")) {
+                     return text2.contains("bw.glas")
+                        || text2.contains("glass")
+                        || text4.contains("borosilicate")
+                        || text4.contains("боросил")
+                        || text4.contains("reinforced")
+                        || text4.contains("укреплен")
+                        || text4.contains("укріплен")
+                        || text4.contains("laminate")
+                        || text4.contains("ламин")
+                        || text4.contains("ламін")
+                        || text4.contains("optical")
+                        || text4.contains("оптич")
+                        || text4.contains("warded")
+                        || text4.contains("кварцев")
+                        || text4.contains("кварцов")
+                        || text4.contains("glas")
+                        || text4.contains("стекл")
+                        || text4.contains("скло");
                   }
 
                   return false;
@@ -458,87 +458,87 @@ public class GuiRegistryBlockPicker extends GuiScreen {
 
                return false;
             case CABLES:
-               return var5.contains("cable") || var5.contains("wire") || var5.contains("кабел") || var5.contains("провід") || var5.contains("провод");
+               return text4.contains("cable") || text4.contains("wire") || text4.contains("кабел") || text4.contains("провід") || text4.contains("провод");
             case PIPES:
-               return var5.contains("pipe") || var5.contains("conduit") || var5.contains("труб");
+               return text4.contains("pipe") || text4.contains("conduit") || text4.contains("труб");
             case CABLES_AND_PIPES:
-               return var5.contains("cable")
-                  || var5.contains("wire")
-                  || var5.contains("pipe")
-                  || var5.contains("conduit")
-                  || var5.contains("кабел")
-                  || var5.contains("провід")
-                  || var5.contains("провод")
-                  || var5.contains("труб");
+               return text4.contains("cable")
+                  || text4.contains("wire")
+                  || text4.contains("pipe")
+                  || text4.contains("conduit")
+                  || text4.contains("кабел")
+                  || text4.contains("провід")
+                  || text4.contains("провод")
+                  || text4.contains("труб");
             case CATALYST:
-               return var5.contains("catalyst") || var5.contains("катализ") || var5.contains("каталіз") || var4.contains("catalyst");
+               return text4.contains("catalyst") || text4.contains("катализ") || text4.contains("каталіз") || text3.contains("catalyst");
             case DATA_ACCESS:
-               return var5.contains("data access")
-                  || var5.contains("data bank")
-                  || var5.contains("optical")
-                  || var5.contains("доступ")
-                  || var5.contains("оптич")
-                  || var4.contains("dataaccess")
-                  || var4.contains("optical");
+               return text4.contains("data access")
+                  || text4.contains("data bank")
+                  || text4.contains("optical")
+                  || text4.contains("доступ")
+                  || text4.contains("оптич")
+                  || text3.contains("dataaccess")
+                  || text3.contains("optical");
             case PARAM_HATCH:
-               return var5.contains("param")
-                  || var5.contains("rack")
-                  || var5.contains("overclock")
-                  || var5.contains("параметр")
-                  || var5.contains("стойк")
-                  || var4.contains("param")
-                  || var4.contains("rack")
-                  || var4.contains("overclock");
+               return text4.contains("param")
+                  || text4.contains("rack")
+                  || text4.contains("overclock")
+                  || text4.contains("параметр")
+                  || text4.contains("стойк")
+                  || text3.contains("param")
+                  || text3.contains("rack")
+                  || text3.contains("overclock");
             case ROTOR:
-               return var5.contains("rotor") || var5.contains("ротор") || var5.contains("турбин") || var5.contains("турбін") || var4.contains("rotor");
+               return text4.contains("rotor") || text4.contains("ротор") || text4.contains("турбин") || text4.contains("турбін") || text3.contains("rotor");
             case CAPACITOR:
-               return var5.contains("capacitor")
-                  || var5.contains("lapotronic")
-                  || var5.contains("tfft")
-                  || var5.contains("конденсатор")
-                  || var5.contains("лапотрон")
-                  || var5.contains("energycell");
+               return text4.contains("capacitor")
+                  || text4.contains("lapotronic")
+                  || text4.contains("tfft")
+                  || text4.contains("конденсатор")
+                  || text4.contains("лапотрон")
+                  || text4.contains("energycell");
             case PIPE_CASING:
-               return var5.contains("pipe") && (var5.contains("casing") || var5.contains("box") || var5.contains("block"))
-                  || var5.contains("труб") && (var5.contains("корпус") || var5.contains("обшив") || var5.contains("блок"));
+               return text4.contains("pipe") && (text4.contains("casing") || text4.contains("box") || text4.contains("block"))
+                  || text4.contains("труб") && (text4.contains("корпус") || text4.contains("обшив") || text4.contains("блок"));
             case UNIT_CASING:
-               return var5.contains("unit_casing")
-                  || var5.contains("component_casing")
-                  || var3.contains("gt.blockcasings8")
-                  || var5.contains("chassis")
-                  || var5.contains("motor")
-                  || var5.contains("accelerator")
-                  || var5.contains("ускорит");
+               return text4.contains("unit_casing")
+                  || text4.contains("component_casing")
+                  || text2.contains("gt.blockcasings8")
+                  || text4.contains("chassis")
+                  || text4.contains("motor")
+                  || text4.contains("accelerator")
+                  || text4.contains("ускорит");
             case MANIPULATOR:
-               return var5.contains("manipulator")
-                  || var5.contains("shielding")
-                  || var5.contains("spacetime")
-                  || var5.contains("dilation")
-                  || var5.contains("stabilis")
-                  || var5.contains("манипул")
-                  || var5.contains("маніпул")
-                  || var5.contains("щит");
+               return text4.contains("manipulator")
+                  || text4.contains("shielding")
+                  || text4.contains("spacetime")
+                  || text4.contains("dilation")
+                  || text4.contains("stabilis")
+                  || text4.contains("манипул")
+                  || text4.contains("маніпул")
+                  || text4.contains("щит");
             case PISTON:
-               return var5.contains("piston_block")
-                  || var5.contains("protective")
-                  || var5.contains("super_chest")
-                  || var5.contains("защит")
-                  || var5.contains("захис")
-                  || var5.contains("поршен");
+               return text4.contains("piston_block")
+                  || text4.contains("protective")
+                  || text4.contains("super_chest")
+                  || text4.contains("защит")
+                  || text4.contains("захис")
+                  || text4.contains("поршен");
             case ESSENTIA:
-               return var5.contains("essentia") || var5.contains("alchem") || var5.contains("эссенц") || var5.contains("есенц") || var5.contains("алхим");
+               return text4.contains("essentia") || text4.contains("alchem") || text4.contains("эссенц") || text4.contains("есенц") || text4.contains("алхим");
             case CASING:
                return (
-                     var5.contains("casing")
-                        || var5.contains("корпус")
-                        || var5.contains("обшив")
-                        || var3.contains("gt.blockcasings")
-                        || var3.contains("blockcasings")
+                     text4.contains("casing")
+                        || text4.contains("корпус")
+                        || text4.contains("обшив")
+                        || text2.contains("gt.blockcasings")
+                        || text2.contains("blockcasings")
                   )
-                  && !var3.contains("gt.blockcasings5")
-                  && !var5.contains("coil")
-                  && !var5.contains("катушк")
-                  && !var5.contains("котушк");
+                  && !text2.contains("gt.blockcasings5")
+                  && !text4.contains("coil")
+                  && !text4.contains("катушк")
+                  && !text4.contains("котушк");
             default:
                return true;
          }
@@ -547,55 +547,55 @@ public class GuiRegistryBlockPicker extends GuiScreen {
 
    private void rebuildFiltered() {
       this.filtered.clear();
-      List var1 = this.filterMode == GuiRegistryBlockPicker.FilterMode.COILS ? heatingCoils() : getMasterCatalog();
-      String var2 = this.searchText == null ? "" : this.searchText.trim().toLowerCase();
-      String[] var3 = var2.isEmpty() ? new String[0] : var2.split("\\s+");
+      List list = this.filterMode == GuiRegistryBlockPicker.FilterMode.COILS ? heatingCoils() : getMasterCatalog();
+      String text = this.searchText == null ? "" : this.searchText.trim().toLowerCase();
+      String[] textArray = text.isEmpty() ? new String[0] : text.split("\\s+");
 
-      for (int var4 = 0; var4 < var1.size(); var4++) {
-         GuiRegistryBlockPicker.PickResult var5 = (GuiRegistryBlockPicker.PickResult)var1.get(var4);
-         if (this.matchesFilter(var5)) {
-            if (var3.length > 0) {
-               String var6 = (var5.displayName + " " + var5.unlocalizedName + " " + var5.modId + (var5.gtMid >= 0 ? " " + var5.gtMid : "")).toLowerCase();
-               boolean var7 = true;
+      for (int index = 0; index < list.size(); index++) {
+         GuiRegistryBlockPicker.PickResult pickResult = (GuiRegistryBlockPicker.PickResult)list.get(index);
+         if (this.matchesFilter(pickResult)) {
+            if (textArray.length > 0) {
+               String text2 = (pickResult.displayName + " " + pickResult.unlocalizedName + " " + pickResult.modId + (pickResult.gtMid >= 0 ? " " + pickResult.gtMid : "")).toLowerCase();
+               boolean flag = true;
 
-               for (int var8 = 0; var8 < var3.length; var8++) {
-                  if (!var6.contains(var3[var8])) {
-                     var7 = false;
+               for (int index2 = 0; index2 < textArray.length; index2++) {
+                  if (!text2.contains(textArray[index2])) {
+                     flag = false;
                      break;
                   }
                }
 
-               if (!var7) {
+               if (!flag) {
                   continue;
                }
             }
 
-            this.filtered.add(var5);
+            this.filtered.add(pickResult);
             if (this.filtered.size() >= 1500) {
                break;
             }
          }
       }
 
-      int var9 = Math.max(0, this.filtered.size() - this.visibleRows);
-      if (this.scrollOffset > var9) {
-         this.scrollOffset = var9;
+      int max2 = Math.max(0, this.filtered.size() - this.visibleRows);
+      if (this.scrollOffset > max2) {
+         this.scrollOffset = max2;
       }
 
       if (this.btnToggleAll != null) {
-         this.btnToggleAll.field_146126_j = this.filterMode != GuiRegistryBlockPicker.FilterMode.ALL
+         this.btnToggleAll.displayString = this.filterMode != GuiRegistryBlockPicker.FilterMode.ALL
             ? "Очистити пошук"
             : (this.showAllOverride ? "§aПоказано: УСІ" : "Фільтр: §e" + this.filterMode.title);
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146127_k == 2) {
-         this.field_146297_k.func_147108_a(this.parentScreen);
-      } else if (var1.field_146127_k == 1) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 2) {
+         this.mc.displayGuiScreen(this.parentScreen);
+      } else if (guiButton.id == 1) {
          if (this.filterMode != GuiRegistryBlockPicker.FilterMode.ALL) {
             this.searchText = "";
-            this.tfSearch.func_146180_a("");
+            this.tfSearch.setText("");
             this.scrollOffset = 0;
             this.rebuildFiltered();
             return;
@@ -607,132 +607,132 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (this.tfSearch != null && this.tfSearch.func_146201_a(var1, var2)) {
-         this.searchText = this.tfSearch.func_146179_b();
+   protected void keyTyped(char character, int value) {
+      if (this.tfSearch != null && this.tfSearch.textboxKeyTyped(character, value)) {
+         this.searchText = this.tfSearch.getText();
          this.scrollOffset = 0;
          this.rebuildFiltered();
       } else {
-         super.func_73869_a(var1, var2);
+         super.keyTyped(character, value);
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      var1 = (int)(var1 / this.uiScale);
-      var2 = (int)(var2 / this.uiScale);
-      super.func_73864_a(var1, var2, var3);
+   protected void mouseClicked(int value, int value2, int value3) {
+      value = (int)(value / this.uiScale);
+      value2 = (int)(value2 / this.uiScale);
+      super.mouseClicked(value, value2, value3);
       if (this.tfSearch != null) {
-         this.tfSearch.func_146192_a(var1, var2, var3);
+         this.tfSearch.mouseClicked(value, value2, value3);
       }
 
-      if (var3 == 0 && var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= this.listY && var2 <= this.listY + this.listH) {
-         int var4 = (var2 - this.listY - 2) / 22;
-         int var5 = this.scrollOffset + var4;
-         if (var4 < this.visibleRows && var5 >= 0 && var5 < this.filtered.size()) {
-            GuiRegistryBlockPicker.PickResult var6 = this.filtered.get(var5);
+      if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
+         int value4 = (value2 - this.listY - 2) / 22;
+         int value5 = this.scrollOffset + value4;
+         if (value4 < this.visibleRows && value5 >= 0 && value5 < this.filtered.size()) {
+            GuiRegistryBlockPicker.PickResult pickResult = this.filtered.get(value5);
             if (this.callback != null) {
-               this.callback.onPicked(var6);
+               this.callback.onPicked(pickResult);
             }
 
-            this.field_146297_k.func_147108_a(this.parentScreen);
+            this.mc.displayGuiScreen(this.parentScreen);
          }
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         int var2 = Math.max(0, this.filtered.size() - this.visibleRows);
-         if (var1 > 0) {
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         int max2 = Math.max(0, this.filtered.size() - this.visibleRows);
+         if (eventDWheel > 0) {
             this.scrollOffset = Math.max(0, this.scrollOffset - 3);
          }
 
-         if (var1 < 0) {
-            this.scrollOffset = Math.min(var2, this.scrollOffset + 3);
+         if (eventDWheel < 0) {
+            this.scrollOffset = Math.min(max2, this.scrollOffset + 3);
          }
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
+   public void drawScreen(int value, int value2, float amount) {
       GL11.glPushMatrix();
 
       try {
          GL11.glScalef(this.uiScale, this.uiScale, 1.0F);
-         this.renderPanel((int)(var1 / this.uiScale), (int)(var2 / this.uiScale), var3);
+         this.renderPanel((int)(value / this.uiScale), (int)(value2 / this.uiScale), amount);
       } finally {
          GL11.glPopMatrix();
       }
    }
 
-   private void renderPanel(int var1, int var2, float var3) {
+   private void renderPanel(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.func_73732_a(this.field_146289_q, "§l" + this.title, this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
-      this.func_73732_a(
-         this.field_146289_q,
+      this.drawCenteredString(this.fontRendererObj, "§l" + this.title, this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
+      this.drawCenteredString(
+         this.fontRendererObj,
          "§7Пошук по реальній базі блоків гри / NEI (знайдено: §f" + this.filtered.size() + "§7)",
          this.panelX + this.panelW / 2,
          this.panelY + 22,
          -7035976
       );
       if (this.tfSearch != null) {
-         this.tfSearch.func_146194_f();
+         this.tfSearch.drawTextBox();
       }
 
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.func_73734_a(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.func_73734_a(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
+      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.filtered.isEmpty()) {
-         this.func_73732_a(
-            this.field_146289_q, "Немає сумісних блоків за цим запитом.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+         this.drawCenteredString(
+            this.fontRendererObj, "Немає сумісних блоків за цим запитом.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
          );
       } else {
-         for (int var4 = 0; var4 < this.visibleRows; var4++) {
-            int var5 = this.scrollOffset + var4;
-            if (var5 >= this.filtered.size()) {
+         for (int index = 0; index < this.visibleRows; index++) {
+            int value3 = this.scrollOffset + index;
+            if (value3 >= this.filtered.size()) {
                break;
             }
 
-            GuiRegistryBlockPicker.PickResult var6 = this.filtered.get(var5);
-            int var7 = this.listY + 2 + var4 * 22;
-            boolean var8 = var1 >= this.listX && var1 <= this.listX + this.listW && var2 >= var7 && var2 < var7 + 22;
-            if (var8) {
-               Gui.func_73734_a(this.listX + 2, var7, this.listX + this.listW - 2, var7 + 22 - 1, 2003711416);
+            GuiRegistryBlockPicker.PickResult pickResult = this.filtered.get(value3);
+            int value4 = this.listY + 2 + index * 22;
+            boolean flag = value >= this.listX && value <= this.listX + this.listW && value2 >= value4 && value2 < value4 + 22;
+            if (flag) {
+               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 22 - 1, 2003711416);
             }
 
-            RenderHelper.func_74520_c();
+            RenderHelper.enableGUIStandardItemLighting();
 
             try {
-               ITEM_RENDERER.func_82406_b(this.field_146289_q, this.field_146297_k.func_110434_K(), var6.stack, this.listX + 6, var7 + 3);
-            } catch (Throwable var10) {
+               ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), pickResult.stack, this.listX + 6, value4 + 3);
+            } catch (Throwable throwable) {
             }
 
-            RenderHelper.func_74518_a();
+            RenderHelper.disableStandardItemLighting();
             GL11.glDisable(2896);
-            this.field_146289_q.func_78276_b(this.trim(var6.displayName, 56), this.listX + 28, var7 + 3, -1906448);
-            String var9 = "§7[" + var6.modId + "]" + (var6.gtMid >= 0 ? " mID:" + var6.gtMid : " meta:" + var6.meta);
-            this.field_146289_q.func_78276_b(var9, this.listX + 28, var7 + 13, -7035976);
+            this.fontRendererObj.drawString(this.trim(pickResult.displayName, 56), this.listX + 28, value4 + 3, -1906448);
+            String text = "§7[" + pickResult.modId + "]" + (pickResult.gtMid >= 0 ? " mID:" + pickResult.gtMid : " meta:" + pickResult.meta);
+            this.fontRendererObj.drawString(text, this.listX + 28, value4 + 13, -7035976);
          }
       }
 
-      this.field_146289_q.func_78276_b("§7Клікніть рядок, щоб вибрати блок.", this.panelX + 12, this.panelY + this.panelH - 24, -7035976);
-      super.func_73863_a(var1, var2, var3);
+      this.fontRendererObj.drawString("§7Клікніть рядок, щоб вибрати блок.", this.panelX + 12, this.panelY + this.panelH - 24, -7035976);
+      super.drawScreen(value, value2, amount);
    }
 
-   private String trim(String var1, int var2) {
-      if (var1 == null) {
+   private String trim(String text, int value) {
+      if (text == null) {
          return "";
       } else {
-         return var1.length() > var2 ? var1.substring(0, var2 - 1) + "…" : var1;
+         return text.length() > value ? text.substring(0, value - 1) + "…" : text;
       }
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 
    public interface Callback {
-      void onPicked(GuiRegistryBlockPicker.PickResult var1);
+      void onPicked(GuiRegistryBlockPicker.PickResult pickResult);
    }
 
    public static enum FilterMode {
@@ -779,18 +779,18 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       public final String modId;
       public final ItemStack stack;
 
-      public PickResult(Block var1, int var2, int var3, String var4, String var5, ItemStack var6) {
-         this(var1, var2, var3, var4, "", var5, var6);
+      public PickResult(Block block2, int value, int value2, String text, String text2, ItemStack itemStack) {
+         this(block2, value, value2, text, "", text2, itemStack);
       }
 
-      public PickResult(Block var1, int var2, int var3, String var4, String var5, String var6, ItemStack var7) {
-         this.block = var1;
-         this.meta = var2;
-         this.gtMid = var3;
-         this.displayName = var4;
-         this.unlocalizedName = var5 != null ? var5 : "";
-         this.modId = var6;
-         this.stack = var7;
+      public PickResult(Block block2, int value, int value2, String text, String text2, String text3, ItemStack itemStack) {
+         this.block = block2;
+         this.meta = value;
+         this.gtMid = value2;
+         this.displayName = text;
+         this.unlocalizedName = text2 != null ? text2 : "";
+         this.modId = text3;
+         this.stack = itemStack;
       }
    }
 }

@@ -53,106 +53,106 @@ public final class GuiSmartPalette extends GuiScreen {
    private int ticks;
    private String status = "ЛКМ — матеріал; ПКМ — обране";
 
-   public GuiSmartPalette(GuiScreen var1, StudioDocument var2) {
-      this.parent = var1;
-      this.doc = var2;
-      this.counts = var2.materialCounts(false);
+   public GuiSmartPalette(GuiScreen guiScreen, StudioDocument studioDocument) {
+      this.parent = guiScreen;
+      this.doc = studioDocument;
+      this.counts = studioDocument.materialCounts(false);
       if (scanner == null && !scanned) {
          scanner = GameData.getBlockRegistry().iterator();
       }
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       Keyboard.enableRepeatEvents(true);
-      this.field_146292_n.clear();
-      String var1 = this.search == null ? "" : this.search.func_146179_b();
-      this.search = new GuiTextField(this.field_146289_q, 10, 10, this.field_146294_l - 20, 18);
-      this.search.func_146180_a(var1);
-      this.search.func_146203_f(90);
-      int var2 = (this.field_146294_l - 20) / 4;
-      this.add(1, 10, 33, var2 - 2, this.onlyFavorites ? "★ Обране" : "Усі", this.onlyFavorites);
-      this.add(2, 10 + var2, 33, var2 - 2, this.usedOnly ? "Є у схемі" : "Усі блоки", this.usedOnly);
-      this.add(3, 10 + var2 * 2, 33, var2 - 2, this.nearest ? "Схожі кольори" : "Пошук", this.nearest);
-      this.add(4, 10 + var2 * 3, 33, var2 - 2, this.selectionOnly ? "Область" : "Уся схема", false);
-      this.cols = Math.max(1, (this.field_146294_l - 20) / 24);
-      this.gridRows = Math.max(1, (this.field_146295_m - 142) / 24);
-      this.add(5, 10, this.field_146295_m - 61, 32, "<", false);
-      this.add(6, 44, this.field_146295_m - 61, 32, ">", false);
-      this.add(7, this.field_146294_l - 76, this.field_146295_m - 61, 66, "Готово", true);
-      this.add(8, 10, this.field_146295_m - 25, var2 - 2, "★", false);
-      this.add(9, 10 + var2, this.field_146295_m - 25, var2 - 2, "Джерело", false);
-      this.add(10, 10 + var2 * 2, this.field_146295_m - 25, var2 - 2, "Замінити", true);
-      this.add(11, 10 + var2 * 3, this.field_146295_m - 25, var2 - 2, "Заповнити", false);
+      this.buttonList.clear();
+      String text = this.search == null ? "" : this.search.getText();
+      this.search = new GuiTextField(this.fontRendererObj, 10, 10, this.width - 20, 18);
+      this.search.setText(text);
+      this.search.setMaxStringLength(90);
+      int index = (this.width - 20) / 4;
+      this.add(1, 10, 33, index - 2, this.onlyFavorites ? "★ Обране" : "Усі", this.onlyFavorites);
+      this.add(2, 10 + index, 33, index - 2, this.usedOnly ? "Є у схемі" : "Усі блоки", this.usedOnly);
+      this.add(3, 10 + index * 2, 33, index - 2, this.nearest ? "Схожі кольори" : "Пошук", this.nearest);
+      this.add(4, 10 + index * 3, 33, index - 2, this.selectionOnly ? "Область" : "Уся схема", false);
+      this.cols = Math.max(1, (this.width - 20) / 24);
+      this.gridRows = Math.max(1, (this.height - 142) / 24);
+      this.add(5, 10, this.height - 61, 32, "<", false);
+      this.add(6, 44, this.height - 61, 32, ">", false);
+      this.add(7, this.width - 76, this.height - 61, 66, "Готово", true);
+      this.add(8, 10, this.height - 25, index - 2, "★", false);
+      this.add(9, 10 + index, this.height - 25, index - 2, "Джерело", false);
+      this.add(10, 10 + index * 2, this.height - 25, index - 2, "Замінити", true);
+      this.add(11, 10 + index * 3, this.height - 25, index - 2, "Заповнити", false);
       this.filter();
    }
 
-   private void add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 18, this.field_146289_q.func_78269_a(var5, var4 - 6), UiTheme.ACCENT_CYAN);
-      if (var6) {
-         var7.kind = 3;
+   private void add(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 6), UiTheme.ACCENT_CYAN);
+      if (flag) {
+         flatButton.kind = 3;
       }
 
-      this.field_146292_n.add(var7);
+      this.buttonList.add(flatButton);
    }
 
-   private static void addRow(BlockEntry var0, ItemStack var1, Set<Integer> var2) {
-      if (registry.size() < 60000 && !var2.contains(var0.meta)) {
-         var2.add(var0.meta);
+   private static void addRow(BlockEntry blockEntry, ItemStack itemStack, Set<Integer> set) {
+      if (registry.size() < 60000 && !set.contains(blockEntry.meta)) {
+         set.add(blockEntry.meta);
 
-         String var3;
+         String text;
          try {
-            var3 = var1.func_82833_r();
-         } catch (Throwable var5) {
-            var3 = var0.getSpec();
+            text = itemStack.getDisplayName();
+         } catch (Throwable throwable) {
+            text = blockEntry.getSpec();
          }
 
-         registry.add(new GuiSmartPalette.Row(var0, var1.func_77946_l(), var3));
+         registry.add(new GuiSmartPalette.Row(blockEntry, itemStack.copy(), text));
       }
    }
 
    private static void scanBatch() {
       if (!scanned && scanner != null) {
-         long var0 = System.nanoTime() + 10000000L;
+         long time = System.nanoTime() + 10000000L;
 
-         for (int var2 = 0; var2 < 32 && scanner.hasNext() && registry.size() < 60000 && (var2 == 0 || System.nanoTime() < var0); var2++) {
-            Object var3 = scanner.next();
-            if (var3 instanceof Block && var3 != Blocks.field_150350_a) {
-               Block var4 = (Block)var3;
+         for (int index = 0; index < 32 && scanner.hasNext() && registry.size() < 60000 && (index == 0 || System.nanoTime() < time); index++) {
+            Object next2 = scanner.next();
+            if (next2 instanceof Block && next2 != Blocks.air) {
+               Block block2 = (Block)next2;
 
                try {
-                  Item var5 = Item.func_150898_a(var4);
-                  if (var5 != null) {
-                     HashSet var6 = new HashSet();
-                     ArrayList var7 = new ArrayList();
+                  Item itemFromBlock = Item.getItemFromBlock(block2);
+                  if (itemFromBlock != null) {
+                     HashSet hashSet = new HashSet();
+                     ArrayList<ItemStack> arrayList = new ArrayList<>();
 
                      try {
-                        var4.func_149666_a(var5, CreativeTabs.field_78027_g, var7);
-                     } catch (Throwable var12) {
+                        block2.getSubBlocks(itemFromBlock, CreativeTabs.tabAllSearch, arrayList);
+                     } catch (Throwable throwable2) {
                      }
 
-                     if (var7.isEmpty()) {
+                     if (arrayList.isEmpty()) {
                         try {
-                           var5.func_150895_a(var5, CreativeTabs.field_78027_g, var7);
-                        } catch (Throwable var11) {
+                           itemFromBlock.getSubItems(itemFromBlock, CreativeTabs.tabAllSearch, arrayList);
+                        } catch (Throwable throwable) {
                         }
                      }
 
-                     if (var7.isEmpty()) {
-                        var7.add(new ItemStack(var5, 1, 0));
+                     if (arrayList.isEmpty()) {
+                        arrayList.add(new ItemStack(itemFromBlock, 1, 0));
                      }
 
-                     for (ItemStack var9 : var7) {
-                        if (var9 != null && var9.func_77973_b() == var5) {
-                           int var10 = var5.func_77647_b(var9.func_77960_j());
-                           if (var10 >= 0 && var10 <= 15 && var9.func_77960_j() <= 15 && !var9.func_77942_o()) {
-                              addRow(new BlockEntry(var4, var10), var9, var6);
+                     for (ItemStack itemStack : arrayList) {
+                        if (itemStack != null && itemStack.getItem() == itemFromBlock) {
+                           int metadata = itemFromBlock.getMetadata(itemStack.getItemDamage());
+                           if (metadata >= 0 && metadata <= 15 && itemStack.getItemDamage() <= 15 && !itemStack.hasTagCompound()) {
+                              addRow(new BlockEntry(block2, metadata), itemStack, hashSet);
                            } else {
                               unsupported++;
                            }
                         }
                      }
                   }
-               } catch (Throwable var13) {
+               } catch (Throwable throwable3) {
                }
             }
          }
@@ -174,60 +174,60 @@ public final class GuiSmartPalette extends GuiScreen {
 
    private void filter() {
       this.rows.clear();
-      String var1 = this.search == null ? "" : this.search.func_146179_b().toLowerCase(Locale.ROOT).trim();
-      String var2 = null;
+      String var1 = this.search == null ? "" : this.search.getText().toLowerCase(Locale.ROOT).trim();
+      String text = null;
       if (var1.startsWith("@")) {
-         int var3 = var1.indexOf(32);
-         var2 = var3 < 0 ? var1.substring(1) : var1.substring(1, var3);
-         var1 = var3 < 0 ? "" : var1.substring(var3 + 1).trim();
+         int indexOf2 = var1.indexOf(32);
+         text = indexOf2 < 0 ? var1.substring(1) : var1.substring(1, indexOf2);
+         var1 = indexOf2 < 0 ? "" : var1.substring(indexOf2 + 1).trim();
       }
 
-      for (GuiSmartPalette.Row var4 : registry) {
-         if ((!this.onlyFavorites || favorites.contains(var4.entry.getSpec()))
-            && (!this.usedOnly || this.counts.containsKey(var4.entry))
-            && (var2 == null || var4.entry.getModId().toLowerCase(Locale.ROOT).contains(var2))
-            && (var1.isEmpty() || var4.query.contains(var1))) {
-            this.rows.add(var4);
+      for (GuiSmartPalette.Row row2 : registry) {
+         if ((!this.onlyFavorites || favorites.contains(row2.entry.getSpec()))
+            && (!this.usedOnly || this.counts.containsKey(row2.entry))
+            && (text == null || row2.entry.getModId().toLowerCase(Locale.ROOT).contains(text))
+            && (var1.isEmpty() || row2.query.contains(var1))) {
+            this.rows.add(row2);
          }
       }
 
-      HashSet var10 = new HashSet();
+      HashSet hashSet = new HashSet();
       if (this.usedOnly) {
-         for (GuiSmartPalette.Row var5 : this.rows) {
-            var10.add(var5.entry);
+         for (GuiSmartPalette.Row row3 : this.rows) {
+            hashSet.add(row3.entry);
          }
       }
 
       if (this.usedOnly) {
-         for (BlockEntry var14 : this.counts.keySet()) {
-            if ((!this.onlyFavorites || favorites.contains(var14.getSpec()))
-               && (var2 == null || var14.getModId().toLowerCase(Locale.ROOT).contains(var2))
-               && !var10.contains(var14)) {
+         for (BlockEntry blockEntry : this.counts.keySet()) {
+            if ((!this.onlyFavorites || favorites.contains(blockEntry.getSpec()))
+               && (text == null || blockEntry.getModId().toLowerCase(Locale.ROOT).contains(text))
+               && !hashSet.contains(blockEntry)) {
                try {
-                  ItemStack var6 = var14.toItemStack();
-                  if (var6 != null) {
-                     GuiSmartPalette.Row var7 = new GuiSmartPalette.Row(var14, var6, var6.func_82833_r());
-                     if (var1.isEmpty() || var7.query.contains(var1)) {
-                        this.rows.add(var7);
+                  ItemStack itemStack = blockEntry.toItemStack();
+                  if (itemStack != null) {
+                     GuiSmartPalette.Row row4 = new GuiSmartPalette.Row(blockEntry, itemStack, itemStack.getDisplayName());
+                     if (var1.isEmpty() || row4.query.contains(var1)) {
+                        this.rows.add(row4);
                      }
                   }
-               } catch (Throwable var8) {
+               } catch (Throwable throwable) {
                }
             }
          }
       }
 
       if (this.nearest && this.selected != null) {
-         int var13 = this.selected.entry.getColorRGB();
+         int colorRGB = this.selected.entry.getColorRGB();
          final IdentityHashMap var15 = new IdentityHashMap();
 
-         for (GuiSmartPalette.Row var17 : this.rows) {
-            var15.put(var17, distance(var13, var17.entry.getColorRGB()));
+         for (GuiSmartPalette.Row row5 : this.rows) {
+            var15.put(row5, distance(colorRGB, row5.entry.getColorRGB()));
          }
 
          Collections.sort(this.rows, new Comparator<GuiSmartPalette.Row>() {
-            public int compare(GuiSmartPalette.Row var1, GuiSmartPalette.Row var2x) {
-               return Integer.compare((Integer)var15.get(var1), (Integer)var15.get(var2x));
+            public int compare(GuiSmartPalette.Row var1, GuiSmartPalette.Row row) {
+               return Integer.compare((Integer)var15.get(var1), (Integer)var15.get(row));
             }
          });
       }
@@ -235,35 +235,35 @@ public final class GuiSmartPalette extends GuiScreen {
       this.page = Math.min(this.page, this.maxPage());
    }
 
-   private static int distance(int var0, int var1) {
-      int var2 = (var0 >> 16 & 0xFF) - (var1 >> 16 & 0xFF);
-      int var3 = (var0 >> 8 & 0xFF) - (var1 >> 8 & 0xFF);
-      int var4 = (var0 & 0xFF) - (var1 & 0xFF);
-      return var2 * var2 * 2 + var3 * var3 * 3 + var4 * var4;
+   private static int distance(int index, int index2) {
+      int index3 = (index >> 16 & 0xFF) - (index2 >> 16 & 0xFF);
+      int index4 = (index >> 8 & 0xFF) - (index2 >> 8 & 0xFF);
+      int index5 = (index & 0xFF) - (index2 & 0xFF);
+      return index3 * index3 * 2 + index4 * index4 * 3 + index5 * index5;
    }
 
    private void favorite() {
       if (this.selected != null) {
-         String var1 = this.selected.entry.getSpec();
-         if (!favorites.remove(var1)) {
-            favorites.add(var1);
+         String spec = this.selected.entry.getSpec();
+         if (!favorites.remove(spec)) {
+            favorites.add(spec);
          }
 
          this.filter();
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      switch (var1.field_146127_k) {
+   protected void actionPerformed(GuiButton guiButton) {
+      switch (guiButton.id) {
          case 1:
             this.onlyFavorites = !this.onlyFavorites;
             this.page = 0;
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 2:
             this.usedOnly = !this.usedOnly;
             this.page = 0;
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 3:
             if (this.selected == null) {
@@ -273,11 +273,11 @@ public final class GuiSmartPalette extends GuiScreen {
 
             this.nearest = !this.nearest;
             this.page = 0;
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 4:
             this.selectionOnly = !this.selectionOnly;
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 5:
             this.page = Math.max(0, this.page - 1);
@@ -286,7 +286,7 @@ public final class GuiSmartPalette extends GuiScreen {
             this.page = Math.min(this.maxPage(), this.page + 1);
             return;
          case 7:
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
             return;
          case 8:
             this.favorite();
@@ -303,117 +303,117 @@ public final class GuiSmartPalette extends GuiScreen {
             if (this.selected == null) {
                this.status = "Виберіть матеріал";
                return;
-            } else if (var1.field_146127_k == 10 && this.source == null) {
+            } else if (guiButton.id == 10 && this.source == null) {
                this.status = "Виберіть джерело кнопкою «Джерело»";
                return;
             } else {
                try {
-                  int var2 = this.doc
-                     .paletteReplace(var1.field_146127_k == 10 ? this.source.entry : null, this.selected.entry, this.selectionOnly || var1.field_146127_k == 11);
-                  this.status = "Змінено блоків: " + var2;
+                  int paletteReplace2 = this.doc
+                     .paletteReplace(guiButton.id == 10 ? this.source.entry : null, this.selected.entry, this.selectionOnly || guiButton.id == 11);
+                  this.status = "Змінено блоків: " + paletteReplace2;
                   this.counts = this.doc.materialCounts(false);
                   this.filter();
-               } catch (IllegalArgumentException var3) {
-                  this.status = var3.getMessage();
+               } catch (IllegalArgumentException illegalArgumentException) {
+                  this.status = illegalArgumentException.getMessage();
                }
             }
       }
    }
 
-   public void func_73876_c() {
-      this.search.func_146178_a();
-      int var1 = registry.size();
-      boolean var2 = scanned;
+   public void updateScreen() {
+      this.search.updateCursorCounter();
+      int size2 = registry.size();
+      boolean scanned2 = scanned;
       scanBatch();
-      if (var1 != registry.size() && ++this.ticks % 6 == 0 || !var2 && scanned) {
+      if (size2 != registry.size() && ++this.ticks % 6 == 0 || !scanned2 && scanned) {
          this.filter();
       }
    }
 
-   private void icon(GuiSmartPalette.Row var1, int var2, int var3) {
+   private void icon(GuiSmartPalette.Row row, int index, int index2) {
       GL11.glPushAttrib(1048575);
 
       try {
-         RenderHelper.func_74520_c();
+         RenderHelper.enableGUIStandardItemLighting();
          GL11.glEnable(2929);
-         renderer.func_82406_b(this.field_146289_q, this.field_146297_k.func_110434_K(), var1.icon, var2, var3);
-      } catch (Throwable var8) {
-         func_73734_a(var2, var3, var2 + 16, var3 + 16, 0xFF000000 | var1.entry.getColorRGB());
+         renderer.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), row.icon, index, index2);
+      } catch (Throwable throwable) {
+         drawRect(index, index2, index + 16, index2 + 16, 0xFF000000 | row.entry.getColorRGB());
       } finally {
-         RenderHelper.func_74518_a();
+         RenderHelper.disableStandardItemLighting();
          GL11.glPopAttrib();
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
-      this.search.func_146194_f();
-      GuiSmartPalette.Row var4 = null;
+   public void drawScreen(int index, int index2, float scale) {
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      this.search.drawTextBox();
+      GuiSmartPalette.Row row = null;
 
-      for (int var5 = 0; var5 < this.capacity() && this.page * this.capacity() + var5 < this.rows.size(); var5++) {
-         GuiSmartPalette.Row var6 = this.rows.get(this.page * this.capacity() + var5);
-         int var7 = 10 + var5 % this.cols * 24;
-         int var8 = 55 + var5 / this.cols * 24;
-         boolean var9 = var1 >= var7 && var1 < var7 + 23 && var2 >= var8 && var2 < var8 + 23;
+      for (int index3 = 0; index3 < this.capacity() && this.page * this.capacity() + index3 < this.rows.size(); index3++) {
+         GuiSmartPalette.Row get2 = this.rows.get(this.page * this.capacity() + index3);
+         int index4 = 10 + index3 % this.cols * 24;
+         int index5 = 55 + index3 / this.cols * 24;
+         boolean flag = index >= index4 && index < index4 + 23 && index2 >= index5 && index2 < index5 + 23;
          UiTheme.drawPanel(
-            var7, var8, 23, 23, UiTheme.BG_CARD, this.selected != null && var6.entry.equals(this.selected.entry) ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE
+            index4, index5, 23, 23, UiTheme.BG_CARD, this.selected != null && get2.entry.equals(this.selected.entry) ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE
          );
-         this.icon(var6, var7 + 3, var8 + 3);
-         if (favorites.contains(var6.entry.getSpec())) {
-            func_73734_a(var7 + 18, var8 + 1, var7 + 22, var8 + 5, UiTheme.ACCENT_AMBER);
+         this.icon(get2, index4 + 3, index5 + 3);
+         if (favorites.contains(get2.entry.getSpec())) {
+            drawRect(index4 + 18, index5 + 1, index4 + 22, index5 + 5, UiTheme.ACCENT_AMBER);
          }
 
-         if (var9) {
-            var4 = var6;
+         if (flag) {
+            row = get2;
          }
       }
 
-      String var10 = scanned ? (registry.size() >= 60000 ? "ліміт каталогу" : "готово") : "сканування…";
-      this.func_73731_b(
-         this.field_146289_q,
-         this.field_146289_q.func_78269_a(this.page + 1 + "/" + (this.maxPage() + 1) + " • " + this.rows.size() + " • " + var10, this.field_146294_l - 160),
+      String text = scanned ? (registry.size() >= 60000 ? "ліміт каталогу" : "готово") : "сканування…";
+      this.drawString(
+         this.fontRendererObj,
+         this.fontRendererObj.trimStringToWidth(this.page + 1 + "/" + (this.maxPage() + 1) + " • " + this.rows.size() + " • " + text, this.width - 160),
          80,
-         this.field_146295_m - 55,
+         this.height - 55,
          UiTheme.TEXT_MUTED
       );
-      GuiSmartPalette.Row var11 = var4 == null ? this.selected : var4;
-      if (var11 != null) {
-         this.func_73731_b(
-            this.field_146289_q,
-            this.field_146289_q
-               .func_78269_a(
-                  var11.name + " " + var11.entry.getSpec() + " | " + (this.counts.containsKey(var11.entry) ? this.counts.get(var11.entry) : 0) + " шт.",
-                  this.field_146294_l - 20
+      GuiSmartPalette.Row row2 = row == null ? this.selected : row;
+      if (row2 != null) {
+         this.drawString(
+            this.fontRendererObj,
+            this.fontRendererObj
+               .trimStringToWidth(
+                  row2.name + " " + row2.entry.getSpec() + " | " + (this.counts.containsKey(row2.entry) ? this.counts.get(row2.entry) : 0) + " шт.",
+                  this.width - 20
                ),
             10,
-            this.field_146295_m - 38,
+            this.height - 38,
             UiTheme.TEXT_PRIMARY
          );
       } else {
-         this.func_73731_b(
-            this.field_146289_q, this.field_146289_q.func_78269_a(this.status, this.field_146294_l - 20), 10, this.field_146295_m - 38, UiTheme.TEXT_PRIMARY
+         this.drawString(
+            this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.status, this.width - 20), 10, this.height - 38, UiTheme.TEXT_PRIMARY
          );
       }
 
-      this.func_73731_b(
-         this.field_146289_q,
-         this.field_146289_q.func_78269_a(this.status + " | NBT/мета >15: " + unsupported, this.field_146294_l - 20),
+      this.drawString(
+         this.fontRendererObj,
+         this.fontRendererObj.trimStringToWidth(this.status + " | NBT/мета >15: " + unsupported, this.width - 20),
          10,
-         this.field_146295_m - 74,
+         this.height - 74,
          UiTheme.TEXT_MUTED
       );
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      super.func_73864_a(var1, var2, var3);
-      if (this.field_146297_k.field_71462_r == this) {
-         this.search.func_146192_a(var1, var2, var3);
-         if (var1 >= 10 && var1 < 10 + this.cols * 24 && var2 >= 55 && var2 < 55 + this.gridRows * 24) {
-            int var4 = this.page * this.capacity() + (var2 - 55) / 24 * this.cols + (var1 - 10) / 24;
-            if (var4 < this.rows.size()) {
-               this.selected = this.rows.get(var4);
-               if (var3 == 1) {
+   protected void mouseClicked(int index, int index2, int index3) {
+      super.mouseClicked(index, index2, index3);
+      if (this.mc.currentScreen == this) {
+         this.search.mouseClicked(index, index2, index3);
+         if (index >= 10 && index < 10 + this.cols * 24 && index2 >= 55 && index2 < 55 + this.gridRows * 24) {
+            int index4 = this.page * this.capacity() + (index2 - 55) / 24 * this.cols + (index - 10) / 24;
+            if (index4 < this.rows.size()) {
+               this.selected = this.rows.get(index4);
+               if (index3 == 1) {
                   this.favorite();
                }
 
@@ -426,28 +426,28 @@ public final class GuiSmartPalette extends GuiScreen {
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
-      } else if (this.search.func_146201_a(var1, var2)) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
+         this.mc.displayGuiScreen(this.parent);
+      } else if (this.search.textboxKeyTyped(ch, index)) {
          this.page = 0;
          this.filter();
       }
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         this.page = Math.max(0, Math.min(this.maxPage(), this.page + (var1 < 0 ? 1 : -1)));
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         this.page = Math.max(0, Math.min(this.maxPage(), this.page + (eventDWheel < 0 ? 1 : -1)));
       }
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       Keyboard.enableRepeatEvents(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 
@@ -457,11 +457,11 @@ public final class GuiSmartPalette extends GuiScreen {
       final String query;
       final ItemStack icon;
 
-      Row(BlockEntry var1, ItemStack var2, String var3) {
-         this.entry = var1;
-         this.icon = var2;
-         this.name = var3;
-         this.query = (this.name + " " + var1.getSpec()).toLowerCase(Locale.ROOT);
+      Row(BlockEntry blockEntry, ItemStack itemStack, String text) {
+         this.entry = blockEntry;
+         this.icon = itemStack;
+         this.name = text;
+         this.query = (this.name + " " + blockEntry.getSpec()).toLowerCase(Locale.ROOT);
       }
    }
 }

@@ -10,39 +10,39 @@ public final class AiWorkshop {
    private AiWorkshop() {
    }
 
-   public static StudioDocument copy(StudioDocument var0) {
-      StudioDocument var1 = new StudioDocument(var0.getName(), 1, 1, 1);
-      var1.restoreSnapshot(var0.createSnapshot());
-      return var1;
+   public static StudioDocument copy(StudioDocument studioDocument5) {
+      StudioDocument name3 = new StudioDocument(studioDocument5.getName(), 1, 1, 1);
+      name3.restoreSnapshot(studioDocument5.createSnapshot());
+      return name3;
    }
 
-   private static boolean masonry(BlockEntry var0) {
-      String var1 = var0.getSpec();
-      return var1.equals("minecraft:stone")
-         || var1.equals("minecraft:cobblestone")
-         || var1.startsWith("minecraft:stonebrick")
-         || var1.startsWith("minecraft:sandstone")
-         || var1.equals("minecraft:brick_block")
-         || var1.startsWith("minecraft:quartz_block");
+   private static boolean masonry(BlockEntry blockEntry2) {
+      String spec2 = blockEntry2.getSpec();
+      return spec2.equals("minecraft:stone")
+         || spec2.equals("minecraft:cobblestone")
+         || spec2.startsWith("minecraft:stonebrick")
+         || spec2.startsWith("minecraft:sandstone")
+         || spec2.equals("minecraft:brick_block")
+         || spec2.startsWith("minecraft:quartz_block");
    }
 
-   private static BlockEntry hole(StudioDocument var0, int var1, int var2, int var3) {
-      if (var1 > 0
-         && var2 > 0
-         && var3 > 0
-         && var1 < var0.getWidth() - 1
-         && var2 < var0.getHeight() - 1
-         && var3 < var0.getLength() - 1
-         && var0.getBlock(var1, var2, var3).isAir()) {
-         BlockEntry var4 = var0.getBlock(var1 - 1, var2, var3);
-         if (!var4.isAir() && masonry(var4)) {
-            for (int[] var8 : SIDES) {
-               if (!var4.equals(var0.getBlock(var1 + var8[0], var2 + var8[1], var3 + var8[2]))) {
+   private static BlockEntry hole(StudioDocument studioDocument5, int value6, int value7, int value8) {
+      if (value6 > 0
+         && value7 > 0
+         && value8 > 0
+         && value6 < studioDocument5.getWidth() - 1
+         && value7 < studioDocument5.getHeight() - 1
+         && value8 < studioDocument5.getLength() - 1
+         && studioDocument5.getBlock(value6, value7, value8).isAir()) {
+         BlockEntry block2 = studioDocument5.getBlock(value6 - 1, value7, value8);
+         if (!block2.isAir() && masonry(block2)) {
+            for (int[] intArray : SIDES) {
+               if (!block2.equals(studioDocument5.getBlock(value6 + intArray[0], value7 + intArray[1], value8 + intArray[2]))) {
                   return null;
                }
             }
 
-            return var4;
+            return block2;
          } else {
             return null;
          }
@@ -51,55 +51,55 @@ public final class AiWorkshop {
       }
    }
 
-   private static boolean decorCandidate(StudioDocument var0, int var1, int var2, int var3) {
-      if (var1 < 1 || var3 < 1 || var1 >= var0.getWidth() - 1 || var3 >= var0.getLength() - 1 || var2 >= var0.getHeight() - 2) {
+   private static boolean decorCandidate(StudioDocument studioDocument5, int value6, int value7, int value8) {
+      if (value6 < 1 || value8 < 1 || value6 >= studioDocument5.getWidth() - 1 || value8 >= studioDocument5.getLength() - 1 || value7 >= studioDocument5.getHeight() - 2) {
          return false;
       } else {
-         return masonry(var0.getBlock(var1, var2, var3)) && var0.getBlock(var1, var2 + 1, var3).isAir() && var0.getBlock(var1, var2 + 2, var3).isAir()
-            ? masonry(var0.getBlock(var1 - 1, var2, var3))
-               && masonry(var0.getBlock(var1 + 1, var2, var3))
-               && masonry(var0.getBlock(var1, var2, var3 - 1))
-               && masonry(var0.getBlock(var1, var2, var3 + 1))
+         return masonry(studioDocument5.getBlock(value6, value7, value8)) && studioDocument5.getBlock(value6, value7 + 1, value8).isAir() && studioDocument5.getBlock(value6, value7 + 2, value8).isAir()
+            ? masonry(studioDocument5.getBlock(value6 - 1, value7, value8))
+               && masonry(studioDocument5.getBlock(value6 + 1, value7, value8))
+               && masonry(studioDocument5.getBlock(value6, value7, value8 - 1))
+               && masonry(studioDocument5.getBlock(value6, value7, value8 + 1))
             : false;
       }
    }
 
-   public static String analyze(StudioDocument var0) {
-      StudioStats var1 = StudioStats.compute(var0);
-      int var2 = 0;
-      int var3 = 0;
-      int var4 = 0;
-      int var5 = 0;
+   public static String analyze(StudioDocument studioDocument5) {
+      StudioStats studioStats = StudioStats.compute(studioDocument5);
+      int value6 = 0;
+      int value7 = 0;
+      int value8 = 0;
+      int value9 = 0;
 
-      for (int var6 = 0; var6 < var0.getHeight(); var6++) {
-         for (int var7 = 0; var7 < var0.getLength(); var7++) {
-            for (int var8 = 0; var8 < var0.getWidth(); var8++) {
-               BlockEntry var9 = var0.getBlock(var8, var6, var7);
-               if (var9.isAir()) {
-                  if (hole(var0, var8, var6, var7) != null) {
-                     var2++;
+      for (int index3 = 0; index3 < studioDocument5.getHeight(); index3++) {
+         for (int index4 = 0; index4 < studioDocument5.getLength(); index4++) {
+            for (int index5 = 0; index5 < studioDocument5.getWidth(); index5++) {
+               BlockEntry block2 = studioDocument5.getBlock(index5, index3, index4);
+               if (block2.isAir()) {
+                  if (hole(studioDocument5, index5, index3, index4) != null) {
+                     value6++;
                   }
                } else {
-                  if (var8 % 6 == 3 && var7 % 6 == 3 && decorCandidate(var0, var8, var6, var7)) {
-                     var5++;
+                  if (index5 % 6 == 3 && index4 % 6 == 3 && decorCandidate(studioDocument5, index5, index3, index4)) {
+                     value9++;
                   }
 
-                  if (var9.getSpec().contains("glowstone") || var9.getSpec().contains("torch") || var9.getSpec().contains("lamp")) {
-                     var4++;
+                  if (block2.getSpec().contains("glowstone") || block2.getSpec().contains("torch") || block2.getSpec().contains("lamp")) {
+                     value8++;
                   }
 
-                  if (var6 > 0) {
-                     boolean var10 = false;
+                  if (index3 > 0) {
+                     boolean flag8 = false;
 
-                     for (int[] var14 : SIDES) {
-                        if (!var0.getBlock(var8 + var14[0], var6 + var14[1], var7 + var14[2]).isAir()) {
-                           var10 = true;
+                     for (int[] intArray : SIDES) {
+                        if (!studioDocument5.getBlock(index5 + intArray[0], index3 + intArray[1], index4 + intArray[2]).isAir()) {
+                           flag8 = true;
                            break;
                         }
                      }
 
-                     if (!var10) {
-                        var3++;
+                     if (!flag8) {
+                        value7++;
                      }
                   }
                }
@@ -107,111 +107,111 @@ public final class AiWorkshop {
          }
       }
 
-      StringBuilder var15 = new StringBuilder();
-      var15.append("Габарити ")
-         .append(var0.getWidth())
+      StringBuilder stringBuilder2 = new StringBuilder();
+      stringBuilder2.append("Габарити ")
+         .append(studioDocument5.getWidth())
          .append("×")
-         .append(var0.getHeight())
+         .append(studioDocument5.getHeight())
          .append("×")
-         .append(var0.getLength())
+         .append(studioDocument5.getLength())
          .append(" · ")
-         .append(var1.solidBlocks)
+         .append(studioStats.solidBlocks)
          .append(" блоків · ")
-         .append(var1.materials.size())
+         .append(studioStats.materials.size())
          .append(" матеріалів");
-      var15.append("\nСтаків по 64: ").append((var1.solidBlocks + 63) / 64).append(" (еквівалент)");
-      if (!var1.materials.isEmpty()) {
-         var15.append("\nОсновний: ").append(var1.materials.get(0).entry.getSpec()).append(" × ").append(var1.materials.get(0).count);
+      stringBuilder2.append("\nСтаків по 64: ").append((studioStats.solidBlocks + 63) / 64).append(" (еквівалент)");
+      if (!studioStats.materials.isEmpty()) {
+         stringBuilder2.append("\nОсновний: ").append(studioStats.materials.get(0).entry.getSpec()).append(" × ").append(studioStats.materials.get(0).count);
       }
 
-      var15.append("\nЗамкнені одиничні порожнини: ").append(var2).append(" · ізольовані блоки: ").append(var3);
-      var15.append("\nСвітлові блоки (за ID): ").append(var4).append(" · місця для ламп: ").append(var5);
-      if (var2 > 0) {
-         var15.append("\nРемонт заповнить лише замкнені однотипні порожнини після перегляду.");
-      } else if (var5 > 0) {
-         var15.append("\nДекор може додати врівень лампи в кам’яній підлозі.");
+      stringBuilder2.append("\nЗамкнені одиничні порожнини: ").append(value6).append(" · ізольовані блоки: ").append(value7);
+      stringBuilder2.append("\nСвітлові блоки (за ID): ").append(value8).append(" · місця для ламп: ").append(value9);
+      if (value6 > 0) {
+         stringBuilder2.append("\nРемонт заповнить лише замкнені однотипні порожнини після перегляду.");
+      } else if (value9 > 0) {
+         stringBuilder2.append("\nДекор може додати врівень лампи в кам’яній підлозі.");
       } else {
-         var15.append("\nЯвних однотипних порожнин не знайдено.");
+         stringBuilder2.append("\nЯвних однотипних порожнин не знайдено.");
       }
 
-      return var15.toString();
+      return stringBuilder2.toString();
    }
 
-   public static AiResult repair(StudioDocument var0) {
-      StudioDocument var1 = copy(var0);
-      int var2 = 0;
+   public static AiResult repair(StudioDocument studioDocument5) {
+      StudioDocument studioDocument6 = copy(studioDocument5);
+      int value6 = 0;
 
-      for (int var3 = 1; var3 < var0.getHeight() - 1; var3++) {
-         for (int var4 = 1; var4 < var0.getLength() - 1; var4++) {
-            for (int var5 = 1; var5 < var0.getWidth() - 1; var5++) {
-               BlockEntry var6 = hole(var0, var5, var3, var4);
-               if (var6 != null) {
-                  var1.setBlockRaw(var5, var3, var4, var6);
-                  var2++;
+      for (int index3 = 1; index3 < studioDocument5.getHeight() - 1; index3++) {
+         for (int index4 = 1; index4 < studioDocument5.getLength() - 1; index4++) {
+            for (int index5 = 1; index5 < studioDocument5.getWidth() - 1; index5++) {
+               BlockEntry blockEntry2 = hole(studioDocument5, index5, index3, index4);
+               if (blockEntry2 != null) {
+                  studioDocument6.setBlockRaw(index5, index3, index4, blockEntry2);
+                  value6++;
                }
             }
          }
       }
 
-      return new AiResult(var2 == 0 ? null : var1, "Smart Assistant / Offline", "Ремонт: " + var2 + " замкнених порожнин", "");
+      return new AiResult(value6 == 0 ? null : studioDocument6, "Smart Assistant / Offline", "Ремонт: " + value6 + " замкнених порожнин", "");
    }
 
-   public static AiResult style(StudioDocument var0, AiWorkshop.Style var1) {
-      StudioDocument var2 = copy(var0);
-      int var3 = 0;
-      BlockEntry var4 = BlockEntry.parse(var1.wall);
-      BlockEntry var5 = BlockEntry.parse(var1.wood);
-      BlockEntry var6 = BlockEntry.parse(var1.trim);
-      if (!var4.isAir() && !var5.isAir() && !var6.isAir()) {
-         for (int var7 = 0; var7 < var0.getHeight(); var7++) {
-            for (int var8 = 0; var8 < var0.getLength(); var8++) {
-               for (int var9 = 0; var9 < var0.getWidth(); var9++) {
-                  BlockEntry var10 = var0.getBlock(var9, var7, var8);
-                  BlockEntry var11 = null;
-                  String var12 = var10.getSpec();
-                  if (masonry(var10)) {
-                     var11 = var4;
-                  } else if (var12.startsWith("minecraft:planks")) {
-                     var11 = var5;
-                  } else if (var12.equals("minecraft:iron_block") || var12.equals("minecraft:obsidian")) {
-                     var11 = var6;
+   public static AiResult style(StudioDocument studioDocument5, AiWorkshop.Style style2) {
+      StudioDocument studioDocument6 = copy(studioDocument5);
+      int value6 = 0;
+      BlockEntry blockEntry2 = BlockEntry.parse(style2.wall);
+      BlockEntry blockEntry3 = BlockEntry.parse(style2.wood);
+      BlockEntry blockEntry4 = BlockEntry.parse(style2.trim);
+      if (!blockEntry2.isAir() && !blockEntry3.isAir() && !blockEntry4.isAir()) {
+         for (int index3 = 0; index3 < studioDocument5.getHeight(); index3++) {
+            for (int index4 = 0; index4 < studioDocument5.getLength(); index4++) {
+               for (int index5 = 0; index5 < studioDocument5.getWidth(); index5++) {
+                  BlockEntry block2 = studioDocument5.getBlock(index5, index3, index4);
+                  BlockEntry blockEntry5 = null;
+                  String spec2 = block2.getSpec();
+                  if (masonry(block2)) {
+                     blockEntry5 = blockEntry2;
+                  } else if (spec2.startsWith("minecraft:planks")) {
+                     blockEntry5 = blockEntry3;
+                  } else if (spec2.equals("minecraft:iron_block") || spec2.equals("minecraft:obsidian")) {
+                     blockEntry5 = blockEntry4;
                   }
 
-                  if (var11 != null && !var11.equals(var10)) {
-                     var2.setBlockRaw(var9, var7, var8, var11);
-                     var3++;
+                  if (blockEntry5 != null && !blockEntry5.equals(block2)) {
+                     studioDocument6.setBlockRaw(index5, index3, index4, blockEntry5);
+                     value6++;
                   }
                }
             }
          }
 
          return new AiResult(
-            var3 == 0 ? null : var2, "Smart Assistant / Offline", "Стиль " + var1.label + " · змінено блоків: " + var3 + " · геометрія збережена", ""
+            value6 == 0 ? null : studioDocument6, "Smart Assistant / Offline", "Стиль " + style2.label + " · змінено блоків: " + value6 + " · геометрія збережена", ""
          );
       } else {
          throw new IllegalStateException("Не знайдено блоки стилю");
       }
    }
 
-   public static AiResult decorate(StudioDocument var0) {
-      StudioDocument var1 = copy(var0);
-      BlockEntry var2 = BlockEntry.parse("minecraft:glowstone");
-      int var3 = 0;
-      if (var2.isAir()) {
+   public static AiResult decorate(StudioDocument studioDocument5) {
+      StudioDocument studioDocument6 = copy(studioDocument5);
+      BlockEntry blockEntry2 = BlockEntry.parse("minecraft:glowstone");
+      int value6 = 0;
+      if (blockEntry2.isAir()) {
          throw new IllegalStateException("Не знайдено лампи");
       } else {
-         for (int var4 = 3; var4 < var0.getLength(); var4 += 6) {
-            for (int var5 = 3; var5 < var0.getWidth(); var5 += 6) {
-               for (int var6 = 0; var6 < var0.getHeight() - 2; var6++) {
-                  if (decorCandidate(var0, var5, var6, var4)) {
-                     var1.setBlockRaw(var5, var6, var4, var2);
-                     var3++;
+         for (int index3 = 3; index3 < studioDocument5.getLength(); index3 += 6) {
+            for (int index4 = 3; index4 < studioDocument5.getWidth(); index4 += 6) {
+               for (int index5 = 0; index5 < studioDocument5.getHeight() - 2; index5++) {
+                  if (decorCandidate(studioDocument5, index4, index5, index3)) {
+                     studioDocument6.setBlockRaw(index4, index5, index3, blockEntry2);
+                     value6++;
                   }
                }
             }
          }
 
-         return new AiResult(var3 == 0 ? null : var1, "Smart Assistant / Offline", "Світлові вставки врівень з підлогою: " + var3 + "", "");
+         return new AiResult(value6 == 0 ? null : studioDocument6, "Smart Assistant / Offline", "Світлові вставки врівень з підлогою: " + value6 + "", "");
       }
    }
 

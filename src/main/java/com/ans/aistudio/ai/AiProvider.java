@@ -50,11 +50,11 @@ public enum AiProvider {
       }
    }
 
-   public static AiProvider fromString(String var0) {
-      if (var0 != null) {
-         for (AiProvider var4 : values()) {
-            if (var4.name().equalsIgnoreCase(var0.trim())) {
-               return var4;
+   public static AiProvider fromString(String string2) {
+      if (string2 != null) {
+         for (AiProvider aiProvider2 : values()) {
+            if (aiProvider2.name().equalsIgnoreCase(string2.trim())) {
+               return aiProvider2;
             }
          }
       }
@@ -63,7 +63,7 @@ public enum AiProvider {
    }
 
    public AiProvider next() {
-      AiProvider[] var1 = values();
-      return var1[(this.ordinal() + 1) % var1.length];
+      AiProvider[] aiProviderArray = values();
+      return aiProviderArray[(this.ordinal() + 1) % aiProviderArray.length];
    }
 }

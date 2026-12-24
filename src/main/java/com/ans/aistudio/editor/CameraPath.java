@@ -11,11 +11,11 @@ public final class CameraPath {
       return this.frames.size();
    }
 
-   public void add(CameraPath.Frame var1) {
+   public void add(CameraPath.Frame frame) {
       if (this.frames.size() >= 8) {
          throw new IllegalArgumentException("Max 8 keys");
       } else {
-         this.frames.add(var1);
+         this.frames.add(frame);
       }
    }
 
@@ -29,38 +29,38 @@ public final class CameraPath {
       this.frames.clear();
    }
 
-   public CameraPath.Frame sample(float var1, boolean var2) {
+   public CameraPath.Frame sample(float scale, boolean flag) {
       if (this.frames.isEmpty()) {
          throw new IllegalStateException("No camera keys");
       } else if (this.frames.size() == 1) {
          return this.frames.get(0);
       } else {
-         float var3 = Math.max(0.0F, Math.min(1.0F, var1)) * (this.frames.size() - 1);
-         int var4 = Math.min(this.frames.size() - 2, (int)var3);
-         float var5 = var3 - var4;
-         if (var2) {
-            var5 = var5 * var5 * (3.0F - 2.0F * var5);
+         float scale2 = Math.max(0.0F, Math.min(1.0F, scale)) * (this.frames.size() - 1);
+         int min2 = Math.min(this.frames.size() - 2, (int)scale2);
+         float scale3 = scale2 - min2;
+         if (flag) {
+            scale3 = scale3 * scale3 * (3.0F - 2.0F * scale3);
          }
 
-         CameraPath.Frame var6 = this.frames.get(var4);
-         CameraPath.Frame var7 = this.frames.get(var4 + 1);
-         float var8 = ((var7.yaw - var6.yaw + 180.0F) % 360.0F + 360.0F) % 360.0F - 180.0F;
+         CameraPath.Frame get2 = this.frames.get(min2);
+         CameraPath.Frame get3 = this.frames.get(min2 + 1);
+         float scale4 = ((get3.yaw - get2.yaw + 180.0F) % 360.0F + 360.0F) % 360.0F - 180.0F;
          return new CameraPath.Frame(
-            var6.yaw + var8 * var5,
-            lerp(var6.pitch, var7.pitch, var5),
-            lerp(var6.zoom, var7.zoom, var5),
-            lerp(var6.panX, var7.panX, var5),
-            lerp(var6.panY, var7.panY, var5)
+            get2.yaw + scale4 * scale3,
+            lerp(get2.pitch, get3.pitch, scale3),
+            lerp(get2.zoom, get3.zoom, scale3),
+            lerp(get2.panX, get3.panX, scale3),
+            lerp(get2.panY, get3.panY, scale3)
          );
       }
    }
 
-   private static float lerp(float var0, float var1, float var2) {
-      return var0 + (var1 - var0) * var2;
+   private static float lerp(float scale, float scale2, float scale3) {
+      return scale + (scale2 - scale) * scale3;
    }
 
-   public static CameraPath.Frame orbit(CameraPath.Frame var0, float var1) {
-      return new CameraPath.Frame(var0.yaw + 360.0F * Math.max(0.0F, Math.min(1.0F, var1)), var0.pitch, var0.zoom, var0.panX, var0.panY);
+   public static CameraPath.Frame orbit(CameraPath.Frame frame, float scale) {
+      return new CameraPath.Frame(frame.yaw + 360.0F * Math.max(0.0F, Math.min(1.0F, scale)), frame.pitch, frame.zoom, frame.panX, frame.panY);
    }
 
    public static final class Frame {
@@ -70,20 +70,20 @@ public final class CameraPath {
       public final float panX;
       public final float panY;
 
-      public Frame(float var1, float var2, float var3, float var4, float var5) {
-         if (finite(var1) && finite(var2) && finite(var3) && finite(var4) && finite(var5) && !(var3 <= 0.0F)) {
-            this.yaw = var1;
-            this.pitch = var2;
-            this.zoom = var3;
-            this.panX = var4;
-            this.panY = var5;
+      public Frame(float scale, float scale2, float scale3, float scale4, float scale5) {
+         if (finite(scale) && finite(scale2) && finite(scale3) && finite(scale4) && finite(scale5) && !(scale3 <= 0.0F)) {
+            this.yaw = scale;
+            this.pitch = scale2;
+            this.zoom = scale3;
+            this.panX = scale4;
+            this.panY = scale5;
          } else {
             throw new IllegalArgumentException("Invalid camera");
          }
       }
 
-      private static boolean finite(float var0) {
-         return !Float.isNaN(var0) && !Float.isInfinite(var0);
+      private static boolean finite(float scale) {
+         return !Float.isNaN(scale) && !Float.isInfinite(scale);
       }
    }
 }

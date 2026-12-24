@@ -32,8 +32,8 @@ public final class AiQuota {
    private AiQuota() {
    }
 
-   public static synchronized void configure(File var0) {
-      state = var0 == null ? null : var0.toPath().toAbsolutePath().resolveSibling("ans_ai_quota.state");
+   public static synchronized void configure(File file2) {
+      state = file2 == null ? null : file2.toPath().toAbsolutePath().resolveSibling("ans_ai_quota.state");
       day = -1L;
       units = 0L;
       requests = 0L;
@@ -43,42 +43,42 @@ public final class AiQuota {
    static MessageDigest digest() {
       try {
          return MessageDigest.getInstance("SHA-256");
-      } catch (NoSuchAlgorithmException var1) {
-         throw new IllegalStateException(var1);
+      } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
+         throw new IllegalStateException(noSuchAlgorithmException);
       }
    }
 
-   static void putInt(MessageDigest var0, int var1) {
-      var0.update((byte)(var1 >>> 24));
-      var0.update((byte)(var1 >>> 16));
-      var0.update((byte)(var1 >>> 8));
-      var0.update((byte)var1);
+   static void putInt(MessageDigest messageDigest, int value2) {
+      messageDigest.update((byte)(value2 >>> 24));
+      messageDigest.update((byte)(value2 >>> 16));
+      messageDigest.update((byte)(value2 >>> 8));
+      messageDigest.update((byte)value2);
    }
 
-   static void putString(MessageDigest var0, String var1) {
-      byte[] var2 = (var1 == null ? "" : var1).getBytes(StandardCharsets.UTF_8);
-      putInt(var0, var2.length);
-      var0.update(var2);
+   static void putString(MessageDigest messageDigest, String string3) {
+      byte[] bytes2 = (string3 == null ? "" : string3).getBytes(StandardCharsets.UTF_8);
+      putInt(messageDigest, bytes2.length);
+      messageDigest.update(bytes2);
    }
 
-   static String hex(byte[] var0) {
-      StringBuilder var1 = new StringBuilder(var0.length * 2);
+   static String hex(byte[] byteArray) {
+      StringBuilder stringBuilder = new StringBuilder(byteArray.length * 2);
 
-      for (byte var5 : var0) {
-         var1.append(String.format(Locale.ROOT, "%02x", var5 & 255));
+      for (byte index2 : byteArray) {
+         stringBuilder.append(String.format(Locale.ROOT, "%02x", index2 & 255));
       }
 
-      return var1.toString();
+      return stringBuilder.toString();
    }
 
-   static String hash(String... var0) {
-      MessageDigest var1 = digest();
+   static String hash(String... stringArray) {
+      MessageDigest messageDigest = digest();
 
-      for (String var5 : var0) {
-         putString(var1, var5);
+      for (String string3 : stringArray) {
+         putString(messageDigest, string3);
       }
 
-      return hex(var1.digest());
+      return hex(messageDigest.digest());
    }
 
    private static long utcDay() {
@@ -86,9 +86,9 @@ public final class AiQuota {
    }
 
    private static void roll() {
-      long var0 = utcDay();
-      if (day != var0) {
-         day = var0;
+      long value2 = utcDay();
+      if (day != value2) {
+         day = value2;
          units = 0L;
          requests = 0L;
       }
@@ -97,195 +97,195 @@ public final class AiQuota {
    private static void read() throws IOException {
       roll();
       if (state != null && Files.exists(state)) {
-         DataInputStream var0 = new DataInputStream(Files.newInputStream(state));
+         DataInputStream dataInputStream = new DataInputStream(Files.newInputStream(state));
 
          try {
-            if (var0.readInt() != 1095651668) {
+            if (dataInputStream.readInt() != 1095651668) {
                throw new IOException("Invalid quota state");
             }
 
-            long var1 = var0.readLong();
-            long var3 = var0.readLong();
-            long var5 = var0.readLong();
-            if (var0.read() != -1 || var3 < 0L || var5 < 0L || var1 > utcDay()) {
+            long value2 = dataInputStream.readLong();
+            long value3 = dataInputStream.readLong();
+            long value4 = dataInputStream.readLong();
+            if (dataInputStream.read() != -1 || value3 < 0L || value4 < 0L || value2 > utcDay()) {
                throw new IOException("Invalid quota state");
             }
 
-            if (var1 == utcDay()) {
-               requests = Math.max(requests, var3);
-               units = Math.max(units, var5);
+            if (value2 == utcDay()) {
+               requests = Math.max(requests, value3);
+               units = Math.max(units, value4);
             }
-         } catch (Throwable var8) {
+         } catch (Throwable throwable) {
             try {
-               var0.close();
-            } catch (Throwable var7) {
-               var8.addSuppressed(var7);
+               dataInputStream.close();
+            } catch (Throwable throwable2) {
+               throwable.addSuppressed(throwable2);
             }
 
-            throw var8;
+            throw throwable;
          }
 
-         var0.close();
+         dataInputStream.close();
       }
    }
 
    private static void write() throws IOException {
       if (state != null) {
-         Path var0 = state.getParent();
-         Path var1 = Files.createTempFile(var0, "ans_ai_quota-", ".tmp");
+         Path parent2 = state.getParent();
+         Path path2 = Files.createTempFile(parent2, "ans_ai_quota-", ".tmp");
 
          try {
-            DataOutputStream var2 = new DataOutputStream(Files.newOutputStream(var1));
+            DataOutputStream dataOutputStream = new DataOutputStream(Files.newOutputStream(path2));
 
             try {
-               var2.writeInt(1095651668);
-               var2.writeLong(day);
-               var2.writeLong(requests);
-               var2.writeLong(units);
-            } catch (Throwable var15) {
+               dataOutputStream.writeInt(1095651668);
+               dataOutputStream.writeLong(day);
+               dataOutputStream.writeLong(requests);
+               dataOutputStream.writeLong(units);
+            } catch (Throwable throwable) {
                try {
-                  var2.close();
-               } catch (Throwable var13) {
-                  var15.addSuppressed(var13);
+                  dataOutputStream.close();
+               } catch (Throwable throwable2) {
+                  throwable.addSuppressed(throwable2);
                }
 
-               throw var15;
+               throw throwable;
             }
 
-            var2.close();
-            FileChannel var18 = FileChannel.open(var1, StandardOpenOption.WRITE);
+            dataOutputStream.close();
+            FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.WRITE);
 
             try {
-               var18.force(true);
-            } catch (Throwable var16) {
-               if (var18 != null) {
+               fileChannel.force(true);
+            } catch (Throwable throwable3) {
+               if (fileChannel != null) {
                   try {
-                     var18.close();
-                  } catch (Throwable var12) {
-                     var16.addSuppressed(var12);
+                     fileChannel.close();
+                  } catch (Throwable throwable4) {
+                     throwable3.addSuppressed(throwable4);
                   }
                }
 
-               throw var16;
+               throw throwable3;
             }
 
-            if (var18 != null) {
-               var18.close();
+            if (fileChannel != null) {
+               fileChannel.close();
             }
 
             try {
-               Files.move(var1, state, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException var14) {
-               Files.move(var1, state, StandardCopyOption.REPLACE_EXISTING);
+               Files.move(path2, state, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException) {
+               Files.move(path2, state, StandardCopyOption.REPLACE_EXISTING);
             }
          } finally {
-            Files.deleteIfExists(var1);
+            Files.deleteIfExists(path2);
          }
       }
    }
 
-   private static void reserveCounters(int var0, int var1, long var2) throws Model.Failure {
-      if (var0 > 0 && requests >= var0) {
-         throw new Model.Failure("Добовий бюджет AI запитів вичерпано (" + requests + "/" + var0 + ")");
-      } else if (var1 <= 0 || units < var1 && var2 <= var1 - units) {
+   private static void reserveCounters(int value2, int value3, long value4) throws Model.Failure {
+      if (value2 > 0 && requests >= value2) {
+         throw new Model.Failure("Добовий бюджет AI запитів вичерпано (" + requests + "/" + value2 + ")");
+      } else if (value3 <= 0 || units < value3 && value4 <= value3 - units) {
          requests++;
-         units += var2;
+         units += value4;
       } else {
-         throw new Model.Failure("Добовий бюджет розрахункових вхідних одиниць AI вичерпано (" + units + "/" + var1 + ")");
+         throw new Model.Failure("Добовий бюджет розрахункових вхідних одиниць AI вичерпано (" + units + "/" + value3 + ")");
       }
    }
 
-   static synchronized void reserve(int var0, int var1, long var2) throws Model.Failure {
+   static synchronized void reserve(int value2, int value3, long value4) throws Model.Failure {
       roll();
-      if (var2 < 0L) {
+      if (value4 < 0L) {
          throw new IllegalArgumentException("inputUnits");
       } else if (state == null) {
-         reserveCounters(var0, var1, var2);
+         reserveCounters(value2, value3, value4);
       } else {
-         boolean var4 = false;
+         boolean flag = false;
 
          try {
             Files.createDirectories(state.getParent());
-            FileChannel var5 = FileChannel.open(state.resolveSibling(state.getFileName() + ".lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            FileChannel fileName2 = FileChannel.open(state.resolveSibling(state.getFileName() + ".lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
             try {
-               FileLock var6 = var5.tryLock();
+               FileLock fileLock = fileName2.tryLock();
 
                try {
-                  if (var6 == null) {
+                  if (fileLock == null) {
                      throw new IOException("quota lock busy");
                   }
 
                   read();
-                  reserveCounters(var0, var1, var2);
-                  var4 = true;
+                  reserveCounters(value2, value3, value4);
+                  flag = true;
                   write();
                   persistHealthy = true;
-               } catch (Throwable var11) {
-                  if (var6 != null) {
+               } catch (Throwable throwable) {
+                  if (fileLock != null) {
                      try {
-                        var6.close();
-                     } catch (Throwable var10) {
-                        var11.addSuppressed(var10);
+                        fileLock.close();
+                     } catch (Throwable throwable2) {
+                        throwable.addSuppressed(throwable2);
                      }
                   }
 
-                  throw var11;
+                  throw throwable;
                }
 
-               if (var6 != null) {
-                  var6.close();
+               if (fileLock != null) {
+                  fileLock.close();
                }
-            } catch (Throwable var12) {
-               if (var5 != null) {
+            } catch (Throwable throwable3) {
+               if (fileName2 != null) {
                   try {
-                     var5.close();
-                  } catch (Throwable var9) {
-                     var12.addSuppressed(var9);
+                     fileName2.close();
+                  } catch (Throwable throwable4) {
+                     throwable3.addSuppressed(throwable4);
                   }
                }
 
-               throw var12;
+               throw throwable3;
             }
 
-            if (var5 != null) {
-               var5.close();
+            if (fileName2 != null) {
+               fileName2.close();
             }
-         } catch (Model.Failure var13) {
-            throw var13;
-         } catch (RuntimeException | IOException var14) {
+         } catch (Model.Failure failure) {
+            throw failure;
+         } catch (RuntimeException | IOException iOException) {
             persistHealthy = false;
-            if (var0 > 0 || var1 > 0) {
+            if (value2 > 0 || value3 > 0) {
                throw new Model.Failure("Не вдалося безпечно зберегти локальний бюджет AI; перевір config");
             }
 
-            if (!var4) {
-               reserveCounters(0, 0, var2);
+            if (!flag) {
+               reserveCounters(0, 0, value4);
             }
          }
       }
    }
 
-   static synchronized void checkCooldown(String var0, boolean var1) throws Model.Failure {
-      if (var1) {
-         Long var2 = cooldowns.get(var0);
-         long var3 = System.currentTimeMillis();
-         if (var2 != null && var2 > var3) {
-            throw new Model.Failure("Cooldown: повтори через " + (var2 - var3 + 999L) / 1000L + " с");
+   static synchronized void checkCooldown(String string3, boolean flag) throws Model.Failure {
+      if (flag) {
+         Long longValue2 = cooldowns.get(string3);
+         long value2 = System.currentTimeMillis();
+         if (longValue2 != null && longValue2 > value2) {
+            throw new Model.Failure("Cooldown: повтори через " + (longValue2 - value2 + 999L) / 1000L + " с");
          } else {
-            if (var2 != null) {
-               cooldowns.remove(var0);
+            if (longValue2 != null) {
+               cooldowns.remove(string3);
             }
          }
       }
    }
 
-   static synchronized void cooldown(String var0, boolean var1, Model.Failure var2) {
-      if (var1 && (var2.status == 429 || var2.status == 503 || var2.status == 502 || var2.status == 504)) {
-         long var3 = var2.retryAfter >= 0 ? Math.max(1, var2.retryAfter) : (var2.status == 429 ? 60L : 15L);
-         long var5 = System.currentTimeMillis() + var3 * 1000L;
-         Long var7 = cooldowns.get(var0);
-         cooldowns.put(var0, var7 == null ? var5 : Math.max(var7, var5));
+   static synchronized void cooldown(String string3, boolean flag, Model.Failure failure) {
+      if (flag && (failure.status == 429 || failure.status == 503 || failure.status == 502 || failure.status == 504)) {
+         long value2 = failure.retryAfter >= 0 ? Math.max(1, failure.retryAfter) : (failure.status == 429 ? 60L : 15L);
+         long value3 = System.currentTimeMillis() + value2 * 1000L;
+         Long longValue2 = cooldowns.get(string3);
+         cooldowns.put(string3, longValue2 == null ? value3 : Math.max(longValue2, value3));
 
          while (cooldowns.size() > 64) {
             cooldowns.remove(cooldowns.keySet().iterator().next());
@@ -304,16 +304,16 @@ public final class AiQuota {
    public static synchronized String status() {
       try {
          read();
-      } catch (IOException var6) {
+      } catch (IOException iOException) {
          persistHealthy = false;
       }
 
-      int var0 = 0;
-      long var1 = System.currentTimeMillis();
+      int value2 = 0;
+      long value3 = System.currentTimeMillis();
 
-      for (long var4 : cooldowns.values()) {
-         if (var4 > var1) {
-            var0++;
+      for (long index2 : cooldowns.values()) {
+         if (index2 > value3) {
+            value2++;
          }
       }
 
@@ -326,7 +326,7 @@ public final class AiQuota {
          + " · Дублі: "
          + merged
          + " · Пауза: "
-         + var0
+         + value2
          + (persistHealthy ? "" : " · Локальний журнал недоступний");
    }
 }

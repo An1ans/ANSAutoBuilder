@@ -69,60 +69,60 @@ public final class GuiDetailProfiles extends GuiScreen {
    private String status = "";
    private long deleteUntil;
 
-   public GuiDetailProfiles(GuiScreen var1, boolean var2) {
-      this.parent = var1;
-      this.multi = var2;
+   public GuiDetailProfiles(GuiScreen guiScreen, boolean flag) {
+      this.parent = guiScreen;
+      this.multi = flag;
    }
 
    private static Path settings() {
-      return new File(Minecraft.func_71410_x().field_71412_D, "config/ans_ai_studio/ans_detail_profiles.properties").toPath();
+      return new File(Minecraft.getMinecraft().mcDataDir, "config/ans_ai_studio/ans_detail_profiles.properties").toPath();
    }
 
-   public static String decorate(String var0) {
-      if (var0 != null && !var0.trim().isEmpty() && !var0.trim().startsWith("/") && StudioConfig.aiProvider != AiProvider.OFFLINE_ONLY) {
+   public static String decorate(String text2) {
+      if (text2 != null && !text2.trim().isEmpty() && !text2.trim().startsWith("/") && StudioConfig.aiProvider != AiProvider.OFFLINE_ONLY) {
          try {
-            PromptProfileLibrary var1 = PromptProfileLibrary.read(settings());
-            return compose(var0, var1.preset, var1.chosen());
-         } catch (RuntimeException | IOException var2) {
-            return var0;
+            PromptProfileLibrary read2 = PromptProfileLibrary.read(settings());
+            return compose(text2, read2.preset, read2.chosen());
+         } catch (RuntimeException | IOException ioException) {
+            return text2;
          }
       } else {
-         return var0;
+         return text2;
       }
    }
 
-   static String compose(String var0, int var1, String var2) {
-      if (var0 != null && !var0.trim().isEmpty() && !var0.trim().startsWith("/")) {
-         String var3 = PromptProfileLibrary.clean(var2, 240);
-         String var4 = var1 >= 0 && var1 < PROFILES.length ? PROFILES[var1][1] : "";
-         return var4.isEmpty() && var3.isEmpty()
-            ? var0
-            : var0
+   static String compose(String text2, int index, String text3) {
+      if (text2 != null && !text2.trim().isEmpty() && !text2.trim().startsWith("/")) {
+         String clean2 = PromptProfileLibrary.clean(text3, 240);
+         String text4 = index >= 0 && index < PROFILES.length ? PROFILES[index][1] : "";
+         return text4.isEmpty() && clean2.isEmpty()
+            ? text2
+            : text2
                + "\n\nOptional detailing preferences (preserve the original requirements):"
-               + (var4.isEmpty() ? "" : "\n- " + var4)
-               + (var3.isEmpty() ? "" : "\n- " + var3);
+               + (text4.isEmpty() ? "" : "\n- " + text4)
+               + (clean2.isEmpty() ? "" : "\n- " + clean2);
       } else {
-         return var0;
+         return text2;
       }
    }
 
    private int left() {
-      return Math.max(8, (this.field_146294_l - 440) / 2);
+      return Math.max(8, (this.width - 440) / 2);
    }
 
    private int top() {
-      return Math.max(4, (this.field_146295_m - 218) / 2);
+      return Math.max(4, (this.height - 218) / 2);
    }
 
    private int width() {
-      return this.field_146294_l - 2 * this.left();
+      return this.width - 2 * this.left();
    }
 
-   private void button(int var1, int var2, int var3, int var4, String var5) {
-      this.field_146292_n.add(new com.ans.autobuilder.client.gui.DarkPurpleStyle.StyledButton(var1,var2,var3,var4,17,var5.replace("§d",""),var1==selected || var5.startsWith("•") || var1==42));
+   private void button(int index, int index2, int index3, int index4, String text2) {
+      this.buttonList.add(new com.ans.autobuilder.client.gui.DarkPurpleStyle.StyledButton(index,index2,index3,index4,17,text2.replace("§d",""),index==selected || text2.startsWith("•") || index==42));
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       if (this.library == null) {
          try {
             this.library = PromptProfileLibrary.read(settings());
@@ -131,7 +131,7 @@ public final class GuiDetailProfiles extends GuiScreen {
                this.library.write(settings());
                this.library.migrated = false;
             }
-         } catch (RuntimeException | IOException var11) {
+         } catch (RuntimeException | IOException ioException) {
             if (this.library == null) {
                this.library = new PromptProfileLibrary();
                this.readFailed = true;
@@ -141,237 +141,237 @@ public final class GuiDetailProfiles extends GuiScreen {
          }
       }
 
-      String var1 = this.name == null ? "" : this.name.func_146179_b();
-      String var2 = this.text == null ? "" : this.text.func_146179_b();
+      String text2 = this.name == null ? "" : this.name.getText();
+      String text3 = this.text == null ? "" : this.text.getText();
       this.name = null;
       this.text = null;
-      this.field_146292_n.clear();
-      int var3 = this.left();
-      int var4 = this.top();
-      int var5 = this.width();
-      int var6 = var5 / 3;
-      this.button(50, var3, var4 + 17, var6 - 2, !this.custom && !this.industrial ? "• Архітектура" : "Архітектура");
-      this.button(60, var3 + var6, var4 + 17, var6 - 2, !this.custom && this.industrial ? "• Матеріали й техно" : "Матеріали й техно");
-      this.button(51, var3 + 2 * var6, var4 + 17, var5 - 2 * var6, this.custom ? "• Власні" : "Власні");
+      this.buttonList.clear();
+      int left2 = this.left();
+      int top2 = this.top();
+      int width2 = this.width();
+      int index = width2 / 3;
+      this.button(50, left2, top2 + 17, index - 2, !this.custom && !this.industrial ? "• Архітектура" : "Архітектура");
+      this.button(60, left2 + index, top2 + 17, index - 2, !this.custom && this.industrial ? "• Матеріали й техно" : "Матеріали й техно");
+      this.button(51, left2 + 2 * index, top2 + 17, width2 - 2 * index, this.custom ? "• Власні" : "Власні");
       if (!this.custom) {
-         for (int var7 = 0; var7 < 20; var7++) {
-            int var8 = var7 % 4;
-            int var9 = var7 + (this.industrial ? 20 : 0);
+         for (int index2 = 0; index2 < 20; index2++) {
+            int index3 = index2 % 4;
+            int index4 = index2 + (this.industrial ? 20 : 0);
             this.button(
-               var9,
-               var3 + var8 * var5 / 4,
-               var4 + 41 + var7 / 4 * 18,
-               (var8 + 1) * var5 / 4 - var8 * var5 / 4 - 2,
-               (var9 == this.selected ? "§d" : "") + PROFILES[var9][0]
+               index4,
+               left2 + index3 * width2 / 4,
+               top2 + 41 + index2 / 4 * 18,
+               (index3 + 1) * width2 / 4 - index3 * width2 / 4 - 2,
+               (index4 == this.selected ? "§d" : "") + PROFILES[index4][0]
             );
          }
 
-         this.button(40, var3, var4 + 141, var5 / 2 - 2, this.multi ? "Кілька проходів: ТАК" : "Кілька проходів: НІ");
-         this.button(41, var3 + var5 / 2 + 2, var4 + 141, var5 - var5 / 2 - 2, "Зняти стиль");
+         this.button(40, left2, top2 + 141, width2 / 2 - 2, this.multi ? "Кілька проходів: ТАК" : "Кілька проходів: НІ");
+         this.button(41, left2 + width2 / 2 + 2, top2 + 141, width2 - width2 / 2 - 2, "Зняти стиль");
       } else {
-         ArrayList var12 = new ArrayList<>(this.library.entries.keySet());
-         int var13 = Math.max(1, (var12.size() + 3) / 4);
-         this.page = Math.max(0, Math.min(this.page, var13 - 1));
+         ArrayList arrayList = new ArrayList<>(this.library.entries.keySet());
+         int max2 = Math.max(1, (arrayList.size() + 3) / 4);
+         this.page = Math.max(0, Math.min(this.page, max2 - 1));
 
-         for (int var14 = 0; var14 < 4 && this.page * 4 + var14 < var12.size(); var14++) {
-            String var10 = (String)var12.get(this.page * 4 + var14);
+         for (int index5 = 0; index5 < 4 && this.page * 4 + index5 < arrayList.size(); index5++) {
+            String get2 = (String)arrayList.get(this.page * 4 + index5);
             this.button(
-               100 + var14,
-               var3 + var14 % 2 * var5 / 2,
-               var4 + 39 + var14 / 2 * 18,
-               var5 / 2 - 2,
-               (var10.equals(this.focus) ? "§d" : (var10.equals(this.library.active) ? "§a" : "")) + var10
+               100 + index5,
+               left2 + index5 % 2 * width2 / 2,
+               top2 + 39 + index5 / 2 * 18,
+               width2 / 2 - 2,
+               (get2.equals(this.focus) ? "§d" : (get2.equals(this.library.active) ? "§a" : "")) + get2
             );
          }
 
-         this.button(52, var3, var4 + 76, 34, "<");
-         this.button(53, var3 + 38, var4 + 76, 34, ">");
-         this.button(54, var3 + 76, var4 + 76, Math.max(35, var5 - 76), "Новий / " + (this.page + 1) + "/" + var13);
-         this.name = new GuiTextField(this.field_146289_q, var3 + 1, var4 + 98, var5 - 2, 17);
-         this.name.func_146203_f(40);
-         this.name.func_146180_a(var1);
-         this.text = new GuiTextField(this.field_146289_q, var3 + 1, var4 + 126, var5 - 2, 17);
-         this.text.func_146203_f(240);
-         this.text.func_146180_a(var2);
-         int var15 = var5 / 4;
-         this.button(55, var3, var4 + 149, var15 - 2, "Зберегти як");
-         this.button(56, var3 + var15, var4 + 149, var15 - 2, "Змінити");
-         this.button(57, var3 + 2 * var15, var4 + 149, var15 - 2, "Використати");
-         this.button(58, var3 + 3 * var15, var4 + 149, var5 - 3 * var15 - 2, this.deleteArmed != null ? "Підтвердити" : "Видалити");
-         this.button(59, var3 + var5 / 2 + 2, var4 + 169, var5 - var5 / 2 - 2, "Вимкнути власний");
+         this.button(52, left2, top2 + 76, 34, "<");
+         this.button(53, left2 + 38, top2 + 76, 34, ">");
+         this.button(54, left2 + 76, top2 + 76, Math.max(35, width2 - 76), "Новий / " + (this.page + 1) + "/" + max2);
+         this.name = new GuiTextField(this.fontRendererObj, left2 + 1, top2 + 98, width2 - 2, 17);
+         this.name.setMaxStringLength(40);
+         this.name.setText(text2);
+         this.text = new GuiTextField(this.fontRendererObj, left2 + 1, top2 + 126, width2 - 2, 17);
+         this.text.setMaxStringLength(240);
+         this.text.setText(text3);
+         int index6 = width2 / 4;
+         this.button(55, left2, top2 + 149, index6 - 2, "Зберегти як");
+         this.button(56, left2 + index6, top2 + 149, index6 - 2, "Змінити");
+         this.button(57, left2 + 2 * index6, top2 + 149, index6 - 2, "Використати");
+         this.button(58, left2 + 3 * index6, top2 + 149, width2 - 3 * index6 - 2, this.deleteArmed != null ? "Підтвердити" : "Видалити");
+         this.button(59, left2 + width2 / 2 + 2, top2 + 169, width2 - width2 / 2 - 2, "Вимкнути власний");
       }
 
-      this.button(42, var3, var4 + 187, var5 / 2 - 2, "Зберегти й назад");
-      this.button(43, var3 + var5 / 2 + 2, var4 + 187, var5 - var5 / 2 - 2, "Назад");
+      this.button(42, left2, top2 + 187, width2 / 2 - 2, "Зберегти й назад");
+      this.button(43, left2 + width2 / 2 + 2, top2 + 187, width2 - width2 / 2 - 2, "Назад");
    }
 
-   private boolean persist(PromptProfileLibrary var1, String var2) {
+   private boolean persist(PromptProfileLibrary promptProfileLibrary, String text2) {
       if (this.readFailed) {
          this.status = "Старі профілі не прочитано; файл залишено без змін.";
          return false;
       } else {
          try {
-            var1.write(settings());
-            this.library = var1;
-            this.status = var2;
+            promptProfileLibrary.write(settings());
+            this.library = promptProfileLibrary;
+            this.status = text2;
             return true;
-         } catch (RuntimeException | IOException var4) {
+         } catch (RuntimeException | IOException ioException) {
             this.status = "Помилка збереження. Старі профілі не змінено.";
             return false;
          }
       }
    }
 
-   private void fill(String var1) {
-      this.focus = var1;
-      this.name.func_146180_a(var1 == null ? "" : var1);
-      this.text.func_146180_a(var1 == null ? "" : this.library.entries.get(var1));
+   private void fill(String text2) {
+      this.focus = text2;
+      this.name.setText(text2 == null ? "" : text2);
+      this.text.setText(text2 == null ? "" : this.library.entries.get(text2));
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      if (var1.field_146124_l) {
-         int var2 = var1.field_146127_k;
-         if (var2 != 58) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         int id2 = guiButton.id;
+         if (id2 != 58) {
             this.deleteArmed = null;
          }
 
-         if (var2 >= 0 && var2 < PROFILES.length && !this.custom) {
-            this.selected = var2;
-         } else if (var2 == 40) {
+         if (id2 >= 0 && id2 < PROFILES.length && !this.custom) {
+            this.selected = id2;
+         } else if (id2 == 40) {
             this.multi = !this.multi;
-         } else if (var2 == 41) {
+         } else if (id2 == 41) {
             this.selected = -1;
-         } else if (var2 == 42) {
-            PromptProfileLibrary var3 = this.library.copy();
-            var3.preset = this.selected;
-            if (this.persist(var3, "")) {
+         } else if (id2 == 42) {
+            PromptProfileLibrary copy2 = this.library.copy();
+            copy2.preset = this.selected;
+            if (this.persist(copy2, "")) {
                ((GuiAnsStudio)this.parent).ansPatchApplyDetail(this.multi);
-               this.field_146297_k.func_147108_a(this.parent);
+               this.mc.displayGuiScreen(this.parent);
                return;
             }
          } else {
-            if (var2 == 43) {
-               this.field_146297_k.func_147108_a(this.parent);
+            if (id2 == 43) {
+               this.mc.displayGuiScreen(this.parent);
                return;
             }
 
-            if (var2 == 50 || var2 == 51 || var2 == 60) {
-               this.custom = var2 == 51;
-               this.industrial = var2 == 60;
+            if (id2 == 50 || id2 == 51 || id2 == 60) {
+               this.custom = id2 == 51;
+               this.industrial = id2 == 60;
                this.focus = null;
-            } else if (var2 == 52 || var2 == 53) {
-               this.page += var2 == 52 ? -1 : 1;
-            } else if (var2 == 54) {
+            } else if (id2 == 52 || id2 == 53) {
+               this.page += id2 == 52 ? -1 : 1;
+            } else if (id2 == 54) {
                this.fill(null);
-            } else if (var2 >= 100 && var2 <= 103) {
-               ArrayList var9 = new ArrayList<>(this.library.entries.keySet());
-               int var10 = this.page * 4 + var2 - 100;
-               if (var10 < var9.size()) {
-                  this.fill((String)var9.get(var10));
+            } else if (id2 >= 100 && id2 <= 103) {
+               ArrayList arrayList = new ArrayList<>(this.library.entries.keySet());
+               int index = this.page * 4 + id2 - 100;
+               if (index < arrayList.size()) {
+                  this.fill((String)arrayList.get(index));
                }
-            } else if (var2 == 55 || var2 == 56) {
-               String var8 = this.name.func_146179_b();
-               String var4 = this.text.func_146179_b();
-               PromptProfileLibrary var11 = this.library.copy();
-               if (var2 == 56 && this.focus == null) {
+            } else if (id2 == 55 || id2 == 56) {
+               String text3 = this.name.getText();
+               String text2 = this.text.getText();
+               PromptProfileLibrary copy5 = this.library.copy();
+               if (id2 == 56 && this.focus == null) {
                   this.status = "Спочатку вибери профіль зі списку.";
-               } else if (!var11.put(var2 == 55 ? null : this.focus, var8, var4)) {
+               } else if (!copy5.put(id2 == 55 ? null : this.focus, text3, text2)) {
                   this.status = "Потрібні унікальна назва й текст. Ліміт: 48 профілів.";
-               } else if (this.persist(var11, "Профіль збережено.")) {
-                  this.focus = this.library.find(PromptProfileLibrary.clean(var8, 40));
+               } else if (this.persist(copy5, "Профіль збережено.")) {
+                  this.focus = this.library.find(PromptProfileLibrary.clean(text3, 40));
                   this.page = (this.library.entries.size() - 1) / 4;
                }
-            } else if (var2 != 57 && var2 != 59) {
-               if (var2 == 58) {
-                  long var7 = System.currentTimeMillis();
+            } else if (id2 != 57 && id2 != 59) {
+               if (id2 == 58) {
+                  long currentTimeMillis2 = System.currentTimeMillis();
                   if (this.focus == null) {
                      this.status = "Спочатку вибери профіль зі списку.";
-                  } else if (this.focus.equals(this.deleteArmed) && var7 <= this.deleteUntil) {
-                     PromptProfileLibrary var5 = this.library.copy();
-                     var5.delete(this.focus);
-                     if (this.persist(var5, "Профіль видалено.")) {
+                  } else if (this.focus.equals(this.deleteArmed) && currentTimeMillis2 <= this.deleteUntil) {
+                     PromptProfileLibrary copy3 = this.library.copy();
+                     copy3.delete(this.focus);
+                     if (this.persist(copy3, "Профіль видалено.")) {
                         this.fill(null);
                      }
 
                      this.deleteArmed = null;
                   } else {
                      this.deleteArmed = this.focus;
-                     this.deleteUntil = var7 + 5000L;
+                     this.deleteUntil = currentTimeMillis2 + 5000L;
                      this.status = "Підтвердь видалення протягом 5 секунд.";
                   }
                }
-            } else if (var2 != 57 || this.focus != null && this.library.entries.containsKey(this.focus)) {
-               PromptProfileLibrary var6 = this.library.copy();
-               var6.active = var2 == 59 ? "" : this.focus;
-               var6.preset = this.selected;
-               this.persist(var6, var2 == 59 ? "Власний профіль вимкнено." : "Профіль застосовується до нових запитів.");
+            } else if (id2 != 57 || this.focus != null && this.library.entries.containsKey(this.focus)) {
+               PromptProfileLibrary copy4 = this.library.copy();
+               copy4.active = id2 == 59 ? "" : this.focus;
+               copy4.preset = this.selected;
+               this.persist(copy4, id2 == 59 ? "Власний профіль вимкнено." : "Профіль застосовується до нових запитів.");
             } else {
                this.status = "Спочатку вибери або збережи профіль.";
             }
          }
 
-         this.func_73866_w_();
+         this.initGui();
       }
    }
 
-   public void func_73876_c() {
+   public void updateScreen() {
       if (this.name != null) {
-         this.name.func_146178_a();
+         this.name.updateCursorCounter();
       }
 
       if (this.text != null) {
-         this.text.func_146178_a();
+         this.text.updateCursorCounter();
       }
 
       if (this.deleteArmed != null && System.currentTimeMillis() > this.deleteUntil) {
          this.deleteArmed = null;
-         this.func_73866_w_();
+         this.initGui();
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
+         this.mc.displayGuiScreen(this.parent);
       } else {
          if (this.name != null) {
-            this.name.func_146201_a(var1, var2);
+            this.name.textboxKeyTyped(ch, index);
          }
 
          if (this.text != null) {
-            this.text.func_146201_a(var1, var2);
+            this.text.textboxKeyTyped(ch, index);
          }
       }
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
+   protected void mouseClicked(int index, int index2, int index3) {
       if (this.name != null) {
-         this.name.func_146192_a(var1, var2, var3);
+         this.name.mouseClicked(index, index2, index3);
       }
 
       if (this.text != null) {
-         this.text.func_146192_a(var1, var2, var3);
+         this.text.mouseClicked(index, index2, index3);
       }
 
-      super.func_73864_a(var1, var2, var3);
+      super.mouseClicked(index, index2, index3);
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      int var4 = this.left();
-      int var5 = this.top();
-      int var6 = this.width();
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
-      UiTheme.drawPanel(var4-5,var5-3,var6+10,221,UiTheme.BG_PANEL,UiTheme.BORDER_SUBTLE);
-      if(!custom && selected>=0) field_146289_q.func_78279_b(PROFILES[selected][1],var4+3,var5+162,var6-6,UiTheme.TEXT_MUTED);
-      this.func_73732_a(this.field_146289_q, "Стиль запитів AI", this.field_146294_l / 2, var5 + 4, UiTheme.ACCENT_CYAN);
+   public void drawScreen(int index, int index2, float scale) {
+      int left2 = this.left();
+      int top2 = this.top();
+      int width2 = this.width();
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      UiTheme.drawPanel(left2-5,top2-3,width2+10,221,UiTheme.BG_PANEL,UiTheme.BORDER_SUBTLE);
+      if(!custom && selected>=0) fontRendererObj.drawSplitString(PROFILES[selected][1],left2+3,top2+162,width2-6,UiTheme.TEXT_MUTED);
+      this.drawCenteredString(this.fontRendererObj, "Стиль запитів AI", this.width / 2, top2 + 4, UiTheme.ACCENT_CYAN);
       if (this.custom) {
-         this.func_73731_b(this.field_146289_q, "Назва", var4, var5 + 89, UiTheme.TEXT_PRIMARY);
-         this.func_73731_b(this.field_146289_q, "Інструкції до 240 символів", var4, var5 + 117, UiTheme.TEXT_PRIMARY);
-         this.name.func_146194_f();
-         this.text.func_146194_f();
+         this.drawString(this.fontRendererObj, "Назва", left2, top2 + 89, UiTheme.TEXT_PRIMARY);
+         this.drawString(this.fontRendererObj, "Інструкції до 240 символів", left2, top2 + 117, UiTheme.TEXT_PRIMARY);
+         this.name.drawTextBox();
+         this.text.drawTextBox();
       }
 
-      String var7 = this.status.isEmpty() ? "Активний власний: " + (this.library.active.isEmpty() ? "немає" : this.library.active) : this.status;
-      this.func_73731_b(this.field_146289_q, this.field_146289_q.func_78269_a(var7, var6), var4, var5 + 207, UiTheme.TEXT_PRIMARY);
-      super.func_73863_a(var1, var2, var3);
+      String text2 = this.status.isEmpty() ? "Активний власний: " + (this.library.active.isEmpty() ? "немає" : this.library.active) : this.status;
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(text2, width2), left2, top2 + 207, UiTheme.TEXT_PRIMARY);
+      super.drawScreen(index, index2, scale);
    }
 }

@@ -30,12 +30,12 @@ public final class GuiTerraformer extends GuiScreen {
    private long baseRevision = -1L;
    private String status = "Задайте параметри і натисніть «Перегляд»";
 
-   public GuiTerraformer(GuiScreen var1, StudioDocument var2) {
-      if (var2 == null) {
+   public GuiTerraformer(GuiScreen guiScreen, StudioDocument studioDocument) {
+      if (studioDocument == null) {
          throw new IllegalArgumentException("Потрібен проєкт");
       } else {
-         this.parent = var1;
-         this.source = var2;
+         this.parent = guiScreen;
+         this.source = studioDocument;
          this.viewport.cinematic = true;
          this.viewport.showAxes = false;
          this.viewport.showHandles = false;
@@ -44,9 +44,9 @@ public final class GuiTerraformer extends GuiScreen {
    }
 
    private void remember() {
-      for (int var1 = 0; var1 < this.fields.length; var1++) {
-         if (this.fields[var1] != null) {
-            this.values[var1] = this.fields[var1].func_146179_b();
+      for (int index = 0; index < this.fields.length; index++) {
+         if (this.fields[index] != null) {
+            this.values[index] = this.fields[index].getText();
          }
       }
    }
@@ -57,131 +57,131 @@ public final class GuiTerraformer extends GuiScreen {
       this.status = "Параметри змінено — оновіть перегляд";
    }
 
-   public void func_73866_w_() {
+   public void initGui() {
       this.remember();
       Keyboard.enableRepeatEvents(true);
-      this.field_146292_n.clear();
-      this.panelWidth = Math.min(218, Math.max(150, this.field_146294_l / 2));
-      this.previewWidth = this.field_146294_l - this.panelWidth - 12;
-      int var1 = 10 + this.pnel();
-      int var2 = (this.panelWidth - 29) / 2;
-      this.add(1, var1, 28, var2, this.sculpt ? "Редактор" : "Генератор", true);
-      this.add(2, var1 + var2 + 3, 28, var2, "Вийти", false);
-      this.add(3, var1, 49, 18, "<", false);
-      this.add(4, var1 + this.panelWidth - 37, 49, 18, ">", false);
-      this.add(5, var1, 73, this.panelWidth - 19, Terraformer.Palette.values()[this.palette].label, false);
-      int var3 = (this.panelWidth - 25) / 3;
+      this.buttonList.clear();
+      this.panelWidth = Math.min(218, Math.max(150, this.width / 2));
+      this.previewWidth = this.width - this.panelWidth - 12;
+      int index = 10 + this.pnel();
+      int index2 = (this.panelWidth - 29) / 2;
+      this.add(1, index, 28, index2, this.sculpt ? "Редактор" : "Генератор", true);
+      this.add(2, index + index2 + 3, 28, index2, "Вийти", false);
+      this.add(3, index, 49, 18, "<", false);
+      this.add(4, index + this.panelWidth - 37, 49, 18, ">", false);
+      this.add(5, index, 73, this.panelWidth - 19, Terraformer.Palette.values()[this.palette].label, false);
+      int index3 = (this.panelWidth - 25) / 3;
 
-      for (int var4 = 0; var4 < 3; var4++) {
-         this.field(var4, var1 + var4 * (var3 + 2), 104, var3, !this.sculpt);
+      for (int index4 = 0; index4 < 3; index4++) {
+         this.field(index4, index + index4 * (index3 + 2), 104, index3, !this.sculpt);
       }
 
-      for (int var6 = 3; var6 <= 4; var6++) {
-         this.field(var6, var1 + (var6 - 3) * (var2 + 3), 132, var2, true);
+      for (int index5 = 3; index5 <= 4; index5++) {
+         this.field(index5, index + (index5 - 3) * (index2 + 3), 132, index2, true);
       }
 
-      for (int var7 = 5; var7 <= 6; var7++) {
-         this.field(var7, var1 + (var7 - 5) * (var2 + 3), 160, var2, true);
+      for (int index6 = 5; index6 <= 6; index6++) {
+         this.field(index6, index + (index6 - 5) * (index2 + 3), 160, index2, true);
       }
 
-      this.add(6, var1, 181, this.panelWidth - 19, this.fluid ? "Джерела (не принтер)" : "Вода: синє скло", this.fluid);
-      int var8 = this.field_146295_m - 27;
-      this.add(7, var1, var8, var2, "Перегляд", true);
-      GuiButton var5 = this.add(8, var1 + var2 + 3, var8, var2, "Застосувати", true);
-      var5.field_146124_l = this.candidate != null;
-      this.add(9, 8, this.field_146295_m - 27, Math.max(48, this.previewWidth / 2 - 6), this.section ? "Зріз: увімк." : "Зріз: вимк.", this.section);
-      this.add(10, Math.max(58, this.previewWidth / 2 + 5), this.field_146295_m - 27, Math.max(48, this.previewWidth / 2 - 6), "Камера", false);
+      this.add(6, index, 181, this.panelWidth - 19, this.fluid ? "Джерела (не принтер)" : "Вода: синє скло", this.fluid);
+      int index7 = this.height - 27;
+      this.add(7, index, index7, index2, "Перегляд", true);
+      GuiButton add2 = this.add(8, index + index2 + 3, index7, index2, "Застосувати", true);
+      add2.enabled = this.candidate != null;
+      this.add(9, 8, this.height - 27, Math.max(48, this.previewWidth / 2 - 6), this.section ? "Зріз: увімк." : "Зріз: вимк.", this.section);
+      this.add(10, Math.max(58, this.previewWidth / 2 + 5), this.height - 27, Math.max(48, this.previewWidth / 2 - 6), "Камера", false);
    }
 
    private int pnel() {
-      return this.field_146294_l - this.panelWidth;
+      return this.width - this.panelWidth;
    }
 
-   private GuiButton add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 18, this.field_146289_q.func_78269_a(var5, var4 - 5), UiTheme.ACCENT_CYAN);
-      if (var6) {
-         var7.kind = 3;
+   private GuiButton add(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 5), UiTheme.ACCENT_CYAN);
+      if (flag) {
+         flatButton.kind = 3;
       }
 
-      this.field_146292_n.add(var7);
-      return var7;
+      this.buttonList.add(flatButton);
+      return flatButton;
    }
 
-   private void field(int var1, int var2, int var3, int var4, boolean var5) {
-      GuiTextField var6 = new GuiTextField(this.field_146289_q, var2, var3, var4, 17);
-      var6.func_146203_f(var1 == 3 ? 11 : 4);
-      var6.func_146180_a(this.values[var1]);
-      var6.func_146184_c(var5);
-      this.fields[var1] = var6;
+   private void field(int index, int index2, int index3, int index4, boolean flag) {
+      GuiTextField guiTextField = new GuiTextField(this.fontRendererObj, index2, index3, index4, 17);
+      guiTextField.setMaxStringLength(index == 3 ? 11 : 4);
+      guiTextField.setText(this.values[index]);
+      guiTextField.setEnabled(flag);
+      this.fields[index] = guiTextField;
    }
 
-   private int value(int var1) {
-      return Integer.parseInt(this.fields[var1].func_146179_b().trim());
+   private int value(int index) {
+      return Integer.parseInt(this.fields[index].getText().trim());
    }
 
    private void preview() {
       try {
-         Terraformer.Params var1 = new Terraformer.Params(
+         Terraformer.Params params = new Terraformer.Params(
             this.value(3), this.value(4), this.value(5), this.value(6), Terraformer.Palette.values()[this.palette], this.fluid
          );
-         long var2 = System.nanoTime();
-         StudioDocument var4 = this.sculpt
-            ? Terraformer.edit(this.source, Terraformer.Edit.values()[this.edit], var1)
-            : Terraformer.generate(Terraformer.Shape.values()[this.shape], this.value(0), this.value(1), this.value(2), var1);
-         this.candidate = var4;
+         long nanoTime2 = System.nanoTime();
+         StudioDocument studioDocument = this.sculpt
+            ? Terraformer.edit(this.source, Terraformer.Edit.values()[this.edit], params)
+            : Terraformer.generate(Terraformer.Shape.values()[this.shape], this.value(0), this.value(1), this.value(2), params);
+         this.candidate = studioDocument;
          this.baseRevision = this.source.revision();
          this.status = "Перегляд • "
-            + var4.getWidth()
+            + studioDocument.getWidth()
             + "×"
-            + var4.getHeight()
+            + studioDocument.getHeight()
             + "×"
-            + var4.getLength()
+            + studioDocument.getLength()
             + " • "
-            + (System.nanoTime() - var2) / 1000000L
+            + (System.nanoTime() - nanoTime2) / 1000000L
             + " мс";
-         this.func_73866_w_();
-      } catch (IllegalArgumentException var5) {
+         this.initGui();
+      } catch (IllegalArgumentException illegalArgumentException) {
          this.invalidate();
-         this.status = var5.getMessage();
+         this.status = illegalArgumentException.getMessage();
          if (this.status == null || this.status.isEmpty()) {
             this.status = "Перевірте параметри";
          }
 
-         this.func_73866_w_();
+         this.initGui();
       }
    }
 
-   protected void func_146284_a(GuiButton var1) {
-      switch (var1.field_146127_k) {
+   protected void actionPerformed(GuiButton guiButton) {
+      switch (guiButton.id) {
          case 1:
             this.sculpt = !this.sculpt;
             this.invalidate();
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 2:
-            this.field_146297_k.func_147108_a(this.parent);
+            this.mc.displayGuiScreen(this.parent);
             return;
          case 3:
          case 4:
-            int var2 = var1.field_146127_k == 3 ? -1 : 1;
+            int index = guiButton.id == 3 ? -1 : 1;
             if (this.sculpt) {
-               this.edit = Math.floorMod(this.edit + var2, Terraformer.Edit.values().length);
+               this.edit = Math.floorMod(this.edit + index, Terraformer.Edit.values().length);
             } else {
-               this.shape = Math.floorMod(this.shape + var2, Terraformer.Shape.values().length);
+               this.shape = Math.floorMod(this.shape + index, Terraformer.Shape.values().length);
             }
 
             this.invalidate();
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 5:
             this.palette = (this.palette + 1) % Terraformer.Palette.values().length;
             this.invalidate();
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 6:
             this.fluid = !this.fluid;
             this.invalidate();
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 7:
             this.preview();
@@ -193,19 +193,19 @@ public final class GuiTerraformer extends GuiScreen {
                if (this.source.revision() != this.baseRevision) {
                   this.invalidate();
                   this.status = "Сцена змінилась. Оновіть перегляд.";
-                  this.func_73866_w_();
+                  this.initGui();
                   return;
                }
 
                this.source.recordTransform(this.sculpt ? "Terraform selection" : "Generate terrain", this.source.createSnapshot());
                this.source.restoreSnapshot(this.candidate.createSnapshot());
                this.source.setName(this.candidate.getName());
-               this.field_146297_k.func_147108_a(this.parent);
+               this.mc.displayGuiScreen(this.parent);
                return;
             }
          case 9:
             this.section = !this.section;
-            this.func_73866_w_();
+            this.initGui();
             return;
          case 10:
             this.viewport.pitch = 28.0F;
@@ -216,138 +216,138 @@ public final class GuiTerraformer extends GuiScreen {
       }
    }
 
-   public void func_73863_a(int var1, int var2, float var3) {
-      func_73734_a(0, 0, this.field_146294_l, this.field_146295_m, UiTheme.BG_BACKDROP);
-      UiTheme.drawPanel(5, 5, this.previewWidth, this.field_146295_m - 35, UiTheme.BG_INPUT, UiTheme.BORDER_SUBTLE);
-      UiTheme.drawPanel(this.pnel() + 3, 5, this.panelWidth - 8, this.field_146295_m - 10, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.func_73731_b(this.field_146289_q, "WORLD TERRAFORMER", 11, 11, UiTheme.TEXT_PRIMARY);
-      this.func_73731_b(
-         this.field_146289_q,
-         this.field_146289_q.func_78269_a(this.candidate != null ? "Кандидат" : "Поточна схема", this.previewWidth - 12),
+   public void drawScreen(int index, int index2, float scale) {
+      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      UiTheme.drawPanel(5, 5, this.previewWidth, this.height - 35, UiTheme.BG_INPUT, UiTheme.BORDER_SUBTLE);
+      UiTheme.drawPanel(this.pnel() + 3, 5, this.panelWidth - 8, this.height - 10, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
+      this.drawString(this.fontRendererObj, "WORLD TERRAFORMER", 11, 11, UiTheme.TEXT_PRIMARY);
+      this.drawString(
+         this.fontRendererObj,
+         this.fontRendererObj.trimStringToWidth(this.candidate != null ? "Кандидат" : "Поточна схема", this.previewWidth - 12),
          11,
          23,
          UiTheme.TEXT_MUTED
       );
-      StudioDocument var4 = this.candidate == null ? this.source : this.candidate;
+      StudioDocument studioDocument = this.candidate == null ? this.source : this.candidate;
       this.viewport.cutAxis = this.section ? 1 : 0;
-      this.viewport.cutPlane = var4.getWidth() / 2;
-      this.viewport.render(var4, 7, 35, this.previewWidth - 4, this.field_146295_m - 117);
+      this.viewport.cutPlane = studioDocument.getWidth() / 2;
+      this.viewport.render(studioDocument, 7, 35, this.previewWidth - 4, this.height - 117);
       if (this.sculpt) {
-         this.func_73731_b(
-            this.field_146289_q,
-            this.field_146289_q.func_78269_a("Будівлі з природних блоків", this.previewWidth - 12),
+         this.drawString(
+            this.fontRendererObj,
+            this.fontRendererObj.trimStringToWidth("Будівлі з природних блоків", this.previewWidth - 12),
             11,
-            this.field_146295_m - 79,
+            this.height - 79,
             UiTheme.ACCENT_AMBER
          );
-         this.func_73731_b(
-            this.field_146289_q,
-            this.field_146289_q.func_78269_a("теж можуть змінитися!", this.previewWidth - 12),
+         this.drawString(
+            this.fontRendererObj,
+            this.fontRendererObj.trimStringToWidth("теж можуть змінитися!", this.previewWidth - 12),
             11,
-            this.field_146295_m - 68,
+            this.height - 68,
             UiTheme.ACCENT_AMBER
          );
       } else if (this.fluid) {
-         this.func_73731_b(
-            this.field_146289_q,
-            this.field_146289_q.func_78269_a("Рідина: може не будуватися", this.previewWidth - 12),
+         this.drawString(
+            this.fontRendererObj,
+            this.fontRendererObj.trimStringToWidth("Рідина: може не будуватися", this.previewWidth - 12),
             11,
-            this.field_146295_m - 79,
+            this.height - 79,
             UiTheme.ACCENT_AMBER
          );
-         this.func_73731_b(
-            this.field_146289_q, this.field_146289_q.func_78269_a("автопринтером", this.previewWidth - 12), 11, this.field_146295_m - 68, UiTheme.ACCENT_AMBER
+         this.drawString(
+            this.fontRendererObj, this.fontRendererObj.trimStringToWidth("автопринтером", this.previewWidth - 12), 11, this.height - 68, UiTheme.ACCENT_AMBER
          );
       }
 
-      this.func_73731_b(
-         this.field_146289_q,
-         this.field_146289_q.func_78269_a(this.status == null ? "" : this.status, this.previewWidth - 12),
+      this.drawString(
+         this.fontRendererObj,
+         this.fontRendererObj.trimStringToWidth(this.status == null ? "" : this.status, this.previewWidth - 12),
          11,
-         this.field_146295_m - 57,
+         this.height - 57,
          UiTheme.ACCENT_AMBER
       );
-      this.func_73731_b(
-         this.field_146289_q,
-         this.field_146289_q.func_78269_a(this.sculpt ? "Редагування лише виділення" : "Застосування замінить схему", this.previewWidth - 12),
+      this.drawString(
+         this.fontRendererObj,
+         this.fontRendererObj.trimStringToWidth(this.sculpt ? "Редагування лише виділення" : "Застосування замінить схему", this.previewWidth - 12),
          11,
-         this.field_146295_m - 45,
+         this.height - 45,
          UiTheme.TEXT_MUTED
       );
-      int var5 = this.pnel() + 10;
-      this.func_73731_b(this.field_146289_q, "ТЕРАФОРМУВАННЯ", var5, 12, UiTheme.TEXT_PRIMARY);
-      this.func_73732_a(
-         this.field_146289_q,
-         this.field_146289_q
-            .func_78269_a(this.sculpt ? Terraformer.Edit.values()[this.edit].label : Terraformer.Shape.values()[this.shape].label, this.panelWidth - 62),
+      int index3 = this.pnel() + 10;
+      this.drawString(this.fontRendererObj, "ТЕРАФОРМУВАННЯ", index3, 12, UiTheme.TEXT_PRIMARY);
+      this.drawCenteredString(
+         this.fontRendererObj,
+         this.fontRendererObj
+            .trimStringToWidth(this.sculpt ? Terraformer.Edit.values()[this.edit].label : Terraformer.Shape.values()[this.shape].label, this.panelWidth - 62),
          this.pnel() + this.panelWidth / 2,
          54,
          UiTheme.TEXT_PRIMARY
       );
-      this.func_73731_b(this.field_146289_q, this.sculpt ? "Розміри — з виділення" : "X / Y / Z", var5, 95, UiTheme.TEXT_DIM);
-      this.func_73731_b(this.field_146289_q, "Seed / сила", var5, 123, UiTheme.TEXT_DIM);
-      this.func_73731_b(this.field_146289_q, "Висота води / крок терас", var5, 151, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, this.sculpt ? "Розміри — з виділення" : "X / Y / Z", index3, 95, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, "Seed / сила", index3, 123, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, "Висота води / крок терас", index3, 151, UiTheme.TEXT_DIM);
 
-      for (GuiTextField var9 : this.fields) {
-         var9.func_146194_f();
+      for (GuiTextField guiTextField : this.fields) {
+         guiTextField.drawTextBox();
       }
 
-      super.func_73863_a(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void func_73864_a(int var1, int var2, int var3) {
-      GuiTextField[] var4 = this.fields;
-      super.func_73864_a(var1, var2, var3);
-      if (this.field_146297_k.field_71462_r == this) {
-         if (var4 == this.fields) {
-            for (GuiTextField var8 : this.fields) {
-               var8.func_146192_a(var1, var2, var3);
+   protected void mouseClicked(int index, int index2, int index3) {
+      GuiTextField[] fields2 = this.fields;
+      super.mouseClicked(index, index2, index3);
+      if (this.mc.currentScreen == this) {
+         if (fields2 == this.fields) {
+            for (GuiTextField guiTextField : this.fields) {
+               guiTextField.mouseClicked(index, index2, index3);
             }
          }
 
-         if (var1 < this.previewWidth && var2 >= 35 && var2 < this.field_146295_m - 82) {
+         if (index < this.previewWidth && index2 >= 35 && index2 < this.height - 82) {
             this.dragging = true;
-            this.lastX = var1;
-            this.lastY = var2;
+            this.lastX = index;
+            this.lastY = index2;
          }
       }
    }
 
-   protected void func_146273_a(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int index, int index2, int index3, long time) {
       if (this.dragging) {
-         this.viewport.yaw = this.viewport.yaw + (var1 - this.lastX);
-         this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (var2 - this.lastY) * 0.65F));
-         this.lastX = var1;
-         this.lastY = var2;
+         this.viewport.yaw = this.viewport.yaw + (index - this.lastX);
+         this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (index2 - this.lastY) * 0.65F));
+         this.lastX = index;
+         this.lastY = index2;
       }
    }
 
-   protected void func_146286_b(int var1, int var2, int var3) {
-      super.func_146286_b(var1, var2, var3);
+   protected void mouseMovedOrUp(int index, int index2, int index3) {
+      super.mouseMovedOrUp(index, index2, index3);
       this.dragging = false;
    }
 
-   public void func_146274_d() {
-      super.func_146274_d();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         this.viewport.zoom = Math.max(0.1F, Math.min(5.0F, this.viewport.zoom * (var1 > 0 ? 1.12F : 0.89F)));
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         this.viewport.zoom = Math.max(0.1F, Math.min(5.0F, this.viewport.zoom * (eventDWheel > 0 ? 1.12F : 0.89F)));
       }
    }
 
-   protected void func_73869_a(char var1, int var2) {
-      if (var2 == 1) {
-         this.field_146297_k.func_147108_a(this.parent);
-      } else if (var2 == 28) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
+         this.mc.displayGuiScreen(this.parent);
+      } else if (index == 28) {
          this.preview();
       } else {
-         for (GuiTextField var6 : this.fields) {
-            if (var6.func_146201_a(var1, var2)) {
+         for (GuiTextField guiTextField : this.fields) {
+            if (guiTextField.textboxKeyTyped(ch, index)) {
                this.invalidate();
 
-               for (Object var8 : this.field_146292_n) {
-                  if (var8 instanceof GuiButton && ((GuiButton)var8).field_146127_k == 8) {
-                     ((GuiButton)var8).field_146124_l = false;
+               for (Object object : this.buttonList) {
+                  if (object instanceof GuiButton && ((GuiButton)object).id == 8) {
+                     ((GuiButton)object).enabled = false;
                   }
                }
 
@@ -357,17 +357,17 @@ public final class GuiTerraformer extends GuiScreen {
       }
    }
 
-   public void func_73876_c() {
-      for (GuiTextField var4 : this.fields) {
-         var4.func_146178_a();
+   public void updateScreen() {
+      for (GuiTextField guiTextField : this.fields) {
+         guiTextField.updateCursorCounter();
       }
    }
 
-   public void func_146281_b() {
+   public void onGuiClosed() {
       Keyboard.enableRepeatEvents(false);
    }
 
-   public boolean func_73868_f() {
+   public boolean doesGuiPauseGame() {
       return false;
    }
 }

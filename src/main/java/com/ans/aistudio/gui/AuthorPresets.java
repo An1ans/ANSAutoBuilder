@@ -45,31 +45,31 @@ final class AuthorPresets {
    private static Map<String, AuthorPresets.Entry> readIndex() {
       LinkedHashMap var0 = new LinkedHashMap();
 
-      try (InputStream var1 = AuthorPresets.class.getResourceAsStream("/ans_author_presets/index.tsv")) {
-         if (var1 == null) {
+      try (InputStream resourceAsStream = AuthorPresets.class.getResourceAsStream("/ans_author_presets/index.tsv")) {
+         if (resourceAsStream == null) {
             throw new IOException("index missing");
          }
 
          String var5;
-         try (BufferedReader var3 = new BufferedReader(new InputStreamReader(var1, StandardCharsets.UTF_8))) {
+         try (BufferedReader var3 = new BufferedReader(new InputStreamReader(resourceAsStream, StandardCharsets.UTF_8))) {
             while ((var5 = var3.readLine()) != null) {
                if (var0.size() != 2500 && var5.length() <= 1500) {
-                  String[] var6 = var5.split("\t", -1);
-                  if (var6.length == 12 && var6[0].matches("[a-f0-9]{20}")) {
-                     String var7 = null;
+                  String[] split2 = var5.split("\t", -1);
+                  if (split2.length == 12 && split2[0].matches("[a-f0-9]{20}")) {
+                     String text = null;
 
-                     for (String[] var11 : LABELS) {
-                        if (var11[0].equals(var6[1])) {
-                           var7 = var11[1];
+                     for (String[] textArray : LABELS) {
+                        if (textArray[0].equals(split2[1])) {
+                           text = textArray[1];
                         }
                      }
 
-                     if (var7 == null) {
+                     if (text == null) {
                         throw new IOException("unknown category");
                      }
 
-                     AuthorPresets.Entry var40 = new AuthorPresets.Entry(var6, var7);
-                     if (var0.put(var40.id, var40) != null) {
+                     AuthorPresets.Entry entry = new AuthorPresets.Entry(split2, text);
+                     if (var0.put(entry.id, entry) != null) {
                         throw new IOException("duplicate preset");
                      }
                      continue;
@@ -81,8 +81,8 @@ final class AuthorPresets {
                throw new IOException("index exceeds limits");
             }
          }
-      } catch (RuntimeException | IOException var39) {
-         LogManager.getLogger("ANS").warn("Unable to read bundled author preset index", var39);
+      } catch (RuntimeException | IOException ioException) {
+         LogManager.getLogger("ANS").warn("Unable to read bundled author preset index", ioException);
          return Collections.emptyMap();
       }
 
@@ -90,19 +90,19 @@ final class AuthorPresets {
    }
 
    static String[] categories() {
-      String[] var0 = LocalPresets.categories();
-      String[] var1 = Arrays.copyOf(var0, var0.length + LABELS.length);
+      String[] categories2 = LocalPresets.categories();
+      String[] copyOf2 = Arrays.copyOf(categories2, categories2.length + LABELS.length);
 
-      for (int var2 = 0; var2 < LABELS.length; var2++) {
-         var1[var0.length + var2] = LABELS[var2][1];
+      for (int index = 0; index < LABELS.length; index++) {
+         copyOf2[categories2.length + index] = LABELS[index][1];
       }
 
-      return var1;
+      return copyOf2;
    }
 
-   static boolean authorOnly(String var0) {
-      for (String[] var4 : LABELS) {
-         if (var4[1].equals(var0)) {
+   static boolean authorOnly(String text) {
+      for (String[] textArray : LABELS) {
+         if (textArray[1].equals(text)) {
             return true;
          }
       }
@@ -110,54 +110,54 @@ final class AuthorPresets {
       return false;
    }
 
-   static boolean has(OfflinePresetLibrary.PresetInfo var0) {
-      return var0 instanceof AuthorPresets.Entry;
+   static boolean has(OfflinePresetLibrary.PresetInfo presetInfo) {
+      return presetInfo instanceof AuthorPresets.Entry;
    }
 
-   static String credit(OfflinePresetLibrary.PresetInfo var0) {
-      if (!(var0 instanceof AuthorPresets.Entry)) {
+   static String credit(OfflinePresetLibrary.PresetInfo presetInfo) {
+      if (!(presetInfo instanceof AuthorPresets.Entry)) {
          return "";
       } else {
-         AuthorPresets.Entry var1 = (AuthorPresets.Entry)var0;
-         return var1.creator + " · " + var1.license + " · адаптація для 1.7.10";
+         AuthorPresets.Entry entry = (AuthorPresets.Entry)presetInfo;
+         return entry.creator + " · " + entry.license + " · адаптація для 1.7.10";
       }
    }
 
-   static String source(OfflinePresetLibrary.PresetInfo var0) {
-      return var0 instanceof AuthorPresets.Entry ? ((AuthorPresets.Entry)var0).source : "";
+   static String source(OfflinePresetLibrary.PresetInfo presetInfo) {
+      return presetInfo instanceof AuthorPresets.Entry ? ((AuthorPresets.Entry)presetInfo).source : "";
    }
 
-   static String key(String var0) {
-      return var0.trim().toLowerCase(Locale.ROOT).replace('’', '\'');
+   static String key(String text) {
+      return text.trim().toLowerCase(Locale.ROOT).replace('’', '\'');
    }
 
-   static List<OfflinePresetLibrary.PresetInfo> filter(String var0, String var1) {
-      boolean var2 = "Відкрита ліцензія".equals(var0) || LocalPresets.categories()[0].equals(var0);
-      if (!var2 && !authorOnly(var0)) {
+   static List<OfflinePresetLibrary.PresetInfo> filter(String text, String text2) {
+      boolean flag = "Відкрита ліцензія".equals(text) || LocalPresets.categories()[0].equals(text);
+      if (!flag && !authorOnly(text)) {
          return Collections.emptyList();
       } else {
-         String[] var3 = key(var1).split("\\s+");
-         ArrayList var4 = new ArrayList();
+         String[] split2 = key(text2).split("\\s+");
+         ArrayList arrayList = new ArrayList();
 
-         for (AuthorPresets.Entry var6 : AuthorPresets.Index.rows.values()) {
-            if (var2 || var6.category.equals(var0)) {
-               String var7 = key(var6.name + " " + var6.raw + " " + var6.creator + " " + var6.category + " " + var6.source);
-               boolean var8 = true;
+         for (AuthorPresets.Entry entry : AuthorPresets.Index.rows.values()) {
+            if (flag || entry.category.equals(text)) {
+               String key2 = key(entry.name + " " + entry.raw + " " + entry.creator + " " + entry.category + " " + entry.source);
+               boolean flag2 = true;
 
-               for (String var12 : var3) {
-                  if (!var7.contains(var12)) {
-                     var8 = false;
+               for (String text3 : split2) {
+                  if (!key2.contains(text3)) {
+                     flag2 = false;
                      break;
                   }
                }
 
-               if (var8) {
-                  var4.add(var6);
+               if (flag2) {
+                  arrayList.add(entry);
                }
             }
          }
 
-         return var4;
+         return arrayList;
       }
    }
 
@@ -167,56 +167,56 @@ final class AuthorPresets {
       } else {
          AuthorPresets.Entry var1 = (AuthorPresets.Entry)var0;
 
-         try (InputStream var2 = AuthorPresets.class.getResourceAsStream("/ans_author_presets/" + var0.id.substring(4) + ".bdat")) {
-            if (var2 == null) {
+         try (InputStream resourceAsStream = AuthorPresets.class.getResourceAsStream("/ans_author_presets/" + var0.id.substring(4) + ".bdat")) {
+            if (resourceAsStream == null) {
                throw new IOException("blueprint missing");
             } else {
-               try (DataInputStream var4 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(var2)))) {
+               try (DataInputStream var4 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(resourceAsStream)))) {
                   if (var4.readInt() == 1095652145
                      && var4.readUnsignedShort() == var0.w
                      && var4.readUnsignedShort() == var0.h
                      && var4.readUnsignedShort() == var0.l) {
-                     int var6 = var4.readInt();
-                     int var7 = var4.readInt();
-                     int var8 = 0;
-                     int var9 = 0;
-                     int var10 = var0.w * var0.h * var0.l;
-                     if (var6 == var1.blocks && var7 >= 1 && var7 <= var6) {
-                        StudioDocument var11 = new StudioDocument(var0.name, var0.w, var0.h, var0.l);
-                        HashMap var12 = new HashMap();
+                     int index = var4.readInt();
+                     int index2 = var4.readInt();
+                     int index3 = 0;
+                     int index4 = 0;
+                     int index5 = var0.w * var0.h * var0.l;
+                     if (index == var1.blocks && index2 >= 1 && index2 <= index) {
+                        StudioDocument studioDocument = new StudioDocument(var0.name, var0.w, var0.h, var0.l);
+                        HashMap hashMap = new HashMap();
 
-                        for (int var13 = 0; var13 < var7; var13++) {
-                           int var14 = var4.readInt();
-                           int var15 = var4.readUnsignedShort();
-                           int var16 = var4.readUnsignedShort();
-                           if (var14 < var9 || var14 >= var10 || var15 == 0 || var15 > var10 - var14 || var15 > var6 - var8) {
+                        for (int index6 = 0; index6 < index2; index6++) {
+                           int index7 = var4.readInt();
+                           int unsignedShort = var4.readUnsignedShort();
+                           int unsignedShort2 = var4.readUnsignedShort();
+                           if (index7 < index4 || index7 >= index5 || unsignedShort == 0 || unsignedShort > index5 - index7 || unsignedShort > index - index3) {
                               throw new IOException("run outside blueprint");
                            }
 
-                           BlockEntry var17 = (BlockEntry)var12.get(var16);
-                           if (var17 == null) {
-                              int var18 = var16 >>> 4;
-                              Block var19 = Block.func_149729_e(var18);
-                              if (var18 == 0 || var19 == null || Block.func_149682_b(var19) != var18) {
-                                 throw new IOException("missing legacy block " + var18);
+                           BlockEntry get2 = (BlockEntry)hashMap.get(unsignedShort2);
+                           if (get2 == null) {
+                              int index8 = unsignedShort2 >>> 4;
+                              Block blockById = Block.getBlockById(index8);
+                              if (index8 == 0 || blockById == null || Block.getIdFromBlock(blockById) != index8) {
+                                 throw new IOException("missing legacy block " + index8);
                               }
 
-                              var17 = new BlockEntry(var19, var16 & 15);
-                              var12.put(var16, var17);
+                              get2 = new BlockEntry(blockById, unsignedShort2 & 15);
+                              hashMap.put(unsignedShort2, get2);
                            }
 
-                           for (int var46 = var14; var46 < var14 + var15; var46++) {
-                              var11.setBlockRaw(var46 % var0.w, var46 / (var0.w * var0.l), var46 / var0.w % var0.l, var17);
+                           for (int index9 = index7; index9 < index7 + unsignedShort; index9++) {
+                              studioDocument.setBlockRaw(index9 % var0.w, index9 / (var0.w * var0.l), index9 / var0.w % var0.l, get2);
                            }
 
-                           var9 = var14 + var15;
-                           var8 += var15;
+                           index4 = index7 + unsignedShort;
+                           index3 += unsignedShort;
                         }
 
-                        if (var8 != var6 || var4.read() != -1) {
+                        if (index3 != index || var4.read() != -1) {
                            throw new IOException("blueprint length");
                         } else {
-                           return var11;
+                           return studioDocument;
                         }
                      } else {
                         throw new IOException("blueprint count");
@@ -237,13 +237,13 @@ final class AuthorPresets {
       final String raw;
       final int blocks;
 
-      Entry(String[] var1, String var2) {
-         super("web_" + var1[0], var1[2], var2, var1[1], Integer.parseInt(var1[7]), Integer.parseInt(var1[8]), Integer.parseInt(var1[9]), "", "", "", "", "");
-         this.raw = var1[3];
-         this.creator = var1[4];
-         this.license = var1[5];
-         this.source = var1[6];
-         this.blocks = Integer.parseInt(var1[10]);
+      Entry(String[] textArray, String text) {
+         super("web_" + textArray[0], textArray[2], text, textArray[1], Integer.parseInt(textArray[7]), Integer.parseInt(textArray[8]), Integer.parseInt(textArray[9]), "", "", "", "", "");
+         this.raw = textArray[3];
+         this.creator = textArray[4];
+         this.license = textArray[5];
+         this.source = textArray[6];
+         this.blocks = Integer.parseInt(textArray[10]);
          if (this.w < 1
             || this.h < 1
             || this.l < 1

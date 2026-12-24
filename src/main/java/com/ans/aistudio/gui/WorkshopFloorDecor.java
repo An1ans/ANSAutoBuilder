@@ -63,124 +63,124 @@ final class WorkshopFloorDecor {
    private WorkshopFloorDecor() {
    }
 
-   private static int clamp(int var0, int var1) {
-      return Math.min(Math.max(0, var0), var1 - 1);
+   private static int clamp(int index, int index2) {
+      return Math.min(Math.max(0, index), index2 - 1);
    }
 
-   private static int id(BlockEntry var0) {
-      return Block.func_149682_b(var0.block);
+   private static int id(BlockEntry blockEntry) {
+      return Block.getIdFromBlock(blockEntry.block);
    }
 
-   private static boolean permitted(BlockEntry var0) {
-      if (!"minecraft".equals(var0.getModId())) {
+   private static boolean permitted(BlockEntry blockEntry) {
+      if (!"minecraft".equals(blockEntry.getModId())) {
          return false;
       } else {
-         int var1 = id(var0);
-         return var1 == 44 || var1 == 126 || Arrays.binarySearch(DECOR_FULL, var1) >= 0;
+         int id2 = id(blockEntry);
+         return id2 == 44 || id2 == 126 || Arrays.binarySearch(DECOR_FULL, id2) >= 0;
       }
    }
 
-   private static BlockEntry block(int var0, int var1) {
-      Block var2 = Block.func_149729_e(var0);
-      if (var2 != null && Block.func_149682_b(var2) == var0) {
-         return new BlockEntry(var2, var1);
+   private static BlockEntry block(int index, int index2) {
+      Block blockById = Block.getBlockById(index);
+      if (blockById != null && Block.getIdFromBlock(blockById) == index) {
+         return new BlockEntry(blockById, index2);
       } else {
-         throw new IllegalArgumentException("Missing vanilla floor block " + var0);
+         throw new IllegalArgumentException("Missing vanilla floor block " + index);
       }
    }
 
-   private static boolean empty(StudioDocument var0, int var1, int var2, int var3) {
-      return var2 >= var0.getHeight() || var0.getBlock(var1, var2, var3).isAir();
+   private static boolean empty(StudioDocument studioDocument, int index, int index2, int index3) {
+      return index2 >= studioDocument.getHeight() || studioDocument.getBlock(index, index2, index3).isAir();
    }
 
-   private static WorkshopFloorDecor.Floor tryPlane(StudioDocument var0, WorkshopFloorDecor.Target var1, int var2, boolean var3) {
-      int var4 = var1.maxX - var1.minX + 1;
-      int var5 = var1.maxZ - var1.minZ + 1;
-      if (var4 * var5 < 2) {
+   private static WorkshopFloorDecor.Floor tryPlane(StudioDocument studioDocument, WorkshopFloorDecor.Target target, int index, boolean flag) {
+      int index2 = target.maxX - target.minX + 1;
+      int index3 = target.maxZ - target.minZ + 1;
+      if (index2 * index3 < 2) {
          return null;
       } else {
-         byte[] var6 = new byte[var4 * var5];
-         int var7 = 0;
+         byte[] byteArray = new byte[index2 * index3];
+         int index4 = 0;
 
-         for (int var8 = 0; var8 < var5; var8++) {
-            for (int var9 = 0; var9 < var4; var9++) {
-               int var10 = var1.minX + var9;
-               int var11 = var1.minZ + var8;
-               if (permitted(var0.getBlock(var10, var2, var11)) && empty(var0, var10, var2 + 1, var11) && empty(var0, var10, var2 + 2, var11)) {
-                  var6[var8 * var4 + var9] = 1;
-                  var7++;
+         for (int index5 = 0; index5 < index3; index5++) {
+            for (int index6 = 0; index6 < index2; index6++) {
+               int index7 = target.minX + index6;
+               int index8 = target.minZ + index5;
+               if (permitted(studioDocument.getBlock(index7, index, index8)) && empty(studioDocument, index7, index + 1, index8) && empty(studioDocument, index7, index + 2, index8)) {
+                  byteArray[index5 * index2 + index6] = 1;
+                  index4++;
                }
             }
          }
 
-         if (var7 < (var3 ? 2 : 4)) {
+         if (index4 < (flag ? 2 : 4)) {
             return null;
          } else {
-            boolean[] var18 = new boolean[var4 * var5];
-            int[] var19 = new int[var7];
-            int var20 = 0;
+            boolean[] booleanArray = new boolean[index2 * index3];
+            int[] intArray = new int[index4];
+            int index14 = 0;
 
-            for (int var21 = 0; var21 < var6.length; var21++) {
-               if (var6[var21] == 1) {
-                  int var12 = 1;
-                  var19[0] = var21;
-                  var6[var21] = 2;
-                  boolean var13 = false;
+            for (int index15 = 0; index15 < byteArray.length; index15++) {
+               if (byteArray[index15] == 1) {
+                  int index9 = 1;
+                  intArray[0] = index15;
+                  byteArray[index15] = 2;
+                  boolean flag2 = false;
 
-                  for (int var14 = 0; var14 < var12; var14++) {
-                     int var15 = var19[var14];
-                     int var16 = var15 % var4;
-                     int var17 = var15 / var4;
-                     if (var16 + 1 < var4 && var17 + 1 < var5 && var6[var15 + 1] != 0 && var6[var15 + var4] != 0 && var6[var15 + var4 + 1] != 0) {
-                        var13 = true;
+                  for (int index10 = 0; index10 < index9; index10++) {
+                     int index11 = intArray[index10];
+                     int index12 = index11 % index2;
+                     int index13 = index11 / index2;
+                     if (index12 + 1 < index2 && index13 + 1 < index3 && byteArray[index11 + 1] != 0 && byteArray[index11 + index2] != 0 && byteArray[index11 + index2 + 1] != 0) {
+                        flag2 = true;
                      }
 
-                     if (var16 > 0 && var6[var15 - 1] == 1) {
-                        var6[var15 - 1] = 2;
-                        var19[var12++] = var15 - 1;
+                     if (index12 > 0 && byteArray[index11 - 1] == 1) {
+                        byteArray[index11 - 1] = 2;
+                        intArray[index9++] = index11 - 1;
                      }
 
-                     if (var16 + 1 < var4 && var6[var15 + 1] == 1) {
-                        var6[var15 + 1] = 2;
-                        var19[var12++] = var15 + 1;
+                     if (index12 + 1 < index2 && byteArray[index11 + 1] == 1) {
+                        byteArray[index11 + 1] = 2;
+                        intArray[index9++] = index11 + 1;
                      }
 
-                     if (var17 > 0 && var6[var15 - var4] == 1) {
-                        var6[var15 - var4] = 2;
-                        var19[var12++] = var15 - var4;
+                     if (index13 > 0 && byteArray[index11 - index2] == 1) {
+                        byteArray[index11 - index2] = 2;
+                        intArray[index9++] = index11 - index2;
                      }
 
-                     if (var17 + 1 < var5 && var6[var15 + var4] == 1) {
-                        var6[var15 + var4] = 2;
-                        var19[var12++] = var15 + var4;
+                     if (index13 + 1 < index3 && byteArray[index11 + index2] == 1) {
+                        byteArray[index11 + index2] = 2;
+                        intArray[index9++] = index11 + index2;
                      }
                   }
 
-                  if (var3 && var12 >= 2 || var12 >= 4 && var13) {
-                     var20 += var12;
+                  if (flag && index9 >= 2 || index9 >= 4 && flag2) {
+                     index14 += index9;
 
-                     for (int var22 = 0; var22 < var12; var22++) {
-                        var18[var19[var22]] = true;
+                     for (int index16 = 0; index16 < index9; index16++) {
+                        booleanArray[intArray[index16]] = true;
                      }
                   }
                }
             }
 
-            return var20 == 0 ? null : new WorkshopFloorDecor.Floor(var2, var4, var5, var1.minX, var1.minZ, var18);
+            return index14 == 0 ? null : new WorkshopFloorDecor.Floor(index, index2, index3, target.minX, target.minZ, booleanArray);
          }
       }
    }
 
-   private static WorkshopFloorDecor.Floor find(StudioDocument var0, WorkshopFloorDecor.Target var1, boolean var2) {
-      if (var2) {
-         return var1.active >= var1.minY && var1.active <= var1.maxY ? tryPlane(var0, var1, var1.active, true) : null;
+   private static WorkshopFloorDecor.Floor find(StudioDocument studioDocument, WorkshopFloorDecor.Target target, boolean flag) {
+      if (flag) {
+         return target.active >= target.minY && target.active <= target.maxY ? tryPlane(studioDocument, target, target.active, true) : null;
       } else {
-         int var3 = !var1.selected && var0.getHeight() != 1 ? Math.min(var1.maxY, var0.getHeight() - 2) : var1.maxY;
+         int index = !target.selected && studioDocument.getHeight() != 1 ? Math.min(target.maxY, studioDocument.getHeight() - 2) : target.maxY;
 
-         for (int var4 = var1.minY; var4 <= var3; var4++) {
-            WorkshopFloorDecor.Floor var5 = tryPlane(var0, var1, var4, var1.selected || var0.getHeight() == 1);
-            if (var5 != null) {
-               return var5;
+         for (int minY2 = target.minY; minY2 <= index; minY2++) {
+            WorkshopFloorDecor.Floor tryPlane2 = tryPlane(studioDocument, target, minY2, target.selected || studioDocument.getHeight() == 1);
+            if (tryPlane2 != null) {
+               return tryPlane2;
             }
          }
 
@@ -188,100 +188,100 @@ final class WorkshopFloorDecor {
       }
    }
 
-   private static int mix(int var0, int var1, int var2) {
-      int var3 = var0 * 739982445 ^ var1 * 695872825 ^ var2;
-      var3 = (var3 ^ var3 >>> 15) * -2048144789;
-      return var3 ^ var3 >>> 13;
+   private static int mix(int index, int index2, int index3) {
+      int index4 = index * 739982445 ^ index2 * 695872825 ^ index3;
+      index4 = (index4 ^ index4 >>> 15) * -2048144789;
+      return index4 ^ index4 >>> 13;
    }
 
-   private static int patternRole(int var0, int var1, int var2, int var3, int var4, int var5) {
-      switch (var0) {
+   private static int patternRole(int index, int index2, int index3, int index4, int index5, int index6) {
+      switch (index) {
          case 1:
-            return var1 + var2 + var5 & 1;
+            return index2 + index3 + index6 & 1;
          case 2:
-            return Math.floorMod(var1 + var2 + var5, 6) < 3 ? 0 : 1;
+            return Math.floorMod(index2 + index3 + index6, 6) < 3 ? 0 : 1;
          case 3:
-            return (Math.abs(Math.floorMod(var1, 8) - 4) + Math.abs(Math.floorMod(var2, 8) - 4)) % 4 == 0 ? 2 : var1 + var2 & 1;
+            return (Math.abs(Math.floorMod(index2, 8) - 4) + Math.abs(Math.floorMod(index3, 8) - 4)) % 4 == 0 ? 2 : index2 + index3 & 1;
          case 4:
-            return (var1 / 3 + var2 / 3 & 1) == 0 ? (var2 % 3 == 0 ? 1 : 0) : (var1 % 3 == 0 ? 2 : 0);
+            return (index2 / 3 + index3 / 3 & 1) == 0 ? (index3 % 3 == 0 ? 1 : 0) : (index2 % 3 == 0 ? 2 : 0);
          case 5:
-            return Math.min(Math.min(var1, var3 - 1 - var1), Math.min(var2, var4 - 1 - var2)) == 0 ? 2 : var1 + var2 & 1;
+            return Math.min(Math.min(index2, index4 - 1 - index2), Math.min(index3, index5 - 1 - index3)) == 0 ? 2 : index2 + index3 & 1;
          case 6:
-            return Math.floorMod(mix(var1, var2, var5), 3);
+            return Math.floorMod(mix(index2, index3, index6), 3);
          case 7:
-            return (var3 >= var4 ? var1 : var2) / 2 + var5 & 1;
+            return (index4 >= index5 ? index2 : index3) / 2 + index6 & 1;
          case 8:
-            return var1 % 4 == 0 && var2 % 4 == 0 ? 2 : var1 / 4 + var2 / 4 & 1;
+            return index2 % 4 == 0 && index3 % 4 == 0 ? 2 : index2 / 4 + index3 / 4 & 1;
          default:
-            int var6 = Math.floorMod(mix(var1, var2, var5), 10);
-            return var6 < 6 ? 0 : (var6 < 9 ? 1 : 2);
+            int floorMod2 = Math.floorMod(mix(index2, index3, index6), 10);
+            return floorMod2 < 6 ? 0 : (floorMod2 < 9 ? 1 : 2);
       }
    }
 
-   static AiResult preview(StudioDocument var0, WorkshopFloorDecor.Target var1, int var2, int var3, boolean var4, long var5) {
-      WorkshopFloorDecor.Floor var7 = find(var0, var1, var4);
-      if (var7 == null) {
+   static AiResult preview(StudioDocument studioDocument, WorkshopFloorDecor.Target target, int index, int index2, boolean flag, long time) {
+      WorkshopFloorDecor.Floor find2 = find(studioDocument, target, flag);
+      if (find2 == null) {
          return new AiResult(null, "Автодекор підлоги", "Не знайшов відкритої підлоги. Виділи її блоки або вибери «Активний шар».", "");
       } else {
-         Random var8 = new Random(var5);
-         int var9 = var2 > 0 && var2 < STYLES.length ? var2 : 1 + var8.nextInt(STYLES.length - 1);
-         int var10 = var3 > 0 && var3 < PATTERNS.length ? var3 : 1 + var8.nextInt(PATTERNS.length - 1);
-         int var11 = var8.nextInt();
-         BlockEntry[] var12 = new BlockEntry[3];
-         BlockEntry[][] var13 = new BlockEntry[4][3];
-         int[] var14 = PALETTES[var9 - 1];
-         int[] var15 = STONE_SLABS[(var9 - 1) % STONE_SLABS.length];
+         Random random = new Random(time);
+         int index3 = index > 0 && index < STYLES.length ? index : 1 + random.nextInt(STYLES.length - 1);
+         int index4 = index2 > 0 && index2 < PATTERNS.length ? index2 : 1 + random.nextInt(PATTERNS.length - 1);
+         int nextInt2 = random.nextInt();
+         BlockEntry[] blockEntry = new BlockEntry[3];
+         BlockEntry[][] blockEntry2 = new BlockEntry[4][3];
+         int[] intArray = PALETTES[index3 - 1];
+         int[] intArray2 = STONE_SLABS[(index3 - 1) % STONE_SLABS.length];
 
-         for (int var16 = 0; var16 < 3; var16++) {
-            var12[var16] = block(var14[var16 * 2], var14[var16 * 2 + 1]);
-            int var17 = (var9 - 1 + var16 * 2) % 6;
-            var13[0][var16] = block(44, var15[var16]);
-            var13[1][var16] = block(44, var15[var16] | 8);
-            var13[2][var16] = block(126, var17);
-            var13[3][var16] = block(126, var17 | 8);
+         for (int index5 = 0; index5 < 3; index5++) {
+            blockEntry[index5] = block(intArray[index5 * 2], intArray[index5 * 2 + 1]);
+            int index6 = (index3 - 1 + index5 * 2) % 6;
+            blockEntry2[0][index5] = block(44, intArray2[index5]);
+            blockEntry2[1][index5] = block(44, intArray2[index5] | 8);
+            blockEntry2[2][index5] = block(126, index6);
+            blockEntry2[3][index5] = block(126, index6 | 8);
          }
 
-         StudioDocument var26 = AiWorkshop.copy(var0);
-         int var27 = 0;
+         StudioDocument copy2 = AiWorkshop.copy(studioDocument);
+         int index11 = 0;
 
-         for (int var18 = 0; var18 < var7.l; var18++) {
-            for (int var19 = 0; var19 < var7.w; var19++) {
-               if (var7.cells[var18 * var7.w + var19]) {
-                  int var20 = var7.minX + var19;
-                  int var21 = var7.minZ + var18;
-                  int var22 = patternRole(var10, var19, var18, var7.w, var7.l, var11);
-                  BlockEntry var23 = var0.getBlock(var20, var7.y, var21);
-                  int var24 = id(var23);
-                  BlockEntry var25 = var24 != 44 && var24 != 126 ? var12[var22] : var13[(var24 == 126 ? 2 : 0) + ((var23.meta & 8) == 0 ? 0 : 1)][var22];
-                  if (!var23.equals(var25)) {
-                     var26.setBlockRaw(var20, var7.y, var21, var25);
-                     var27++;
+         for (int index7 = 0; index7 < find2.l; index7++) {
+            for (int index8 = 0; index8 < find2.w; index8++) {
+               if (find2.cells[index7 * find2.w + index8]) {
+                  int index9 = find2.minX + index8;
+                  int index10 = find2.minZ + index7;
+                  int patternRole2 = patternRole(index4, index8, index7, find2.w, find2.l, nextInt2);
+                  BlockEntry block2 = studioDocument.getBlock(index9, find2.y, index10);
+                  int id2 = id(block2);
+                  BlockEntry blockEntry3 = id2 != 44 && id2 != 126 ? blockEntry[patternRole2] : blockEntry2[(id2 == 126 ? 2 : 0) + ((block2.meta & 8) == 0 ? 0 : 1)][patternRole2];
+                  if (!block2.equals(blockEntry3)) {
+                     copy2.setBlockRaw(index9, find2.y, index10, blockEntry3);
+                     index11++;
                   }
                }
             }
          }
 
-         String var28 = "Автодекор підлоги";
-         return var27 == 0
-            ? new AiResult(null, var28, "Ця палітра вже на підлозі. Обери іншу або натисни «Випадковий варіант».", "")
-            : new AiResult(var26, var28, PATTERNS[var10] + " · " + STYLES[var9] + " · Y=" + var7.y + " · замінено " + var27 + " блоків.", "");
+         String text = "Автодекор підлоги";
+         return index11 == 0
+            ? new AiResult(null, text, "Ця палітра вже на підлозі. Обери іншу або натисни «Випадковий варіант».", "")
+            : new AiResult(copy2, text, PATTERNS[index4] + " · " + STYLES[index3] + " · Y=" + find2.y + " · замінено " + index11 + " блоків.", "");
       }
    }
 
-   static AiResult restyle(StudioDocument var0, WorkshopFloorDecor.Target var1, int var2, long var3) {
-      int var5 = var2 > 0 && var2 < STYLES.length ? var2 : 1 + new Random(var3).nextInt(STYLES.length - 1);
-      int[] var6 = PALETTES[var5 - 1];
-      BlockEntry[] var7 = new BlockEntry[]{block(var6[0], var6[1]), block(var6[2], var6[3]), block(var6[4], var6[5])};
-      StudioDocument var8 = AiWorkshop.copy(var0);
-      int var9 = 0;
+   static AiResult restyle(StudioDocument studioDocument, WorkshopFloorDecor.Target target, int index, long time) {
+      int index2 = index > 0 && index < STYLES.length ? index : 1 + new Random(time).nextInt(STYLES.length - 1);
+      int[] intArray = PALETTES[index2 - 1];
+      BlockEntry[] blockEntry = new BlockEntry[]{block(intArray[0], intArray[1]), block(intArray[2], intArray[3]), block(intArray[4], intArray[5])};
+      StudioDocument copy2 = AiWorkshop.copy(studioDocument);
+      int index3 = 0;
 
-      for (int var10 = var1.minY; var10 <= var1.maxY; var10++) {
-         for (int var11 = var1.minZ; var11 <= var1.maxZ; var11++) {
-            for (int var12 = var1.minX; var12 <= var1.maxX; var12++) {
-               BlockEntry var13 = var0.getBlock(var12, var10, var11);
-               if ("minecraft".equals(var13.getModId())) {
-                  BlockEntry var14;
-                  switch (id(var13)) {
+      for (int minY2 = target.minY; minY2 <= target.maxY; minY2++) {
+         for (int minZ2 = target.minZ; minZ2 <= target.maxZ; minZ2++) {
+            for (int minX2 = target.minX; minX2 <= target.maxX; minX2++) {
+               BlockEntry block2 = studioDocument.getBlock(minX2, minY2, minZ2);
+               if ("minecraft".equals(block2.getModId())) {
+                  BlockEntry blockEntry2;
+                  switch (id(block2)) {
                      case 1:
                      case 4:
                      case 24:
@@ -291,22 +291,22 @@ final class WorkshopFloorDecor {
                      case 112:
                      case 155:
                      case 172:
-                        var14 = var7[0];
+                        blockEntry2 = blockEntry[0];
                         break;
                      case 5:
-                        var14 = var7[1];
+                        blockEntry2 = blockEntry[1];
                         break;
                      case 35:
                      case 159:
-                        var14 = var7[2];
+                        blockEntry2 = blockEntry[2];
                         break;
                      default:
                         continue;
                   }
 
-                  if (!var13.equals(var14)) {
-                     var8.setBlockRaw(var12, var10, var11, var14);
-                     var9++;
+                  if (!block2.equals(blockEntry2)) {
+                     copy2.setBlockRaw(minX2, minY2, minZ2, blockEntry2);
+                     index3++;
                   }
                }
             }
@@ -314,9 +314,9 @@ final class WorkshopFloorDecor {
       }
 
       return new AiResult(
-         var9 == 0 ? null : var8,
+         index3 == 0 ? null : copy2,
          "Палітра матеріалів",
-         var9 == 0 ? "У вибраній області немає матеріалів для заміни." : STYLES[var5] + " · замінено " + var9 + " повних блоків. Форма збережена.",
+         index3 == 0 ? "У вибраній області немає матеріалів для заміни." : STYLES[index2] + " · замінено " + index3 + " повних блоків. Форма збережена.",
          ""
       );
    }
@@ -329,13 +329,13 @@ final class WorkshopFloorDecor {
       final int minZ;
       final boolean[] cells;
 
-      Floor(int var1, int var2, int var3, int var4, int var5, boolean[] var6) {
-         this.y = var1;
-         this.w = var2;
-         this.l = var3;
-         this.minX = var4;
-         this.minZ = var5;
-         this.cells = var6;
+      Floor(int index, int index2, int index3, int index4, int index5, boolean[] booleanArray) {
+         this.y = index;
+         this.w = index2;
+         this.l = index3;
+         this.minX = index4;
+         this.minZ = index5;
+         this.cells = booleanArray;
       }
    }
 
@@ -349,15 +349,15 @@ final class WorkshopFloorDecor {
       final int active;
       final boolean selected;
 
-      Target(StudioDocument var1) {
-         this.selected = var1.hasSelection;
-         this.active = WorkshopFloorDecor.clamp(var1.activeLayer, var1.getHeight());
-         this.minX = this.selected ? WorkshopFloorDecor.clamp(Math.min(var1.selMinX, var1.selMaxX), var1.getWidth()) : 0;
-         this.maxX = this.selected ? WorkshopFloorDecor.clamp(Math.max(var1.selMinX, var1.selMaxX), var1.getWidth()) : var1.getWidth() - 1;
-         this.minY = this.selected ? WorkshopFloorDecor.clamp(Math.min(var1.selMinY, var1.selMaxY), var1.getHeight()) : 0;
-         this.maxY = this.selected ? WorkshopFloorDecor.clamp(Math.max(var1.selMinY, var1.selMaxY), var1.getHeight()) : var1.getHeight() - 1;
-         this.minZ = this.selected ? WorkshopFloorDecor.clamp(Math.min(var1.selMinZ, var1.selMaxZ), var1.getLength()) : 0;
-         this.maxZ = this.selected ? WorkshopFloorDecor.clamp(Math.max(var1.selMinZ, var1.selMaxZ), var1.getLength()) : var1.getLength() - 1;
+      Target(StudioDocument studioDocument) {
+         this.selected = studioDocument.hasSelection;
+         this.active = WorkshopFloorDecor.clamp(studioDocument.activeLayer, studioDocument.getHeight());
+         this.minX = this.selected ? WorkshopFloorDecor.clamp(Math.min(studioDocument.selMinX, studioDocument.selMaxX), studioDocument.getWidth()) : 0;
+         this.maxX = this.selected ? WorkshopFloorDecor.clamp(Math.max(studioDocument.selMinX, studioDocument.selMaxX), studioDocument.getWidth()) : studioDocument.getWidth() - 1;
+         this.minY = this.selected ? WorkshopFloorDecor.clamp(Math.min(studioDocument.selMinY, studioDocument.selMaxY), studioDocument.getHeight()) : 0;
+         this.maxY = this.selected ? WorkshopFloorDecor.clamp(Math.max(studioDocument.selMinY, studioDocument.selMaxY), studioDocument.getHeight()) : studioDocument.getHeight() - 1;
+         this.minZ = this.selected ? WorkshopFloorDecor.clamp(Math.min(studioDocument.selMinZ, studioDocument.selMaxZ), studioDocument.getLength()) : 0;
+         this.maxZ = this.selected ? WorkshopFloorDecor.clamp(Math.max(studioDocument.selMinZ, studioDocument.selMaxZ), studioDocument.getLength()) : studioDocument.getLength() - 1;
       }
    }
 }

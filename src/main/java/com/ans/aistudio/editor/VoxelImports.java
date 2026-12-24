@@ -27,323 +27,323 @@ public final class VoxelImports {
    private VoxelImports() {
    }
 
-   public static StudioDocument fromFile(File var0, int var1, BlockEntry var2) throws IOException {
-      if (var0 != null && var0.isFile() && var0.length() <= 16777216L) {
-         int var3 = Math.max(8, Math.min(96, var1));
-         if (var2 == null || var2.isAir()) {
-            var2 = BlockEntry.parse("minecraft:stone");
+   public static StudioDocument fromFile(File file2, int index2, BlockEntry blockEntry) throws IOException {
+      if (file2 != null && file2.isFile() && file2.length() <= 16777216L) {
+         int max2 = Math.max(8, Math.min(96, index2));
+         if (blockEntry == null || blockEntry.isAir()) {
+            blockEntry = BlockEntry.parse("minecraft:stone");
          }
 
-         String var4 = var0.getName().toLowerCase(Locale.ROOT);
-         if (!var4.endsWith(".png") && !var4.endsWith(".jpg") && !var4.endsWith(".jpeg")) {
-            VoxelImports.Mesh var5 = new VoxelImports.Mesh();
-            byte[] var6 = Files.readAllBytes(var0.toPath());
-            if (var6.length > 16777216) {
+         String lowerCase = file2.getName().toLowerCase(Locale.ROOT);
+         if (!lowerCase.endsWith(".png") && !lowerCase.endsWith(".jpg") && !lowerCase.endsWith(".jpeg")) {
+            VoxelImports.Mesh mesh = new VoxelImports.Mesh();
+            byte[] allBytes = Files.readAllBytes(file2.toPath());
+            if (allBytes.length > 16777216) {
                throw new IOException("Файл завеликий");
             } else {
-               if (var4.endsWith(".obj")) {
-                  obj(var6, var5);
+               if (lowerCase.endsWith(".obj")) {
+                  obj(allBytes, mesh);
                } else {
-                  if (!var4.endsWith(".stl")) {
+                  if (!lowerCase.endsWith(".stl")) {
                      throw new IOException("Підтримуються OBJ, STL, PNG, JPG");
                   }
 
-                  stl(var6, var5);
+                  stl(allBytes, mesh);
                }
 
-               return raster(var5, var0.getName(), var3, var2);
+               return raster(mesh, file2.getName(), max2, blockEntry);
             }
          } else {
-            return heightmap(var0, var3, var2);
+            return heightmap(file2, max2, blockEntry);
          }
       } else {
          throw new IOException("Файл відсутній або перевищує 16 МБ");
       }
    }
 
-   private static StudioDocument heightmap(File var0, int var1, BlockEntry var2) throws IOException {
-      ImageInputStream var3 = ImageIO.createImageInputStream(var0);
+   private static StudioDocument heightmap(File file2, int index2, BlockEntry blockEntry) throws IOException {
+      ImageInputStream imageInputStream = ImageIO.createImageInputStream(file2);
 
-      StudioDocument var27;
+      StudioDocument studioDocument2;
       try {
-         if (var3 == null) {
+         if (imageInputStream == null) {
             throw new IOException("Невідомий формат зображення");
          }
 
-         Iterator var4 = ImageIO.getImageReaders(var3);
-         if (!var4.hasNext()) {
+         Iterator imageReaders = ImageIO.getImageReaders(imageInputStream);
+         if (!imageReaders.hasNext()) {
             throw new IOException("Невідомий формат зображення");
          }
 
-         ImageReader var5 = (ImageReader)var4.next();
+         ImageReader next2 = (ImageReader)imageReaders.next();
 
          try {
-            var5.setInput(var3, true, true);
-            int var6 = var5.getWidth(0);
-            int var7 = var5.getHeight(0);
-            if (var6 < 1 || var7 < 1 || var6 > 4096 || var7 > 4096 || (long)var6 * var7 > 8000000L) {
+            next2.setInput(imageInputStream, true, true);
+            int width = next2.getWidth(0);
+            int height = next2.getHeight(0);
+            if (width < 1 || height < 1 || width > 4096 || height > 4096 || (long)width * height > 8000000L) {
                throw new IOException("Завелике зображення");
             }
 
-            BufferedImage var8 = var5.read(0);
-            int var9 = Math.max(1, Math.round((float)var1 * var6 / Math.max(var6, var7)));
-            int var10 = Math.max(1, Math.round((float)var1 * var7 / Math.max(var6, var7)));
-            int var11 = Math.min(64, var1);
-            StudioDocument var12 = new StudioDocument(var0.getName(), var9, var11, var10);
+            BufferedImage read2 = next2.read(0);
+            int max2 = Math.max(1, Math.round((float)index2 * width / Math.max(width, height)));
+            int max3 = Math.max(1, Math.round((float)index2 * height / Math.max(width, height)));
+            int min2 = Math.min(64, index2);
+            StudioDocument studioDocument = new StudioDocument(file2.getName(), max2, min2, max3);
 
-            for (int var13 = 0; var13 < var9; var13++) {
-               for (int var14 = 0; var14 < var10; var14++) {
-                  int var15 = var8.getRGB(var13 * var6 / var9, var14 * var7 / var10);
-                  double var16 = 0.2126 * (var15 >> 16 & 0xFF) + 0.7152 * (var15 >> 8 & 0xFF) + 0.0722 * (var15 & 0xFF);
-                  int var18 = (int)Math.round(var16 * (var11 - 1) / 255.0);
+            for (int index3 = 0; index3 < max2; index3++) {
+               for (int index4 = 0; index4 < max3; index4++) {
+                  int rgb = read2.getRGB(index3 * width / max2, index4 * height / max3);
+                  double amount = 0.2126 * (rgb >> 16 & 0xFF) + 0.7152 * (rgb >> 8 & 0xFF) + 0.0722 * (rgb & 0xFF);
+                  int round2 = (int)Math.round(amount * (min2 - 1) / 255.0);
 
-                  for (int var19 = 0; var19 <= var18; var19++) {
-                     var12.setBlockRaw(var13, var19, var14, var2);
+                  for (int index5 = 0; index5 <= round2; index5++) {
+                     studioDocument.setBlockRaw(index3, index5, index4, blockEntry);
                   }
                }
             }
 
-            var27 = var12;
+            studioDocument2 = studioDocument;
          } finally {
-            var5.dispose();
+            next2.dispose();
          }
-      } catch (Throwable var26) {
-         if (var3 != null) {
+      } catch (Throwable throwable2) {
+         if (imageInputStream != null) {
             try {
-               var3.close();
-            } catch (Throwable var24) {
-               var26.addSuppressed(var24);
+               imageInputStream.close();
+            } catch (Throwable throwable) {
+               throwable2.addSuppressed(throwable);
             }
          }
 
-         throw var26;
+         throw throwable2;
       }
 
-      if (var3 != null) {
-         var3.close();
+      if (imageInputStream != null) {
+         imageInputStream.close();
       }
 
-      return var27;
+      return studioDocument2;
    }
 
-   private static double coord(String var0) throws IOException {
+   private static double coord(String text) throws IOException {
       try {
-         return checked(Double.parseDouble(var0));
-      } catch (NumberFormatException var2) {
-         throw new IOException("Некоректна координата", var2);
+         return checked(Double.parseDouble(text));
+      } catch (NumberFormatException numberFormatException) {
+         throw new IOException("Некоректна координата", numberFormatException);
       }
    }
 
-   private static double checked(double var0) throws IOException {
-      if (Double.isFinite(var0) && !(Math.abs(var0) > 1.0E12)) {
-         return var0;
+   private static double checked(double amount) throws IOException {
+      if (Double.isFinite(amount) && !(Math.abs(amount) > 1.0E12)) {
+         return amount;
       } else {
          throw new IOException("Координата поза діапазоном");
       }
    }
 
-   private static void obj(byte[] var0, VoxelImports.Mesh var1) throws IOException {
-      ArrayList var2 = new ArrayList();
-      BufferedReader var3 = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(var0), StandardCharsets.UTF_8));
+   private static void obj(byte[] byteArray, VoxelImports.Mesh mesh) throws IOException {
+      ArrayList arrayList = new ArrayList();
+      BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(byteArray), StandardCharsets.UTF_8));
 
-      String var4;
+      String text;
       try {
-         while ((var4 = var3.readLine()) != null) {
-            int var5 = var4.indexOf(35);
-            if (var5 >= 0) {
-               var4 = var4.substring(0, var5);
+         while ((text = bufferedReader.readLine()) != null) {
+            int indexOf2 = text.indexOf(35);
+            if (indexOf2 >= 0) {
+               text = text.substring(0, indexOf2);
             }
 
-            var4 = var4.trim();
-            if (var4.length() > 65536) {
+            text = text.trim();
+            if (text.length() > 65536) {
                throw new IOException("Завеликий рядок OBJ");
             }
 
-            if (!var4.isEmpty()) {
-               String[] var6 = var4.split("\\s+");
-               if ("v".equals(var6[0])) {
-                  if (var6.length < 4 || var2.size() >= 300000) {
+            if (!text.isEmpty()) {
+               String[] split2 = text.split("\\s+");
+               if ("v".equals(split2[0])) {
+                  if (split2.length < 4 || arrayList.size() >= 300000) {
                      throw new IOException("Некоректні вершини OBJ");
                   }
 
-                  var2.add(new double[]{coord(var6[1]), coord(var6[2]), coord(var6[3])});
-               } else if ("f".equals(var6[0])) {
-                  if (var6.length < 4) {
+                  arrayList.add(new double[]{coord(split2[1]), coord(split2[2]), coord(split2[3])});
+               } else if ("f".equals(split2[0])) {
+                  if (split2.length < 4) {
                      throw new IOException("Некоректна грань OBJ");
                   }
 
-                  double[] var7 = (double[])var2.get(index(var6[1], var2.size()));
-                  double[] var8 = (double[])var2.get(index(var6[2], var2.size()));
+                  double[] get2 = (double[])arrayList.get(index(split2[1], arrayList.size()));
+                  double[] get3 = (double[])arrayList.get(index(split2[2], arrayList.size()));
 
-                  for (int var9 = 3; var9 < var6.length; var9++) {
-                     double[] var10 = (double[])var2.get(index(var6[var9], var2.size()));
-                     var1.add(var7, var8, var10);
-                     var8 = var10;
+                  for (int index2 = 3; index2 < split2.length; index2++) {
+                     double[] get4 = (double[])arrayList.get(index(split2[index2], arrayList.size()));
+                     mesh.add(get2, get3, get4);
+                     get3 = get4;
                   }
                }
             }
          }
-      } catch (Throwable var12) {
+      } catch (Throwable throwable2) {
          try {
-            var3.close();
-         } catch (Throwable var11) {
-            var12.addSuppressed(var11);
+            bufferedReader.close();
+         } catch (Throwable throwable) {
+            throwable2.addSuppressed(throwable);
          }
 
-         throw var12;
+         throw throwable2;
       }
 
-      var3.close();
+      bufferedReader.close();
    }
 
-   private static int index(String var0, int var1) throws IOException {
+   private static int index(String text, int index2) throws IOException {
       try {
-         int var2 = var0.indexOf(47);
-         int var3 = Integer.parseInt(var2 < 0 ? var0 : var0.substring(0, var2));
-         int var4 = var3 < 0 ? var1 + var3 : var3 - 1;
-         if (var4 >= 0 && var4 < var1) {
-            return var4;
+         int indexOf2 = text.indexOf(47);
+         int parseInt2 = Integer.parseInt(indexOf2 < 0 ? text : text.substring(0, indexOf2));
+         int index3 = parseInt2 < 0 ? index2 + parseInt2 : parseInt2 - 1;
+         if (index3 >= 0 && index3 < index2) {
+            return index3;
          } else {
             throw new IOException("Вершина OBJ за межами");
          }
-      } catch (NumberFormatException var5) {
-         throw new IOException("Некоректний індекс OBJ", var5);
+      } catch (NumberFormatException numberFormatException) {
+         throw new IOException("Некоректний індекс OBJ", numberFormatException);
       }
    }
 
-   private static void stl(byte[] var0, VoxelImports.Mesh var1) throws IOException {
-      if (var0.length >= 84) {
-         ByteBuffer var2 = ByteBuffer.wrap(var0).order(ByteOrder.LITTLE_ENDIAN);
-         long var3 = Integer.toUnsignedLong(var2.getInt(80));
-         if (84L + 50L * var3 == var0.length) {
-            if (var3 > 100000L) {
+   private static void stl(byte[] byteArray, VoxelImports.Mesh mesh) throws IOException {
+      if (byteArray.length >= 84) {
+         ByteBuffer order2 = ByteBuffer.wrap(byteArray).order(ByteOrder.LITTLE_ENDIAN);
+         long unsignedLong = Integer.toUnsignedLong(order2.getInt(80));
+         if (84L + 50L * unsignedLong == byteArray.length) {
+            if (unsignedLong > 100000L) {
                throw new IOException("Забагато граней STL");
             }
 
-            var2.position(84);
+            order2.position(84);
 
-            for (int var14 = 0; var14 < var3; var14++) {
-               var2.position(var2.position() + 12);
-               double[][] var15 = new double[3][3];
+            for (int index5 = 0; index5 < unsignedLong; index5++) {
+               order2.position(order2.position() + 12);
+               double[][] doubleArray2 = new double[3][3];
 
-               for (int var7 = 0; var7 < 3; var7++) {
-                  for (int var8 = 0; var8 < 3; var8++) {
-                     var15[var7][var8] = checked(var2.getFloat());
+               for (int index3 = 0; index3 < 3; index3++) {
+                  for (int index4 = 0; index4 < 3; index4++) {
+                     doubleArray2[index3][index4] = checked(order2.getFloat());
                   }
                }
 
-               var2.getShort();
-               var1.add(var15[0], var15[1], var15[2]);
+               order2.getShort();
+               mesh.add(doubleArray2[0], doubleArray2[1], doubleArray2[2]);
             }
 
             return;
          }
       }
 
-      BufferedReader var11 = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(var0), StandardCharsets.US_ASCII));
+      BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(byteArray), StandardCharsets.US_ASCII));
 
       try {
-         double[][] var4 = new double[3][];
-         int var5 = 0;
+         double[][] doubleArray = new double[3][];
+         int index2 = 0;
 
-         String var12;
-         while ((var12 = var11.readLine()) != null) {
-            var12 = var12.trim();
-            if (var12.length() > 65536) {
+         String text;
+         while ((text = bufferedReader.readLine()) != null) {
+            text = text.trim();
+            if (text.length() > 65536) {
                throw new IOException("Завеликий рядок STL");
             }
 
-            String[] var6 = var12.split("\\s+");
-            if ("vertex".equalsIgnoreCase(var6[0])) {
-               if (var6.length != 4) {
+            String[] split2 = text.split("\\s+");
+            if ("vertex".equalsIgnoreCase(split2[0])) {
+               if (split2.length != 4) {
                   throw new IOException("Некоректна вершина STL");
                }
 
-               var4[var5++] = new double[]{coord(var6[1]), coord(var6[2]), coord(var6[3])};
-               if (var5 == 3) {
-                  var1.add(var4[0], var4[1], var4[2]);
-                  var5 = 0;
+               doubleArray[index2++] = new double[]{coord(split2[1]), coord(split2[2]), coord(split2[3])};
+               if (index2 == 3) {
+                  mesh.add(doubleArray[0], doubleArray[1], doubleArray[2]);
+                  index2 = 0;
                }
             }
          }
 
-         if (var5 != 0) {
+         if (index2 != 0) {
             throw new IOException("Неповна грань STL");
          }
-      } catch (Throwable var10) {
+      } catch (Throwable throwable2) {
          try {
-            var11.close();
-         } catch (Throwable var9) {
-            var10.addSuppressed(var9);
+            bufferedReader.close();
+         } catch (Throwable throwable) {
+            throwable2.addSuppressed(throwable);
          }
 
-         throw var10;
+         throw throwable2;
       }
 
-      var11.close();
+      bufferedReader.close();
    }
 
-   private static StudioDocument raster(VoxelImports.Mesh var0, String var1, int var2, BlockEntry var3) throws IOException {
-      if (var0.triangles.isEmpty()) {
+   private static StudioDocument raster(VoxelImports.Mesh mesh, String text, int index2, BlockEntry blockEntry) throws IOException {
+      if (mesh.triangles.isEmpty()) {
          throw new IOException("Файл не містить граней");
       } else {
-         double[] var4 = new double[]{Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY};
-         double[] var5 = new double[]{Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
+         double[] doubleArray = new double[]{Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY};
+         double[] doubleArray2 = new double[]{Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY};
 
-         for (double[] var7 : var0.triangles) {
-            for (int var8 = 0; var8 < 9; var8++) {
-               int var9 = var8 % 3;
-               var4[var9] = Math.min(var4[var9], var7[var8]);
-               var5[var9] = Math.max(var5[var9], var7[var8]);
+         for (double[] doubleArray3 : mesh.triangles) {
+            for (int index3 = 0; index3 < 9; index3++) {
+               int index4 = index3 % 3;
+               doubleArray[index4] = Math.min(doubleArray[index4], doubleArray3[index3]);
+               doubleArray2[index4] = Math.max(doubleArray2[index4], doubleArray3[index3]);
             }
          }
 
-         double var30 = Math.max(var5[0] - var4[0], Math.max(var5[1] - var4[1], var5[2] - var4[2]));
-         if (var30 <= 0.0) {
+         double max3 = Math.max(doubleArray2[0] - doubleArray[0], Math.max(doubleArray2[1] - doubleArray[1], doubleArray2[2] - doubleArray[2]));
+         if (max3 <= 0.0) {
             throw new IOException("Вироджена модель");
          } else {
-            double var31 = (var2 - 1) / var30;
-            int[] var10 = new int[3];
+            double amount4 = (index2 - 1) / max3;
+            int[] intArray = new int[3];
 
-            for (int var11 = 0; var11 < 3; var11++) {
-               var10[var11] = Math.max(1, Math.min(var2, 1 + (int)Math.ceil((var5[var11] - var4[var11]) * var31)));
+            for (int index5 = 0; index5 < 3; index5++) {
+               intArray[index5] = Math.max(1, Math.min(index2, 1 + (int)Math.ceil((doubleArray2[index5] - doubleArray[index5]) * amount4)));
             }
 
-            StudioDocument var32 = new StudioDocument(var1, var10[0], var10[1], var10[2]);
-            long var12 = 0L;
+            StudioDocument studioDocument = new StudioDocument(text, intArray[0], intArray[1], intArray[2]);
+            long time = 0L;
 
-            for (double[] var15 : var0.triangles) {
-               for (int var16 = 0; var16 < 9; var16++) {
-                  var15[var16] = (var15[var16] - var4[var16 % 3]) * var31;
+            for (double[] doubleArray4 : mesh.triangles) {
+               for (int index6 = 0; index6 < 9; index6++) {
+                  doubleArray4[index6] = (doubleArray4[index6] - doubleArray[index6 % 3]) * amount4;
                }
 
-               double var33 = Math.max(dist(var15, 0, 3), Math.max(dist(var15, 0, 6), dist(var15, 3, 6)));
-               int var18 = Math.max(1, (int)Math.ceil(var33 * 2.5));
-               var12 += (var18 + 1L) * (var18 + 2L) / 2L;
-               if (var12 > 16000000L) {
+               double max4 = Math.max(dist(doubleArray4, 0, 3), Math.max(dist(doubleArray4, 0, 6), dist(doubleArray4, 3, 6)));
+               int max2 = Math.max(1, (int)Math.ceil(max4 * 2.5));
+               time += (max2 + 1L) * (max2 + 2L) / 2L;
+               if (time > 16000000L) {
                   throw new IOException("Надто складна модель: зменшіть роздільність");
                }
 
-               for (int var19 = 0; var19 <= var18; var19++) {
-                  for (int var20 = 0; var20 <= var18 - var19; var20++) {
-                     double var21 = (double)var19 / var18;
-                     double var23 = (double)var20 / var18;
-                     double var25 = 1.0 - var21 - var23;
-                     int var27 = (int)Math.round(var21 * var15[0] + var23 * var15[3] + var25 * var15[6]);
-                     int var28 = (int)Math.round(var21 * var15[1] + var23 * var15[4] + var25 * var15[7]);
-                     int var29 = (int)Math.round(var21 * var15[2] + var23 * var15[5] + var25 * var15[8]);
-                     var32.setBlockRaw(var27, var28, var29, var3);
+               for (int index7 = 0; index7 <= max2; index7++) {
+                  for (int index8 = 0; index8 <= max2 - index7; index8++) {
+                     double amount = (double)index7 / max2;
+                     double amount2 = (double)index8 / max2;
+                     double amount3 = 1.0 - amount - amount2;
+                     int round2 = (int)Math.round(amount * doubleArray4[0] + amount2 * doubleArray4[3] + amount3 * doubleArray4[6]);
+                     int round3 = (int)Math.round(amount * doubleArray4[1] + amount2 * doubleArray4[4] + amount3 * doubleArray4[7]);
+                     int round4 = (int)Math.round(amount * doubleArray4[2] + amount2 * doubleArray4[5] + amount3 * doubleArray4[8]);
+                     studioDocument.setBlockRaw(round2, round3, round4, blockEntry);
                   }
                }
             }
 
-            return var32;
+            return studioDocument;
          }
       }
    }
 
-   private static double dist(double[] var0, int var1, int var2) {
-      return Math.sqrt(Math.pow(var0[var1] - var0[var2], 2.0) + Math.pow(var0[var1 + 1] - var0[var2 + 1], 2.0) + Math.pow(var0[var1 + 2] - var0[var2 + 2], 2.0));
+   private static double dist(double[] doubleArray, int index2, int index3) {
+      return Math.sqrt(Math.pow(doubleArray[index2] - doubleArray[index3], 2.0) + Math.pow(doubleArray[index2 + 1] - doubleArray[index3 + 1], 2.0) + Math.pow(doubleArray[index2 + 2] - doubleArray[index3 + 2], 2.0));
    }
 
    private static final class Mesh {
@@ -352,11 +352,11 @@ public final class VoxelImports {
       private Mesh() {
       }
 
-      void add(double[] var1, double[] var2, double[] var3) throws IOException {
+      void add(double[] doubleArray, double[] doubleArray2, double[] doubleArray3) throws IOException {
          if (this.triangles.size() >= 100000) {
             throw new IOException("Забагато граней (100 000)");
          } else {
-            this.triangles.add(new double[]{var1[0], var1[1], var1[2], var2[0], var2[1], var2[2], var3[0], var3[1], var3[2]});
+            this.triangles.add(new double[]{doubleArray[0], doubleArray[1], doubleArray[2], doubleArray2[0], doubleArray2[1], doubleArray2[2], doubleArray3[0], doubleArray3[1], doubleArray3[2]});
          }
       }
    }

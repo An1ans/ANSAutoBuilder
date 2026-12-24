@@ -14,50 +14,50 @@ public final class StudioSafety {
    private StudioSafety() {
    }
 
-   public static StudioSafety.Audit inspect(StudioDocument var0) {
-      StudioSafety.Audit var1 = new StudioSafety.Audit();
-      var1.revision = var0.revision();
-      StudioStats var2 = StudioStats.compute(var0);
-      var1.volume = var2.volume;
-      var1.solid = var2.solidBlocks;
-      var1.variants = var2.materials.size();
+   public static StudioSafety.Audit inspect(StudioDocument studioDocument) {
+      StudioSafety.Audit audit = new StudioSafety.Audit();
+      audit.revision = studioDocument.revision();
+      StudioStats compute2 = StudioStats.compute(studioDocument);
+      audit.volume = compute2.volume;
+      audit.solid = compute2.solidBlocks;
+      audit.variants = compute2.materials.size();
 
-      for (StudioStats.MaterialCount var4 : var2.materials) {
-         BlockEntry var5 = var4.entry;
-         var1.mods.add(var5.getModId());
-         if (GameData.getBlockRegistry().func_82594_a(var5.registryName) != var5.block) {
-            var1.unregistered = var1.unregistered + var4.count;
-            var1.add("Registry mismatch: " + var5.getSpec());
+      for (StudioStats.MaterialCount materialCount : compute2.materials) {
+         BlockEntry entry2 = materialCount.entry;
+         audit.mods.add(entry2.getModId());
+         if (GameData.getBlockRegistry().getObject(entry2.registryName) != entry2.block) {
+            audit.unregistered = audit.unregistered + materialCount.count;
+            audit.add("Registry mismatch: " + entry2.getSpec());
          }
 
          try {
-            if (Item.func_150898_a(var5.block) == null) {
-               var1.noItem = var1.noItem + var4.count;
-               var1.add("No item form: " + var5.getSpec());
+            if (Item.getItemFromBlock(entry2.block) == null) {
+               audit.noItem = audit.noItem + materialCount.count;
+               audit.add("No item form: " + entry2.getSpec());
             }
 
-            if (var5.block.hasTileEntity(var5.meta)) {
-               var1.tiles = var1.tiles + var4.count;
+            if (entry2.block.hasTileEntity(entry2.meta)) {
+               audit.tiles = audit.tiles + materialCount.count;
             }
-         } catch (RuntimeException var7) {
-            var1.add("Block inspection failed: " + var5.getSpec());
+         } catch (RuntimeException runtimeException) {
+            audit.add("Block inspection failed: " + entry2.getSpec());
          }
       }
 
-      return var1;
+      return audit;
    }
 
-   public static long estimatedWorkingBytes(int var0) {
-      if (var0 < 0) {
+   public static long estimatedWorkingBytes(int index) {
+      if (index < 0) {
          throw new IllegalArgumentException("negative volume");
       } else {
-         return 32L * var0 + 8388608L;
+         return 32L * index + 8388608L;
       }
    }
 
    public static long headroom() {
-      Runtime var0 = Runtime.getRuntime();
-      return var0.maxMemory() - (var0.totalMemory() - var0.freeMemory());
+      Runtime runtime = Runtime.getRuntime();
+      return runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory());
    }
 
    public static final class Audit {
@@ -71,15 +71,15 @@ public final class StudioSafety {
       public final Set<String> mods = new TreeSet<>();
       public final List<String> problems = new ArrayList<>();
 
-      private void add(String var1) {
+      private void add(String text) {
          if (this.problems.size() < 24) {
-            this.problems.add(var1);
+            this.problems.add(text);
          }
       }
 
       public String report() {
-         StringBuilder var1 = new StringBuilder("ANS local scene audit\n");
-         var1.append("Volume: ")
+         StringBuilder stringBuilder = new StringBuilder("ANS local scene audit\n");
+         stringBuilder.append("Volume: ")
             .append(this.volume)
             .append("\nSolid blocks: ")
             .append(this.solid)
@@ -95,11 +95,11 @@ public final class StudioSafety {
             .append(this.mods)
             .append('\n');
 
-         for (String var3 : this.problems) {
-            var1.append(var3).append('\n');
+         for (String text : this.problems) {
+            stringBuilder.append(text).append('\n');
          }
 
-         return var1.toString();
+         return stringBuilder.toString();
       }
    }
 }
