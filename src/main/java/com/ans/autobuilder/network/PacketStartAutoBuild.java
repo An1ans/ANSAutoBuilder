@@ -23,6 +23,7 @@ public class PacketStartAutoBuild implements IMessage {
    public long meSecurityKey;
    public boolean isFirst;
    public boolean isLast;
+   public int seq;
    public int buildOrder;
    public int priorityBlockId;
    public int priorityMeta;
@@ -76,6 +77,7 @@ public class PacketStartAutoBuild implements IMessage {
       this.meSecurityKey = var1.readLong();
       this.isFirst = var1.readBoolean();
       this.isLast = var1.readBoolean();
+      this.seq = var1.readInt();
       this.buildOrder = var1.readInt();
       this.priorityBlockId = var1.readInt();
       this.priorityMeta = var1.readInt();
@@ -166,6 +168,7 @@ public class PacketStartAutoBuild implements IMessage {
       var1.writeLong(this.meSecurityKey);
       var1.writeBoolean(this.isFirst);
       var1.writeBoolean(this.isLast);
+      var1.writeInt(this.seq);
       var1.writeInt(this.buildOrder);
       var1.writeInt(this.priorityBlockId);
       var1.writeInt(this.priorityMeta);
@@ -214,36 +217,16 @@ public class PacketStartAutoBuild implements IMessage {
 
    public static class Handler implements IMessageHandler<PacketStartAutoBuild, IMessage> {
       private static final long START_COOLDOWN_MS = 500L;
-      private static final int MAX_CHUNKS_PER_SECOND = 40;
       private static final ConcurrentHashMap<UUID, Long> LAST_START_MS = new ConcurrentHashMap<>();
-      private static final ConcurrentHashMap<UUID, long[]> PACKET_WINDOWS = new ConcurrentHashMap<>();
 
-      private static boolean allowPacket(UUID playerId, boolean isFirst) {
+      private static boolean allowStart(UUID playerId) {
          long now = System.currentTimeMillis();
-         if (PACKET_WINDOWS.size() > 512) {
-            PACKET_WINDOWS.entrySet().removeIf(e -> now - e.getValue()[0] > 60000L);
-         }
          if (LAST_START_MS.size() > 512) {
             LAST_START_MS.entrySet().removeIf(e -> now - e.getValue() > 60000L);
          }
-         long[] win = PACKET_WINDOWS.compute(playerId, (k, v) -> {
-            if (v == null || now - v[0] >= 1000L) {
-               return new long[]{now, 1L};
-            }
-            v[1]++;
-            return v;
-         });
-         if (win[1] > MAX_CHUNKS_PER_SECOND) {
-            return false;
-         }
-         if (isFirst) {
-            Long prev = LAST_START_MS.get(playerId);
-            if (prev != null && now - prev < START_COOLDOWN_MS) {
-               return false;
-            }
-            LAST_START_MS.put(playerId, now);
-         }
-         return true;
+
+         Long prev = LAST_START_MS.put(playerId, now);
+         return prev == null || now - prev >= START_COOLDOWN_MS;
       }
 
       public IMessage onMessage(PacketStartAutoBuild var1, MessageContext var2) {
@@ -251,7 +234,7 @@ public class PacketStartAutoBuild implements IMessage {
             return null;
          }
          EntityPlayerMP player = var2.getServerHandler().playerEntity;
-         if (!allowPacket(player.getUniqueID(), var1.isFirst)) {
+         if (var1.isFirst && !allowStart(player.getUniqueID())) {
             return null;
          }
          ServerAutoBuilder.submit(player, () -> this.process(var1, var2));
@@ -273,7 +256,8 @@ public class PacketStartAutoBuild implements IMessage {
             var1.enqueue,
             var1.scheduleMode,
             var1.allowOffline,
-            var1.blocks
+            var1.blocks,
+            var1.seq
          );
          return null;
       }

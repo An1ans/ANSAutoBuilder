@@ -99,6 +99,7 @@ public class MultiFormatLoader {
                      }
                   }
 
+                  checkVolume(var3, var4, var5);
                   Schematic var24 = new Schematic(new ItemStack(Blocks.grass), var3, var4, var5);
                   int var25 = var3 * var4 * var5;
 
@@ -406,6 +407,7 @@ public class MultiFormatLoader {
             int var35 = var5 - var2 + 1;
             int var36 = var6 - var3 + 1;
             int var37 = var7 - var4 + 1;
+            checkVolume(var35, var36, var37);
             Schematic var38 = new Schematic(new ItemStack(Blocks.grass), var35, var36, var37);
 
             for (int var39 = 0; var39 < var8.size(); var39++) {
@@ -468,6 +470,7 @@ public class MultiFormatLoader {
                var21.put(((MultiFormatLoader.NbtTag)var8.getValue()).asInt(), BlockMapper1710.map((String)var8.getKey()));
             }
 
+            checkVolume(var20, var2, var3);
             Schematic var22 = new Schematic(new ItemStack(Blocks.grass), var20, var2, var3);
             int var23 = 0;
             int var9 = 0;
@@ -552,6 +555,7 @@ public class MultiFormatLoader {
             }
          }
 
+         checkVolume(var2, var3, var4);
          Schematic var21 = new Schematic(new ItemStack(Blocks.grass), var2, var3, var4);
          int var22 = 0;
          MultiFormatLoader.NbtList var9 = var0.getList("blocks");
@@ -624,6 +628,7 @@ public class MultiFormatLoader {
                int var31 = Math.max(1, var8.size());
                int var11 = Math.max(2, 32 - Integer.numberOfLeadingZeros(var31 - 1));
                long var12 = (1L << var11) - 1L;
+               checkVolume(var29, var5, var6);
                Schematic var14 = new Schematic(new ItemStack(Blocks.grass), var29, var5, var6);
                int var15 = 0;
                if (var30 != null) {
@@ -839,6 +844,22 @@ public class MultiFormatLoader {
       return new String(var2, Charset.forName("UTF-8"));
    }
 
+   private static final int MAX_ARRAY = 16 * 1024 * 1024;
+
+   private static void checkVolume(int w, int h, int l) {
+      if (w < 1 || h < 1 || l < 1 || w > 4096 || h > 4096 || l > 4096 || (long)w * h * l > MAX_ARRAY) {
+         throw new IllegalArgumentException("Завелика схема: " + w + "x" + h + "x" + l);
+      }
+   }
+
+   private static int length(int n) throws IOException {
+      if (n < 0 || n > MAX_ARRAY) {
+         throw new IOException("Некоректна довжина NBT: " + n);
+      }
+
+      return n;
+   }
+
    private static MultiFormatLoader.NbtTag readPayload(byte var0, DataInputStream var1) throws IOException {
       switch (var0) {
          case 0:
@@ -856,7 +877,7 @@ public class MultiFormatLoader {
          case 6:
             return new MultiFormatLoader.NbtNumber(var1.readDouble());
          case 7:
-            int var9 = var1.readInt();
+            int var9 = length(var1.readInt());
             byte[] var13 = new byte[var9];
             var1.readFully(var13);
             return new MultiFormatLoader.NbtByteArray(var13);
@@ -864,7 +885,7 @@ public class MultiFormatLoader {
             return new MultiFormatLoader.NbtString(readNbtString(var1));
          case 9:
             byte var8 = var1.readByte();
-            int var12 = var1.readInt();
+            int var12 = length(var1.readInt());
             MultiFormatLoader.NbtList var16 = new MultiFormatLoader.NbtList();
 
             for (int var5 = 0; var5 < var12; var5++) {
@@ -885,7 +906,7 @@ public class MultiFormatLoader {
                var7.tags.put(var15, readPayload(var11, var1));
             }
          case 11:
-            int var6 = var1.readInt();
+            int var6 = length(var1.readInt());
             int[] var10 = new int[var6];
 
             for (int var14 = 0; var14 < var6; var14++) {
@@ -894,7 +915,7 @@ public class MultiFormatLoader {
 
             return new MultiFormatLoader.NbtIntArray(var10);
          case 12:
-            int var2 = var1.readInt();
+            int var2 = length(var1.readInt());
             long[] var3 = new long[var2];
 
             for (int var4 = 0; var4 < var2; var4++) {

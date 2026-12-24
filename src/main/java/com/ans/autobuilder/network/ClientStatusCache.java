@@ -9,7 +9,7 @@ public final class ClientStatusCache {
    public static volatile boolean hasSyncedKey = false;
    public static volatile long syncedMeKey = 0L;
    public static volatile boolean hasDeluxeStatus = false;
-   public static volatile int normalBuildRadius = 6;
+   public static volatile int normalBuildRadius = 8;
    public static volatile boolean hasHighlight = false;
    public static volatile int highlightX = 0;
    public static volatile int highlightY = 0;
@@ -46,7 +46,7 @@ public final class ClientStatusCache {
       hasSyncedKey = false;
       syncedMeKey = 0L;
       hasDeluxeStatus = false;
-      normalBuildRadius = 6;
+      normalBuildRadius = 8;
       hasHighlight = false;
       highlightUntilMs = 0L;
       buildActive = false;

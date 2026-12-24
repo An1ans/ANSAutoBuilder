@@ -48,6 +48,8 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.io.IOException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.Future;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -82,6 +84,11 @@ public class ServerAutoBuilder {
    private static boolean dirty = true;
    private static boolean emergencyLocked = false;
    private static final ArrayBlockingQueue<Runnable> requests = new ArrayBlockingQueue<>(8192);
+   /** Above the ~420 chunks of the largest default upload, far below the shared queue. */
+   private static final int MAX_PENDING_PER_PLAYER = 1024;
+   private static final ConcurrentHashMap<UUID, AtomicInteger> PENDING = new ConcurrentHashMap<>();
+   private static final Map<UUID, Integer> STAGING_NEXT = new ConcurrentHashMap<>();
+   private static final Map<UUID, Long> LAST_MATERIALS_MS = new ConcurrentHashMap<>();
    private static final ThreadLocal<SimpleDateFormat> DAY_FMT = new ThreadLocal<SimpleDateFormat>() {
       protected SimpleDateFormat initialValue() {
          return new SimpleDateFormat("yyyy-MM-dd");
@@ -106,12 +113,22 @@ public class ServerAutoBuilder {
 
    public static void submit(EntityPlayerMP var0, Runnable var1) {
       if (var0 != null && !serverStopping) {
-         requests.offer(() -> {
+         AtomicInteger pending = PENDING.computeIfAbsent(var0.getUniqueID(), k -> new AtomicInteger());
+         if (pending.incrementAndGet() > MAX_PENDING_PER_PLAYER) {
+            pending.decrementAndGet();
+            return;
+         }
+
+         boolean queued = requests.offer(() -> {
+            pending.decrementAndGet();
             MinecraftServer var2 = MinecraftServer.getServer();
             if (var2 != null && var2.getConfigurationManager().playerEntityList.contains(var0)) {
                var1.run();
             }
          });
+         if (!queued) {
+            pending.decrementAndGet();
+         }
       }
    }
 
@@ -131,6 +148,9 @@ public class ServerAutoBuilder {
       QUEUED_JOBS.clear();
       STAGING_BUFFERS.clear();
       requests.clear();
+      PENDING.clear();
+      STAGING_NEXT.clear();
+      LAST_MATERIALS_MS.clear();
       PublicSchematicManager.resetTransfers();
       LiveCollaboration.reset();
       DAILY_QUOTA_USED.clear();
@@ -160,6 +180,11 @@ public class ServerAutoBuilder {
       requests.clear();
       STAGING_BUFFERS.clear();
       saveTasksToDisk();
+      ACTIVE_JOBS.clear();
+      QUEUED_JOBS.clear();
+      PENDING.clear();
+      STAGING_NEXT.clear();
+      LAST_MATERIALS_MS.clear();
    }
 
    private static String todayStr() {
@@ -341,13 +366,27 @@ public class ServerAutoBuilder {
       boolean var10,
       int var11,
       boolean var12,
-      List<ServerAutoBuilder.BuildBlock> var13
+      List<ServerAutoBuilder.BuildBlock> var13,
+      int seq
    ) {
       if (var0 != null && !emergencyLocked) {
          UUID var14 = var0.getUniqueID();
          if (var4) {
             STAGING_BUFFERS.put(var14, new ArrayList<>());
+            STAGING_NEXT.put(var14, 0);
          }
+
+         Integer expected = STAGING_NEXT.get(var14);
+         if (expected == null || expected != seq) {
+            STAGING_BUFFERS.remove(var14);
+            if (STAGING_NEXT.remove(var14) != null || var5) {
+               var0.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder] Проєкт передано не повністю. Спробуйте ще раз."));
+            }
+
+            return;
+         }
+
+         STAGING_NEXT.put(var14, seq + 1);
 
          List var15 = STAGING_BUFFERS.get(var14);
          if (var15 != null) {
@@ -557,11 +596,25 @@ public class ServerAutoBuilder {
       }
    }
 
+   private static void cancelCraft(ServerAutoBuilder.BuildJob job) {
+      if (job.pendingCraftFuture != null) {
+         job.pendingCraftFuture.cancel(true);
+         job.pendingCraftFuture = null;
+      }
+
+      if (job.activeCraftLink != null) {
+         job.activeCraftLink.cancel();
+         job.activeCraftLink = null;
+      }
+   }
+
    public static void stopJob(EntityPlayerMP var0) {
       if (var0 != null) {
          UUID var1 = var0.getUniqueID();
          STAGING_BUFFERS.remove(var1);
-         if (ACTIVE_JOBS.remove(var1) != null) {
+         ServerAutoBuilder.BuildJob stopped = ACTIVE_JOBS.remove(var1);
+         if (stopped != null) {
+            cancelCraft(stopped);
             dirty = true;
             var0.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Автобудування зупинено."));
             promoteNextQueuedJob(var1, var0);
@@ -659,6 +712,7 @@ public class ServerAutoBuilder {
                   );
                } else if (var1 == 1) {
                   dirty = true;
+                  cancelCraft(var4);
                   ACTIVE_JOBS.remove(var3);
                   var0.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Завдання «§f" + var4.projectName + "§e» скасовано."));
                   promoteNextQueuedJob(var3, var0);
@@ -672,6 +726,12 @@ public class ServerAutoBuilder {
 
    public static void handleMaterialsStatusRequest(EntityPlayerMP var0, boolean var1, long var2, List<String> var4) {
       if (var0 != null && var4 != null && !var4.isEmpty()) {
+         long now = System.currentTimeMillis();
+         Long last = LAST_MATERIALS_MS.put(var0.getUniqueID(), now);
+         if (last != null && now - last < 200L) {
+            return;
+         }
+
          var1 = var1 && verifiedCard(var0, var2);
          boolean var5 = var1 || hasPersistedMeKey(var0);
          long var6 = var1 ? var2 : (var5 ? getPersistedMeKey(var0) : 0L);
@@ -861,6 +921,7 @@ public class ServerAutoBuilder {
             ServerAutoBuilder.BuildJob var7 = ACTIVE_JOBS.get(var6);
             if (var7 != null && (var7.playerName.equalsIgnoreCase(var0) || var4 != null && var4.getUniqueID().equals(var6))) {
                dirty = true;
+               cancelCraft(var7);
                ACTIVE_JOBS.remove(var6);
                QUEUED_JOBS.remove(var6);
                STAGING_BUFFERS.remove(var6);
@@ -899,7 +960,7 @@ public class ServerAutoBuilder {
 
             try {
                var7.run();
-            } catch (RuntimeException var46) {
+            } catch (RuntimeException | LinkageError var46) {
                FMLLog.warning("[ANS] Request failed: %s", new Object[]{var46.getClass().getSimpleName()});
             }
          }
@@ -1199,7 +1260,7 @@ public class ServerAutoBuilder {
    private int safeProcessBlock(WorldServer var1, EntityPlayerMP var2, ServerAutoBuilder.BuildJob var3, ServerAutoBuilder.BuildBlock var4) {
       try {
          return this.processSingleBlock(var1, var2, var3, var4);
-      } catch (RuntimeException var6) {
+      } catch (RuntimeException | LinkageError var6) {
          var3.paused = true;
          dirty = true;
          FMLLog.warning("[ANS] Job %s paused at %s,%s,%s: %s", new Object[]{var3.taskId, var4.x, var4.y, var4.z, var6.getClass().getSimpleName()});
@@ -1276,7 +1337,8 @@ public class ServerAutoBuilder {
                      }
                   }
 
-                  List<ItemStack> var27 = ModTileCompat.resolveItemStacks(var5, var4.meta, var9);
+                  int meta = var25 ? var4.meta : ModTileCompat.survivalMeta(var5, var4.meta);
+                  List<ItemStack> var27 = ModTileCompat.resolveItemStacks(var5, meta, var9);
                   if (var27.isEmpty() && !var25) {
                      return 0;
                   } else {
@@ -1331,21 +1393,21 @@ public class ServerAutoBuilder {
 
                      try {
                         if (var9 != null) {
-                           var1.setBlock(var4.x, var4.y, var4.z, var5, var4.meta & 15, 2);
+                           var1.setBlock(var4.x, var4.y, var4.z, var5, meta & 15, 2);
                            var28 = ModTileCompat.applyValidatedBuildTile(var1, var4.x, var4.y, var4.z, var5, var9);
-                        } else if (!ModTileCompat.isGregTechFrameBlock(var5) && !var5.hasTileEntity(var4.meta)) {
-                           var1.setBlock(var4.x, var4.y, var4.z, var5, var4.meta & 15, 2);
+                        } else if (!ModTileCompat.isGregTechFrameBlock(var5) && !var5.hasTileEntity(meta)) {
+                           var1.setBlock(var4.x, var4.y, var4.z, var5, meta & 15, 2);
                         } else {
                            Item var13 = Item.getItemFromBlock(var5);
                            ItemStack var31 = !var27.isEmpty()
                               ? (ItemStack)var27.get(0)
-                              : (var13 != null ? new ItemStack(var13, 1, ModTileCompat.isGregTechFrameBlock(var5) ? 305 : var4.meta & 15) : null);
-                           ModTileCompat.placeItemBlock(var1, var2, var4.x, var4.y, var4.z, var5, var4.meta, var31);
+                              : (var13 != null ? new ItemStack(var13, 1, ModTileCompat.isGregTechFrameBlock(var5) ? 305 : meta & 15) : null);
+                           ModTileCompat.placeItemBlock(var1, var2, var4.x, var4.y, var4.z, var5, meta, var31);
                         }
                         if (var28 && var2 != null) {
                            ModTileCompat.assignGregTechOwner(var1, var4.x, var4.y, var4.z, var5, var2);
                         }
-                     } catch (RuntimeException var23) {
+                     } catch (RuntimeException | LinkageError var23) {
                         var28 = false;
                         FMLLog.warning("[ANS] Placement failed: %s", new Object[]{var23.getClass().getSimpleName()});
                      }
@@ -1678,6 +1740,17 @@ public class ServerAutoBuilder {
       return var2;
    }
 
+   private static void backupTasksFile() {
+      File bad = new File(persistenceFile.getPath() + ".bad");
+      if (!bad.exists()) {
+         try {
+            Files.copy(persistenceFile.toPath(), bad.toPath());
+         } catch (IOException e) {
+            FMLLog.warning("[ANS] Cannot back up %s: %s", persistenceFile, e);
+         }
+      }
+   }
+
    private static void loadTasksFromDisk() {
       if (persistenceFile != null && persistenceFile.exists()) {
          try {
@@ -1706,6 +1779,7 @@ public class ServerAutoBuilder {
             NBTTagList var21 = var0.getTagList("Jobs", 10);
 
             for (int var22 = 0; var22 < var21.tagCount(); var22++) {
+               try {
                NBTTagCompound var23 = var21.getCompoundTagAt(var22);
                UUID var5 = UUID.fromString(var23.getString("uuid"));
                NBTTagList var6 = var23.getTagList("Blocks", 10);
@@ -1758,8 +1832,14 @@ public class ServerAutoBuilder {
                      var25.add(var24);
                   }
                }
+               } catch (RuntimeException | LinkageError e) {
+                  FMLLog.warning("[ANS] Saved task #%s skipped: %s", var22, e);
+                  backupTasksFile();
+               }
             }
          } catch (Throwable var20) {
+            FMLLog.warning("[ANS] Cannot read saved tasks: %s", var20);
+            backupTasksFile();
          }
       }
    }

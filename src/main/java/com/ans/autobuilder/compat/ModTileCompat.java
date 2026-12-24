@@ -15,6 +15,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockStem;
 import net.minecraft.block.BlockBasePressurePlate;
 import net.minecraft.block.BlockButton;
 import net.minecraft.block.BlockCarpet;
@@ -261,6 +262,10 @@ public class ModTileCompat {
                   return Collections.singletonList(new ItemStack(var11, 1, var17));
                }
             } else if (var11 == null) {
+               if (!isPlaceableFromDrop(var0)) {
+                  return Collections.emptyList();
+               }
+
                try {
                   var11 = var0.getItemDropped(var1, SAFE_RAND, 0);
                } catch (Throwable var9) {
@@ -287,6 +292,20 @@ public class ModTileCompat {
       } else {
          return Collections.emptyList();
       }
+   }
+
+   /** Meta that survival may place: growth, stacked layers and contents are not paid for by one item. */
+   public static int survivalMeta(Block block, int meta) {
+      return block == Blocks.snow_layer || block == Blocks.cauldron || block == Blocks.flower_pot || block instanceof BlockCrops
+            || block instanceof BlockStem || block == Blocks.nether_wart || block == Blocks.cocoa ? meta & (block == Blocks.cocoa ? 3 : 0) : meta;
+   }
+
+   /** Vanilla blocks without their own ItemBlock that break into what was paid for them. */
+   private static boolean isPlaceableFromDrop(Block block) {
+      return Arrays.<Block>asList(Blocks.redstone_wire, Blocks.unpowered_repeater, Blocks.powered_repeater, Blocks.unpowered_comparator,
+            Blocks.powered_comparator, Blocks.reeds, Blocks.cake, Blocks.bed, Blocks.wooden_door, Blocks.iron_door, Blocks.flower_pot,
+            Blocks.cauldron, Blocks.brewing_stand, Blocks.skull, Blocks.standing_sign, Blocks.wall_sign, Blocks.tripwire, Blocks.wheat,
+            Blocks.nether_wart, Blocks.pumpkin_stem, Blocks.melon_stem, Blocks.lit_redstone_lamp, Blocks.unlit_redstone_torch).contains(block);
    }
 
    public static boolean isLiquidBlock(Block var0) {

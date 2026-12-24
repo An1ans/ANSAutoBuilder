@@ -1,5 +1,6 @@
 package com.ans.autobuilder.network;
 
+import com.ans.autobuilder.ANSAutoBuilderMod;
 import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import cpw.mods.fml.common.network.ByteBufUtils;
@@ -62,6 +63,11 @@ public class PacketSyncBuildProgress implements IMessage {
 
    public static class Handler implements IMessageHandler<PacketSyncBuildProgress, IMessage> {
       public IMessage onMessage(PacketSyncBuildProgress var1, MessageContext var2) {
+         ANSAutoBuilderMod.hooks.runOnClientThread(() -> apply(var1));
+         return null;
+      }
+
+      private static void apply(PacketSyncBuildProgress var1) {
          boolean var3 = ClientStatusCache.buildActive;
          ClientStatusCache.buildActive = var1.active;
          if (var1.active != var3) {
@@ -82,8 +88,6 @@ public class PacketSyncBuildProgress implements IMessage {
             ClientStatusCache.completionNoticeText = var1.completionText;
             ClientStatusCache.completionNoticeUntilMs = System.currentTimeMillis() + 5500L;
          }
-
-         return null;
       }
    }
 }

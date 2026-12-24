@@ -6,7 +6,6 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import javax.imageio.ImageIO;
 
 public final class PixelArtConverter {
    private static final PixelArtConverter.Swatch[] PALETTE = new PixelArtConverter.Swatch[]{
@@ -78,7 +77,7 @@ public final class PixelArtConverter {
    }
 
    public static StudioDocument convert(File var0, int var1, boolean var2, boolean var3) throws Exception {
-      BufferedImage var4 = ImageIO.read(var0);
+      BufferedImage var4 = SkinStatueGenerator.readBounded(var0);
       if (var4 == null) {
          throw new IllegalArgumentException("Не вдалося прочитати зображення");
       } else {

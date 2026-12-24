@@ -13,4 +13,8 @@ public class SideHooks {
 
    public void ready(FMLPostInitializationEvent var1) {
    }
+
+   /** No-op on a dedicated server. */
+   public void runOnClientThread(Runnable task) {
+   }
 }

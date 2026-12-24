@@ -13,6 +13,11 @@ import com.github.lunatrius.schematica.proxy.ClientProxy;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import java.util.ArrayList;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.CompressedStreamTools;
+import java.util.Set;
+import java.util.HashSet;
+import java.io.IOException;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.client.gui.Gui;
@@ -178,42 +183,70 @@ public class GuiAutoBuildConfirm extends GuiScreen {
       String var5 = this.tfProjectName != null && !this.tfProjectName.getText().trim().isEmpty() ? this.tfProjectName.getText().trim() : "Проєкт";
       int var6 = this.entries.size();
       int var7 = 0;
+      int seq = 0;
 
       for (boolean var8 = true; var7 < var6; var8 = false) {
-         ArrayList var9 = new ArrayList(256);
+         ArrayList<ServerAutoBuilder.BuildBlock> var9 = new ArrayList<>(256);
+         Set<Integer> palette = new HashSet<>();
          int var10 = 0;
+         int bytes = 256;
 
+         // A serverbound custom payload is capped at 32767 bytes, so chunks are cut by size.
          while (var7 < var6 && var9.size() < 1000 && var10 < 120) {
-            SchematicaHelper.BlockEntry var11 = this.entries.get(var7++);
-            var9.add(new ServerAutoBuilder.BuildBlock(var11.x, var11.y, var11.z, var11.blockId, var11.meta, var11.tileNbt));
-            if (var11.tileNbt != null) {
+            SchematicaHelper.BlockEntry var11 = this.entries.get(var7);
+            NBTTagCompound tile = var11.tileNbt;
+            int size = 16 + (palette.contains(var11.blockId) ? 0 : 128);
+            if (tile != null) {
+               int packed = compressedSize(tile);
+               if (packed > 16384) {
+                  tile = null;
+               } else {
+                  size += packed + 2;
+               }
+            }
+
+            if (!var9.isEmpty() && bytes + size > 30000) {
+               break;
+            }
+
+            var7++;
+            bytes += size;
+            palette.add(var11.blockId);
+            var9.add(new ServerAutoBuilder.BuildBlock(var11.x, var11.y, var11.z, var11.blockId, var11.meta, tile));
+            if (tile != null) {
                var10++;
             }
          }
 
          boolean var13 = var7 >= var6;
          boolean var12 = ClientStatusCache.hasDeluxeStatus && ModConfig.enableScheduler;
-         PacketHandler.INSTANCE
-            .sendToServer(
-               new PacketStartAutoBuild(
-                  var2,
-                  var3,
-                  var8,
-                  var13,
-                  this.buildOrder.ordinal(),
-                  this.priorityBlockId,
-                  this.priorityMeta,
-                  var5,
-                  var1,
-                  var12 ? this.scheduleMode : 0,
-                  var12 && this.allowOffline,
-                  var9
-               )
-            );
+         PacketStartAutoBuild packet = new PacketStartAutoBuild(
+               var2,
+               var3,
+               var8,
+               var13,
+               this.buildOrder.ordinal(),
+               this.priorityBlockId,
+               this.priorityMeta,
+               var5,
+               var1,
+               var12 ? this.scheduleMode : 0,
+               var12 && this.allowOffline,
+               var9);
+         packet.seq = seq++;
+         PacketHandler.INSTANCE.sendToServer(packet);
       }
 
       SchematicEditorState.exitEditorVisuals();
       MultiblockHighlighter.invalidate();
+   }
+
+   private static int compressedSize(NBTTagCompound tag) {
+      try {
+         return CompressedStreamTools.compress(tag).length;
+      } catch (IOException e) {
+         return Integer.MAX_VALUE;
+      }
    }
 
    private int rows() {

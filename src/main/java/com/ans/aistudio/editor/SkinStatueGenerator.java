@@ -7,8 +7,32 @@ import java.io.File;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 
 public final class SkinStatueGenerator {
+   /** ImageIO.read with the size checked from the header, so a tiny file cannot allocate gigabytes. */
+   static BufferedImage readBounded(Object source) throws java.io.IOException {
+      try (ImageInputStream in = ImageIO.createImageInputStream(source)) {
+         java.util.Iterator<ImageReader> readers = in == null ? null : ImageIO.getImageReaders(in);
+         if (readers == null || !readers.hasNext()) {
+            return null;
+         }
+
+         ImageReader reader = readers.next();
+         try {
+            reader.setInput(in, true, true);
+            if ((long)reader.getWidth(0) * reader.getHeight(0) > 16000000L) {
+               throw new java.io.IOException("Завелике зображення");
+            }
+
+            return reader.read(0);
+         } finally {
+            reader.dispose();
+         }
+      }
+   }
+
    private SkinStatueGenerator() {
    }
 
@@ -25,7 +49,7 @@ public final class SkinStatueGenerator {
             var3.setRequestProperty("User-Agent", "ANS-AI-Studio/3.1");
             BufferedImage var4;
             try (java.io.InputStream in = var3.getInputStream()) {
-               var4 = ImageIO.read(in);
+               var4 = readBounded(in);
             }
             if (var4 == null) {
                throw new IllegalArgumentException("Не вдалося завантажити скін: " + var1);
@@ -39,7 +63,7 @@ public final class SkinStatueGenerator {
    }
 
    public static StudioDocument fromFile(File var0) throws Exception {
-      BufferedImage var1 = ImageIO.read(var0);
+      BufferedImage var1 = readBounded(var0);
       if (var1 == null) {
          throw new IllegalArgumentException("Не вдалося прочитати PNG скіна");
       } else {

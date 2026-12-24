@@ -19,13 +19,14 @@ public class ModConfig {
    public static int tickInterval = 2;
    public static boolean allowOverworldAnywhere = true;
    public static boolean allowOtherDimensions = false;
-   public static boolean replaceSoftBlocks = true;
-   public static int normalBuildRadius = 6;
+   public static boolean replaceSoftBlocks = false;
+   public static int normalBuildRadius = 8;
    public static String deluxePermissionNode = "ansautobuilder.deluxe";
    public static String deluxeGroupName = "deluxe";
    public static boolean opCountsAsDeluxe = false;
    public static String[] deluxePlayers = new String[0];
-   public static String[] blacklistedBlocks = new String[0];
+   private static final String[] DEFAULT_BLACKLIST = {"minecraft:bedrock", "minecraft:command_block", "minecraft:end_portal", "minecraft:end_portal_frame", "minecraft:portal", "minecraft:mob_spawner", "minecraft:tnt"};
+   public static String[] blacklistedBlocks = DEFAULT_BLACKLIST;
    private static final Set<String> BLACKLIST_SET = new HashSet<>();
    public static boolean enablePlayerLimits = true;
    public static int maxBlocksPerTask = 50000;
@@ -84,12 +85,12 @@ public class ModConfig {
          allowOtherDimensions = config.getBoolean(
             "allowOtherDimensions", "general", false, "Дозволити автобудування також у Пеклі (Nether), Краї (End) та інших вимірах."
          );
-         replaceSoftBlocks = config.getBoolean("replaceSoftBlocks", "general", true, "Замінювати м'які блоки (висока трава, сніг) під час будівництва.");
+         replaceSoftBlocks = config.getBoolean("replaceSoftBlocks", "general", false, "Замінювати м'які блоки (висока трава, сніг) під час будівництва.");
          config.addCustomCategoryComment("permissions", "Налаштування привілею Deluxe та обмеження радіусу для звичайних гравців.");
          normalBuildRadius = config.getInt(
             "normalBuildRadius",
             "permissions",
-            6,
+            8,
             1,
             128,
             "Максимальна відстань у блоках від гравця для звичайного режиму (коли у гравця НЕМАЄ привілею Deluxe)."
@@ -119,7 +120,7 @@ public class ModConfig {
          blacklistedBlocks = config.getStringList(
             "blacklistedBlocks",
             "blacklist",
-            new String[0],
+            DEFAULT_BLACKLIST,
             "Список заборонених для автобудівництва блоків (формат: modid:blockname або modid:blockname:meta)."
          );
          rebuildBlacklistSet();
@@ -298,6 +299,7 @@ public class ModConfig {
                }
             }
          } catch (Throwable var5) {
+            return true;
          }
 
          return false;

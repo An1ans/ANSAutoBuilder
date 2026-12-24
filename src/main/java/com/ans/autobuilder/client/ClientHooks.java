@@ -9,6 +9,7 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import java.io.File;
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.common.MinecraftForge;
 
 public class ClientHooks extends SideHooks {
@@ -29,6 +30,11 @@ public class ClientHooks extends SideHooks {
       FMLCommonHandler.instance().bus().register(var2);
       MinecraftForge.EVENT_BUS.register(var2);
       this.studio.init(var1);
+   }
+
+   @Override
+   public void runOnClientThread(Runnable task) {
+      Minecraft.getMinecraft().func_152344_a(task);
    }
 
    @Override
