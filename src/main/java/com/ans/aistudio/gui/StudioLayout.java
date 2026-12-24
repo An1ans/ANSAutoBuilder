@@ -28,82 +28,82 @@ public final class StudioLayout {
    public final boolean wide;
    public final int section;
 
-   public StudioLayout(int var1, int var2, boolean var3, boolean var4, int var5) {
-      this.width = var1;
-      this.height = var2;
-      this.focused = var3;
-      this.section = var5;
-      this.wide = var1 >= 610;
-      this.labels = var1 >= 560 && var2 >= 348;
-      this.left = var3 ? 0 : (this.labels ? 94 : 48);
-      this.right = var3 ? 0 : (this.wide ? 164 : (var1 >= 430 ? 134 : 108));
-      this.panel = var1 - this.right;
+   public StudioLayout(int index, int index2, boolean flag, boolean flag2, int index3) {
+      this.width = index;
+      this.height = index2;
+      this.focused = flag;
+      this.section = index3;
+      this.wide = index >= 610;
+      this.labels = index >= 560 && index2 >= 348;
+      this.left = flag ? 0 : (this.labels ? 94 : 48);
+      this.right = flag ? 0 : (this.wide ? 164 : (index >= 430 ? 134 : 108));
+      this.panel = index - this.right;
       this.fieldX = this.panel + 6;
       this.fieldW = this.right - 12;
       this.fieldY = 81;
-      this.step = Math.min(24, (var2 - 149) / 7);
-      this.barY = var2 - 44;
+      this.step = Math.min(24, (index2 - 149) / 7);
+      this.barY = index2 - 44;
       this.view = new int[]{this.left + 1, 53, this.panel - this.left - 2, this.barY - 54};
-      this.slotW = Math.min(30, (var1 - 12) / 10);
-      this.slotX = Math.max(6, Math.min(var1 - 10 * this.slotW - 6, this.left + (this.panel - this.left - 10 * this.slotW) / 2));
-      int var6 = 5;
-      int[] var7 = new int[]{726, 12, 13, 132, 1001, 1002, 1003, 1004};
-      String[] var8 = new String[]{var4 ? "3D" : "2D", "", "", "", "Згори", "Спереду", "Збоку", "Ізо"};
-      String[] var9 = new String[]{
+      this.slotW = Math.min(30, (index - 12) / 10);
+      this.slotX = Math.max(6, Math.min(index - 10 * this.slotW - 6, this.left + (this.panel - this.left - 10 * this.slotW) / 2));
+      int index4 = 5;
+      int[] intArray = new int[]{726, 12, 13, 132, 1001, 1002, 1003, 1004};
+      String[] string = new String[]{flag2 ? "3D" : "2D", "", "", "", "Згори", "Спереду", "Збоку", "Ізо"};
+      String[] string2 = new String[]{
          "Змінити режим  ·  Tab", "Скасувати  ·  Ctrl+Z", "Повторити  ·  Ctrl+Y", "У центр  ·  F", "Вид згори", "Передній вид", "Бічний вид", "Ізометрія"
       };
 
-      for (int var10 = 0; var10 < var7.length && (!var4 || var10 < 4); var10++) {
-         int var11 = var10 == 0 ? 31 : (var10 < 4 ? 21 : (var1 < 450 ? 26 : (var10 == 5 ? 53 : 39)));
-         String var12 = var1 < 450 && var10 >= 4 ? new String[]{"Y", "Z", "X", "Ізо"}[var10 - 4] : var8[var10];
-         this.add(var7[var10], var6, 31, var11, 17, var12, 0, var9[var10]);
-         var6 += var11 + 2;
+      for (int index5 = 0; index5 < intArray.length && (!flag2 || index5 < 4); index5++) {
+         int index6 = index5 == 0 ? 31 : (index5 < 4 ? 21 : (index < 450 ? 26 : (index5 == 5 ? 53 : 39)));
+         String text2 = index < 450 && index5 >= 4 ? new String[]{"Y", "Z", "X", "Ізо"}[index5 - 4] : string[index5];
+         this.add(intArray[index5], index4, 31, index6, 17, text2, 0, string2[index5]);
+         index4 += index6 + 2;
       }
 
-      this.add(1005, var1 - 26, 31, 21, 17, "", 0, "Сховати або повернути панелі  ·  F4");
-      if (var1 - var6 >= 125) {
-         this.add(22, var1 - 110, 31, 80, 17, "Зберегти", 0, "Зберегти схему  ·  Ctrl+S");
+      this.add(1005, index - 26, 31, 21, 17, "", 0, "Сховати або повернути панелі  ·  F4");
+      if (index - index4 >= 125) {
+         this.add(22, index - 110, 31, 80, 17, "Зберегти", 0, "Зберегти схему  ·  Ctrl+S");
       }
 
-      if (var3) {
+      if (flag) {
          EditorSidebarTools.layout(this);
       } else {
-         int[] var18 = var4 ? new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109} : new int[]{140, 100, 101, 109, 142, 143, 108, 107, 103, 104};
-         String[] var19 = new String[]{"Пензель", "Гумка", "Лінія", "Бокс", "Рамка", "Диск", "Кільце", "Заливка", "Піпетка", "Виділення"};
-         int var20 = this.labels ? Math.min(28, (this.barY - 74) / 10) : Math.min(30, (this.barY - 64) / 5);
+         int[] intArray2 = flag2 ? new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109} : new int[]{140, 100, 101, 109, 142, 143, 108, 107, 103, 104};
+         String[] string3 = new String[]{"Пензель", "Гумка", "Лінія", "Бокс", "Рамка", "Диск", "Кільце", "Заливка", "Піпетка", "Виділення"};
+         int index11 = this.labels ? Math.min(28, (this.barY - 74) / 10) : Math.min(30, (this.barY - 64) / 5);
 
-         for (int var13 = 0; var13 < var18.length; var13++) {
-            int var14 = var18[var13];
-            String var15 = var14 == 140 ? "Камера" : (var14 == 142 ? "Розмір" : (var14 == 143 ? "Заміна" : var19[var14 - 100]));
-            int var16 = this.labels ? 0 : var13 % 2;
-            int var17 = this.labels ? var13 : var13 / 2;
+         for (int index7 = 0; index7 < intArray2.length; index7++) {
+            int index8 = intArray2[index7];
+            String text3 = index8 == 140 ? "Камера" : (index8 == 142 ? "Розмір" : (index8 == 143 ? "Заміна" : string3[index8 - 100]));
+            int index9 = this.labels ? 0 : index7 % 2;
+            int index10 = this.labels ? index7 : index7 / 2;
             this.add(
-               var14,
-               4 + var16 * 21,
-               (this.labels ? 72 : 58) + var17 * var20,
+               index8,
+               4 + index9 * 21,
+               (this.labels ? 72 : 58) + index10 * index11,
                this.labels ? this.left - 8 : 19,
-               var20 - 2,
-               this.labels ? var15 : "",
+               index11 - 2,
+               this.labels ? text3 : "",
                2,
-               var15 + (var14 == 140 ? "  ·  V" : (var14 == 100 ? "  ·  B" : (var14 == 101 ? "  ·  X" : "")))
+               text3 + (index8 == 140 ? "  ·  V" : (index8 == 100 ? "  ·  B" : (index8 == 101 ? "  ·  X" : "")))
             );
          }
 
-         String[] var21 = this.right < 130 ? new String[]{"Вид", "Дії", "Файл"} : new String[]{"Сцена", "Правки", "Файл"};
+         String[] textArray = this.right < 130 ? new String[]{"Вид", "Дії", "Файл"} : new String[]{"Сцена", "Правки", "Файл"};
 
-         for (int var22 = 0; var22 < 3; var22++) {
-            this.add(1010 + var22, this.fieldX + var22 * this.fieldW / 3, 58, this.fieldW / 3 - 1, 18, var21[var22], 1, var21[var22]);
+         for (int index12 = 0; index12 < 3; index12++) {
+            this.add(1010 + index12, this.fieldX + index12 * this.fieldW / 3, 58, this.fieldW / 3 - 1, 18, textArray[index12], 1, textArray[index12]);
          }
 
-         if (var5 == 0) {
-            int var23 = 81 + this.step;
-            this.add(10, this.fieldX, var23, 20, this.step - 2, "-", 0, "Шар нижче  ·  PgDn");
-            this.add(11, this.fieldX + this.fieldW - 20, var23, 20, this.step - 2, "+", 0, "Шар вище  ·  PgUp");
-            this.pair(2, var4 ? 727 : 130, var4 ? "Низ" : "Зріз", var4 ? 1006 : 131, var4 ? "Сітка" : "Осі");
+         if (index3 == 0) {
+            int index13 = 81 + this.step;
+            this.add(10, this.fieldX, index13, 20, this.step - 2, "-", 0, "Шар нижче  ·  PgDn");
+            this.add(11, this.fieldX + this.fieldW - 20, index13, 20, this.step - 2, "+", 0, "Шар вище  ·  PgUp");
+            this.pair(2, flag2 ? 727 : 130, flag2 ? "Низ" : "Зріз", flag2 ? 1006 : 131, flag2 ? "Сітка" : "Осі");
             this.pair(3, 134, "Sym X", 135, "Sym Z");
             this.row(4, 1007, "Блоки", 0, "Палітра блоків  ·  M");
-            this.row(5, var4 ? 132 : 133, var4 ? "У центр" : "Текстури", 0, "Перемкнути відображення");
-         } else if (var5 == 1) {
+            this.row(5, flag2 ? 132 : 133, flag2 ? "У центр" : "Текстури", 0, "Перемкнути відображення");
+         } else if (index3 == 1) {
             this.pair(0, 12, "Undo", 13, "Redo");
             this.pair(1, 15, "Flip X", 16, "Flip Z");
             this.pair(2, 136, "Копія", 137, "Встав.");
@@ -125,36 +125,36 @@ public final class StudioLayout {
       }
    }
 
-   private void pair(int var1, int var2, String var3, int var4, String var5) {
-      this.add(var2, this.fieldX, 81 + var1 * this.step, this.fieldW / 2 - 1, this.step - 2, var3, 0, var2 == 17 ? "Зробити порожнистою" : var3);
+   private void pair(int index, int index2, String text2, int index3, String text3) {
+      this.add(index2, this.fieldX, 81 + index * this.step, this.fieldW / 2 - 1, this.step - 2, text2, 0, index2 == 17 ? "Зробити порожнистою" : text2);
       this.add(
-         var4, this.fieldX + this.fieldW / 2 + 1, 81 + var1 * this.step, this.fieldW / 2 - 1, this.step - 2, var5, 0, var4 == 18 ? "Обрізати до вмісту" : var5
+         index3, this.fieldX + this.fieldW / 2 + 1, 81 + index * this.step, this.fieldW / 2 - 1, this.step - 2, text3, 0, index3 == 18 ? "Обрізати до вмісту" : text3
       );
    }
 
-   private void row(int var1, int var2, String var3, int var4, String var5) {
-      this.add(var2, this.fieldX, 81 + var1 * this.step, this.fieldW, this.step - 2, var3, var4, var5);
+   private void row(int index, int index2, String text2, int index3, String text3) {
+      this.add(index2, this.fieldX, 81 + index * this.step, this.fieldW, this.step - 2, text2, index3, text3);
    }
 
-   private void add(int var1, int var2, int var3, int var4, int var5, String var6, int var7, String var8) {
-      this.controls.add(new StudioLayout.Control(var1, var2, var3, var4, var5, var6, var7, var8));
+   private void add(int index, int index2, int index3, int index4, int index5, String text2, int index6, String text3) {
+      this.controls.add(new StudioLayout.Control(index, index2, index3, index4, index5, text2, index6, text3));
    }
 
-   public static List<StudioLayout.Control> header(int var0) {
-      ArrayList var1 = new ArrayList();
-      boolean var2 = var0 >= 540;
-      byte var3 = 108;
-      String[] var4 = var2
+   public static List<StudioLayout.Control> header(int index) {
+      ArrayList arrayList = new ArrayList();
+      boolean flag = index >= 540;
+      byte value = 108;
+      String[] textArray = flag
          ? new String[]{"Редактор", "AI чат", "Пресети", "Генератори", "Параметри", "Ще"}
          : new String[]{"3D", "AI", "Прес.", "Форми", "Опції", "+"};
-      int var5 = Math.min(99, (var0 - var3 - 4) / 6);
-      int[] var6 = new int[]{1, 2, 3, 5, 4, 1300};
+      int min2 = Math.min(99, (index - value - 4) / 6);
+      int[] intArray = new int[]{1, 2, 3, 5, 4, 1300};
 
-      for (int var7 = 0; var7 < 6; var7++) {
-         var1.add(new StudioLayout.Control(var6[var7], var3 + var7 * var5, 3, var5 - 1, 21, var4[var7], 1, var4[var7]));
+      for (int index2 = 0; index2 < 6; index2++) {
+         arrayList.add(new StudioLayout.Control(intArray[index2], value + index2 * min2, 3, min2 - 1, 21, textArray[index2], 1, textArray[index2]));
       }
 
-      return var1;
+      return arrayList;
    }
 
    public static final class Control {
@@ -167,19 +167,19 @@ public final class StudioLayout {
       public final String text;
       public final String tip;
 
-      Control(int var1, int var2, int var3, int var4, int var5, String var6, int var7, String var8) {
-         this.id = var1;
-         this.x = var2;
-         this.y = var3;
-         this.w = var4;
-         this.h = var5;
-         this.text = var6;
-         this.kind = var7;
-         this.tip = var8;
+      Control(int index, int index2, int index3, int index4, int index5, String text2, int index6, String text3) {
+         this.id = index;
+         this.x = index2;
+         this.y = index3;
+         this.w = index4;
+         this.h = index5;
+         this.text = text2;
+         this.kind = index6;
+         this.tip = text3;
       }
 
-      public boolean contains(int var1, int var2) {
-         return this.x <= var1 && var1 < this.x + this.w && this.y <= var2 && var2 < this.y + this.h;
+      public boolean contains(int index, int index2) {
+         return this.x <= index && index < this.x + this.w && this.y <= index2 && index2 < this.y + this.h;
       }
    }
 }

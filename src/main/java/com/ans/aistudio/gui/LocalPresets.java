@@ -38,8 +38,8 @@ public final class LocalPresets {
       return cats;
    }
 
-   static boolean local(OfflinePresetLibrary.PresetInfo var0) {
-      return var0 != null && "ans.local.import".equals(var0.archetype);
+   static boolean local(OfflinePresetLibrary.PresetInfo presetInfo) {
+      return presetInfo != null && "ans.local.import".equals(presetInfo.archetype);
    }
 
    static void invalidate() {
@@ -47,134 +47,134 @@ public final class LocalPresets {
    }
 
    static void scan() {
-      long var0 = System.nanoTime();
-      if (scanned == 0L || var0 - scanned >= 5000000000L) {
-         scanned = var0;
-         Minecraft var2 = Minecraft.getMinecraft();
-         if (var2 != null) {
-            File var3 = var2.mcDataDir;
+      long nanoTime2 = System.nanoTime();
+      if (scanned == 0L || nanoTime2 - scanned >= 5000000000L) {
+         scanned = nanoTime2;
+         Minecraft minecraft2 = Minecraft.getMinecraft();
+         if (minecraft2 != null) {
+            File mcDataDir2 = minecraft2.mcDataDir;
 
-            File var4;
+            File file2;
             try {
-               var4 = Schematica.proxy.getPlayerSchematicDirectory(var2.thePlayer, true);
-            } catch (Exception var6) {
-               var4 = null;
+               file2 = Schematica.proxy.getPlayerSchematicDirectory(minecraft2.thePlayer, true);
+            } catch (Exception exception) {
+               file2 = null;
             }
 
-            if (var4 == null) {
-               var4 = new File(var3, "schematics");
+            if (file2 == null) {
+               file2 = new File(mcDataDir2, "schematics");
             }
 
-            scanPaths(var4.toPath(), new File(var3, "ans-studio-imports").toPath());
+            scanPaths(file2.toPath(), new File(mcDataDir2, "ans-studio-imports").toPath());
          }
       }
    }
 
-   static void scanPaths(Path... var0) {
+   static void scanPaths(Path... path) {
       byId.clear();
-      HashSet var1 = new HashSet();
-      ArrayList var2 = new ArrayList();
+      HashSet hashSet = new HashSet();
+      ArrayList arrayList = new ArrayList();
 
-      for (Path var6 : var0) {
-         if (Files.isDirectory(var6)) {
-            try (Stream var7 = Files.walk(var6, 5)) {
-               Iterator var9 = var7.limit(12000L).iterator();
+      for (Path path2 : path) {
+         if (Files.isDirectory(path2)) {
+            try (Stream walk2 = Files.walk(path2, 5)) {
+               Iterator iterator2 = walk2.limit(12000L).iterator();
 
-               while (var9.hasNext() && var2.size() < 4000) {
-                  Path var10 = (Path)var9.next();
+               while (iterator2.hasNext() && arrayList.size() < 4000) {
+                  Path next2 = (Path)iterator2.next();
 
                   try {
-                     if (Files.isRegularFile(var10, LinkOption.NOFOLLOW_LINKS) && SchematicImport.supports(var10.getFileName().toString())) {
-                        long var11 = Files.size(var10);
-                        if (var11 > 0L && var11 <= 8388608L) {
-                           Path var13 = var10.toRealPath();
-                           if (var1.add(var13)) {
-                              String var14 = var10.getFileName().toString();
-                              String var15 = "local-" + UUID.nameUUIDFromBytes(var13.toString().getBytes(StandardCharsets.UTF_8));
-                              byId.put(var15, var13);
-                              var2.add(new OfflinePresetLibrary.PresetInfo(var15, var14, "Локальні схеми", "ans.local.import", 1, 1, 1, "", "", "", "", ""));
+                     if (Files.isRegularFile(next2, LinkOption.NOFOLLOW_LINKS) && SchematicImport.supports(next2.getFileName().toString())) {
+                        long size2 = Files.size(next2);
+                        if (size2 > 0L && size2 <= 8388608L) {
+                           Path realPath = next2.toRealPath();
+                           if (hashSet.add(realPath)) {
+                              String string = next2.getFileName().toString();
+                              String text = "local-" + UUID.nameUUIDFromBytes(realPath.toString().getBytes(StandardCharsets.UTF_8));
+                              byId.put(text, realPath);
+                              arrayList.add(new OfflinePresetLibrary.PresetInfo(text, string, "Локальні схеми", "ans.local.import", 1, 1, 1, "", "", "", "", ""));
                            }
                         }
                      }
-                  } catch (SecurityException | IOException var24) {
+                  } catch (SecurityException | IOException ioException) {
                   }
                }
-            } catch (UncheckedIOException | SecurityException | IOException var28) {
+            } catch (UncheckedIOException | SecurityException | IOException ioException2) {
             }
          }
       }
 
       Collections.sort(
-         var2,
-         Comparator.<OfflinePresetLibrary.PresetInfo, String>comparing(var0x -> var0x.name, String.CASE_INSENSITIVE_ORDER).thenComparing(var0x -> var0x.id)
+         arrayList,
+         Comparator.<OfflinePresetLibrary.PresetInfo, String>comparing(value -> value.name, String.CASE_INSENSITIVE_ORDER).thenComparing(value -> value.id)
       );
-      catalog = var2;
+      catalog = arrayList;
    }
 
-   public static List<OfflinePresetLibrary.PresetInfo> filter(String var0, String var1) {
-      if (cats[0].equals(var0) || "Локальні схеми".equals(var0)) {
+   public static List<OfflinePresetLibrary.PresetInfo> filter(String text, String text2) {
+      if (cats[0].equals(text) || "Локальні схеми".equals(text)) {
          scan();
       }
 
-      return filterCached(var0, var1);
+      return filterCached(text, text2);
    }
 
-   static List<OfflinePresetLibrary.PresetInfo> filterCached(String var0, String var1) {
-      if ("Відкрита ліцензія".equals(var0)) {
-         return LicensedPresets.filter(var1);
+   static List<OfflinePresetLibrary.PresetInfo> filterCached(String text, String text2) {
+      if ("Відкрита ліцензія".equals(text)) {
+         return LicensedPresets.filter(text2);
       } else {
-         boolean var2 = cats[0].equals(var0);
-         boolean var3 = "Авторські".equals(var0);
-         String var4 = var1 == null ? "" : var1.trim().toLowerCase(Locale.ROOT);
-         if (var3) {
-            ArrayList var8 = new ArrayList();
+         boolean equals2 = cats[0].equals(text);
+         boolean flag = "Авторські".equals(text);
+         String text3 = text2 == null ? "" : text2.trim().toLowerCase(Locale.ROOT);
+         if (flag) {
+            ArrayList arrayList2 = new ArrayList();
 
-            for (OfflinePresetLibrary.PresetInfo var10 : OfflinePresetLibrary.getAllPresets()) {
-               if (var10.id.startsWith("ANS_plan_")
-                  && (var4.isEmpty() || var10.name.toLowerCase(Locale.ROOT).contains(var4) || var10.id.toLowerCase(Locale.ROOT).contains(var4))) {
-                  var8.add(var10);
+            for (OfflinePresetLibrary.PresetInfo presetInfo2 : OfflinePresetLibrary.getAllPresets()) {
+               if (presetInfo2.id.startsWith("ANS_plan_")
+                  && (text3.isEmpty() || presetInfo2.name.toLowerCase(Locale.ROOT).contains(text3) || presetInfo2.id.toLowerCase(Locale.ROOT).contains(text3))) {
+                  arrayList2.add(presetInfo2);
                }
             }
 
-            return var8;
+            return arrayList2;
          } else {
-            ArrayList var5 = "Локальні схеми".equals(var0) ? new ArrayList() : new ArrayList<>(OfflinePresetLibrary.getFiltered(var0, var1));
-            if (!var2 && !"Локальні схеми".equals(var0)) {
-               return var5;
+            ArrayList arrayList = "Локальні схеми".equals(text) ? new ArrayList() : new ArrayList<>(OfflinePresetLibrary.getFiltered(text, text2));
+            if (!equals2 && !"Локальні схеми".equals(text)) {
+               return arrayList;
             } else {
-               if (var2) {
-                  var5.addAll(LicensedPresets.filter(var1));
+               if (equals2) {
+                  arrayList.addAll(LicensedPresets.filter(text2));
                }
 
-               for (OfflinePresetLibrary.PresetInfo var7 : catalog) {
-                  if (var4.isEmpty() || var7.name.toLowerCase(Locale.ROOT).contains(var4)) {
-                     var5.add(var7);
+               for (OfflinePresetLibrary.PresetInfo presetInfo : catalog) {
+                  if (text3.isEmpty() || presetInfo.name.toLowerCase(Locale.ROOT).contains(text3)) {
+                     arrayList.add(presetInfo);
                   }
                }
 
-               return var5;
+               return arrayList;
             }
          }
       }
    }
 
-   public static OfflinePresetLibrary.PresetInfo hover(OfflinePresetLibrary.PresetInfo var0) {
-      return local(var0) ? null : var0;
+   public static OfflinePresetLibrary.PresetInfo hover(OfflinePresetLibrary.PresetInfo presetInfo) {
+      return local(presetInfo) ? null : presetInfo;
    }
 
-   public static StudioDocument build(OfflinePresetLibrary.PresetInfo var0) {
-      if (LicensedPresets.applies(var0)) {
-         return LicensedPresets.build(var0);
-      } else if (!local(var0)) {
-         return OfflinePresetLibrary.buildPreset(var0);
+   public static StudioDocument build(OfflinePresetLibrary.PresetInfo presetInfo) {
+      if (LicensedPresets.applies(presetInfo)) {
+         return LicensedPresets.build(presetInfo);
+      } else if (!local(presetInfo)) {
+         return OfflinePresetLibrary.buildPreset(presetInfo);
       } else {
-         Path var1 = byId.get(var0.id);
+         Path get2 = byId.get(presetInfo.id);
 
          try {
-            if (var1 != null && Files.isRegularFile(var1, LinkOption.NOFOLLOW_LINKS) && Files.size(var1) <= 8388608L) {
-               return SchematicImport.read(var1.toFile()).document;
+            if (get2 != null && Files.isRegularFile(get2, LinkOption.NOFOLLOW_LINKS) && Files.size(get2) <= 8388608L) {
+               return SchematicImport.read(get2.toFile()).document;
             }
-         } catch (RuntimeException | IOException var3) {
+         } catch (RuntimeException | IOException ioException) {
          }
 
          return null;

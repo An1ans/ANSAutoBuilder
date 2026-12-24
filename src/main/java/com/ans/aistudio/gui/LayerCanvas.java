@@ -20,12 +20,12 @@ final class LayerCanvas extends Gui {
    private BlockEntry ink;
    private boolean pan;
 
-   private int left(StudioDocument var1, int[] var2) {
-      return var2[0] + (var2[2] - var1.getWidth() * this.size) / 2 + this.panX;
+   private int left(StudioDocument studioDocument, int[] intArray) {
+      return intArray[0] + (intArray[2] - studioDocument.getWidth() * this.size) / 2 + this.panX;
    }
 
-   private int top(StudioDocument var1, int[] var2) {
-      return var2[1] + (var2[3] - var1.getLength() * this.size) / 2 + this.panZ;
+   private int top(StudioDocument studioDocument, int[] intArray) {
+      return intArray[1] + (intArray[3] - studioDocument.getLength() * this.size) / 2 + this.panZ;
    }
 
    void reset() {
@@ -33,85 +33,85 @@ final class LayerCanvas extends Gui {
       this.panX = this.panZ = 0;
    }
 
-   void zoom(int var1) {
-      this.size = Math.max(2, Math.min(40, this.size + (var1 > 0 ? 2 : -2)));
+   void zoom(int index) {
+      this.size = Math.max(2, Math.min(40, this.size + (index > 0 ? 2 : -2)));
    }
 
-   void draw(StudioDocument var1, int[] var2, int var3, int var4) {
-      int var5 = this.left(var1, var2);
-      int var6 = this.top(var1, var2);
-      int var7 = var2[0] + var2[2];
-      int var8 = var2[1] + var2[3];
-      int var9 = this.size >= 5 && StudioConfig.showGrid ? 1 : 0;
+   void draw(StudioDocument studioDocument, int[] intArray, int index, int index2) {
+      int left2 = this.left(studioDocument, intArray);
+      int top2 = this.top(studioDocument, intArray);
+      int index3 = intArray[0] + intArray[2];
+      int index4 = intArray[1] + intArray[3];
+      int index5 = this.size >= 5 && StudioConfig.showGrid ? 1 : 0;
 
-      for (int var10 = Math.max(0, (var2[1] - var6) / this.size); var10 < var1.getLength() && var6 + var10 * this.size < var8; var10++) {
-         for (int var11 = Math.max(0, (var2[0] - var5) / this.size); var11 < var1.getWidth() && var5 + var11 * this.size < var7; var11++) {
-            int var12 = var5 + var11 * this.size;
-            int var13 = var6 + var10 * this.size;
-            BlockEntry var14 = var1.getVisibleBlock(var11, var1.activeLayer, var10);
-            int var15 = (var11 + var10 & 1) == 0 ? -14404792 : -14866116;
-            if (!var14.isAir()) {
-               var15 = 0xFF000000 | var14.getColorRGB();
-            } else if (StudioConfig.showOnionSkin && var1.activeLayer > 0) {
-               BlockEntry var16 = var1.getVisibleBlock(var11, var1.activeLayer - 1, var10);
-               if (!var16.isAir()) {
-                  var15 = 1761607680 | var16.getColorRGB();
+      for (int max2 = Math.max(0, (intArray[1] - top2) / this.size); max2 < studioDocument.getLength() && top2 + max2 * this.size < index4; max2++) {
+         for (int max3 = Math.max(0, (intArray[0] - left2) / this.size); max3 < studioDocument.getWidth() && left2 + max3 * this.size < index3; max3++) {
+            int index6 = left2 + max3 * this.size;
+            int index7 = top2 + max2 * this.size;
+            BlockEntry visibleBlock = studioDocument.getVisibleBlock(max3, studioDocument.activeLayer, max2);
+            int index8 = (max3 + max2 & 1) == 0 ? -14404792 : -14866116;
+            if (!visibleBlock.isAir()) {
+               index8 = 0xFF000000 | visibleBlock.getColorRGB();
+            } else if (StudioConfig.showOnionSkin && studioDocument.activeLayer > 0) {
+               BlockEntry visibleBlock2 = studioDocument.getVisibleBlock(max3, studioDocument.activeLayer - 1, max2);
+               if (!visibleBlock2.isAir()) {
+                  index8 = 1761607680 | visibleBlock2.getColorRGB();
                }
             }
 
-            int var20 = Math.max(var2[0], var12);
-            int var17 = Math.max(var2[1], var13);
-            int var18 = Math.min(var7, var12 + this.size - var9);
-            int var19 = Math.min(var8, var13 + this.size - var9);
-            if (var18 > var20 && var19 > var17) {
-               drawRect(var20, var17, var18, var19, var15);
-               if (var3 >= var12 && var3 < var12 + this.size && var4 >= var13 && var4 < var13 + this.size) {
-                  drawRect(var20, var17, var18, var19, -1711276033);
+            int max5 = Math.max(intArray[0], index6);
+            int max4 = Math.max(intArray[1], index7);
+            int min2 = Math.min(index3, index6 + this.size - index5);
+            int min3 = Math.min(index4, index7 + this.size - index5);
+            if (min2 > max5 && min3 > max4) {
+               drawRect(max5, max4, min2, min3, index8);
+               if (index >= index6 && index < index6 + this.size && index2 >= index7 && index2 < index7 + this.size) {
+                  drawRect(max5, max4, min2, min3, -1711276033);
                }
 
                if (this.tool != null
-                  && var11 >= Math.min(this.x0, this.x)
-                  && var11 <= Math.max(this.x0, this.x)
-                  && var10 >= Math.min(this.z0, this.z)
-                  && var10 <= Math.max(this.z0, this.z)) {
-                  drawRect(var20, var17, var18, var19, 1610678224);
+                  && max3 >= Math.min(this.x0, this.x)
+                  && max3 <= Math.max(this.x0, this.x)
+                  && max2 >= Math.min(this.z0, this.z)
+                  && max2 <= Math.max(this.z0, this.z)) {
+                  drawRect(max5, max4, min2, min3, 1610678224);
                }
 
-               if (var1.hasSelection
-                  && var1.activeLayer >= var1.selMinY
-                  && var1.activeLayer <= var1.selMaxY
-                  && var11 >= var1.selMinX
-                  && var11 <= var1.selMaxX
-                  && var10 >= var1.selMinZ
-                  && var10 <= var1.selMaxZ) {
-                  drawRect(var20, var17, var18, var19, 1728036644);
+               if (studioDocument.hasSelection
+                  && studioDocument.activeLayer >= studioDocument.selMinY
+                  && studioDocument.activeLayer <= studioDocument.selMaxY
+                  && max3 >= studioDocument.selMinX
+                  && max3 <= studioDocument.selMaxX
+                  && max2 >= studioDocument.selMinZ
+                  && max2 <= studioDocument.selMaxZ) {
+                  drawRect(max5, max4, min2, min3, 1728036644);
                }
             }
          }
       }
    }
 
-   BlockEntry press(StudioDocument var1, int[] var2, int var3, int var4, int var5, ToolType var6, BlockEntry var7) {
-      this.pan = var5 != 0;
+   BlockEntry press(StudioDocument studioDocument, int[] intArray, int index, int index2, int index3, ToolType toolType, BlockEntry blockEntry) {
+      this.pan = index3 != 0;
       if (this.pan) {
-         return var7;
+         return blockEntry;
       } else {
-         this.x0 = this.x = Math.floorDiv(var3 - this.left(var1, var2), this.size);
-         this.z0 = this.z = Math.floorDiv(var4 - this.top(var1, var2), this.size);
-         this.y = var1.activeLayer;
-         if (!var1.inBounds(this.x, this.y, this.z)) {
-            return var7;
-         } else if (var6 == ToolType.EYEDROPPER) {
-            return var1.getVisibleBlock(this.x, this.y, this.z);
+         this.x0 = this.x = Math.floorDiv(index - this.left(studioDocument, intArray), this.size);
+         this.z0 = this.z = Math.floorDiv(index2 - this.top(studioDocument, intArray), this.size);
+         this.y = studioDocument.activeLayer;
+         if (!studioDocument.inBounds(this.x, this.y, this.z)) {
+            return blockEntry;
+         } else if (toolType == ToolType.EYEDROPPER) {
+            return studioDocument.getVisibleBlock(this.x, this.y, this.z);
          } else {
-            this.tool = var6;
-            this.ink = var6 == ToolType.ERASER ? BlockEntry.AIR : var7;
+            this.tool = toolType;
+            this.ink = toolType == ToolType.ERASER ? BlockEntry.AIR : blockEntry;
             if (this.brush()) {
-               var1.beginAction(this.tool.label);
-               var1.setBlockWithSymmetry(this.x, this.y, this.z, this.ink);
+               studioDocument.beginAction(this.tool.label);
+               studioDocument.setBlockWithSymmetry(this.x, this.y, this.z, this.ink);
             }
 
-            return var7;
+            return blockEntry;
          }
       }
    }
@@ -120,28 +120,28 @@ final class LayerCanvas extends Gui {
       return this.tool == ToolType.BRUSH || this.tool == ToolType.ERASER;
    }
 
-   void drag(StudioDocument var1, int[] var2, int var3, int var4, int var5, int var6) {
+   void drag(StudioDocument studioDocument, int[] intArray, int index, int index2, int index3, int index4) {
       if (this.pan) {
-         this.panX += var5;
-         this.panZ += var6;
+         this.panX += index3;
+         this.panZ += index4;
       } else if (this.tool != null) {
-         int var7 = this.x;
-         int var8 = this.z;
-         this.x = Math.max(0, Math.min(var1.getWidth() - 1, Math.floorDiv(var3 - this.left(var1, var2), this.size)));
-         this.z = Math.max(0, Math.min(var1.getLength() - 1, Math.floorDiv(var4 - this.top(var1, var2), this.size)));
+         int index5 = this.x;
+         int index6 = this.z;
+         this.x = Math.max(0, Math.min(studioDocument.getWidth() - 1, Math.floorDiv(index - this.left(studioDocument, intArray), this.size)));
+         this.z = Math.max(0, Math.min(studioDocument.getLength() - 1, Math.floorDiv(index2 - this.top(studioDocument, intArray), this.size)));
          if (this.brush()) {
-            int var9 = Math.max(Math.abs(this.x - var7), Math.abs(this.z - var8));
+            int max2 = Math.max(Math.abs(this.x - index5), Math.abs(this.z - index6));
 
-            for (int var10 = 1; var10 <= var9; var10++) {
-               var1.setBlockWithSymmetry(
-                  var7 + Math.round((float)((this.x - var7) * var10) / var9), this.y, var8 + Math.round((float)((this.z - var8) * var10) / var9), this.ink
+            for (int index7 = 1; index7 <= max2; index7++) {
+               studioDocument.setBlockWithSymmetry(
+                  index5 + Math.round((float)((this.x - index5) * index7) / max2), this.y, index6 + Math.round((float)((this.z - index6) * index7) / max2), this.ink
                );
             }
          }
       }
    }
 
-   boolean release(StudioDocument var1) {
+   boolean release(StudioDocument studioDocument) {
       this.pan = false;
       if (this.tool == null) {
          return false;
@@ -149,19 +149,19 @@ final class LayerCanvas extends Gui {
          switch (this.tool) {
             case BRUSH:
             case ERASER:
-               var1.commitAction();
+               studioDocument.commitAction();
                break;
             case LINE:
-               EditorTools.drawLine2D(var1, this.y, this.x0, this.z0, this.x, this.z, this.ink);
+               EditorTools.drawLine2D(studioDocument, this.y, this.x0, this.z0, this.x, this.z, this.ink);
                break;
             case RECT:
             case RECT_HOLLOW:
-               EditorTools.drawRect2D(var1, this.y, this.x0, this.z0, this.x, this.z, this.ink, this.tool == ToolType.RECT_HOLLOW);
+               EditorTools.drawRect2D(studioDocument, this.y, this.x0, this.z0, this.x, this.z, this.ink, this.tool == ToolType.RECT_HOLLOW);
                break;
             case CIRCLE:
             case CIRCLE_HOLLOW:
                EditorTools.drawCircle2D(
-                  var1,
+                  studioDocument,
                   this.y,
                   this.x0,
                   this.z0,
@@ -171,10 +171,10 @@ final class LayerCanvas extends Gui {
                );
                break;
             case SELECT:
-               var1.setSelection(this.x0, this.y, this.z0, this.x, this.y, this.z);
+               studioDocument.setSelection(this.x0, this.y, this.z0, this.x, this.y, this.z);
                break;
             case FILL:
-               EditorTools.floodFill2D(var1, this.y, this.x0, this.z0, this.ink);
+               EditorTools.floodFill2D(studioDocument, this.y, this.x0, this.z0, this.ink);
          }
 
          this.tool = null;

@@ -17,92 +17,92 @@ public final class MoreForms {
    };
    public static final String[] VARIANTS = new String[]{"Класична", "Вузька", "Широка", "Гранчаста", "Асиметрична"};
 
-   public static StudioDocument generate(AdvancedGenerators.Params var0, int var1) {
-      int var2 = Math.max(5, Math.min(160, var0.width));
-      int var3 = Math.max(1, Math.min(160, var0.height));
-      int var4 = Math.max(5, Math.min(160, var0.length));
-      StudioDocument var5 = new StudioDocument(LABELS[var1] + " - " + VARIANTS[Math.floorMod(var0.variant, 5)], var2, var3, var4);
-      var2 = var5.getWidth();
-      var3 = var5.getHeight();
-      var4 = var5.getLength();
-      int var6 = Math.floorMod(var0.variant, 5);
-      int var7 = Math.max(1, Math.min(8, var0.thickness));
-      int var8 = 0;
+   public static StudioDocument generate(AdvancedGenerators.Params params, int index) {
+      int max2 = Math.max(5, Math.min(160, params.width));
+      int max3 = Math.max(1, Math.min(160, params.height));
+      int max4 = Math.max(5, Math.min(160, params.length));
+      StudioDocument studioDocument = new StudioDocument(LABELS[index] + " - " + VARIANTS[Math.floorMod(params.variant, 5)], max2, max3, max4);
+      max2 = studioDocument.getWidth();
+      max3 = studioDocument.getHeight();
+      max4 = studioDocument.getLength();
+      int floorMod2 = Math.floorMod(params.variant, 5);
+      int max5 = Math.max(1, Math.min(8, params.thickness));
+      int index2 = 0;
 
-      for (int var9 = 0; var9 < var3; var9++) {
-         for (int var10 = 0; var10 < var4; var10++) {
-            for (int var11 = 0; var11 < var2; var11++) {
-               if (inside(var1, var6, var11, var9, var10, var2, var3, var4)
+      for (int index3 = 0; index3 < max3; index3++) {
+         for (int index4 = 0; index4 < max4; index4++) {
+            for (int index5 = 0; index5 < max2; index5++) {
+               if (inside(index, floorMod2, index5, index3, index4, max2, max3, max4)
                   && (
-                     !var0.hollow
-                        || !inside(var1, var6, var11 - var7, var9, var10, var2, var3, var4)
-                        || !inside(var1, var6, var11 + var7, var9, var10, var2, var3, var4)
-                        || !inside(var1, var6, var11, var9 - var7, var10, var2, var3, var4)
-                        || !inside(var1, var6, var11, var9 + var7, var10, var2, var3, var4)
-                        || !inside(var1, var6, var11, var9, var10 - var7, var2, var3, var4)
-                        || !inside(var1, var6, var11, var9, var10 + var7, var2, var3, var4)
+                     !params.hollow
+                        || !inside(index, floorMod2, index5 - max5, index3, index4, max2, max3, max4)
+                        || !inside(index, floorMod2, index5 + max5, index3, index4, max2, max3, max4)
+                        || !inside(index, floorMod2, index5, index3 - max5, index4, max2, max3, max4)
+                        || !inside(index, floorMod2, index5, index3 + max5, index4, max2, max3, max4)
+                        || !inside(index, floorMod2, index5, index3, index4 - max5, max2, max3, max4)
+                        || !inside(index, floorMod2, index5, index3, index4 + max5, max2, max3, max4)
                   )) {
-                  var5.setBlockRaw(var11, var9, var10, var0.primary);
-                  var8++;
+                  studioDocument.setBlockRaw(index5, index3, index4, params.primary);
+                  index2++;
                }
             }
          }
       }
 
-      if (var8 == 0) {
-         var5.setBlockRaw(var2 / 2, var3 / 2, var4 / 2, var0.primary);
+      if (index2 == 0) {
+         studioDocument.setBlockRaw(max2 / 2, max3 / 2, max4 / 2, params.primary);
       }
 
-      return var5;
+      return studioDocument;
    }
 
-   static boolean inside(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-      if (var2 >= 0 && var3 >= 0 && var4 >= 0 && var2 < var5 && var3 < var6 && var4 < var7) {
-         double var8 = 2.0 * (var2 + 0.5) / var5 - 1.0;
-         double var10 = 2.0 * (var3 + 0.5) / var6 - 1.0;
-         double var12 = 2.0 * (var4 + 0.5) / var7 - 1.0;
-         double var14 = var1 == 4 ? 0.15 * var10 : 0.0;
-         var8 -= var14;
-         double var16 = var1 == 3 ? Math.max(Math.abs(var8), Math.abs(var12)) : Math.sqrt(var8 * var8 + var12 * var12);
-         double var18 = var1 == 1 ? 0.72 : (var1 == 2 ? 1.13 : 1.0);
-         double var20 = Math.atan2(var12, var8);
-         double var22 = (var10 + 1.0) / 2.0;
-         switch (var0) {
+   static boolean inside(int index, int index2, int index3, int index4, int index5, int index6, int index7, int index8) {
+      if (index3 >= 0 && index4 >= 0 && index5 >= 0 && index3 < index6 && index4 < index7 && index5 < index8) {
+         double amount = 2.0 * (index3 + 0.5) / index6 - 1.0;
+         double amount2 = 2.0 * (index4 + 0.5) / index7 - 1.0;
+         double amount3 = 2.0 * (index5 + 0.5) / index8 - 1.0;
+         double amount4 = index2 == 4 ? 0.15 * amount2 : 0.0;
+         amount -= amount4;
+         double amount5 = index2 == 3 ? Math.max(Math.abs(amount), Math.abs(amount3)) : Math.sqrt(amount * amount + amount3 * amount3);
+         double amount6 = index2 == 1 ? 0.72 : (index2 == 2 ? 1.13 : 1.0);
+         double atan22 = Math.atan2(amount3, amount);
+         double amount7 = (amount2 + 1.0) / 2.0;
+         switch (index) {
             case 0:
-               return var16 * var16 + Math.pow(Math.max(0.0, Math.abs(var10) - 0.42) * 1.5, 2.0) <= var18 * 0.83;
+               return amount5 * amount5 + Math.pow(Math.max(0.0, Math.abs(amount2) - 0.42) * 1.5, 2.0) <= amount6 * 0.83;
             case 1:
-               return var16 < var18 * (0.23 + 0.69 * Math.pow(Math.abs(var10), 2.0)) && Math.abs(var10) < 0.96;
+               return amount5 < amount6 * (0.23 + 0.69 * Math.pow(Math.abs(amount2), 2.0)) && Math.abs(amount2) < 0.96;
             case 2:
-               return var16 < var18 * (0.15 + 0.79 * Math.abs(var10)) && Math.abs(var10) < 0.97;
+               return amount5 < amount6 * (0.15 + 0.79 * Math.abs(amount2)) && Math.abs(amount2) < 0.97;
             case 3:
-               return var16 > var18 * 0.46
-                  && var16 < Math.min(0.99, var18 * 0.91)
-                  && var10 < 0.27 + 0.65 * Math.max(0.0, Math.cos((var1 == 4 ? 9 : 6) * var20))
-                  && var10 > -0.89;
+               return amount5 > amount6 * 0.46
+                  && amount5 < Math.min(0.99, amount6 * 0.91)
+                  && amount2 < 0.27 + 0.65 * Math.max(0.0, Math.cos((index2 == 4 ? 9 : 6) * atan22))
+                  && amount2 > -0.89;
             case 4:
-               return var16 > var18 * 0.29 && var16 < Math.min(0.99, var18 * 0.88) && Math.abs(var22 - (var20 / (Math.PI * 2) + 0.5)) < 0.08 + var1 * 0.014;
+               return amount5 > amount6 * 0.29 && amount5 < Math.min(0.99, amount6 * 0.88) && Math.abs(amount7 - (atan22 / (Math.PI * 2) + 0.5)) < 0.08 + index2 * 0.014;
             case 5:
-               return var16 < Math.min(0.99, var18 * (0.72 + 0.19 * Math.cos(7.0 * var20)))
-                  && var16 > Math.max(0.1, 0.69 - 0.6 * var22)
-                  && Math.abs(var10 + 0.42 - 0.5 * var16 - 0.26 * Math.cos(2.0 * var20)) < 0.17;
+               return amount5 < Math.min(0.99, amount6 * (0.72 + 0.19 * Math.cos(7.0 * atan22)))
+                  && amount5 > Math.max(0.1, 0.69 - 0.6 * amount7)
+                  && Math.abs(amount2 + 0.42 - 0.5 * amount5 - 0.26 * Math.cos(2.0 * atan22)) < 0.17;
             case 6:
-               double var36 = var8 * 3.0 / var18;
-               double var26 = var12 * 3.46 / var18;
-               int var28 = (int)Math.round(var26);
-               double var29 = var36 - (var28 % 2 == 0 ? 0.0 : 0.5);
-               double var31 = Math.abs(var29 - Math.rint(var29));
-               double var33 = Math.abs(var26 - var28);
-               return (var31 < 0.105 || Math.abs(var33 + var31 * 0.55 - 0.42) < 0.09) && Math.abs(var10) < 0.86 - 0.12 * var16;
+               double amount11 = amount * 3.0 / amount6;
+               double amount9 = amount3 * 3.46 / amount6;
+               int round2 = (int)Math.round(amount9);
+               double amount10 = amount11 - (round2 % 2 == 0 ? 0.0 : 0.5);
+               double abs2 = Math.abs(amount10 - Math.rint(amount10));
+               double abs3 = Math.abs(amount9 - round2);
+               return (abs2 < 0.105 || Math.abs(abs3 + abs2 * 0.55 - 0.42) < 0.09) && Math.abs(amount2) < 0.86 - 0.12 * amount5;
             case 7:
-               return Math.abs(var12 - 0.48 * Math.sin(3.8 * var8 + var1 * 0.27)) < var18 * 0.22 && Math.abs(var10 - 0.31 * Math.sin(4.4 * var8 + 1.0)) < 0.39;
+               return Math.abs(amount3 - 0.48 * Math.sin(3.8 * amount + index2 * 0.27)) < amount6 * 0.22 && Math.abs(amount2 - 0.31 * Math.sin(4.4 * amount + 1.0)) < 0.39;
             case 8:
-               double var24 = Math.abs((var8 + 1.0) * (var1 == 3 ? 2.0 : 1.5) - Math.floor((var8 + 1.0) * (var1 == 3 ? 2.0 : 1.5)) - 0.5) * 2.0;
-               return Math.abs(var12) < var18 * 0.24
-                  && (var24 > 0.65 && var10 < -0.12 || var10 >= -0.18 && Math.abs(Math.hypot(var24, (var10 + 0.18) * 0.96) - 0.81) < var18 * 0.18);
+               double amount8 = Math.abs((amount + 1.0) * (index2 == 3 ? 2.0 : 1.5) - Math.floor((amount + 1.0) * (index2 == 3 ? 2.0 : 1.5)) - 0.5) * 2.0;
+               return Math.abs(amount3) < amount6 * 0.24
+                  && (amount8 > 0.65 && amount2 < -0.12 || amount2 >= -0.18 && Math.abs(Math.hypot(amount8, (amount2 + 0.18) * 0.96) - 0.81) < amount6 * 0.18);
             case 9:
-               return var10 > -0.9
-                  && Math.abs(var8) * 0.88 + Math.abs(var12) * 0.88 + (var10 + 0.9) * 0.54 < var18 * 0.99
-                  && (var10 < -0.61 || Math.min(Math.abs(var8), Math.abs(var12)) < 0.16 || var16 > 0.38);
+               return amount2 > -0.9
+                  && Math.abs(amount) * 0.88 + Math.abs(amount3) * 0.88 + (amount2 + 0.9) * 0.54 < amount6 * 0.99
+                  && (amount2 < -0.61 || Math.min(Math.abs(amount), Math.abs(amount3)) < 0.16 || amount5 > 0.38);
             default:
                return false;
          }

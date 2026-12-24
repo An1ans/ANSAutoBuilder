@@ -32,43 +32,43 @@ public final class GuiStudioExtras extends GuiScreen {
       "Назад"
    };
 
-   public GuiStudioExtras(GuiAnsStudio var1, StudioDocument var2, Viewport3DRenderer var3) {
-      this.parent = var1;
-      this.doc = var2;
-      this.view = var3;
+   public GuiStudioExtras(GuiAnsStudio guiAnsStudio, StudioDocument studioDocument, Viewport3DRenderer viewport3DRenderer) {
+      this.parent = guiAnsStudio;
+      this.doc = studioDocument;
+      this.view = viewport3DRenderer;
    }
 
    public void initGui() {
       this.buttonList.clear();
       this.w = Math.min(430, this.width - 12);
       this.x = (this.width - this.w) / 2;
-      int var1 = (IDS.length + 1) / 2;
-      int var2 = Math.min(24, Math.max(13, (this.height - 44) / var1));
-      this.h = 38 + var2 * var1;
+      int index = (IDS.length + 1) / 2;
+      int min2 = Math.min(24, Math.max(13, (this.height - 44) / index));
+      this.h = 38 + min2 * index;
       this.y = (this.height - this.h) / 2;
-      int var3 = (this.w - 19) / 2;
+      int index2 = (this.w - 19) / 2;
 
-      for (int var4 = 0; var4 < IDS.length; var4++) {
-         int var5 = IDS[var4];
-         int var6 = this.x + 6 + var4 % 2 * (var3 + 7);
-         int var7 = this.y + 32 + var4 / 2 * var2;
-         String var8 = this.fontRendererObj.trimStringToWidth(LABELS[var4], var3 - 8);
-         DarkPurpleStyle.StyledButton var9 = new DarkPurpleStyle.StyledButton(var5, var6, var7, var3, var2 - 3, var8, var5 == 15);
-         if (var5 == 4 && this.parent.aiRequestPending()) {
-            var9.enabled = false;
+      for (int index3 = 0; index3 < IDS.length; index3++) {
+         int index4 = IDS[index3];
+         int index5 = this.x + 6 + index3 % 2 * (index2 + 7);
+         int index6 = this.y + 32 + index3 / 2 * min2;
+         String trimStringToWidth2 = this.fontRendererObj.trimStringToWidth(LABELS[index3], index2 - 8);
+         DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(index4, index5, index6, index2, min2 - 3, trimStringToWidth2, index4 == 15);
+         if (index4 == 4 && this.parent.aiRequestPending()) {
+            styledButton.enabled = false;
          }
 
-         this.buttonList.add(var9);
+         this.buttonList.add(styledButton);
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.enabled) {
-         long var3 = this.doc.revision();
-         Object var2;
-         switch (var1.id) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         long revision2 = this.doc.revision();
+         Object object;
+         switch (guiButton.id) {
             case 1:
-               var2 = new GuiStudioProjects(this.parent);
+               object = new GuiStudioProjects(this.parent);
                break;
             case 2:
             case 3:
@@ -81,57 +81,57 @@ public final class GuiStudioExtras extends GuiScreen {
                   return;
                }
 
-               var2 = new GuiAiWorkshop(this.parent, this.doc, var3x -> {
-                  if (this.doc.revision() == var3) {
-                     this.parent.previewResult(var3x);
+               object = new GuiAiWorkshop(this.parent, this.doc, value -> {
+                  if (this.doc.revision() == revision2) {
+                     this.parent.previewResult(value);
                   }
                });
                break;
             case 5:
-               var2 = new GuiAiProviders(this.parent);
+               object = new GuiAiProviders(this.parent);
                break;
             case 6:
-               var2 = new GuiVoxelImport(this.parent, this.doc);
+               object = new GuiVoxelImport(this.parent, this.doc);
                break;
             case 7:
-               var2 = new GuiSafetyCenter(this, this.doc, this.view);
+               object = new GuiSafetyCenter(this, this.doc, this.view);
                break;
             case 8:
-               var2 = GuiAppearance.open(this);
+               object = GuiAppearance.open(this);
                break;
             case 9:
-               var2 = new GuiKeybinds(this);
+               object = new GuiKeybinds(this);
                break;
             case 10:
-               var2 = new GuiAiQuota(this);
+               object = new GuiAiQuota(this);
                break;
             case 12:
-               var2 = new GuiTerraformer(this.parent, this.doc);
+               object = new GuiTerraformer(this.parent, this.doc);
                break;
             case 14:
-               var2 = new GuiLiveLibrary(this.parent, this.doc);
+               object = new GuiLiveLibrary(this.parent, this.doc);
                break;
             case 15:
-               var2 = this.parent;
+               object = this.parent;
          }
 
-         this.mc.displayGuiScreen((GuiScreen)var2);
+         this.mc.displayGuiScreen((GuiScreen)object);
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int index, int index2, float scale) {
       drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
       this.drawString(this.fontRendererObj, "ANS AI Studio · Додаткове", this.x + 7, this.y + 7, UiTheme.TEXT_PRIMARY);
       this.drawString(this.fontRendererObj, "Схеми та імпорт — у вкладці «Пресети».", this.x + 7, this.y + 19, UiTheme.TEXT_MUTED);
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          this.mc.displayGuiScreen(this.parent);
       } else {
-         super.keyTyped(var1, var2);
+         super.keyTyped(ch, index);
       }
    }
 

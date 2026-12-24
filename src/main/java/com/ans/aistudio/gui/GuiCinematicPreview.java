@@ -26,12 +26,12 @@ public final class GuiCinematicPreview extends GuiScreen {
    private float t;
    private String status = "ЛКМ — поворот, колесо — масштаб, Space — пауза";
 
-   public GuiCinematicPreview(GuiScreen var1, StudioDocument var2, Viewport3DRenderer var3) {
-      this.parent = var1;
-      this.doc = var2;
-      this.setFrame(new CameraPath.Frame(var3.yaw, var3.pitch, var3.zoom, var3.panX, var3.panY));
-      this.view.useRealTextures = var3.useRealTextures;
-      this.view.viewMode = var3.viewMode;
+   public GuiCinematicPreview(GuiScreen guiScreen, StudioDocument studioDocument, Viewport3DRenderer viewport3DRenderer) {
+      this.parent = guiScreen;
+      this.doc = studioDocument;
+      this.setFrame(new CameraPath.Frame(viewport3DRenderer.yaw, viewport3DRenderer.pitch, viewport3DRenderer.zoom, viewport3DRenderer.panX, viewport3DRenderer.panY));
+      this.view.useRealTextures = viewport3DRenderer.useRealTextures;
+      this.view.viewMode = viewport3DRenderer.viewMode;
       this.view.cinematic = true;
       this.view.showAxes = false;
       this.view.showHandles = false;
@@ -42,41 +42,41 @@ public final class GuiCinematicPreview extends GuiScreen {
 
    public void initGui() {
       this.buttonList.clear();
-      int var1 = (this.width - 18) / 6;
-      String[] var2 = new String[]{this.playing ? "Пауза" : "Пуск", this.orbit ? "Орбіта" : "Ключі", "Ключ +", "Ключ -", "Ключі скинути", "Вихід"};
+      int index = (this.width - 18) / 6;
+      String[] string = new String[]{this.playing ? "Пауза" : "Пуск", this.orbit ? "Орбіта" : "Ключі", "Ключ +", "Ключ -", "Ключі скинути", "Вихід"};
 
-      for (int var3 = 0; var3 < 6; var3++) {
-         this.add(var3, 9 + var3 * var1, 8, var1 - 2, var2[var3], var3 == 0);
+      for (int index2 = 0; index2 < 6; index2++) {
+         this.add(index2, 9 + index2 * index, 8, index - 2, string[index2], index2 == 0);
       }
 
-      String[] var5 = new String[]{
+      String[] string2 = new String[]{
          "- сек.", this.seconds + " сек.", "+ сек.", this.loop ? "Цикл: так" : "Цикл: ні", this.smooth ? "Плавно" : "Лінійно", "Гіди"
       };
 
-      for (int var4 = 0; var4 < 6; var4++) {
-         this.add(10 + var4, 9 + var4 * var1, this.height - 25, var1 - 2, var5[var4], var4 == 3);
+      for (int index3 = 0; index3 < 6; index3++) {
+         this.add(10 + index3, 9 + index3 * index, this.height - 25, index - 2, string2[index3], index3 == 3);
       }
    }
 
-   private void add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 18, this.fontRendererObj.trimStringToWidth(var5, var4 - 4), UiTheme.ACCENT_CYAN);
-      if (var6) {
-         var7.kind = 3;
+   private void add(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 4), UiTheme.ACCENT_CYAN);
+      if (flag) {
+         flatButton.kind = 3;
       }
 
-      this.buttonList.add(var7);
+      this.buttonList.add(flatButton);
    }
 
    private CameraPath.Frame frame() {
       return new CameraPath.Frame(this.view.yaw, this.view.pitch, this.view.zoom, this.view.panX, this.view.panY);
    }
 
-   private void setFrame(CameraPath.Frame var1) {
-      this.view.yaw = var1.yaw;
-      this.view.pitch = var1.pitch;
-      this.view.zoom = var1.zoom;
-      this.view.panX = var1.panX;
-      this.view.panY = var1.panY;
+   private void setFrame(CameraPath.Frame frame2) {
+      this.view.yaw = frame2.yaw;
+      this.view.pitch = frame2.pitch;
+      this.view.zoom = frame2.zoom;
+      this.view.panX = frame2.panX;
+      this.view.panY = frame2.panY;
    }
 
    private void sample() {
@@ -105,8 +105,8 @@ public final class GuiCinematicPreview extends GuiScreen {
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      switch (var1.id) {
+   protected void actionPerformed(GuiButton guiButton) {
+      switch (guiButton.id) {
          case 0:
             this.play();
             return;
@@ -168,11 +168,11 @@ public final class GuiCinematicPreview extends GuiScreen {
       this.initGui();
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int index, int index2, float scale) {
       if (this.playing) {
-         long var4 = System.nanoTime();
-         this.t = this.t + (float)(Math.max(0L, Math.min(250000000L, var4 - this.lastTime)) / (this.seconds * 1.0E9));
-         this.lastTime = var4;
+         long nanoTime2 = System.nanoTime();
+         this.t = this.t + (float)(Math.max(0L, Math.min(250000000L, nanoTime2 - this.lastTime)) / (this.seconds * 1.0E9));
+         this.lastTime = nanoTime2;
          if (this.t >= 1.0F) {
             if (this.loop) {
                this.t %= 1.0F;
@@ -191,9 +191,9 @@ public final class GuiCinematicPreview extends GuiScreen {
       drawRect(9, this.height - 53, this.width - 9, this.height - 43, UiTheme.BG_INPUT);
       drawRect(9, this.height - 53, 9 + (int)((this.width - 18) * this.t), this.height - 43, UiTheme.ACCENT_CYAN);
       if (!this.orbit && this.path.size() > 1) {
-         for (int var6 = 0; var6 < this.path.size(); var6++) {
-            int var5 = 9 + var6 * (this.width - 18) / (this.path.size() - 1);
-            drawRect(var5 - 1, this.height - 55, var5 + 1, this.height - 41, UiTheme.TEXT_PRIMARY);
+         for (int index4 = 0; index4 < this.path.size(); index4++) {
+            int index3 = 9 + index4 * (this.width - 18) / (this.path.size() - 1);
+            drawRect(index3 - 1, this.height - 55, index3 + 1, this.height - 41, UiTheme.TEXT_PRIMARY);
          }
       }
 
@@ -207,35 +207,35 @@ public final class GuiCinematicPreview extends GuiScreen {
          this.height - 38,
          UiTheme.TEXT_PRIMARY
       );
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int index, int index2, int index3) {
+      super.mouseClicked(index, index2, index3);
       if (this.mc.currentScreen == this) {
-         if (var2 >= this.height - 57 && var2 <= this.height - 40) {
+         if (index2 >= this.height - 57 && index2 <= this.height - 40) {
             this.playing = false;
-            this.t = Math.max(0.0F, Math.min(1.0F, (float)(var1 - 9) / (this.width - 18)));
+            this.t = Math.max(0.0F, Math.min(1.0F, (float)(index - 9) / (this.width - 18)));
             this.sample();
             this.initGui();
          } else {
-            if (var2 >= 28 && var2 < this.height - 68) {
+            if (index2 >= 28 && index2 < this.height - 68) {
                this.playing = false;
                this.dragging = true;
-               this.lastX = var1;
-               this.lastY = var2;
+               this.lastX = index;
+               this.lastY = index2;
                this.initGui();
             }
          }
       }
    }
 
-   protected void mouseClickMove(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int index, int index2, int index3, long time) {
       if (this.dragging) {
-         this.view.yaw = this.view.yaw + (var1 - this.lastX);
-         this.view.pitch = Math.max(-89.0F, Math.min(89.0F, this.view.pitch + (var2 - this.lastY) * 0.65F));
-         this.lastX = var1;
-         this.lastY = var2;
+         this.view.yaw = this.view.yaw + (index - this.lastX);
+         this.view.pitch = Math.max(-89.0F, Math.min(89.0F, this.view.pitch + (index2 - this.lastY) * 0.65F));
+         this.lastX = index;
+         this.lastY = index2;
          if (this.orbit) {
             this.orbitBase = this.frame();
             this.t = 0.0F;
@@ -243,17 +243,17 @@ public final class GuiCinematicPreview extends GuiScreen {
       }
    }
 
-   protected void mouseMovedOrUp(int var1, int var2, int var3) {
-      super.mouseMovedOrUp(var1, var2, var3);
+   protected void mouseMovedOrUp(int index, int index2, int index3) {
+      super.mouseMovedOrUp(index, index2, index3);
       this.dragging = false;
    }
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
          this.playing = false;
-         this.view.zoom = Math.max(0.1F, Math.min(5.0F, this.view.zoom * (var1 > 0 ? 1.12F : 0.89F)));
+         this.view.zoom = Math.max(0.1F, Math.min(5.0F, this.view.zoom * (eventDWheel > 0 ? 1.12F : 0.89F)));
          if (this.orbit) {
             this.orbitBase = this.frame();
             this.t = 0.0F;
@@ -263,10 +263,10 @@ public final class GuiCinematicPreview extends GuiScreen {
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          this.mc.displayGuiScreen(this.parent);
-      } else if (var2 == 57) {
+      } else if (index == 57) {
          this.play();
       }
    }

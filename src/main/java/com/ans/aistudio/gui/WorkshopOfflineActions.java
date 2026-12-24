@@ -7,7 +7,7 @@ public final class WorkshopOfflineActions {
    private WorkshopOfflineActions() {
    }
 
-   public static AiResult decorateFloor(StudioDocument var0, long var1) {
-      return WorkshopFloorDecor.preview(var0, new WorkshopFloorDecor.Target(var0), 0, 0, false, var1);
+   public static AiResult decorateFloor(StudioDocument studioDocument, long time) {
+      return WorkshopFloorDecor.preview(studioDocument, new WorkshopFloorDecor.Target(studioDocument), 0, 0, false, time);
    }
 }

@@ -51,102 +51,102 @@ public final class PixelArtConverter {
    private PixelArtConverter() {
    }
 
-   public static BlockEntry nearestBlock(int var0) {
-      int var1 = var0 >> 16 & 0xFF;
-      int var2 = var0 >> 8 & 0xFF;
-      int var3 = var0 & 0xFF;
-      return BlockEntry.parse(nearestSwatch(var1, var2, var3).spec);
+   public static BlockEntry nearestBlock(int index) {
+      int index2 = index >> 16 & 0xFF;
+      int index3 = index >> 8 & 0xFF;
+      int index4 = index & 0xFF;
+      return BlockEntry.parse(nearestSwatch(index2, index3, index4).spec);
    }
 
-   private static PixelArtConverter.Swatch nearestSwatch(int var0, int var1, int var2) {
-      PixelArtConverter.Swatch var3 = PALETTE[0];
-      int var4 = Integer.MAX_VALUE;
+   private static PixelArtConverter.Swatch nearestSwatch(int index, int index2, int index3) {
+      PixelArtConverter.Swatch swatch = PALETTE[0];
+      int index4 = Integer.MAX_VALUE;
 
-      for (PixelArtConverter.Swatch var8 : PALETTE) {
-         int var9 = var0 - var8.r;
-         int var10 = var1 - var8.g;
-         int var11 = var2 - var8.b;
-         int var12 = var9 * var9 * 3 + var10 * var10 * 4 + var11 * var11 * 2;
-         if (var12 < var4) {
-            var4 = var12;
-            var3 = var8;
+      for (PixelArtConverter.Swatch swatch2 : PALETTE) {
+         int index5 = index - swatch2.r;
+         int index6 = index2 - swatch2.g;
+         int index7 = index3 - swatch2.b;
+         int index8 = index5 * index5 * 3 + index6 * index6 * 4 + index7 * index7 * 2;
+         if (index8 < index4) {
+            index4 = index8;
+            swatch = swatch2;
          }
       }
 
-      return var3;
+      return swatch;
    }
 
-   public static StudioDocument convert(File var0, int var1, boolean var2, boolean var3) throws Exception {
-      BufferedImage var4 = SkinStatueGenerator.readBounded(var0);
-      if (var4 == null) {
+   public static StudioDocument convert(File file, int index, boolean flag, boolean flag2) throws Exception {
+      BufferedImage bounded = SkinStatueGenerator.readBounded(file);
+      if (bounded == null) {
          throw new IllegalArgumentException("Не вдалося прочитати зображення");
       } else {
-         int var5 = Math.max(8, Math.min(96, var1));
-         double var6 = (double)var5 / Math.max(var4.getWidth(), var4.getHeight());
-         int var8 = Math.max(1, (int)Math.round(var4.getWidth() * var6));
-         int var9 = Math.max(1, (int)Math.round(var4.getHeight() * var6));
-         BufferedImage var10 = new BufferedImage(var8, var9, 2);
-         Graphics2D var11 = var10.createGraphics();
-         var11.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-         var11.drawImage(var4, 0, 0, var8, var9, null);
-         var11.dispose();
-         float[][][] var12 = new float[var9][var8][3];
-         boolean[][] var13 = new boolean[var9][var8];
+         int max2 = Math.max(8, Math.min(96, index));
+         double amount = (double)max2 / Math.max(bounded.getWidth(), bounded.getHeight());
+         int max3 = Math.max(1, (int)Math.round(bounded.getWidth() * amount));
+         int max4 = Math.max(1, (int)Math.round(bounded.getHeight() * amount));
+         BufferedImage bufferedImage = new BufferedImage(max3, max4, 2);
+         Graphics2D graphics = bufferedImage.createGraphics();
+         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+         graphics.drawImage(bounded, 0, 0, max3, max4, null);
+         graphics.dispose();
+         float[][][] floatArray = new float[max4][max3][3];
+         boolean[][] booleanArray = new boolean[max4][max3];
 
-         for (int var14 = 0; var14 < var9; var14++) {
-            for (int var15 = 0; var15 < var8; var15++) {
-               int var16 = var10.getRGB(var15, var14);
-               var13[var14][var15] = (var16 >>> 24 & 0xFF) >= 64;
-               var12[var14][var15][0] = var16 >> 16 & 0xFF;
-               var12[var14][var15][1] = var16 >> 8 & 0xFF;
-               var12[var14][var15][2] = var16 & 0xFF;
+         for (int index2 = 0; index2 < max4; index2++) {
+            for (int index3 = 0; index3 < max3; index3++) {
+               int rgb = bufferedImage.getRGB(index3, index2);
+               booleanArray[index2][index3] = (rgb >>> 24 & 0xFF) >= 64;
+               floatArray[index2][index3][0] = rgb >> 16 & 0xFF;
+               floatArray[index2][index3][1] = rgb >> 8 & 0xFF;
+               floatArray[index2][index3][2] = rgb & 0xFF;
             }
          }
 
-         String var26 = (var2 ? "MapArt_" : "PixelArt_") + var0.getName().replaceAll("\\.[^.]+$", "");
-         StudioDocument var27 = var2 ? new StudioDocument(var26, var8, 1, var9) : new StudioDocument(var26, var8, var9, 1);
+         String text = (flag ? "MapArt_" : "PixelArt_") + file.getName().replaceAll("\\.[^.]+$", "");
+         StudioDocument studioDocument = flag ? new StudioDocument(text, max3, 1, max4) : new StudioDocument(text, max3, max4, 1);
 
-         for (int var28 = 0; var28 < var9; var28++) {
-            for (int var17 = 0; var17 < var8; var17++) {
-               if (var13[var28][var17]) {
-                  int var18 = clamp(var12[var28][var17][0]);
-                  int var19 = clamp(var12[var28][var17][1]);
-                  int var20 = clamp(var12[var28][var17][2]);
-                  PixelArtConverter.Swatch var21 = nearestSwatch(var18, var19, var20);
-                  BlockEntry var22 = BlockEntry.parse(var21.spec);
-                  if (var2) {
-                     var27.setBlockRaw(var17, 0, var28, var22);
+         for (int index5 = 0; index5 < max4; index5++) {
+            for (int index4 = 0; index4 < max3; index4++) {
+               if (booleanArray[index5][index4]) {
+                  int clamp2 = clamp(floatArray[index5][index4][0]);
+                  int clamp3 = clamp(floatArray[index5][index4][1]);
+                  int clamp4 = clamp(floatArray[index5][index4][2]);
+                  PixelArtConverter.Swatch nearestSwatch2 = nearestSwatch(clamp2, clamp3, clamp4);
+                  BlockEntry parse2 = BlockEntry.parse(nearestSwatch2.spec);
+                  if (flag) {
+                     studioDocument.setBlockRaw(index4, 0, index5, parse2);
                   } else {
-                     var27.setBlockRaw(var17, var9 - 1 - var28, 0, var22);
+                     studioDocument.setBlockRaw(index4, max4 - 1 - index5, 0, parse2);
                   }
 
-                  if (var3) {
-                     float var23 = var18 - var21.r;
-                     float var24 = var19 - var21.g;
-                     float var25 = var20 - var21.b;
-                     distribute(var12, var17 + 1, var28, var23, var24, var25, 0.4375F, var8, var9);
-                     distribute(var12, var17 - 1, var28 + 1, var23, var24, var25, 0.1875F, var8, var9);
-                     distribute(var12, var17, var28 + 1, var23, var24, var25, 0.3125F, var8, var9);
-                     distribute(var12, var17 + 1, var28 + 1, var23, var24, var25, 0.0625F, var8, var9);
+                  if (flag2) {
+                     float scale = clamp2 - nearestSwatch2.r;
+                     float scale2 = clamp3 - nearestSwatch2.g;
+                     float scale3 = clamp4 - nearestSwatch2.b;
+                     distribute(floatArray, index4 + 1, index5, scale, scale2, scale3, 0.4375F, max3, max4);
+                     distribute(floatArray, index4 - 1, index5 + 1, scale, scale2, scale3, 0.1875F, max3, max4);
+                     distribute(floatArray, index4, index5 + 1, scale, scale2, scale3, 0.3125F, max3, max4);
+                     distribute(floatArray, index4 + 1, index5 + 1, scale, scale2, scale3, 0.0625F, max3, max4);
                   }
                }
             }
          }
 
-         return var27;
+         return studioDocument;
       }
    }
 
-   private static void distribute(float[][][] var0, int var1, int var2, float var3, float var4, float var5, float var6, int var7, int var8) {
-      if (var1 >= 0 && var1 < var7 && var2 >= 0 && var2 < var8) {
-         var0[var2][var1][0] = var0[var2][var1][0] + var3 * var6;
-         var0[var2][var1][1] = var0[var2][var1][1] + var4 * var6;
-         var0[var2][var1][2] = var0[var2][var1][2] + var5 * var6;
+   private static void distribute(float[][][] floatArray, int index, int index2, float scale, float scale2, float scale3, float scale4, int index3, int index4) {
+      if (index >= 0 && index < index3 && index2 >= 0 && index2 < index4) {
+         floatArray[index2][index][0] = floatArray[index2][index][0] + scale * scale4;
+         floatArray[index2][index][1] = floatArray[index2][index][1] + scale2 * scale4;
+         floatArray[index2][index][2] = floatArray[index2][index][2] + scale3 * scale4;
       }
    }
 
-   private static int clamp(float var0) {
-      return Math.max(0, Math.min(255, Math.round(var0)));
+   private static int clamp(float scale) {
+      return Math.max(0, Math.min(255, Math.round(scale)));
    }
 
    private static class Swatch {
@@ -155,11 +155,11 @@ public final class PixelArtConverter {
       final int g;
       final int b;
 
-      Swatch(String var1, int var2, int var3, int var4) {
-         this.spec = var1;
-         this.r = var2;
-         this.g = var3;
-         this.b = var4;
+      Swatch(String text, int index, int index2, int index3) {
+         this.spec = text;
+         this.r = index;
+         this.g = index2;
+         this.b = index3;
       }
    }
 }

@@ -29,33 +29,33 @@ public final class LicensedPresets {
       )
    };
 
-   static boolean applies(OfflinePresetLibrary.PresetInfo var0) {
-      return var0 != null && var0.archetype.startsWith("ans.licensed.blocklibrary.");
+   static boolean applies(OfflinePresetLibrary.PresetInfo presetInfo) {
+      return presetInfo != null && presetInfo.archetype.startsWith("ans.licensed.blocklibrary.");
    }
 
-   static List<OfflinePresetLibrary.PresetInfo> filter(String var0) {
-      ArrayList var1 = new ArrayList();
-      String var2 = var0 == null ? "" : var0.trim().toLowerCase(Locale.ROOT);
+   static List<OfflinePresetLibrary.PresetInfo> filter(String text) {
+      ArrayList arrayList = new ArrayList();
+      String text2 = text == null ? "" : text.trim().toLowerCase(Locale.ROOT);
 
-      for (OfflinePresetLibrary.PresetInfo var6 : ALL) {
-         if (var2.isEmpty() || var6.name.toLowerCase(Locale.ROOT).contains(var2) || var6.archetype.contains(var2) || "block library".contains(var2)) {
-            var1.add(var6);
+      for (OfflinePresetLibrary.PresetInfo presetInfo : ALL) {
+         if (text2.isEmpty() || presetInfo.name.toLowerCase(Locale.ROOT).contains(text2) || presetInfo.archetype.contains(text2) || "block library".contains(text2)) {
+            arrayList.add(presetInfo);
          }
       }
 
-      return var1;
+      return arrayList;
    }
 
    static StudioDocument build(OfflinePresetLibrary.PresetInfo var0) {
-      String var1 = var0.archetype.substring("ans.licensed.blocklibrary.".length());
-      if (!Arrays.asList("cabin", "pavilion", "bridge").contains(var1)) {
+      String substring2 = var0.archetype.substring("ans.licensed.blocklibrary.".length());
+      if (!Arrays.asList("cabin", "pavilion", "bridge").contains(substring2)) {
          return null;
       } else {
-         try (InputStream var2 = LicensedPresets.class.getResourceAsStream("/assets/ans_ai_studio/licensed/" + var1 + ".ansp")) {
-            if (var2 == null) {
+         try (InputStream resourceAsStream = LicensedPresets.class.getResourceAsStream("/assets/ans_ai_studio/licensed/" + substring2 + ".ansp")) {
+            if (resourceAsStream == null) {
                return null;
             } else {
-               try (DataInputStream var4 = new DataInputStream(new BufferedInputStream(var2))) {
+               try (DataInputStream var4 = new DataInputStream(new BufferedInputStream(resourceAsStream))) {
                   if (var4.readInt() != 1095652176) {
                      return null;
                   } else {
@@ -71,21 +71,21 @@ public final class LicensedPresets {
                         int var12 = 0;
 
                         while (var12 < var9) {
-                           int var13 = var4.readUnsignedByte();
-                           int var14 = var4.readUnsignedByte();
-                           int var15 = var4.readUnsignedByte();
-                           int var16 = var4.readUnsignedShort();
-                           int var17 = var4.readUnsignedByte();
-                           if (var10.inBounds(var13, var14, var15) && var17 <= 15) {
-                              int var74 = var13 + var6 * (var15 + var8 * var14);
-                              if (var11.get(var74)) {
+                           int unsignedByte = var4.readUnsignedByte();
+                           int unsignedByte2 = var4.readUnsignedByte();
+                           int unsignedByte3 = var4.readUnsignedByte();
+                           int unsignedShort = var4.readUnsignedShort();
+                           int unsignedByte4 = var4.readUnsignedByte();
+                           if (var10.inBounds(unsignedByte, unsignedByte2, unsignedByte3) && unsignedByte4 <= 15) {
+                              int index = unsignedByte + var6 * (unsignedByte3 + var8 * unsignedByte2);
+                              if (var11.get(index)) {
                                  return null;
                               }
 
-                              var11.set(var74);
-                              Block var19 = Block.getBlockById(var16);
-                              if (var19 != null && Block.getIdFromBlock(var19) == var16 && var16 != 0) {
-                                 var10.setBlockRaw(var13, var14, var15, new BlockEntry(var19, var17));
+                              var11.set(index);
+                              Block blockById = Block.getBlockById(unsignedShort);
+                              if (blockById != null && Block.getIdFromBlock(blockById) == unsignedShort && unsignedShort != 0) {
+                                 var10.setBlockRaw(unsignedByte, unsignedByte2, unsignedByte3, new BlockEntry(blockById, unsignedByte4));
                                  var12++;
                                  continue;
                               }
@@ -101,7 +101,7 @@ public final class LicensedPresets {
                   }
                }
             }
-         } catch (RuntimeException | IOException var68) {
+         } catch (RuntimeException | IOException ioException) {
             return null;
          }
       }

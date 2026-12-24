@@ -59,126 +59,126 @@ public class StudioConfig {
    public static boolean showWorldOverlay = true;
    public static boolean autoPushToSchematica = true;
 
-   public static void load(File var0) {
-      AiQuota.configure(var0);
-      config = new Configuration(var0);
+   public static void load(File file) {
+      AiQuota.configure(file);
+      config = new Configuration(file);
       config.load();
       sync(false);
    }
 
-   public static void sync(boolean var0) {
+   public static void sync(boolean flag) {
       if (config != null) {
-         String var1 = "ai";
-         String var2 = "editor";
-         if (var0) {
-            config.get(var1, "aiQuotaCache", aiQuotaCache).set(aiQuotaCache);
-            config.get(var1, "aiQuotaCooldown", aiQuotaCooldown).set(aiQuotaCooldown);
-            config.get(var1, "aiQuotaLocalEdits", aiQuotaLocalEdits).set(aiQuotaLocalEdits);
-            config.get(var1, "aiQuotaDailyRequests", aiQuotaDailyRequests).set(aiQuotaDailyRequests);
-            config.get(var1, "aiQuotaDailyInputUnits", aiQuotaDailyInputUnits).set(aiQuotaDailyInputUnits);
-            config.get(var1, "aiMemoryEnabled", aiMemoryEnabled).set(aiMemoryEnabled);
-            config.get(var1, "aiMemoryText", aiMemoryText).set(aiMemoryText);
-            config.get(var1, "sambaKey", sambaKey).set(sambaKey);
-            config.get(var1, "sambaModel", sambaModel).set(sambaModel);
-            config.get(var1, "cerebrasKey", cerebrasKey).set(cerebrasKey);
-            config.get(var1, "cerebrasModel", cerebrasModel).set(cerebrasModel);
-            config.get(var1, "openAiKey", openAiKey).set(openAiKey);
-            config.get(var1, "openAiModel", openAiModel).set(openAiModel);
-            config.get(var1, "claudeKey", claudeKey).set(claudeKey);
-            config.get(var1, "claudeModel", claudeModel).set(claudeModel);
-            config.get(var1, "deepSeekKey", deepSeekKey).set(deepSeekKey);
-            config.get(var1, "deepSeekModel", deepSeekModel).set(deepSeekModel);
-            config.get(var1, "mistralKey", mistralKey).set(mistralKey);
-            config.get(var1, "mistralModel", mistralModel).set(mistralModel);
-            config.get(var1, "allowBillable", allowBillable).set(allowBillable);
-            config.get(var1, "cloudAccount", cloudAccount).set(cloudAccount);
-            config.get(var1, "cloudKey", cloudKey).set(cloudKey);
-            config.get(var1, "cloudModel", cloudModel).set(cloudModel);
-            config.get(var1, "lmModel", lmModel).set(lmModel);
-            config.get(var1, "cppModel", cppModel).set(cppModel);
-            config.get(var1, "spinPreview", spinPreview).set(spinPreview);
-            config.get(var1, "chatWarnings", chatWarnings).set(chatWarnings);
-            config.get(var1, "customUrl", customUrl).set(customUrl);
-            config.get(var1, "customModel", customModel).set(customModel);
-            config.get(var1, "customKey", customKey).set(customKey);
-            config.get(var1, "provider", aiProvider.name()).set(aiProvider.name());
-            config.get(var1, "ollamaUrl", ollamaUrl).set(ollamaUrl);
-            config.get(var1, "ollamaModel", ollamaModel).set(ollamaModel);
-            config.get(var1, "geminiApiKey", geminiApiKey).set(geminiApiKey);
-            config.get(var1, "geminiModel", geminiModel).set(geminiModel);
-            config.get(var1, "groqApiKey", groqApiKey).set(groqApiKey);
-            config.get(var1, "groqModel", groqModel).set(groqModel);
-            config.get(var1, "openRouterApiKey", openRouterApiKey).set(openRouterApiKey);
-            config.get(var1, "openRouterModel", openRouterModel).set(openRouterModel);
-            config.get(var1, "freeRouterModel", freeRouterModel).set(freeRouterModel);
-            config.get(var2, "showOnionSkin", showOnionSkin).set(showOnionSkin);
-            config.get(var2, "showGrid", showGrid).set(showGrid);
-            config.get(var2, "showWorldOverlay", showWorldOverlay).set(showWorldOverlay);
-            config.get(var2, "autoPushToSchematica", autoPushToSchematica).set(autoPushToSchematica);
+         String text = "ai";
+         String text2 = "editor";
+         if (flag) {
+            config.get(text, "aiQuotaCache", aiQuotaCache).set(aiQuotaCache);
+            config.get(text, "aiQuotaCooldown", aiQuotaCooldown).set(aiQuotaCooldown);
+            config.get(text, "aiQuotaLocalEdits", aiQuotaLocalEdits).set(aiQuotaLocalEdits);
+            config.get(text, "aiQuotaDailyRequests", aiQuotaDailyRequests).set(aiQuotaDailyRequests);
+            config.get(text, "aiQuotaDailyInputUnits", aiQuotaDailyInputUnits).set(aiQuotaDailyInputUnits);
+            config.get(text, "aiMemoryEnabled", aiMemoryEnabled).set(aiMemoryEnabled);
+            config.get(text, "aiMemoryText", aiMemoryText).set(aiMemoryText);
+            config.get(text, "sambaKey", sambaKey).set(sambaKey);
+            config.get(text, "sambaModel", sambaModel).set(sambaModel);
+            config.get(text, "cerebrasKey", cerebrasKey).set(cerebrasKey);
+            config.get(text, "cerebrasModel", cerebrasModel).set(cerebrasModel);
+            config.get(text, "openAiKey", openAiKey).set(openAiKey);
+            config.get(text, "openAiModel", openAiModel).set(openAiModel);
+            config.get(text, "claudeKey", claudeKey).set(claudeKey);
+            config.get(text, "claudeModel", claudeModel).set(claudeModel);
+            config.get(text, "deepSeekKey", deepSeekKey).set(deepSeekKey);
+            config.get(text, "deepSeekModel", deepSeekModel).set(deepSeekModel);
+            config.get(text, "mistralKey", mistralKey).set(mistralKey);
+            config.get(text, "mistralModel", mistralModel).set(mistralModel);
+            config.get(text, "allowBillable", allowBillable).set(allowBillable);
+            config.get(text, "cloudAccount", cloudAccount).set(cloudAccount);
+            config.get(text, "cloudKey", cloudKey).set(cloudKey);
+            config.get(text, "cloudModel", cloudModel).set(cloudModel);
+            config.get(text, "lmModel", lmModel).set(lmModel);
+            config.get(text, "cppModel", cppModel).set(cppModel);
+            config.get(text, "spinPreview", spinPreview).set(spinPreview);
+            config.get(text, "chatWarnings", chatWarnings).set(chatWarnings);
+            config.get(text, "customUrl", customUrl).set(customUrl);
+            config.get(text, "customModel", customModel).set(customModel);
+            config.get(text, "customKey", customKey).set(customKey);
+            config.get(text, "provider", aiProvider.name()).set(aiProvider.name());
+            config.get(text, "ollamaUrl", ollamaUrl).set(ollamaUrl);
+            config.get(text, "ollamaModel", ollamaModel).set(ollamaModel);
+            config.get(text, "geminiApiKey", geminiApiKey).set(geminiApiKey);
+            config.get(text, "geminiModel", geminiModel).set(geminiModel);
+            config.get(text, "groqApiKey", groqApiKey).set(groqApiKey);
+            config.get(text, "groqModel", groqModel).set(groqModel);
+            config.get(text, "openRouterApiKey", openRouterApiKey).set(openRouterApiKey);
+            config.get(text, "openRouterModel", openRouterModel).set(openRouterModel);
+            config.get(text, "freeRouterModel", freeRouterModel).set(freeRouterModel);
+            config.get(text2, "showOnionSkin", showOnionSkin).set(showOnionSkin);
+            config.get(text2, "showGrid", showGrid).set(showGrid);
+            config.get(text2, "showWorldOverlay", showWorldOverlay).set(showWorldOverlay);
+            config.get(text2, "autoPushToSchematica", autoPushToSchematica).set(autoPushToSchematica);
          } else {
-            String var3 = config.getString(
-               "provider", var1, aiProvider.name(), "AI provider mode: HYBRID_AUTO, OLLAMA, GEMINI, GROQ, OPENROUTER, CUSTOM, OFFLINE_ONLY"
+            String string = config.getString(
+               "provider", text, aiProvider.name(), "AI provider mode: HYBRID_AUTO, OLLAMA, GEMINI, GROQ, OPENROUTER, CUSTOM, OFFLINE_ONLY"
             );
-            aiProvider = AiProvider.fromString(var3);
-            aiQuotaCache = config.getBoolean("aiQuotaCache", var1, aiQuotaCache, "Exact session-only cache for successful text requests.");
-            aiQuotaCooldown = config.getBoolean("aiQuotaCooldown", var1, aiQuotaCooldown, "Wait for provider cooldown after temporary errors.");
-            aiQuotaLocalEdits = config.getBoolean("aiQuotaLocalEdits", var1, aiQuotaLocalEdits, "Hybrid mode: local commands with exact matches.");
+            aiProvider = AiProvider.fromString(string);
+            aiQuotaCache = config.getBoolean("aiQuotaCache", text, aiQuotaCache, "Exact session-only cache for successful text requests.");
+            aiQuotaCooldown = config.getBoolean("aiQuotaCooldown", text, aiQuotaCooldown, "Wait for provider cooldown after temporary errors.");
+            aiQuotaLocalEdits = config.getBoolean("aiQuotaLocalEdits", text, aiQuotaLocalEdits, "Hybrid mode: local commands with exact matches.");
             aiQuotaDailyRequests = config.getInt(
-               "aiQuotaDailyRequests", var1, aiQuotaDailyRequests, 0, 1000000, "UTC daily remote HTTP attempts including retries, 0 unlimited."
+               "aiQuotaDailyRequests", text, aiQuotaDailyRequests, 0, 1000000, "UTC daily remote HTTP attempts including retries, 0 unlimited."
             );
             aiQuotaDailyInputUnits = config.getInt(
                "aiQuotaDailyInputUnits",
-               var1,
+               text,
                aiQuotaDailyInputUnits,
                0,
                Integer.MAX_VALUE,
                "UTC daily conservative estimated input units (JSON bytes / 3, not billed tokens), 0 unlimited."
             );
-            aiMemoryEnabled = config.getBoolean("aiMemoryEnabled", var1, aiMemoryEnabled, "Explicitly include saved design preferences in AI requests.");
-            aiMemoryText = config.getString("aiMemoryText", var1, aiMemoryText, "User-editable client-side design preferences.");
-            sambaKey = config.getString("sambaKey", var1, sambaKey, "sambaKey");
-            sambaModel = config.getString("sambaModel", var1, sambaModel, "sambaModel");
-            cerebrasKey = config.getString("cerebrasKey", var1, cerebrasKey, "cerebrasKey");
-            cerebrasModel = config.getString("cerebrasModel", var1, cerebrasModel, "cerebrasModel");
-            openAiKey = config.getString("openAiKey", var1, openAiKey, "openAiKey");
-            openAiModel = config.getString("openAiModel", var1, openAiModel, "openAiModel");
-            claudeKey = config.getString("claudeKey", var1, claudeKey, "claudeKey");
-            claudeModel = config.getString("claudeModel", var1, claudeModel, "claudeModel");
-            deepSeekKey = config.getString("deepSeekKey", var1, deepSeekKey, "deepSeekKey");
-            deepSeekModel = config.getString("deepSeekModel", var1, deepSeekModel, "deepSeekModel");
-            mistralKey = config.getString("mistralKey", var1, mistralKey, "mistralKey");
-            mistralModel = config.getString("mistralModel", var1, mistralModel, "mistralModel");
-            allowBillable = config.getBoolean("allowBillable", var1, allowBillable, "Allow explicitly selected APIs which may charge money.");
-            cloudAccount = config.getString("cloudAccount", var1, cloudAccount, "cloudAccount");
-            cloudKey = config.getString("cloudKey", var1, cloudKey, "cloudKey");
-            cloudModel = config.getString("cloudModel", var1, cloudModel, "cloudModel");
-            lmModel = config.getString("lmModel", var1, lmModel, "lmModel");
-            cppModel = config.getString("cppModel", var1, cppModel, "cppModel");
-            spinPreview = config.getBoolean("spinPreview", var1, spinPreview, "spinPreview");
-            chatWarnings = config.getBoolean("chatWarnings", var1, chatWarnings, "chatWarnings");
-            customUrl = config.getString("customUrl", var1, customUrl, "OpenAI-compatible chat completions URL");
-            customModel = config.getString("customModel", var1, customModel, "Custom model ID");
-            customKey = config.getString("customKey", var1, customKey, "Optional Bearer token");
-            ollamaUrl = config.getString("ollamaUrl", var1, ollamaUrl, "Local Ollama server base URL (free, no key required).");
-            ollamaModel = config.getString("ollamaModel", var1, ollamaModel, "Ollama model name.");
-            geminiApiKey = config.getString("geminiApiKey", var1, geminiApiKey, "Optional free-tier Gemini API key.");
-            geminiModel = config.getString("geminiModel", var1, geminiModel, "Gemini model name.");
-            groqApiKey = config.getString("groqApiKey", var1, groqApiKey, "Optional free-tier Groq API key.");
-            groqModel = config.getString("groqModel", var1, groqModel, "Groq model name.");
-            openRouterApiKey = config.getString("openRouterApiKey", var1, openRouterApiKey, "Optional OpenRouter API key for :free models.");
-            openRouterModel = config.getString("openRouterModel", var1, openRouterModel, "OpenRouter model name.");
-            freeRouterModel = config.getString("freeRouterModel", var1, freeRouterModel, "Only openrouter/free or model ID ending in :free");
-            connectTimeoutMs = config.getInt("connectTimeoutMs", var1, connectTimeoutMs, 500, 30000, "HTTP connect timeout in ms.");
-            readTimeoutMs = config.getInt("readTimeoutMs", var1, readTimeoutMs, 5000, 180000, "HTTP read timeout in ms.");
-            defaultWidth = config.getInt("defaultWidth", var2, defaultWidth, 4, 128, "Default new schematic width (X).");
-            defaultHeight = config.getInt("defaultHeight", var2, defaultHeight, 4, 128, "Default new schematic height (Y).");
-            defaultLength = config.getInt("defaultLength", var2, defaultLength, 4, 128, "Default new schematic length (Z).");
-            maxUndoHistory = config.getInt("maxUndoHistory", var2, maxUndoHistory, 10, 300, "Maximum Undo steps.");
-            showOnionSkin = config.getBoolean("showOnionSkin", var2, showOnionSkin, "Show previous Y layer faintly in 2D editor.");
-            showGrid = config.getBoolean("showGrid", var2, showGrid, "Show grid lines in 2D editor.");
-            showWorldOverlay = config.getBoolean("showWorldOverlay", var2, showWorldOverlay, "Show selection box overlay in the game world.");
+            aiMemoryEnabled = config.getBoolean("aiMemoryEnabled", text, aiMemoryEnabled, "Explicitly include saved design preferences in AI requests.");
+            aiMemoryText = config.getString("aiMemoryText", text, aiMemoryText, "User-editable client-side design preferences.");
+            sambaKey = config.getString("sambaKey", text, sambaKey, "sambaKey");
+            sambaModel = config.getString("sambaModel", text, sambaModel, "sambaModel");
+            cerebrasKey = config.getString("cerebrasKey", text, cerebrasKey, "cerebrasKey");
+            cerebrasModel = config.getString("cerebrasModel", text, cerebrasModel, "cerebrasModel");
+            openAiKey = config.getString("openAiKey", text, openAiKey, "openAiKey");
+            openAiModel = config.getString("openAiModel", text, openAiModel, "openAiModel");
+            claudeKey = config.getString("claudeKey", text, claudeKey, "claudeKey");
+            claudeModel = config.getString("claudeModel", text, claudeModel, "claudeModel");
+            deepSeekKey = config.getString("deepSeekKey", text, deepSeekKey, "deepSeekKey");
+            deepSeekModel = config.getString("deepSeekModel", text, deepSeekModel, "deepSeekModel");
+            mistralKey = config.getString("mistralKey", text, mistralKey, "mistralKey");
+            mistralModel = config.getString("mistralModel", text, mistralModel, "mistralModel");
+            allowBillable = config.getBoolean("allowBillable", text, allowBillable, "Allow explicitly selected APIs which may charge money.");
+            cloudAccount = config.getString("cloudAccount", text, cloudAccount, "cloudAccount");
+            cloudKey = config.getString("cloudKey", text, cloudKey, "cloudKey");
+            cloudModel = config.getString("cloudModel", text, cloudModel, "cloudModel");
+            lmModel = config.getString("lmModel", text, lmModel, "lmModel");
+            cppModel = config.getString("cppModel", text, cppModel, "cppModel");
+            spinPreview = config.getBoolean("spinPreview", text, spinPreview, "spinPreview");
+            chatWarnings = config.getBoolean("chatWarnings", text, chatWarnings, "chatWarnings");
+            customUrl = config.getString("customUrl", text, customUrl, "OpenAI-compatible chat completions URL");
+            customModel = config.getString("customModel", text, customModel, "Custom model ID");
+            customKey = config.getString("customKey", text, customKey, "Optional Bearer token");
+            ollamaUrl = config.getString("ollamaUrl", text, ollamaUrl, "Local Ollama server base URL (free, no key required).");
+            ollamaModel = config.getString("ollamaModel", text, ollamaModel, "Ollama model name.");
+            geminiApiKey = config.getString("geminiApiKey", text, geminiApiKey, "Optional free-tier Gemini API key.");
+            geminiModel = config.getString("geminiModel", text, geminiModel, "Gemini model name.");
+            groqApiKey = config.getString("groqApiKey", text, groqApiKey, "Optional free-tier Groq API key.");
+            groqModel = config.getString("groqModel", text, groqModel, "Groq model name.");
+            openRouterApiKey = config.getString("openRouterApiKey", text, openRouterApiKey, "Optional OpenRouter API key for :free models.");
+            openRouterModel = config.getString("openRouterModel", text, openRouterModel, "OpenRouter model name.");
+            freeRouterModel = config.getString("freeRouterModel", text, freeRouterModel, "Only openrouter/free or model ID ending in :free");
+            connectTimeoutMs = config.getInt("connectTimeoutMs", text, connectTimeoutMs, 500, 30000, "HTTP connect timeout in ms.");
+            readTimeoutMs = config.getInt("readTimeoutMs", text, readTimeoutMs, 5000, 180000, "HTTP read timeout in ms.");
+            defaultWidth = config.getInt("defaultWidth", text2, defaultWidth, 4, 128, "Default new schematic width (X).");
+            defaultHeight = config.getInt("defaultHeight", text2, defaultHeight, 4, 128, "Default new schematic height (Y).");
+            defaultLength = config.getInt("defaultLength", text2, defaultLength, 4, 128, "Default new schematic length (Z).");
+            maxUndoHistory = config.getInt("maxUndoHistory", text2, maxUndoHistory, 10, 300, "Maximum Undo steps.");
+            showOnionSkin = config.getBoolean("showOnionSkin", text2, showOnionSkin, "Show previous Y layer faintly in 2D editor.");
+            showGrid = config.getBoolean("showGrid", text2, showGrid, "Show grid lines in 2D editor.");
+            showWorldOverlay = config.getBoolean("showWorldOverlay", text2, showWorldOverlay, "Show selection box overlay in the game world.");
             autoPushToSchematica = config.getBoolean(
-               "autoPushToSchematica", var2, autoPushToSchematica, "Push AI-generated schematics straight into Schematica."
+               "autoPushToSchematica", text2, autoPushToSchematica, "Push AI-generated schematics straight into Schematica."
             );
          }
 

@@ -12,95 +12,95 @@ public final class SelectionTools {
    private SelectionTools() {
    }
 
-   public static boolean pattern(int var0, int var1, int var2, int var3, int var4, int var5, int var6) {
-      boolean var7 = var1 == 0 || var1 == var4 - 1;
-      boolean var8 = var2 == 0 || var2 == var5 - 1;
-      boolean var9 = var3 == 0 || var3 == var6 - 1;
-      switch (var0) {
+   public static boolean pattern(int index, int index2, int index3, int index4, int index5, int index6, int index7) {
+      boolean flag = index2 == 0 || index2 == index5 - 1;
+      boolean flag2 = index3 == 0 || index3 == index6 - 1;
+      boolean flag3 = index4 == 0 || index4 == index7 - 1;
+      switch (index) {
          case 0:
-            return (var1 + var2 + var3) % 2 == 0;
+            return (index2 + index3 + index4) % 2 == 0;
          case 1:
-            return (var7 ? 1 : 0) + (var8 ? 1 : 0) + (var9 ? 1 : 0) >= 2;
+            return (flag ? 1 : 0) + (flag2 ? 1 : 0) + (flag3 ? 1 : 0) >= 2;
          case 2:
-            return var2 <= (long)var1 * Math.min(var5 - 1, var4 - 1) / Math.max(1, var4 - 1);
+            return index3 <= (long)index2 * Math.min(index6 - 1, index5 - 1) / Math.max(1, index5 - 1);
          case 3:
-            return (var2 == 0 || var2 == var5 - 1 || var2 % 4 == 0) && (var7 || var9 || var1 % 5 == 0 || var3 % 5 == 0);
+            return (index3 == 0 || index3 == index6 - 1 || index3 % 4 == 0) && (flag || flag3 || index2 % 5 == 0 || index4 % 5 == 0);
          default:
             return false;
       }
    }
 
-   public static int apply(StudioDocument var0, int var1, BlockEntry var2) {
-      if (var1 < 0 || var1 >= 6 || !var0.hasSelection) {
+   public static int apply(StudioDocument studioDocument, int index, BlockEntry blockEntry) {
+      if (index < 0 || index >= 6 || !studioDocument.hasSelection) {
          return -1;
-      } else if (var0.layerLocked[var0.activeStudioLayer]) {
+      } else if (studioDocument.layerLocked[studioDocument.activeStudioLayer]) {
          return -2;
-      } else if (var1 >= 4 || var2 != null && !var2.isAir()) {
-         int var3 = Math.max(0, var0.selMinX);
-         int var4 = Math.max(0, var0.selMinY);
-         int var5 = Math.max(0, var0.selMinZ);
-         int var6 = Math.min(var0.getWidth() - 1, var0.selMaxX) - var3 + 1;
-         int var7 = Math.min(var0.getHeight() - 1, var0.selMaxY) - var4 + 1;
-         int var8 = Math.min(var0.getLength() - 1, var0.selMaxZ) - var5 + 1;
-         if (var6 < 1 || var7 < 1 || var8 < 1) {
+      } else if (index >= 4 || blockEntry != null && !blockEntry.isAir()) {
+         int max2 = Math.max(0, studioDocument.selMinX);
+         int max3 = Math.max(0, studioDocument.selMinY);
+         int max4 = Math.max(0, studioDocument.selMinZ);
+         int index2 = Math.min(studioDocument.getWidth() - 1, studioDocument.selMaxX) - max2 + 1;
+         int index3 = Math.min(studioDocument.getHeight() - 1, studioDocument.selMaxY) - max3 + 1;
+         int index4 = Math.min(studioDocument.getLength() - 1, studioDocument.selMaxZ) - max4 + 1;
+         if (index2 < 1 || index3 < 1 || index4 < 1) {
             return -1;
-         } else if ((long)var6 * var7 * var8 > 250000L) {
+         } else if ((long)index2 * index3 * index4 > 250000L) {
             return -4;
          } else {
-            BlockEntry var9 = var1 == 4 ? new BlockEntry(Blocks.stone_slab, 5) : null;
-            BlockEntry var10 = var1 == 5 ? new BlockEntry(Blocks.grass, 0) : null;
-            BlockEntry var11 = var1 == 5 ? new BlockEntry(Blocks.red_flower, 0) : null;
-            if ((var1 != 4 || var9 != null && !var9.isAir()) && (var1 != 5 || var10 != null && !var10.isAir() && var11 != null && !var11.isAir())) {
-               var0.beginAction(NAMES[var1]);
-               int var12 = 0;
+            BlockEntry blockEntry2 = index == 4 ? new BlockEntry(Blocks.stone_slab, 5) : null;
+            BlockEntry blockEntry3 = index == 5 ? new BlockEntry(Blocks.grass, 0) : null;
+            BlockEntry blockEntry4 = index == 5 ? new BlockEntry(Blocks.red_flower, 0) : null;
+            if ((index != 4 || blockEntry2 != null && !blockEntry2.isAir()) && (index != 5 || blockEntry3 != null && !blockEntry3.isAir() && blockEntry4 != null && !blockEntry4.isAir())) {
+               studioDocument.beginAction(NAMES[index]);
+               int index5 = 0;
 
                try {
-                  for (int var13 = 0; var13 < var7; var13++) {
-                     for (int var14 = 0; var14 < var8; var14++) {
-                        for (int var15 = 0; var15 < var6; var15++) {
-                           int var16 = var3 + var15;
-                           int var17 = var4 + var13;
-                           int var18 = var5 + var14;
-                           if (var0.getBlock(var16, var17, var18).isAir()) {
-                              BlockEntry var19 = null;
-                              if (var1 < 4 && pattern(var1, var15, var13, var14, var6, var7, var8)) {
-                                 var19 = var2;
+                  for (int index6 = 0; index6 < index3; index6++) {
+                     for (int index7 = 0; index7 < index4; index7++) {
+                        for (int index8 = 0; index8 < index2; index8++) {
+                           int index9 = max2 + index8;
+                           int index10 = max3 + index6;
+                           int index11 = max4 + index7;
+                           if (studioDocument.getBlock(index9, index10, index11).isAir()) {
+                              BlockEntry blockEntry5 = null;
+                              if (index < 4 && pattern(index, index8, index6, index7, index2, index3, index4)) {
+                                 blockEntry5 = blockEntry;
                               }
 
-                              if (var1 == 4 && (var13 == 1 || var13 == var7 - 2) && (var15 == 0 || var15 == var6 - 1 || var14 == 0 || var14 == var8 - 1)) {
-                                 int var20 = var16 + (var15 == 0 ? 1 : (var15 == var6 - 1 ? -1 : 0));
-                                 int var21 = var18 + (var14 == 0 ? 1 : (var14 == var8 - 1 ? -1 : 0));
-                                 if ((var20 != var16 || var21 != var18) && var0.inBounds(var20, var17, var21) && !var0.getBlock(var20, var17, var21).isAir()) {
-                                    var19 = var9;
+                              if (index == 4 && (index6 == 1 || index6 == index3 - 2) && (index8 == 0 || index8 == index2 - 1 || index7 == 0 || index7 == index4 - 1)) {
+                                 int index12 = index9 + (index8 == 0 ? 1 : (index8 == index2 - 1 ? -1 : 0));
+                                 int index13 = index11 + (index7 == 0 ? 1 : (index7 == index4 - 1 ? -1 : 0));
+                                 if ((index12 != index9 || index13 != index11) && studioDocument.inBounds(index12, index10, index13) && !studioDocument.getBlock(index12, index10, index13).isAir()) {
+                                    blockEntry5 = blockEntry2;
                                  }
                               }
 
-                              if (var1 == 5
-                                 && var13 == 0
-                                 && var7 >= 2
-                                 && var17 > 0
-                                 && (var15 == 0 || var15 == var6 - 1 || var14 == 0 || var14 == var8 - 1)
-                                 && (var15 + var14) % 4 == 1
-                                 && !var0.getBlock(var16, var17 - 1, var18).isAir()
-                                 && var0.getBlock(var16, var17 + 1, var18).isAir()) {
-                                 var0.setBlockWithHistory(var16, var17, var18, var10);
-                                 var0.setBlockWithHistory(var16, var17 + 1, var18, var11);
-                                 var12 += 2;
+                              if (index == 5
+                                 && index6 == 0
+                                 && index3 >= 2
+                                 && index10 > 0
+                                 && (index8 == 0 || index8 == index2 - 1 || index7 == 0 || index7 == index4 - 1)
+                                 && (index8 + index7) % 4 == 1
+                                 && !studioDocument.getBlock(index9, index10 - 1, index11).isAir()
+                                 && studioDocument.getBlock(index9, index10 + 1, index11).isAir()) {
+                                 studioDocument.setBlockWithHistory(index9, index10, index11, blockEntry3);
+                                 studioDocument.setBlockWithHistory(index9, index10 + 1, index11, blockEntry4);
+                                 index5 += 2;
                               }
 
-                              if (var19 != null) {
-                                 var0.setBlockWithHistory(var16, var17, var18, var19);
-                                 var12++;
+                              if (blockEntry5 != null) {
+                                 studioDocument.setBlockWithHistory(index9, index10, index11, blockEntry5);
+                                 index5++;
                               }
                            }
                         }
                      }
                   }
                } finally {
-                  var0.commitAction();
+                  studioDocument.commitAction();
                }
 
-               return var12;
+               return index5;
             } else {
                return -3;
             }

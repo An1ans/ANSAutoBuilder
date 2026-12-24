@@ -8,378 +8,378 @@ public final class Terraformer {
    private Terraformer() {
    }
 
-   private static BlockEntry b(String var0) {
-      return BlockEntry.parse("minecraft:" + var0);
+   private static BlockEntry b(String text) {
+      return BlockEntry.parse("minecraft:" + text);
    }
 
-   private static int clamp(int var0, int var1, int var2) {
-      return Math.max(var1, Math.min(var2, var0));
+   private static int clamp(int index, int index2, int index3) {
+      return Math.max(index2, Math.min(index3, index));
    }
 
-   private static double clamp(double var0, double var2, double var4) {
-      return Math.max(var2, Math.min(var4, var0));
+   private static double clamp(double amount, double amount2, double amount3) {
+      return Math.max(amount2, Math.min(amount3, amount));
    }
 
-   private static double smooth(double var0) {
-      var0 = clamp(var0, 0.0, 1.0);
-      return var0 * var0 * (3.0 - 2.0 * var0);
+   private static double smooth(double amount) {
+      amount = clamp(amount, 0.0, 1.0);
+      return amount * amount * (3.0 - 2.0 * amount);
    }
 
-   private static double hash(int var0, int var1, int var2, int var3) {
-      long var4 = var0 * 2654435761L ^ var1 * 2246822519L ^ var2 * 3266489917L ^ var3 * 668265263L;
-      var4 ^= var4 >>> 33;
-      var4 *= -49064778989728563L;
-      var4 ^= var4 >>> 33;
-      var4 *= -4265267296055464877L;
-      var4 ^= var4 >>> 33;
-      return (var4 >>> 11) * 1.110223E-16F * 2.0 - 1.0;
+   private static double hash(int index, int index2, int index3, int index4) {
+      long time = index * 2654435761L ^ index2 * 2246822519L ^ index3 * 3266489917L ^ index4 * 668265263L;
+      time ^= time >>> 33;
+      time *= -49064778989728563L;
+      time ^= time >>> 33;
+      time *= -4265267296055464877L;
+      time ^= time >>> 33;
+      return (time >>> 11) * 1.110223E-16F * 2.0 - 1.0;
    }
 
-   private static double lerp(double var0, double var2, double var4) {
-      return var0 + (var2 - var0) * var4;
+   private static double lerp(double amount, double amount2, double amount3) {
+      return amount + (amount2 - amount) * amount3;
    }
 
-   private static double noise(double var0, double var2, int var4) {
-      int var5 = (int)Math.floor(var0);
-      int var6 = (int)Math.floor(var2);
-      double var7 = smooth(var0 - var5);
-      double var9 = smooth(var2 - var6);
+   private static double noise(double amount, double amount2, int index) {
+      int floor2 = (int)Math.floor(amount);
+      int floor3 = (int)Math.floor(amount2);
+      double smooth2 = smooth(amount - floor2);
+      double smooth3 = smooth(amount2 - floor3);
       return lerp(
-         lerp(hash(var5, 0, var6, var4), hash(var5 + 1, 0, var6, var4), var7),
-         lerp(hash(var5, 0, var6 + 1, var4), hash(var5 + 1, 0, var6 + 1, var4), var7),
-         var9
+         lerp(hash(floor2, 0, floor3, index), hash(floor2 + 1, 0, floor3, index), smooth2),
+         lerp(hash(floor2, 0, floor3 + 1, index), hash(floor2 + 1, 0, floor3 + 1, index), smooth2),
+         smooth3
       );
    }
 
-   private static double fbm(double var0, double var2, int var4) {
-      return noise(var0 * 2.0, var2 * 2.0, var4) * 0.5
-         + noise(var0 * 5.0, var2 * 5.0, var4 + 113) * 0.27
-         + noise(var0 * 11.0, var2 * 11.0, var4 + 251) * 0.15
-         + noise(var0 * 23.0, var2 * 23.0, var4 + 509) * 0.08;
+   private static double fbm(double amount, double amount2, int index) {
+      return noise(amount * 2.0, amount2 * 2.0, index) * 0.5
+         + noise(amount * 5.0, amount2 * 5.0, index + 113) * 0.27
+         + noise(amount * 11.0, amount2 * 11.0, index + 251) * 0.15
+         + noise(amount * 23.0, amount2 * 23.0, index + 509) * 0.08;
    }
 
-   private static double riverCentre(double var0, int var2) {
-      return 0.5 + 0.21 * Math.sin(var0 * Math.PI * 2.0 + var2 * 0.021) + 0.055 * Math.sin(var0 * Math.PI * 4.0 + var2 * 0.037);
+   private static double riverCentre(double amount, int index) {
+      return 0.5 + 0.21 * Math.sin(amount * Math.PI * 2.0 + index * 0.021) + 0.055 * Math.sin(amount * Math.PI * 4.0 + index * 0.037);
    }
 
-   private static double caveCentre(double var0, int var2) {
-      return 0.5 + 0.18 * Math.sin(var0 * Math.PI * 2.0 + var2 * 0.059);
+   private static double caveCentre(double amount, int index) {
+      return 0.5 + 0.18 * Math.sin(amount * Math.PI * 2.0 + index * 0.059);
    }
 
-   private static double caveY(double var0, int var2) {
-      return 0.32 + 0.055 * Math.sin(var0 * Math.PI * 4.0 + var2 * 0.017);
+   private static double caveY(double amount, int index) {
+      return 0.32 + 0.055 * Math.sin(amount * Math.PI * 4.0 + index * 0.017);
    }
 
-   private static void putColumn(StudioDocument var0, int var1, int var2, int var3, int var4, Terraformer.Materials var5, boolean var6) {
-      for (int var7 = var3; var7 <= var4; var7++) {
-         var0.setBlockRaw(var1, var7, var2, var7 == var4 ? (var6 ? var5.bank : var5.surface) : (var7 >= var4 - 3 ? var5.soil : var5.rock));
+   private static void putColumn(StudioDocument studioDocument, int index, int index2, int index3, int index4, Terraformer.Materials materials, boolean flag) {
+      for (int index5 = index3; index5 <= index4; index5++) {
+         studioDocument.setBlockRaw(index, index5, index2, index5 == index4 ? (flag ? materials.bank : materials.surface) : (index5 >= index4 - 3 ? materials.soil : materials.rock));
       }
    }
 
-   public static StudioDocument generate(Terraformer.Shape var0, int var1, int var2, int var3, Terraformer.Params var4) {
-      if (var0 != null && var4 != null && var1 >= 8 && var2 >= 8 && var3 >= 8) {
-         StudioDocument var5 = new StudioDocument("Terra_" + var0.name() + "_" + var4.seed, var1, var2, var3);
-         Terraformer.Materials var6 = new Terraformer.Materials(var4);
-         int var7 = clamp(var4.sea, 1, var2 - 2);
-         double var8 = clamp((double)var4.strength / Math.max(12, var2), 0.08, 0.8);
+   public static StudioDocument generate(Terraformer.Shape shape, int index, int index2, int index3, Terraformer.Params params) {
+      if (shape != null && params != null && index >= 8 && index2 >= 8 && index3 >= 8) {
+         StudioDocument studioDocument = new StudioDocument("Terra_" + shape.name() + "_" + params.seed, index, index2, index3);
+         Terraformer.Materials materials = new Terraformer.Materials(params);
+         int clamp2 = clamp(params.sea, 1, index2 - 2);
+         double clamp3 = clamp((double)params.strength / Math.max(12, index2), 0.08, 0.8);
 
-         for (int var10 = 0; var10 < var3; var10++) {
-            for (int var11 = 0; var11 < var1; var11++) {
-               double var12 = (var11 + 0.5) / var1;
-               double var14 = (var10 + 0.5) / var3;
-               double var16 = fbm(var12, var14, var4.seed);
-               double var18 = Math.abs(var12 - riverCentre(var14, var4.seed));
-               double var20 = var7 + 2;
-               double var22 = var20 + var16 * var4.strength;
-               double var24 = 0.0;
-               double var26 = var7;
-               boolean var28 = false;
-               boolean var29 = false;
-               switch (var0) {
+         for (int index4 = 0; index4 < index3; index4++) {
+            for (int index5 = 0; index5 < index; index5++) {
+               double amount = (index5 + 0.5) / index;
+               double amount2 = (index4 + 0.5) / index3;
+               double fbm2 = fbm(amount, amount2, params.seed);
+               double abs2 = Math.abs(amount - riverCentre(amount2, params.seed));
+               double amount3 = clamp2 + 2;
+               double amount4 = amount3 + fbm2 * params.strength;
+               double amount5 = 0.0;
+               double amount6 = clamp2;
+               boolean flag = false;
+               boolean flag2 = false;
+               switch (shape) {
                   case PLAINS:
-                     var22 = var20 + var16 * var4.strength * 0.45;
+                     amount4 = amount3 + fbm2 * params.strength * 0.45;
                      break;
                   case MOUNTAINS:
-                     var22 = var2 * (0.25 + 0.61 * Math.abs(noise(var12 * 3.0, var14 * 3.0, var4.seed)) + 0.18 * var16) + var4.strength * 0.3;
+                     amount4 = index2 * (0.25 + 0.61 * Math.abs(noise(amount * 3.0, amount2 * 3.0, params.seed)) + 0.18 * fbm2) + params.strength * 0.3;
                      break;
                   case RIVER:
-                     var22 = var7 - 2 + smooth((var18 - 0.06) / 0.13) * (4.0 + var4.strength * 0.55) + var16 * var4.strength * 0.24 * smooth(var18 / 0.12);
-                     var28 = var18 < 0.13;
-                     var29 = var18 < 0.15;
+                     amount4 = clamp2 - 2 + smooth((abs2 - 0.06) / 0.13) * (4.0 + params.strength * 0.55) + fbm2 * params.strength * 0.24 * smooth(abs2 / 0.12);
+                     flag = abs2 < 0.13;
+                     flag2 = abs2 < 0.15;
                      break;
                   case VALLEY:
-                     var22 = var7 - 1 + smooth(var18 / 0.3) * var2 * 0.62 + var16 * var4.strength * 0.4;
-                     var28 = var18 < 0.095;
-                     var29 = var18 < 0.12;
+                     amount4 = clamp2 - 1 + smooth(abs2 / 0.3) * index2 * 0.62 + fbm2 * params.strength * 0.4;
+                     flag = abs2 < 0.095;
+                     flag2 = abs2 < 0.12;
                      break;
                   case CAVES:
-                     var22 = Math.max(var2 * 0.69, var20) + var16 * var4.strength * 0.25;
+                     amount4 = Math.max(index2 * 0.69, amount3) + fbm2 * params.strength * 0.25;
                      break;
                   case TERRACES:
-                     var22 = var7 + var2 * 0.57 * (1.0 - Math.min(1.0, Math.hypot(var12 - 0.5, var14 - 0.5) * 1.6)) + var16 * var4.strength * 0.8;
-                     var22 = Math.floor(var22 / var4.terrace) * var4.terrace;
+                     amount4 = clamp2 + index2 * 0.57 * (1.0 - Math.min(1.0, Math.hypot(amount - 0.5, amount2 - 0.5) * 1.6)) + fbm2 * params.strength * 0.8;
+                     amount4 = Math.floor(amount4 / params.terrace) * params.terrace;
                      break;
                   case ISLANDS:
-                     double var30 = Math.hypot((var12 - 0.35) * 1.1, (var14 - 0.44) * 1.05);
-                     double var32 = Math.hypot((var12 - 0.76) * 1.1, (var14 - 0.67) * 1.1);
-                     double var34 = Math.max(0.3 - var30, 0.18 - var32) + 0.045 * var16;
-                     if (var34 <= 0.0) {
+                     double hypot2 = Math.hypot((amount - 0.35) * 1.1, (amount2 - 0.44) * 1.05);
+                     double hypot3 = Math.hypot((amount - 0.76) * 1.1, (amount2 - 0.67) * 1.1);
+                     double amount7 = Math.max(0.3 - hypot2, 0.18 - hypot3) + 0.045 * fbm2;
+                     if (amount7 <= 0.0) {
                         continue;
                      }
 
-                     var22 = var2 * (0.6 + var16 * 0.1) + Math.min(var2 * 0.17, var34 * var2 * 0.48);
-                     var24 = var22 - Math.max(1.0, var2 * 0.51 * smooth(var34 / 0.3));
+                     amount4 = index2 * (0.6 + fbm2 * 0.1) + Math.min(index2 * 0.17, amount7 * index2 * 0.48);
+                     amount5 = amount4 - Math.max(1.0, index2 * 0.51 * smooth(amount7 / 0.3));
                      break;
                   case WATERFALL:
-                     double var36 = Math.max((double)(var7 + 3), var2 * 0.75);
-                     double var38 = var7 - 1;
-                     double var40 = var14 < 0.48 ? var36 : var38 + smooth(var18 / 0.3) * var2 * 0.17;
-                     var26 = var14 < 0.48 ? var36 - 1.0 : var7;
-                     var22 = var40 + (var18 < 0.085 ? -3.0 : var16 * var4.strength * 0.25 + 2.0);
-                     if (var14 >= 0.48 && var14 < 0.48 + Math.max(1.0 / var3, 0.018) && var18 < 0.075) {
-                        var22 = var7 - 3;
-                        var26 = var36 - 1.0;
+                     double max2 = Math.max((double)(clamp2 + 3), index2 * 0.75);
+                     double amount9 = clamp2 - 1;
+                     double amount11 = amount2 < 0.48 ? max2 : amount9 + smooth(abs2 / 0.3) * index2 * 0.17;
+                     amount6 = amount2 < 0.48 ? max2 - 1.0 : clamp2;
+                     amount4 = amount11 + (abs2 < 0.085 ? -3.0 : fbm2 * params.strength * 0.25 + 2.0);
+                     if (amount2 >= 0.48 && amount2 < 0.48 + Math.max(1.0 / index3, 0.018) && abs2 < 0.075) {
+                        amount4 = clamp2 - 3;
+                        amount6 = max2 - 1.0;
                      }
 
-                     var28 = var18 < 0.13;
-                     var29 = var18 < 0.16;
+                     flag = abs2 < 0.13;
+                     flag2 = abs2 < 0.16;
                }
 
-               int var43 = clamp((int)Math.round(var24), 0, var2 - 1);
-               int var31 = clamp((int)Math.round(var22), var43, var2 - 1);
-               if (var0 == Terraformer.Shape.ISLANDS) {
-                  var43 = Math.max(1, var43);
+               int clamp5 = clamp((int)Math.round(amount5), 0, index2 - 1);
+               int clamp4 = clamp((int)Math.round(amount4), clamp5, index2 - 1);
+               if (shape == Terraformer.Shape.ISLANDS) {
+                  clamp5 = Math.max(1, clamp5);
                }
 
-               putColumn(var5, var11, var10, var43, var31, var6, var29 && var31 <= var7 + 2);
-               if (var28) {
-                  for (int var44 = var31 + 1; var44 <= Math.min(var2 - 1, (int)var26); var44++) {
-                     var5.setBlockRaw(var11, var44, var10, var6.water);
+               putColumn(studioDocument, index5, index4, clamp5, clamp4, materials, flag2 && clamp4 <= clamp2 + 2);
+               if (flag) {
+                  for (int index6 = clamp4 + 1; index6 <= Math.min(index2 - 1, (int)amount6); index6++) {
+                     studioDocument.setBlockRaw(index5, index6, index4, materials.water);
                   }
                }
 
-               if (var0 == Terraformer.Shape.CAVES) {
-                  double var45 = (var12 - caveCentre(var14, var4.seed)) / 0.1;
-                  double var46 = caveY(var14, var4.seed) * var2;
+               if (shape == Terraformer.Shape.CAVES) {
+                  double amount12 = (amount - caveCentre(amount2, params.seed)) / 0.1;
+                  double amount13 = caveY(amount2, params.seed) * index2;
 
-                  for (int var47 = 1; var47 <= var31 - 2; var47++) {
-                     double var37 = (var47 - var46) / Math.max(2.0, var2 * 0.14);
-                     double var39 = Math.pow((var12 - 0.73) / 0.12, 2.0)
-                        + Math.pow((var14 - 0.53) / 0.17, 2.0)
-                        + Math.pow((var47 - var2 * 0.34) / Math.max(2.0, var2 * 0.14), 2.0);
-                     if (var45 * var45 + var37 * var37 < 1.0 + var8 * var16 * 0.2 || var39 < 1.0) {
-                        var5.setBlockRaw(var11, var47, var10, BlockEntry.AIR);
+                  for (int index7 = 1; index7 <= clamp4 - 2; index7++) {
+                     double amount8 = (index7 - amount13) / Math.max(2.0, index2 * 0.14);
+                     double amount10 = Math.pow((amount - 0.73) / 0.12, 2.0)
+                        + Math.pow((amount2 - 0.53) / 0.17, 2.0)
+                        + Math.pow((index7 - index2 * 0.34) / Math.max(2.0, index2 * 0.14), 2.0);
+                     if (amount12 * amount12 + amount8 * amount8 < 1.0 + clamp3 * fbm2 * 0.2 || amount10 < 1.0) {
+                        studioDocument.setBlockRaw(index5, index7, index4, BlockEntry.AIR);
                      }
                   }
                }
             }
          }
 
-         return var5;
+         return studioDocument;
       } else {
          throw new IllegalArgumentException("Терра: осі від 8 блоків");
       }
    }
 
-   private static boolean terrain(BlockEntry var0) {
-      if (var0.isAir()) {
+   private static boolean terrain(BlockEntry blockEntry) {
+      if (blockEntry.isAir()) {
          return false;
       } else {
-         String var1 = var0.registryName;
-         return var1.equals("minecraft:grass")
-            || var1.equals("minecraft:dirt")
-            || var1.equals("minecraft:stone")
-            || var1.equals("minecraft:cobblestone")
-            || var1.equals("minecraft:sand")
-            || var1.equals("minecraft:sandstone")
-            || var1.equals("minecraft:gravel")
-            || var1.equals("minecraft:snow")
-            || var1.equals("minecraft:snow_layer")
-            || var1.equals("minecraft:obsidian")
-            || var1.equals("minecraft:hardened_clay")
-            || var1.equals("minecraft:stained_hardened_clay")
-            || var1.equals("minecraft:clay")
-            || var1.equals("minecraft:netherrack")
-            || var1.equals("minecraft:end_stone");
+         String registryName2 = blockEntry.registryName;
+         return registryName2.equals("minecraft:grass")
+            || registryName2.equals("minecraft:dirt")
+            || registryName2.equals("minecraft:stone")
+            || registryName2.equals("minecraft:cobblestone")
+            || registryName2.equals("minecraft:sand")
+            || registryName2.equals("minecraft:sandstone")
+            || registryName2.equals("minecraft:gravel")
+            || registryName2.equals("minecraft:snow")
+            || registryName2.equals("minecraft:snow_layer")
+            || registryName2.equals("minecraft:obsidian")
+            || registryName2.equals("minecraft:hardened_clay")
+            || registryName2.equals("minecraft:stained_hardened_clay")
+            || registryName2.equals("minecraft:clay")
+            || registryName2.equals("minecraft:netherrack")
+            || registryName2.equals("minecraft:end_stone");
       }
    }
 
-   private static boolean fluid(BlockEntry var0) {
-      return var0.registryName.equals("minecraft:water") || var0.registryName.equals("minecraft:flowing_water");
+   private static boolean fluid(BlockEntry blockEntry) {
+      return blockEntry.registryName.equals("minecraft:water") || blockEntry.registryName.equals("minecraft:flowing_water");
    }
 
-   private static boolean editable(StudioDocument var0, BlockEntry var1) {
-      return var1.isAir() || !var0.layerLocked[StudioDocument.materialGroup(var1)];
+   private static boolean editable(StudioDocument studioDocument, BlockEntry blockEntry) {
+      return blockEntry.isAir() || !studioDocument.layerLocked[StudioDocument.materialGroup(blockEntry)];
    }
 
-   private static void write(StudioDocument var0, StudioDocument var1, int var2, int var3, int var4, BlockEntry var5) {
-      BlockEntry var6 = var0.getBlock(var2, var3, var4);
-      if (!var6.equals(var5) && editable(var0, var6) && editable(var0, var5)) {
-         var1.setBlockRaw(var2, var3, var4, var5);
+   private static void write(StudioDocument studioDocument, StudioDocument studioDocument2, int index, int index2, int index3, BlockEntry blockEntry) {
+      BlockEntry block = studioDocument.getBlock(index, index2, index3);
+      if (!block.equals(blockEntry) && editable(studioDocument, block) && editable(studioDocument, blockEntry)) {
+         studioDocument2.setBlockRaw(index, index2, index3, blockEntry);
       }
    }
 
-   public static StudioDocument edit(StudioDocument var0, Terraformer.Edit var1, Terraformer.Params var2) {
-      if (var0 != null && var1 != null && var2 != null && var0.hasSelection) {
-         int var3 = var0.selMinX;
-         int var4 = var0.selMinY;
-         int var5 = var0.selMinZ;
-         int var6 = var0.selMaxX;
-         int var7 = var0.selMaxY;
-         int var8 = var0.selMaxZ;
-         if (var0.inBounds(var3, var4, var5) && var0.inBounds(var6, var7, var8) && var6 >= var3 && var7 >= var4 && var8 >= var5) {
-            StudioDocument var9 = new StudioDocument(var0.getName(), var0.getWidth(), var0.getHeight(), var0.getLength());
-            var9.restoreSnapshot(var0.createSnapshot());
-            Terraformer.Materials var10 = new Terraformer.Materials(var2);
-            int var11 = var6 - var3 + 1;
-            int var12 = var8 - var5 + 1;
-            int var13 = var7 - var4 + 1;
-            int[] var14 = new int[var11 * var12];
-            Arrays.fill(var14, var4 - 1);
+   public static StudioDocument edit(StudioDocument studioDocument, Terraformer.Edit edit2, Terraformer.Params params) {
+      if (studioDocument != null && edit2 != null && params != null && studioDocument.hasSelection) {
+         int selMinX2 = studioDocument.selMinX;
+         int selMinY2 = studioDocument.selMinY;
+         int selMinZ2 = studioDocument.selMinZ;
+         int selMaxX2 = studioDocument.selMaxX;
+         int selMaxY2 = studioDocument.selMaxY;
+         int selMaxZ2 = studioDocument.selMaxZ;
+         if (studioDocument.inBounds(selMinX2, selMinY2, selMinZ2) && studioDocument.inBounds(selMaxX2, selMaxY2, selMaxZ2) && selMaxX2 >= selMinX2 && selMaxY2 >= selMinY2 && selMaxZ2 >= selMinZ2) {
+            StudioDocument studioDocument2 = new StudioDocument(studioDocument.getName(), studioDocument.getWidth(), studioDocument.getHeight(), studioDocument.getLength());
+            studioDocument2.restoreSnapshot(studioDocument.createSnapshot());
+            Terraformer.Materials materials = new Terraformer.Materials(params);
+            int index = selMaxX2 - selMinX2 + 1;
+            int index2 = selMaxZ2 - selMinZ2 + 1;
+            int index3 = selMaxY2 - selMinY2 + 1;
+            int[] intArray = new int[index * index2];
+            Arrays.fill(intArray, selMinY2 - 1);
 
-            for (int var15 = var5; var15 <= var8; var15++) {
-               for (int var16 = var3; var16 <= var6; var16++) {
-                  int var17 = (var15 - var5) * var11 + var16 - var3;
+            for (int index4 = selMinZ2; index4 <= selMaxZ2; index4++) {
+               for (int index5 = selMinX2; index5 <= selMaxX2; index5++) {
+                  int index6 = (index4 - selMinZ2) * index + index5 - selMinX2;
 
-                  for (int var18 = var7; var18 >= var4; var18--) {
-                     BlockEntry var19 = var0.getBlock(var16, var18, var15);
-                     if (!var19.isAir() && !fluid(var19)) {
-                        var14[var17] = terrain(var19) ? var18 : -1000;
+                  for (int index7 = selMaxY2; index7 >= selMinY2; index7--) {
+                     BlockEntry block = studioDocument.getBlock(index5, index7, index4);
+                     if (!block.isAir() && !fluid(block)) {
+                        intArray[index6] = terrain(block) ? index7 : -1000;
                         break;
                      }
                   }
                }
             }
 
-            for (int var33 = var5; var33 <= var8; var33++) {
-               for (int var34 = var3; var34 <= var6; var34++) {
-                  int var35 = (var33 - var5) * var11 + var34 - var3;
-                  int var36 = var14[var35];
-                  double var37 = (var34 - var3 + 0.5) / var11;
-                  double var21 = (var33 - var5 + 0.5) / var12;
-                  double var23 = Math.abs(var37 - riverCentre(var21, var2.seed));
-                  if (var1 == Terraformer.Edit.FOUNDATION) {
-                     int var40 = -1;
+            for (int index16 = selMinZ2; index16 <= selMaxZ2; index16++) {
+               for (int index17 = selMinX2; index17 <= selMaxX2; index17++) {
+                  int index18 = (index16 - selMinZ2) * index + index17 - selMinX2;
+                  int index19 = intArray[index18];
+                  double amount2 = (index17 - selMinX2 + 0.5) / index;
+                  double amount = (index16 - selMinZ2 + 0.5) / index2;
+                  double abs2 = Math.abs(amount2 - riverCentre(amount, params.seed));
+                  if (edit2 == Terraformer.Edit.FOUNDATION) {
+                     int index20 = -1;
 
-                     for (int var46 = var4; var46 <= var7; var46++) {
-                        if (!var0.getBlock(var34, var46, var33).isAir() && !fluid(var0.getBlock(var34, var46, var33))) {
-                           var40 = var46;
+                     for (int index25 = selMinY2; index25 <= selMaxY2; index25++) {
+                        if (!studioDocument.getBlock(index17, index25, index16).isAir() && !fluid(studioDocument.getBlock(index17, index25, index16))) {
+                           index20 = index25;
                            break;
                         }
                      }
 
-                     if (var40 >= 0) {
-                        for (int var47 = var4; var47 < var40; var47++) {
-                           if (var0.getBlock(var34, var47, var33).isAir()) {
-                              write(var0, var9, var34, var47, var33, var10.rock);
+                     if (index20 >= 0) {
+                        for (int index26 = selMinY2; index26 < index20; index26++) {
+                           if (studioDocument.getBlock(index17, index26, index16).isAir()) {
+                              write(studioDocument, studioDocument2, index17, index26, index16, materials.rock);
                            }
                         }
                      }
-                  } else if (var1 == Terraformer.Edit.CAVE) {
-                     double var39 = (var37 - caveCentre(var21, var2.seed)) / 0.13;
-                     double var50 = var4 + var13 * 0.45;
+                  } else if (edit2 == Terraformer.Edit.CAVE) {
+                     double amount3 = (amount2 - caveCentre(amount, params.seed)) / 0.13;
+                     double amount4 = selMinY2 + index3 * 0.45;
 
-                     for (int var51 = var4 + 1; var51 < var7; var51++) {
-                        if (var39 * var39 + Math.pow((var51 - var50) / Math.max(1.0, var13 * 0.24), 2.0) < 1.0 && terrain(var0.getBlock(var34, var51, var33))) {
-                           write(var0, var9, var34, var51, var33, BlockEntry.AIR);
+                     for (int index27 = selMinY2 + 1; index27 < selMaxY2; index27++) {
+                        if (amount3 * amount3 + Math.pow((index27 - amount4) / Math.max(1.0, index3 * 0.24), 2.0) < 1.0 && terrain(studioDocument.getBlock(index17, index27, index16))) {
+                           write(studioDocument, studioDocument2, index17, index27, index16, BlockEntry.AIR);
                         }
                      }
-                  } else if (var36 >= var4) {
-                     int var25 = var36;
-                     switch (var1) {
+                  } else if (index19 >= selMinY2) {
+                     int index8 = index19;
+                     switch (edit2) {
                         case RAISE:
-                           var25 = var36 + var2.strength;
+                           index8 = index19 + params.strength;
                            break;
                         case LOWER:
-                           var25 = var36 - var2.strength;
+                           index8 = index19 - params.strength;
                            break;
                         case SMOOTH:
-                           int var26 = 0;
-                           int var27 = 0;
+                           int index9 = 0;
+                           int index10 = 0;
 
-                           for (int var28 = -1; var28 <= 1; var28++) {
-                              for (int var29 = -1; var29 <= 1; var29++) {
-                                 int var30 = var34 - var3 + var29;
-                                 int var31 = var33 - var5 + var28;
-                                 if (var30 >= 0 && var30 < var11 && var31 >= 0 && var31 < var12) {
-                                    int var32 = var14[var31 * var11 + var30];
-                                    if (var32 >= var4) {
-                                       var26 += var32;
-                                       var27++;
+                           for (int index11 = -1; index11 <= 1; index11++) {
+                              for (int index12 = -1; index12 <= 1; index12++) {
+                                 int index13 = index17 - selMinX2 + index12;
+                                 int index14 = index16 - selMinZ2 + index11;
+                                 if (index13 >= 0 && index13 < index && index14 >= 0 && index14 < index2) {
+                                    int index15 = intArray[index14 * index + index13];
+                                    if (index15 >= selMinY2) {
+                                       index9 += index15;
+                                       index10++;
                                     }
                                  }
                               }
                            }
 
-                           if (var27 > 0) {
-                              var25 = var36 + clamp(Math.round((float)var26 / var27) - var36, -var2.strength, var2.strength);
+                           if (index10 > 0) {
+                              index8 = index19 + clamp(Math.round((float)index9 / index10) - index19, -params.strength, params.strength);
                            }
                            break;
                         case TERRACE:
-                           var25 = var4 + (var36 - var4) / var2.terrace * var2.terrace;
+                           index8 = selMinY2 + (index19 - selMinY2) / params.terrace * params.terrace;
                            break;
                         case RIVER:
-                           if (var23 > 0.16) {
+                           if (abs2 > 0.16) {
                               continue;
                            }
 
-                           var25 = var36 - (int)Math.round(var2.strength * (1.0 - smooth(var23 / 0.16)));
+                           index8 = index19 - (int)Math.round(params.strength * (1.0 - smooth(abs2 / 0.16)));
                      }
 
-                     var25 = clamp(var25, var4, var7);
-                     if (var25 < var36) {
-                        for (int var41 = var36; var41 > var25; var41--) {
-                           BlockEntry var48 = var0.getBlock(var34, var41, var33);
-                           if (!var48.isAir() && (!terrain(var48) || !editable(var0, var48))) {
-                              var25 = var41;
+                     index8 = clamp(index8, selMinY2, selMaxY2);
+                     if (index8 < index19) {
+                        for (int index21 = index19; index21 > index8; index21--) {
+                           BlockEntry block3 = studioDocument.getBlock(index17, index21, index16);
+                           if (!block3.isAir() && (!terrain(block3) || !editable(studioDocument, block3))) {
+                              index8 = index21;
                               break;
                            }
 
-                           if (terrain(var48)) {
-                              write(var0, var9, var34, var41, var33, BlockEntry.AIR);
+                           if (terrain(block3)) {
+                              write(studioDocument, studioDocument2, index17, index21, index16, BlockEntry.AIR);
                            }
                         }
 
-                        BlockEntry var42 = var0.getBlock(var34, var25, var33);
-                        if (terrain(var42)) {
-                           write(var0, var9, var34, var25, var33, var1 == Terraformer.Edit.RIVER ? var10.bank : var10.surface);
+                        BlockEntry block2 = studioDocument.getBlock(index17, index8, index16);
+                        if (terrain(block2)) {
+                           write(studioDocument, studioDocument2, index17, index8, index16, edit2 == Terraformer.Edit.RIVER ? materials.bank : materials.surface);
                         }
-                     } else if (var25 > var36) {
-                        if (!editable(var0, var0.getBlock(var34, var36, var33)) || !editable(var0, var10.soil) || !editable(var0, var10.surface)) {
+                     } else if (index8 > index19) {
+                        if (!editable(studioDocument, studioDocument.getBlock(index17, index19, index16)) || !editable(studioDocument, materials.soil) || !editable(studioDocument, materials.surface)) {
                            continue;
                         }
 
-                        for (int var43 = var36 + 1; var43 <= var25; var43++) {
-                           if (!var0.getBlock(var34, var43, var33).isAir()) {
-                              var25 = var43 - 1;
+                        for (int index22 = index19 + 1; index22 <= index8; index22++) {
+                           if (!studioDocument.getBlock(index17, index22, index16).isAir()) {
+                              index8 = index22 - 1;
                               break;
                            }
                         }
 
-                        if (var25 > var36) {
-                           write(var0, var9, var34, var36, var33, var10.soil);
+                        if (index8 > index19) {
+                           write(studioDocument, studioDocument2, index17, index19, index16, materials.soil);
 
-                           for (int var44 = var36 + 1; var44 <= var25; var44++) {
-                              write(var0, var9, var34, var44, var33, var44 == var25 ? var10.surface : var10.soil);
+                           for (int index23 = index19 + 1; index23 <= index8; index23++) {
+                              write(studioDocument, studioDocument2, index17, index23, index16, index23 == index8 ? materials.surface : materials.soil);
                            }
                         }
                      }
 
-                     if (var1 == Terraformer.Edit.RIVER && var23 < 0.11) {
-                        for (int var45 = var25 + 1; var45 <= Math.min(var7, var2.sea) && var9.getBlock(var34, var45, var33).isAir(); var45++) {
-                           BlockEntry var49 = var0.getBlock(var34, var45, var33);
-                           if (!var49.isAir() && (!terrain(var49) || !editable(var0, var49))) {
+                     if (edit2 == Terraformer.Edit.RIVER && abs2 < 0.11) {
+                        for (int index24 = index8 + 1; index24 <= Math.min(selMaxY2, params.sea) && studioDocument2.getBlock(index17, index24, index16).isAir(); index24++) {
+                           BlockEntry block4 = studioDocument.getBlock(index17, index24, index16);
+                           if (!block4.isAir() && (!terrain(block4) || !editable(studioDocument, block4))) {
                               break;
                            }
 
-                           write(var0, var9, var34, var45, var33, var10.water);
+                           write(studioDocument, studioDocument2, index17, index24, index16, materials.water);
                         }
                      }
                   }
                }
             }
 
-            return var9;
+            return studioDocument2;
          } else {
             throw new IllegalArgumentException("Некоректна область");
          }
@@ -411,12 +411,12 @@ public final class Terraformer {
       final BlockEntry bank;
       final BlockEntry water;
 
-      Materials(Terraformer.Params var1) {
-         this.surface = Terraformer.b(var1.palette.surface);
-         this.soil = Terraformer.b(var1.palette.soil);
-         this.rock = Terraformer.b(var1.palette.rock);
-         this.bank = Terraformer.b(var1.palette.bank);
-         this.water = Terraformer.b(var1.fluid ? "water" : "stained_glass:11");
+      Materials(Terraformer.Params params) {
+         this.surface = Terraformer.b(params.palette.surface);
+         this.soil = Terraformer.b(params.palette.soil);
+         this.rock = Terraformer.b(params.palette.rock);
+         this.bank = Terraformer.b(params.palette.bank);
+         this.water = Terraformer.b(params.fluid ? "water" : "stained_glass:11");
       }
    }
 
@@ -450,14 +450,14 @@ public final class Terraformer {
       public final Terraformer.Palette palette;
       public final boolean fluid;
 
-      public Params(int var1, int var2, int var3, int var4, Terraformer.Palette var5, boolean var6) {
-         if (var2 >= 1 && var2 <= 32 && var3 >= 0 && var3 <= 511 && var4 >= 1 && var4 <= 32 && var5 != null) {
-            this.seed = var1;
-            this.strength = var2;
-            this.sea = var3;
-            this.terrace = var4;
-            this.palette = var5;
-            this.fluid = var6;
+      public Params(int index, int index2, int index3, int index4, Terraformer.Palette palette2, boolean flag) {
+         if (index2 >= 1 && index2 <= 32 && index3 >= 0 && index3 <= 511 && index4 >= 1 && index4 <= 32 && palette2 != null) {
+            this.seed = index;
+            this.strength = index2;
+            this.sea = index3;
+            this.terrace = index4;
+            this.palette = palette2;
+            this.fluid = flag;
          } else {
             throw new IllegalArgumentException("Сила/крок: 1–32; вода: 0–511");
          }

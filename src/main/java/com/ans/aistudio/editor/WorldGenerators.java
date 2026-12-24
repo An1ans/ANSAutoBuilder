@@ -8,437 +8,437 @@ final class WorldGenerators {
    private WorldGenerators() {
    }
 
-   private static BlockEntry b(String var0) {
-      return BlockEntry.parse("minecraft:" + var0);
+   private static BlockEntry b(String text) {
+      return BlockEntry.parse("minecraft:" + text);
    }
 
-   private static void put(StudioDocument var0, int var1, int var2, int var3, BlockEntry var4) {
-      if (var1 >= 0 && var1 < var0.getWidth() && var2 >= 0 && var2 < var0.getHeight() && var3 >= 0 && var3 < var0.getLength()) {
-         var0.setBlockRaw(var1, var2, var3, var4);
+   private static void put(StudioDocument studioDocument, int index, int index2, int index3, BlockEntry blockEntry) {
+      if (index >= 0 && index < studioDocument.getWidth() && index2 >= 0 && index2 < studioDocument.getHeight() && index3 >= 0 && index3 < studioDocument.getLength()) {
+         studioDocument.setBlockRaw(index, index2, index3, blockEntry);
       }
    }
 
-   private static void box(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7) {
-      for (int var8 = Math.max(0, var2); var8 <= Math.min(var5, var0.getHeight() - 1); var8++) {
-         for (int var9 = Math.max(0, var3); var9 <= Math.min(var6, var0.getLength() - 1); var9++) {
-            for (int var10 = Math.max(0, var1); var10 <= Math.min(var4, var0.getWidth() - 1); var10++) {
-               put(var0, var10, var8, var9, var7);
+   private static void box(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6, BlockEntry blockEntry) {
+      for (int max2 = Math.max(0, index2); max2 <= Math.min(index5, studioDocument.getHeight() - 1); max2++) {
+         for (int max3 = Math.max(0, index3); max3 <= Math.min(index6, studioDocument.getLength() - 1); max3++) {
+            for (int max4 = Math.max(0, index); max4 <= Math.min(index4, studioDocument.getWidth() - 1); max4++) {
+               put(studioDocument, max4, max2, max3, blockEntry);
             }
          }
       }
    }
 
-   static StudioDocument build(AdvancedGenerators.Params var0, int var1, int var2, int var3, BlockEntry var4, BlockEntry var5) {
-      int var6 = Math.floorMod(var0.variant, var0.type.variants.length);
-      StudioDocument var7 = new StudioDocument(var0.type.name() + "_" + (var6 + 1) + "_" + var1 + "x" + var2 + "x" + var3, var1, var2, var3);
-      Random var8 = new Random(var0.seed * 71237L);
-      switch (var0.type) {
+   static StudioDocument build(AdvancedGenerators.Params params, int index, int index2, int index3, BlockEntry blockEntry, BlockEntry blockEntry2) {
+      int floorMod2 = Math.floorMod(params.variant, params.type.variants.length);
+      StudioDocument studioDocument = new StudioDocument(params.type.name() + "_" + (floorMod2 + 1) + "_" + index + "x" + index2 + "x" + index3, index, index2, index3);
+      Random random = new Random(params.seed * 71237L);
+      switch (params.type) {
          case ROAD:
-            road(var7, var6, var4, var5, var0.thickness);
+            road(studioDocument, floorMod2, blockEntry, blockEntry2, params.thickness);
             break;
          case TUNNEL:
-            tunnel(var7, var6, var4, var5, var0.thickness, var0.hollow);
+            tunnel(studioDocument, floorMod2, blockEntry, blockEntry2, params.thickness, params.hollow);
             break;
          case DISTRICT:
-            district(var7, var6, var4, var5, var8);
+            district(studioDocument, floorMod2, blockEntry, blockEntry2, random);
             break;
          case MAZE:
-            maze(var7, var6, var4, var5, var0.seed);
+            maze(studioDocument, floorMod2, blockEntry, blockEntry2, params.seed);
             break;
          case LANDSCAPE:
-            landscape(var7, var6, var4, var5, var0.seed);
+            landscape(studioDocument, floorMod2, blockEntry, blockEntry2, params.seed);
             break;
          case CELESTIAL:
-            celestial(var7, var6, var4, var5, var0.seed, var0.hollow, var0.thickness);
+            celestial(studioDocument, floorMod2, blockEntry, blockEntry2, params.seed, params.hollow, params.thickness);
             break;
          case DUNGEON:
-            dungeon(var7, var6, var4, var5, var0.seed);
+            dungeon(studioDocument, floorMod2, blockEntry, blockEntry2, params.seed);
             break;
          default:
-            throw new IllegalArgumentException(var0.type.name());
+            throw new IllegalArgumentException(params.type.name());
       }
 
-      return var7;
+      return studioDocument;
    }
 
-   private static void road(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, int var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getLength();
-      int var7 = var0.getHeight();
-      int var8 = var5 / 2;
-      int var9 = var6 / 2;
-      int var10 = Math.max(1, Math.min(Math.min(var5, var6) / 5, Math.max(2, var4 + 2)));
-      int var11 = Math.max(var10 + 1, Math.min(var5, var6) / 3);
-      int var12 = var1 == 5 ? Math.max(0, var7 - 2) : 0;
-      BlockEntry var13 = b("wool");
-      BlockEntry var14 = b("glowstone");
+   private static void road(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, int index2) {
+      int width = studioDocument.getWidth();
+      int length2 = studioDocument.getLength();
+      int height = studioDocument.getHeight();
+      int index3 = width / 2;
+      int index4 = length2 / 2;
+      int max2 = Math.max(1, Math.min(Math.min(width, length2) / 5, Math.max(2, index2 + 2)));
+      int max3 = Math.max(max2 + 1, Math.min(width, length2) / 3);
+      int index5 = index == 5 ? Math.max(0, height - 2) : 0;
+      BlockEntry blockEntry3 = b("wool");
+      BlockEntry blockEntry4 = b("glowstone");
 
-      for (int var15 = 0; var15 < var6; var15++) {
-         for (int var16 = 0; var16 < var5; var16++) {
-            double var17 = Math.abs(var16 - var8);
-            switch (var1) {
+      for (int index6 = 0; index6 < length2; index6++) {
+         for (int index7 = 0; index7 < width; index7++) {
+            double abs2 = Math.abs(index7 - index3);
+            switch (index) {
                case 1:
-                  var17 = Math.min(var17, (double)Math.abs(var15 - var9));
+                  abs2 = Math.min(abs2, (double)Math.abs(index6 - index4));
                   break;
                case 2:
-                  var17 = Math.min(
-                     Math.abs(Math.hypot(var16 - var8, var15 - var9) - var11),
-                     Math.abs(var15 - var9) < var10 + var11 && Math.abs(var16 - var8) < var10 + var11 ? 100.0 : Math.min(var17, (double)Math.abs(var15 - var9))
+                  abs2 = Math.min(
+                     Math.abs(Math.hypot(index7 - index3, index6 - index4) - max3),
+                     Math.abs(index6 - index4) < max2 + max3 && Math.abs(index7 - index3) < max2 + max3 ? 100.0 : Math.min(abs2, (double)Math.abs(index6 - index4))
                   );
                   break;
                case 3:
-                  var17 = Math.min(var15 <= var9 ? var17 : 100.0, (double)Math.abs(var15 - var9));
+                  abs2 = Math.min(index6 <= index4 ? abs2 : 100.0, (double)Math.abs(index6 - index4));
                   break;
                case 4:
-                  var17 = Math.abs(var16 - var8 - Math.sin(var15 * Math.PI * 2.0 / Math.max(1, var6 - 1)) * Math.max(0, var5 / 2 - var10 - 1));
+                  abs2 = Math.abs(index7 - index3 - Math.sin(index6 * Math.PI * 2.0 / Math.max(1, length2 - 1)) * Math.max(0, width / 2 - max2 - 1));
             }
 
-            if (var17 <= var10) {
-               put(var0, var16, var12, var15, var17 < 0.6 && var15 % 5 < 3 && Math.abs(var16 - var8) < var10 - 1 ? var13 : var2);
-               if (var1 == 5 && var15 % 8 == 0 && var17 <= var10 - 1) {
-                  box(var0, var16, 0, var15, var16, var12 - 1, var15, var3);
+            if (abs2 <= max2) {
+               put(studioDocument, index7, index5, index6, abs2 < 0.6 && index6 % 5 < 3 && Math.abs(index7 - index3) < max2 - 1 ? blockEntry3 : blockEntry);
+               if (index == 5 && index6 % 8 == 0 && abs2 <= max2 - 1) {
+                  box(studioDocument, index7, 0, index6, index7, index5 - 1, index6, blockEntry2);
                }
-            } else if (var17 <= var10 + 1) {
-               put(var0, var16, var12, var15, var3);
-               if ((var15 % 8 == 0 || var16 % 8 == 0) && var7 > var12 + 2) {
-                  put(var0, var16, var12 + 1, var15, var3);
-                  put(var0, var16, var12 + 2, var15, var14);
+            } else if (abs2 <= max2 + 1) {
+               put(studioDocument, index7, index5, index6, blockEntry2);
+               if ((index6 % 8 == 0 || index7 % 8 == 0) && height > index5 + 2) {
+                  put(studioDocument, index7, index5 + 1, index6, blockEntry2);
+                  put(studioDocument, index7, index5 + 2, index6, blockEntry4);
                }
             }
          }
       }
    }
 
-   private static void tunnel(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, int var4, boolean var5) {
-      int var6 = var0.getWidth();
-      int var7 = var0.getHeight();
-      int var8 = var0.getLength();
-      int var9 = Math.max(1, var4);
+   private static void tunnel(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, int index2, boolean flag) {
+      int width = studioDocument.getWidth();
+      int height = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      int max2 = Math.max(1, index2);
 
-      for (int var10 = 0; var10 < var8; var10++) {
-         int var11 = var1 == 5 ? (int)(var10 * (var7 / 4.0) / Math.max(1, var8 - 1)) : 0;
+      for (int index3 = 0; index3 < length2; index3++) {
+         int index4 = index == 5 ? (int)(index3 * (height / 4.0) / Math.max(1, length2 - 1)) : 0;
 
-         for (int var12 = 0; var12 < var6; var12++) {
-            for (int var13 = var11; var13 < var7; var13++) {
-               double var14 = Math.abs(2.0 * (var12 + 0.5) / var6 - 1.0);
-               double var16 = (var13 - var11 + 0.5) / (var7 - var11);
-               double var18 = 2.0 * var16 - 1.0;
-               double var20;
-               if (var1 == 3) {
-                  var14 = Math.abs(4.0 * (var12 + 0.5) / var6 - (var12 < var6 / 2 ? 1 : 3));
-                  var20 = Math.hypot(var14, var18);
-               } else if (var1 == 0) {
-                  var20 = Math.hypot(var14, var18);
-               } else if (var1 == 2) {
-                  var20 = var16 < 0.52 ? var14 : Math.hypot(var14, 2.0 * (var16 - 0.52));
+         for (int index5 = 0; index5 < width; index5++) {
+            for (int index6 = index4; index6 < height; index6++) {
+               double abs2 = Math.abs(2.0 * (index5 + 0.5) / width - 1.0);
+               double amount = (index6 - index4 + 0.5) / (height - index4);
+               double amount2 = 2.0 * amount - 1.0;
+               double amount3;
+               if (index == 3) {
+                  abs2 = Math.abs(4.0 * (index5 + 0.5) / width - (index5 < width / 2 ? 1 : 3));
+                  amount3 = Math.hypot(abs2, amount2);
+               } else if (index == 0) {
+                  amount3 = Math.hypot(abs2, amount2);
+               } else if (index == 2) {
+                  amount3 = amount < 0.52 ? abs2 : Math.hypot(abs2, 2.0 * (amount - 0.52));
                } else {
-                  var20 = Math.max(var14, Math.abs(var18));
+                  amount3 = Math.max(abs2, Math.abs(amount2));
                }
 
-               if (!(var20 > 1.05)) {
-                  boolean var22 = var20 >= 1.0 - 2.0 * var9 / Math.min(var6, var7) || var13 == var11;
-                  if (!var22 && var5) {
-                     if (var1 == 4 && var13 == var11 + Math.min(3, Math.max(1, var7 / 4)) && (var12 == var6 / 4 || var12 == 3 * var6 / 4)) {
-                        put(var0, var12, var13, var10, var3);
+               if (!(amount3 > 1.05)) {
+                  boolean flag2 = amount3 >= 1.0 - 2.0 * max2 / Math.min(width, height) || index6 == index4;
+                  if (!flag2 && flag) {
+                     if (index == 4 && index6 == index4 + Math.min(3, Math.max(1, height / 4)) && (index5 == width / 4 || index5 == 3 * width / 4)) {
+                        put(studioDocument, index5, index6, index3, blockEntry2);
                      }
                   } else {
-                     put(var0, var12, var13, var10, var13 != var11 && var10 % 8 != 0 ? var2 : var3);
+                     put(studioDocument, index5, index6, index3, index6 != index4 && index3 % 8 != 0 ? blockEntry : blockEntry2);
                   }
                }
             }
          }
 
-         if (var10 % 7 == 0) {
-            put(var0, var6 / 2, var7 - 1, var10, b("glowstone"));
+         if (index3 % 7 == 0) {
+            put(studioDocument, width / 2, height - 1, index3, b("glowstone"));
          }
       }
    }
 
-   private static void district(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, Random var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getHeight();
-      int var7 = var0.getLength();
-      int var8 = Math.max(5, var1 == 3 ? 8 : 12);
-      BlockEntry var9 = b("glass");
-      BlockEntry var10 = b("grass");
-      BlockEntry var11 = b("glowstone");
-      box(var0, 0, 0, 0, var5 - 1, 0, var7 - 1, var3);
+   private static void district(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, Random random) {
+      int width = studioDocument.getWidth();
+      int height = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      int max2 = Math.max(5, index == 3 ? 8 : 12);
+      BlockEntry blockEntry3 = b("glass");
+      BlockEntry blockEntry4 = b("grass");
+      BlockEntry blockEntry5 = b("glowstone");
+      box(studioDocument, 0, 0, 0, width - 1, 0, length2 - 1, blockEntry2);
 
-      for (int var12 = 0; var12 < var5; var12++) {
-         for (int var13 = 0; var13 < var7; var13++) {
-            if (var12 % var8 < 2 || var13 % var8 < 2) {
-               put(var0, var12, 0, var13, var2);
-               if (var12 % var8 == 0 && var13 % 7 == 0 || var13 % var8 == 0 && var12 % 7 == 0) {
-                  put(var0, var12, 1, var13, var11);
+      for (int index2 = 0; index2 < width; index2++) {
+         for (int index3 = 0; index3 < length2; index3++) {
+            if (index2 % max2 < 2 || index3 % max2 < 2) {
+               put(studioDocument, index2, 0, index3, blockEntry);
+               if (index2 % max2 == 0 && index3 % 7 == 0 || index3 % max2 == 0 && index2 % 7 == 0) {
+                  put(studioDocument, index2, 1, index3, blockEntry5);
                }
             }
          }
       }
 
-      for (int var21 = 3; var21 < var5 - 2; var21 += var8) {
-         for (int var22 = 3; var22 < var7 - 2; var22 += var8) {
-            int var14 = Math.min(var5 - 1, var21 + var8 - 5);
-            int var15 = Math.min(var7 - 1, var22 + var8 - 5);
-            int var16 = var1 == 3
-               ? Math.max(2, var6 / 2 + var4.nextInt(Math.max(1, var6 / 2)))
-               : (var1 == 1 ? Math.max(2, var6 / 3) : (var1 == 2 ? Math.max(2, var6 * 2 / 3) : Math.max(2, var6 / 3 + var4.nextInt(Math.max(1, var6 / 2)))));
-            if (var1 == 4 && var4.nextBoolean()) {
-               box(var0, var21, 0, var22, var14, 0, var15, var10);
-               box(var0, var21, 1, var22, var21, var6 / 4, var22, b("log"));
+      for (int index8 = 3; index8 < width - 2; index8 += max2) {
+         for (int index9 = 3; index9 < length2 - 2; index9 += max2) {
+            int min2 = Math.min(width - 1, index8 + max2 - 5);
+            int min3 = Math.min(length2 - 1, index9 + max2 - 5);
+            int index4 = index == 3
+               ? Math.max(2, height / 2 + random.nextInt(Math.max(1, height / 2)))
+               : (index == 1 ? Math.max(2, height / 3) : (index == 2 ? Math.max(2, height * 2 / 3) : Math.max(2, height / 3 + random.nextInt(Math.max(1, height / 2)))));
+            if (index == 4 && random.nextBoolean()) {
+               box(studioDocument, index8, 0, index9, min2, 0, min3, blockEntry4);
+               box(studioDocument, index8, 1, index9, index8, height / 4, index9, b("log"));
             } else {
-               for (int var17 = 1; var17 < var16; var17++) {
-                  for (int var18 = var21; var18 <= var14; var18++) {
-                     for (int var19 = var22; var19 <= var15; var19++) {
-                        boolean var20 = var18 == var21 || var18 == var14 || var19 == var22 || var19 == var15;
-                        if (var20 || var17 % 5 == 0 || var17 == var16 - 1) {
-                           put(var0, var18, var17, var19, var20 && var17 % 5 >= 2 && var18 % 3 != 0 && var19 % 3 != 0 ? var9 : (var20 ? var2 : var3));
+               for (int index5 = 1; index5 < index4; index5++) {
+                  for (int index6 = index8; index6 <= min2; index6++) {
+                     for (int index7 = index9; index7 <= min3; index7++) {
+                        boolean flag = index6 == index8 || index6 == min2 || index7 == index9 || index7 == min3;
+                        if (flag || index5 % 5 == 0 || index5 == index4 - 1) {
+                           put(studioDocument, index6, index5, index7, flag && index5 % 5 >= 2 && index6 % 3 != 0 && index7 % 3 != 0 ? blockEntry3 : (flag ? blockEntry : blockEntry2));
                         }
                      }
                   }
                }
 
-               if (var1 == 1) {
-                  for (int var23 = var21; var23 <= var14; var23++) {
-                     box(var0, var23, var16, var22, var23, var16 + Math.min(var23 - var21, var14 - var23), var15, var3);
+               if (index == 1) {
+                  for (int index10 = index8; index10 <= min2; index10++) {
+                     box(studioDocument, index10, index4, index9, index10, index4 + Math.min(index10 - index8, min2 - index10), min3, blockEntry2);
                   }
                }
 
-               if (var1 == 5) {
-                  box(var0, var21, 2, var22 - 1, var14, 2, var22 - 1, var3);
+               if (index == 5) {
+                  box(studioDocument, index8, 2, index9 - 1, min2, 2, index9 - 1, blockEntry2);
                }
 
-               box(var0, (var21 + var14) / 2, 1, var22, (var21 + var14) / 2, 2, var22, BlockEntry.AIR);
+               box(studioDocument, (index8 + min2) / 2, 1, index9, (index8 + min2) / 2, 2, index9, BlockEntry.AIR);
             }
          }
       }
    }
 
-   private static void maze(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, int var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getHeight();
-      int var7 = var0.getLength();
-      int var8 = (var5 - 1) / 2;
-      int var9 = (var7 - 1) / 2;
-      boolean[][] var10 = new boolean[var5][var7];
-      boolean[][] var11 = new boolean[var8][var9];
-      int[] var12 = new int[var8 * var9];
-      Random var13 = new Random(var4 + var1 * 1087L);
-      int var14 = 0;
-      var12[0] = 0;
-      var11[0][0] = true;
-      var10[1][1] = true;
-      int[] var15 = new int[]{1, -1, 0, 0};
-      int[] var16 = new int[]{0, 0, 1, -1};
-      int[] var17 = new int[4];
+   private static void maze(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, int index2) {
+      int width = studioDocument.getWidth();
+      int height = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      int index3 = (width - 1) / 2;
+      int index4 = (length2 - 1) / 2;
+      boolean[][] booleanArray = new boolean[width][length2];
+      boolean[][] booleanArray2 = new boolean[index3][index4];
+      int[] intArray = new int[index3 * index4];
+      Random random = new Random(index2 + index * 1087L);
+      int index5 = 0;
+      intArray[0] = 0;
+      booleanArray2[0][0] = true;
+      booleanArray[1][1] = true;
+      int[] intArray2 = new int[]{1, -1, 0, 0};
+      int[] intArray3 = new int[]{0, 0, 1, -1};
+      int[] intArray4 = new int[4];
 
-      while (var14 >= 0) {
-         int var18 = var12[var14] % var8;
-         int var19 = var12[var14] / var8;
-         int var20 = 0;
+      while (index5 >= 0) {
+         int index6 = intArray[index5] % index3;
+         int index7 = intArray[index5] / index3;
+         int index8 = 0;
 
-         for (int var21 = 0; var21 < 4; var21++) {
-            int var22 = var18 + var15[var21];
-            int var23 = var19 + var16[var21];
-            if (var22 >= 0 && var23 >= 0 && var22 < var8 && var23 < var9 && !var11[var22][var23]) {
-               var17[var20++] = var21;
+         for (int index9 = 0; index9 < 4; index9++) {
+            int index10 = index6 + intArray2[index9];
+            int index11 = index7 + intArray3[index9];
+            if (index10 >= 0 && index11 >= 0 && index10 < index3 && index11 < index4 && !booleanArray2[index10][index11]) {
+               intArray4[index8++] = index9;
             }
          }
 
-         if (var20 == 0) {
-            var14--;
+         if (index8 == 0) {
+            index5--;
          } else {
-            int var28 = var17[var13.nextInt(var20)];
-            int var30 = var18 + var15[var28];
-            int var32 = var19 + var16[var28];
-            var11[var30][var32] = true;
-            var10[var18 * 2 + 1 + var15[var28]][var19 * 2 + 1 + var16[var28]] = true;
-            var10[var30 * 2 + 1][var32 * 2 + 1] = true;
-            var12[++var14] = var32 * var8 + var30;
+            int index14 = intArray4[random.nextInt(index8)];
+            int index16 = index6 + intArray2[index14];
+            int index18 = index7 + intArray3[index14];
+            booleanArray2[index16][index18] = true;
+            booleanArray[index6 * 2 + 1 + intArray2[index14]][index7 * 2 + 1 + intArray3[index14]] = true;
+            booleanArray[index16 * 2 + 1][index18 * 2 + 1] = true;
+            intArray[++index5] = index18 * index3 + index16;
          }
       }
 
-      var10[0][1] = true;
+      booleanArray[0][1] = true;
 
-      for (int var24 = 2 * var8 - 1; var24 < var5; var24++) {
-         var10[var24][2 * var9 - 1] = true;
+      for (int index12 = 2 * index3 - 1; index12 < width; index12++) {
+         booleanArray[index12][2 * index4 - 1] = true;
       }
 
-      BlockEntry var25 = b("leaves:0");
-      BlockEntry var26 = b("packed_ice");
+      BlockEntry blockEntry3 = b("leaves:0");
+      BlockEntry blockEntry4 = b("packed_ice");
 
-      for (int var27 = 0; var27 < var5; var27++) {
-         for (int var29 = 0; var29 < var7; var29++) {
-            put(var0, var27, 0, var29, var3);
-            if (!var10[var27][var29]) {
-               int var31 = var1 == 1 ? Math.min(3, var6 - 1) : (var1 == 3 ? Math.max(1, var13.nextInt(Math.max(2, var6))) : Math.max(1, var6 - 1));
-               box(var0, var27, 1, var29, var27, var31, var29, var1 == 1 ? var25 : (var1 == 5 ? var26 : var2));
-               if (var1 == 2 && (var27 + var29) % 7 == 0) {
-                  put(var0, var27, var31, var29, b("glowstone"));
+      for (int index13 = 0; index13 < width; index13++) {
+         for (int index15 = 0; index15 < length2; index15++) {
+            put(studioDocument, index13, 0, index15, blockEntry2);
+            if (!booleanArray[index13][index15]) {
+               int index17 = index == 1 ? Math.min(3, height - 1) : (index == 3 ? Math.max(1, random.nextInt(Math.max(2, height))) : Math.max(1, height - 1));
+               box(studioDocument, index13, 1, index15, index13, index17, index15, index == 1 ? blockEntry3 : (index == 5 ? blockEntry4 : blockEntry));
+               if (index == 2 && (index13 + index15) % 7 == 0) {
+                  put(studioDocument, index13, index17, index15, b("glowstone"));
                }
-            } else if (var1 == 4 && var6 > 4 && var29 % 6 == 2) {
-               put(var0, var27, var6 - 1, var29, var3);
+            } else if (index == 4 && height > 4 && index15 % 6 == 2) {
+               put(studioDocument, index13, height - 1, index15, blockEntry2);
             }
          }
       }
    }
 
-   private static double noise(double var0, double var2, int var4) {
-      return 0.48 * Math.sin(var0 * 5.7 + var4 * 0.17) * Math.cos(var2 * 6.1 + var4 * 0.23)
-         + 0.33 * Math.sin(var0 * 12.0 + var2 * 7.0 + var4 * 0.08)
-         + 0.19 * Math.cos(var2 * 19.0 - var0 * 12.0 + var4 * 0.9);
+   private static double noise(double amount, double amount2, int index) {
+      return 0.48 * Math.sin(amount * 5.7 + index * 0.17) * Math.cos(amount2 * 6.1 + index * 0.23)
+         + 0.33 * Math.sin(amount * 12.0 + amount2 * 7.0 + index * 0.08)
+         + 0.19 * Math.cos(amount2 * 19.0 - amount * 12.0 + index * 0.9);
    }
 
-   private static void landscape(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, int var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getHeight();
-      int var7 = var0.getLength();
-      BlockEntry var8 = b("stained_glass:11");
-      BlockEntry var9 = b("stained_hardened_clay:14");
+   private static void landscape(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, int index2) {
+      int width = studioDocument.getWidth();
+      int height = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      BlockEntry blockEntry3 = b("stained_glass:11");
+      BlockEntry blockEntry4 = b("stained_hardened_clay:14");
 
-      for (int var10 = 0; var10 < var5; var10++) {
-         for (int var11 = 0; var11 < var7; var11++) {
-            double var12 = 2.0 * (var10 + 0.5) / var5 - 1.0;
-            double var14 = 2.0 * (var11 + 0.5) / var7 - 1.0;
-            double var16 = Math.hypot(var12, var14);
-            double var18 = noise(var12, var14, var4);
-            double var20;
-            switch (var1) {
+      for (int index3 = 0; index3 < width; index3++) {
+         for (int index4 = 0; index4 < length2; index4++) {
+            double amount = 2.0 * (index3 + 0.5) / width - 1.0;
+            double amount2 = 2.0 * (index4 + 0.5) / length2 - 1.0;
+            double hypot2 = Math.hypot(amount, amount2);
+            double noise2 = noise(amount, amount2, index2);
+            double amount3;
+            switch (index) {
                case 0:
-                  var20 = 0.18 + 0.72 * Math.exp(-3.0 * Math.pow(var12 - 0.23 * Math.sin(3.0 * var14), 2.0)) + 0.16 * var18;
+                  amount3 = 0.18 + 0.72 * Math.exp(-3.0 * Math.pow(amount - 0.23 * Math.sin(3.0 * amount2), 2.0)) + 0.16 * noise2;
                   break;
                case 1:
-                  var20 = 0.13 + 0.72 * Math.min(1.0, Math.abs(var12 - 0.24 * Math.sin(4.0 * var14)) * 5.0) + 0.1 * var18;
+                  amount3 = 0.13 + 0.72 * Math.min(1.0, Math.abs(amount - 0.24 * Math.sin(4.0 * amount2)) * 5.0) + 0.1 * noise2;
                   break;
                case 2:
-                  var20 = Math.max(0.08, (0.93 - var16) * 1.45) * Math.min(1.0, 0.22 + var16 * 3.0) + 0.1 * var18;
+                  amount3 = Math.max(0.08, (0.93 - hypot2) * 1.45) * Math.min(1.0, 0.22 + hypot2 * 3.0) + 0.1 * noise2;
                   break;
                case 3:
-                  var20 = 0.2
+                  amount3 = 0.2
                      + 0.65
                         * Math.max(
-                           Math.exp(-8.0 * Math.pow(var12 + 0.5, 2.0) - 8.0 * Math.pow(var14 + 0.3, 2.0)),
-                           Math.exp(-8.0 * Math.pow(var12 - 0.38, 2.0) - 10.0 * Math.pow(var14 - 0.35, 2.0))
+                           Math.exp(-8.0 * Math.pow(amount + 0.5, 2.0) - 8.0 * Math.pow(amount2 + 0.3, 2.0)),
+                           Math.exp(-8.0 * Math.pow(amount - 0.38, 2.0) - 10.0 * Math.pow(amount2 - 0.35, 2.0))
                         )
-                     + 0.15 * var18;
+                     + 0.15 * noise2;
                   break;
                case 4:
-                  var20 = 0.38 + 0.22 * Math.sin(var14 * 9.0 + var12 * 3.0) + 0.07 * var18;
+                  amount3 = 0.38 + 0.22 * Math.sin(amount2 * 9.0 + amount * 3.0) + 0.07 * noise2;
                   break;
                default:
-                  var20 = 0.15 + Math.floor(5.0 * Math.max(0.0, 1.0 - var16 + 0.15 * var18)) * 0.14;
+                  amount3 = 0.15 + Math.floor(5.0 * Math.max(0.0, 1.0 - hypot2 + 0.15 * noise2)) * 0.14;
             }
 
-            int var22 = Math.max(0, Math.min(var6 - 1, (int)(var20 * var6)));
-            box(var0, var10, 0, var11, var10, var22, var11, var2);
-            put(var0, var10, var22, var11, var1 == 2 && var16 < 0.16 ? var9 : var3);
-            if (var1 == 3) {
-               for (int var23 = var22 + 1; var23 < Math.min(var6, var6 / 4); var23++) {
-                  put(var0, var10, var23, var11, var8);
-               }
-            }
-         }
-      }
-   }
-
-   private static void celestial(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, int var4, boolean var5, int var6) {
-      int var7 = var0.getWidth();
-      int var8 = var0.getHeight();
-      int var9 = var0.getLength();
-      double var10 = Math.max(0.04, 2.0 * Math.max(1, var6) / Math.min(var7, Math.min(var8, var9)));
-
-      for (int var12 = 0; var12 < var8; var12++) {
-         for (int var13 = 0; var13 < var9; var13++) {
-            for (int var14 = 0; var14 < var7; var14++) {
-               double var15 = 2.0 * (var14 + 0.5) / var7 - 1.0;
-               double var17 = 2.0 * (var13 + 0.5) / var9 - 1.0;
-               double var19 = 2.0 * (var12 + 0.5) / var8 - 1.0;
-               double var21 = Math.hypot(var15, var17);
-               double var23 = Math.sqrt(var15 * var15 + var19 * var19 + var17 * var17);
-               double var25 = var1 == 4 ? 0.55 : (var1 == 2 ? 0.86 : 0.93);
-               if (var1 == 1) {
-                  var25 -= 0.18 * Math.max(0.0, Math.sin(var15 * 14.0 + var19 * 11.0 + var4) * Math.cos(var17 * 13.0 - var19 * 7.0));
-               }
-
-               if (var1 == 2) {
-                  var25 += 0.15 * noise(var15, var17 + var19, var4);
-               }
-
-               if (var1 != 5 || !(Math.abs(var15 - var19 * 0.35) < 0.09)) {
-                  boolean var27 = var23 <= var25 && (!var5 || var23 >= var25 - var10);
-                  if (var1 == 3) {
-                     double var28 = Math.sqrt(Math.pow(var15 + 0.4, 2.0) + var19 * var19 + var17 * var17);
-                     var27 = var28 <= 0.53 && (!var5 || var28 >= 0.53 - var10)
-                        || var15 > -0.1 && Math.abs(var19) < 0.26 - 0.16 * var15 && Math.abs(var17) < 0.22 - 0.13 * var15;
-                  }
-
-                  if (var27) {
-                     put(var0, var14, var12, var13, noise(var15, var17 + var19, var4) > 0.16 ? var3 : var2);
-                  }
-
-                  if (var1 == 4 && var21 > 0.68 && var21 < 0.96 && Math.abs(var19 - 0.24 * var15) < Math.max(0.07, 1.0 / var8)) {
-                     put(var0, var14, var12, var13, var3);
-                  }
+            int max2 = Math.max(0, Math.min(height - 1, (int)(amount3 * height)));
+            box(studioDocument, index3, 0, index4, index3, max2, index4, blockEntry);
+            put(studioDocument, index3, max2, index4, index == 2 && hypot2 < 0.16 ? blockEntry4 : blockEntry2);
+            if (index == 3) {
+               for (int index5 = max2 + 1; index5 < Math.min(height, height / 4); index5++) {
+                  put(studioDocument, index3, index5, index4, blockEntry3);
                }
             }
          }
       }
    }
 
-   private static void dungeon(StudioDocument var0, int var1, BlockEntry var2, BlockEntry var3, int var4) {
-      int var5 = var0.getWidth();
-      int var6 = var0.getHeight();
-      int var7 = var0.getLength();
-      int var8 = var5 / 2;
-      int var9 = var7 / 2;
-      BlockEntry var10 = b("glowstone");
-      Random var11 = new Random(var4 + var1 * 547L);
-      box(var0, 0, 0, 0, var5 - 1, 0, var7 - 1, var3);
-      if (var6 > 1) {
-         box(var0, 0, var6 - 1, 0, var5 - 1, var6 - 1, var7 - 1, var3);
+   private static void celestial(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, int index2, boolean flag, int index3) {
+      int width = studioDocument.getWidth();
+      int height = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      double max2 = Math.max(0.04, 2.0 * Math.max(1, index3) / Math.min(width, Math.min(height, length2)));
+
+      for (int index4 = 0; index4 < height; index4++) {
+         for (int index5 = 0; index5 < length2; index5++) {
+            for (int index6 = 0; index6 < width; index6++) {
+               double amount = 2.0 * (index6 + 0.5) / width - 1.0;
+               double amount2 = 2.0 * (index5 + 0.5) / length2 - 1.0;
+               double amount3 = 2.0 * (index4 + 0.5) / height - 1.0;
+               double hypot2 = Math.hypot(amount, amount2);
+               double sqrt2 = Math.sqrt(amount * amount + amount3 * amount3 + amount2 * amount2);
+               double amount4 = index == 4 ? 0.55 : (index == 2 ? 0.86 : 0.93);
+               if (index == 1) {
+                  amount4 -= 0.18 * Math.max(0.0, Math.sin(amount * 14.0 + amount3 * 11.0 + index2) * Math.cos(amount2 * 13.0 - amount3 * 7.0));
+               }
+
+               if (index == 2) {
+                  amount4 += 0.15 * noise(amount, amount2 + amount3, index2);
+               }
+
+               if (index != 5 || !(Math.abs(amount - amount3 * 0.35) < 0.09)) {
+                  boolean flag2 = sqrt2 <= amount4 && (!flag || sqrt2 >= amount4 - max2);
+                  if (index == 3) {
+                     double sqrt3 = Math.sqrt(Math.pow(amount + 0.4, 2.0) + amount3 * amount3 + amount2 * amount2);
+                     flag2 = sqrt3 <= 0.53 && (!flag || sqrt3 >= 0.53 - max2)
+                        || amount > -0.1 && Math.abs(amount3) < 0.26 - 0.16 * amount && Math.abs(amount2) < 0.22 - 0.13 * amount;
+                  }
+
+                  if (flag2) {
+                     put(studioDocument, index6, index4, index5, noise(amount, amount2 + amount3, index2) > 0.16 ? blockEntry2 : blockEntry);
+                  }
+
+                  if (index == 4 && hypot2 > 0.68 && hypot2 < 0.96 && Math.abs(amount3 - 0.24 * amount) < Math.max(0.07, 1.0 / height)) {
+                     put(studioDocument, index6, index4, index5, blockEntry2);
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   private static void dungeon(StudioDocument studioDocument, int index, BlockEntry blockEntry, BlockEntry blockEntry2, int index2) {
+      int width = studioDocument.getWidth();
+      int height = studioDocument.getHeight();
+      int length2 = studioDocument.getLength();
+      int index3 = width / 2;
+      int index4 = length2 / 2;
+      BlockEntry blockEntry3 = b("glowstone");
+      Random random = new Random(index2 + index * 547L);
+      box(studioDocument, 0, 0, 0, width - 1, 0, length2 - 1, blockEntry2);
+      if (height > 1) {
+         box(studioDocument, 0, height - 1, 0, width - 1, height - 1, length2 - 1, blockEntry2);
       }
 
-      for (int var12 = 0; var12 < var5; var12++) {
-         for (int var13 = 0; var13 < var7; var13++) {
-            boolean var14 = var12 == 0 || var13 == 0 || var12 == var5 - 1 || var13 == var7 - 1;
-            boolean var15;
-            switch (var1) {
+      for (int index5 = 0; index5 < width; index5++) {
+         for (int index6 = 0; index6 < length2; index6++) {
+            boolean flag = index5 == 0 || index6 == 0 || index5 == width - 1 || index6 == length2 - 1;
+            boolean flag2;
+            switch (index) {
                case 0:
-                  var15 = var12 % 7 == 0 && Math.abs(var13 - var9) > 1 && var13 % 5 != 2;
+                  flag2 = index5 % 7 == 0 && Math.abs(index6 - index4) > 1 && index6 % 5 != 2;
                   break;
                case 1:
-                  var15 = var12 % 5 == 1 && var13 % 6 == 2;
+                  flag2 = index5 % 5 == 1 && index6 % 6 == 2;
                   break;
                case 2:
-                  var15 = Math.abs(var12 - var8) == Math.max(1, var5 / 4) && Math.abs(var13 - var9) > 1
-                     || Math.abs(var13 - var9) == Math.max(1, var7 / 4) && Math.abs(var12 - var8) > 1;
+                  flag2 = Math.abs(index5 - index3) == Math.max(1, width / 4) && Math.abs(index6 - index4) > 1
+                     || Math.abs(index6 - index4) == Math.max(1, length2 / 4) && Math.abs(index5 - index3) > 1;
                   break;
                case 3:
-                  var15 = (var12 % 7 == 0 || var13 % 7 == 0) && Math.abs(var12 - var8) > 1 && Math.abs(var13 - var9) > 1 && (var12 + var13) % 5 != 2;
+                  flag2 = (index5 % 7 == 0 || index6 % 7 == 0) && Math.abs(index5 - index3) > 1 && Math.abs(index6 - index4) > 1 && (index5 + index6) % 5 != 2;
                   break;
                case 4:
-                  var15 = var12 % 5 == 0 && var13 % 5 == 0;
+                  flag2 = index5 % 5 == 0 && index6 % 5 == 0;
                   break;
                default:
-                  var15 = Math.sin(var12 * 0.8 + var4) * Math.cos(var13 * 0.56) > 0.5 && Math.abs(var12 - var8) > 1 && Math.abs(var13 - var9) > 1;
+                  flag2 = Math.sin(index5 * 0.8 + index2) * Math.cos(index6 * 0.56) > 0.5 && Math.abs(index5 - index3) > 1 && Math.abs(index6 - index4) > 1;
             }
 
-            if (!var14 && !var15) {
-               if (var1 == 1 && Math.abs(var12 - var8) > 1 && Math.abs(var13 - var9) > 1) {
-                  put(var0, var12, 0, var13, b("stained_glass:11"));
-               } else if (var1 == 4 && Math.abs(var12 - var8) > 2 && Math.abs(var13 - var9) > 2 && var11.nextInt(6) == 0) {
-                  put(var0, var12, 0, var13, b("stained_hardened_clay:14"));
+            if (!flag && !flag2) {
+               if (index == 1 && Math.abs(index5 - index3) > 1 && Math.abs(index6 - index4) > 1) {
+                  put(studioDocument, index5, 0, index6, b("stained_glass:11"));
+               } else if (index == 4 && Math.abs(index5 - index3) > 2 && Math.abs(index6 - index4) > 2 && random.nextInt(6) == 0) {
+                  put(studioDocument, index5, 0, index6, b("stained_hardened_clay:14"));
                }
             } else {
-               box(var0, var12, 1, var13, var12, var6 - 2, var13, var2);
+               box(studioDocument, index5, 1, index6, index5, height - 2, index6, blockEntry);
             }
 
-            if (!var14 && (var12 % 6 == 3 && var13 % 6 == 3 || var12 == var8 && var13 % 6 == 0)) {
-               put(var0, var12, var6 - 1, var13, var10);
+            if (!flag && (index5 % 6 == 3 && index6 % 6 == 3 || index5 == index3 && index6 % 6 == 0)) {
+               put(studioDocument, index5, height - 1, index6, blockEntry3);
             }
          }
       }
 
-      box(var0, var8, 1, 0, var8, Math.min(3, var6 - 2), 0, BlockEntry.AIR);
-      box(var0, var8, 1, var7 - 1, var8, Math.min(3, var6 - 2), var7 - 1, BlockEntry.AIR);
+      box(studioDocument, index3, 1, 0, index3, Math.min(3, height - 2), 0, BlockEntry.AIR);
+      box(studioDocument, index3, 1, length2 - 1, index3, Math.min(3, height - 2), length2 - 1, BlockEntry.AIR);
    }
 }

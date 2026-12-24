@@ -13,10 +13,10 @@ public final class GuiSelectionTools extends GuiScreen {
    private String status = "Виділи ділянку в редакторі перед використанням.";
    private long warn;
 
-   public GuiSelectionTools(GuiScreen var1, StudioDocument var2, BlockEntry var3) {
-      this.parent = var1;
-      this.document = var2;
-      this.material = var3;
+   public GuiSelectionTools(GuiScreen guiScreen, StudioDocument studioDocument, BlockEntry blockEntry) {
+      this.parent = guiScreen;
+      this.document = studioDocument;
+      this.material = blockEntry;
    }
 
    private int left() {
@@ -29,26 +29,26 @@ public final class GuiSelectionTools extends GuiScreen {
 
    public void initGui() {
       this.buttonList.clear();
-      int var1 = this.left();
-      int var2 = this.top() + 42;
-      int var3 = this.width - 2 * var1;
+      int left2 = this.left();
+      int index = this.top() + 42;
+      int index2 = this.width - 2 * left2;
 
-      for (int var4 = 0; var4 < 7; var4++) {
-         int var5 = var4 % 2;
+      for (int index3 = 0; index3 < 7; index3++) {
+         int index4 = index3 % 2;
          this.buttonList
             .add(
-               new UiTheme.FlatButton(var4, var1 + var5 * (var3 / 2), var2 + var4 / 2 * 23, var3 / 2 - 4, 20, SelectionTools.NAMES[var4], UiTheme.ACCENT_CYAN)
+               new UiTheme.FlatButton(index3, left2 + index4 * (index2 / 2), index + index3 / 2 * 23, index2 / 2 - 4, 20, SelectionTools.NAMES[index3], UiTheme.ACCENT_CYAN)
             );
       }
 
-      this.buttonList.add(new UiTheme.FlatButton(8, var1 + var3 / 2, var2 + 69, var3 / 2 - 4, 20, "Назад", UiTheme.ACCENT_CYAN));
+      this.buttonList.add(new UiTheme.FlatButton(8, left2 + index2 / 2, index + 69, index2 / 2 - 4, 20, "Назад", UiTheme.ACCENT_CYAN));
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int index, int index2, float scale) {
       drawRect(0, 0, this.width, this.height, UiTheme.BG_PANEL);
       this.drawCenteredString(this.fontRendererObj, "Інструменти ділянки та автодекор", this.width / 2, this.top() + 5, UiTheme.TEXT_PRIMARY);
       this.drawString(this.fontRendererObj, "4 інструменти · нові блоки тільки в порожніх клітинках", this.left(), this.top() + 22, UiTheme.TEXT_DIM);
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
       this.drawString(
          this.fontRendererObj,
          this.fontRendererObj.trimStringToWidth(this.status, this.width - 2 * this.left()),
@@ -58,24 +58,24 @@ public final class GuiSelectionTools extends GuiScreen {
       );
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          this.mc.displayGuiScreen(this.parent);
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.enabled) {
-         int var2 = var1.id;
-         if (var2 == 8) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         int id2 = guiButton.id;
+         if (id2 == 8) {
             this.mc.displayGuiScreen(this.parent);
          } else {
-            int var3;
-            if (var2 == 6) {
+            int index;
+            if (id2 == 6) {
                if (this.document.layerLocked[this.document.activeStudioLayer]) {
-                  var3 = -2;
+                  index = -2;
                } else if ((long)this.document.getWidth() * this.document.getHeight() * this.document.getLength() > 250000L) {
-                  var3 = -4;
+                  index = -4;
                } else {
                   if (System.currentTimeMillis() >= this.warn) {
                      this.warn = System.currentTimeMillis() + 5000L;
@@ -84,14 +84,14 @@ public final class GuiSelectionTools extends GuiScreen {
                   }
 
                   this.warn = 0L;
-                  var3 = AutoDetailer.applyDetailAndWeathering(this.document);
+                  index = AutoDetailer.applyDetailAndWeathering(this.document);
                }
             } else {
                this.warn = 0L;
-               var3 = SelectionTools.apply(this.document, var2, this.material);
+               index = SelectionTools.apply(this.document, id2, this.material);
             }
 
-            switch (var3) {
+            switch (index) {
                case -4:
                   this.status = "Зменш ділянку до 250 000 клітинок.";
                   break;
@@ -105,7 +105,7 @@ public final class GuiSelectionTools extends GuiScreen {
                   this.status = "Спершу виділи ділянку.";
                   break;
                default:
-                  this.status = "Змінено блоків: " + var3 + (var3 > 0 ? " · скасування доступне в редакторі" : "");
+                  this.status = "Змінено блоків: " + index + (index > 0 ? " · скасування доступне в редакторі" : "");
             }
          }
       }

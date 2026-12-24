@@ -36,128 +36,128 @@ public final class SkinStatueGenerator {
    private SkinStatueGenerator() {
    }
 
-   public static StudioDocument fromUsername(String var0) throws Exception {
-      String var1 = var0 == null ? "" : var0.trim().replaceAll("[^a-zA-Z0-9_]", "");
-      if (var1.isEmpty() || var1.length() > 16) {
+   public static StudioDocument fromUsername(String text) throws Exception {
+      String text2 = text == null ? "" : text.trim().replaceAll("[^a-zA-Z0-9_]", "");
+      if (text2.isEmpty() || text2.length() > 16) {
          throw new IllegalArgumentException("Введи коректний нікнейм (1-16 символів)");
       } else {
-         URL var2 = new URL("https://minotar.net/skin/" + var1);
-         HttpURLConnection var3 = (HttpURLConnection)var2.openConnection();
+         URL url = new URL("https://minotar.net/skin/" + text2);
+         HttpURLConnection openConnection2 = (HttpURLConnection)url.openConnection();
          try {
-            var3.setConnectTimeout(10000);
-            var3.setReadTimeout(15000);
-            var3.setRequestProperty("User-Agent", "ANS-AI-Studio/3.1");
-            BufferedImage var4;
-            try (java.io.InputStream in = var3.getInputStream()) {
-               var4 = readBounded(in);
+            openConnection2.setConnectTimeout(10000);
+            openConnection2.setReadTimeout(15000);
+            openConnection2.setRequestProperty("User-Agent", "ANS-AI-Studio/3.1");
+            BufferedImage bufferedImage;
+            try (java.io.InputStream in = openConnection2.getInputStream()) {
+               bufferedImage = readBounded(in);
             }
-            if (var4 == null) {
-               throw new IllegalArgumentException("Не вдалося завантажити скін: " + var1);
+            if (bufferedImage == null) {
+               throw new IllegalArgumentException("Не вдалося завантажити скін: " + text2);
             } else {
-               return buildFromImage(var4, "Statue_" + var1);
+               return buildFromImage(bufferedImage, "Statue_" + text2);
             }
          } finally {
-            var3.disconnect();
+            openConnection2.disconnect();
          }
       }
    }
 
-   public static StudioDocument fromFile(File var0) throws Exception {
-      BufferedImage var1 = readBounded(var0);
-      if (var1 == null) {
+   public static StudioDocument fromFile(File file) throws Exception {
+      BufferedImage bounded = readBounded(file);
+      if (bounded == null) {
          throw new IllegalArgumentException("Не вдалося прочитати PNG скіна");
       } else {
-         return buildFromImage(var1, "Statue_" + var0.getName().replaceAll("\\.[^.]+$", ""));
+         return buildFromImage(bounded, "Statue_" + file.getName().replaceAll("\\.[^.]+$", ""));
       }
    }
 
-   private static StudioDocument buildFromImage(BufferedImage var0, String var1) {
-      StudioDocument var2 = new StudioDocument(var1, 16, 32, 8);
-      boolean var3 = var0.getHeight() >= 64;
-      drawBox(var2, var0, 0, 0, 2, 4, 12, 4, 4, 20, 0, 20, 8, 20, 12, 20, 4, 16, 8, 16);
-      if (var3) {
-         drawBox(var2, var0, 8, 0, 2, 4, 12, 4, 20, 52, 16, 52, 24, 52, 28, 52, 20, 48, 24, 48);
+   private static StudioDocument buildFromImage(BufferedImage bufferedImage, String text) {
+      StudioDocument studioDocument = new StudioDocument(text, 16, 32, 8);
+      boolean flag = bufferedImage.getHeight() >= 64;
+      drawBox(studioDocument, bufferedImage, 0, 0, 2, 4, 12, 4, 4, 20, 0, 20, 8, 20, 12, 20, 4, 16, 8, 16);
+      if (flag) {
+         drawBox(studioDocument, bufferedImage, 8, 0, 2, 4, 12, 4, 20, 52, 16, 52, 24, 52, 28, 52, 20, 48, 24, 48);
       } else {
-         drawBox(var2, var0, 8, 0, 2, 4, 12, 4, 4, 20, 0, 20, 8, 20, 12, 20, 4, 16, 8, 16);
+         drawBox(studioDocument, bufferedImage, 8, 0, 2, 4, 12, 4, 4, 20, 0, 20, 8, 20, 12, 20, 4, 16, 8, 16);
       }
 
-      drawBox(var2, var0, 4, 12, 2, 8, 12, 4, 20, 20, 16, 20, 28, 20, 32, 20, 20, 16, 28, 16);
-      drawBox(var2, var0, 0, 12, 2, 4, 12, 4, 44, 20, 40, 20, 48, 20, 52, 20, 44, 16, 48, 16);
-      if (var3) {
-         drawBox(var2, var0, 12, 12, 2, 4, 12, 4, 36, 52, 32, 52, 40, 52, 44, 52, 36, 48, 40, 48);
+      drawBox(studioDocument, bufferedImage, 4, 12, 2, 8, 12, 4, 20, 20, 16, 20, 28, 20, 32, 20, 20, 16, 28, 16);
+      drawBox(studioDocument, bufferedImage, 0, 12, 2, 4, 12, 4, 44, 20, 40, 20, 48, 20, 52, 20, 44, 16, 48, 16);
+      if (flag) {
+         drawBox(studioDocument, bufferedImage, 12, 12, 2, 4, 12, 4, 36, 52, 32, 52, 40, 52, 44, 52, 36, 48, 40, 48);
       } else {
-         drawBox(var2, var0, 12, 12, 2, 4, 12, 4, 44, 20, 40, 20, 48, 20, 52, 20, 44, 16, 48, 16);
+         drawBox(studioDocument, bufferedImage, 12, 12, 2, 4, 12, 4, 44, 20, 40, 20, 48, 20, 52, 20, 44, 16, 48, 16);
       }
 
-      drawBox(var2, var0, 4, 24, 0, 8, 8, 8, 8, 8, 0, 8, 16, 8, 24, 8, 8, 0, 16, 0);
-      return var2;
+      drawBox(studioDocument, bufferedImage, 4, 24, 0, 8, 8, 8, 8, 8, 0, 8, 16, 8, 24, 8, 8, 0, 16, 0);
+      return studioDocument;
    }
 
    private static void drawBox(
-      StudioDocument var0,
-      BufferedImage var1,
-      int var2,
-      int var3,
-      int var4,
-      int var5,
-      int var6,
-      int var7,
-      int var8,
-      int var9,
-      int var10,
-      int var11,
-      int var12,
-      int var13,
-      int var14,
-      int var15,
-      int var16,
-      int var17,
-      int var18,
-      int var19
+      StudioDocument studioDocument,
+      BufferedImage bufferedImage,
+      int index,
+      int index2,
+      int index3,
+      int index4,
+      int index5,
+      int index6,
+      int index7,
+      int index8,
+      int index9,
+      int index10,
+      int index11,
+      int index12,
+      int index13,
+      int index14,
+      int index15,
+      int index16,
+      int index17,
+      int index18
    ) {
-      for (int var20 = 0; var20 < var5; var20++) {
-         for (int var21 = 0; var21 < var6; var21++) {
-            putPixel(var0, var1, var2 + var20, var3 + (var6 - 1 - var21), var4, var8 + var20, var9 + var21);
+      for (int index19 = 0; index19 < index4; index19++) {
+         for (int index20 = 0; index20 < index5; index20++) {
+            putPixel(studioDocument, bufferedImage, index + index19, index2 + (index5 - 1 - index20), index3, index7 + index19, index8 + index20);
          }
       }
 
-      for (int var22 = 0; var22 < var5; var22++) {
-         for (int var27 = 0; var27 < var6; var27++) {
-            putPixel(var0, var1, var2 + (var5 - 1 - var22), var3 + (var6 - 1 - var27), var4 + var7 - 1, var14 + var22, var15 + var27);
+      for (int index21 = 0; index21 < index4; index21++) {
+         for (int index26 = 0; index26 < index5; index26++) {
+            putPixel(studioDocument, bufferedImage, index + (index4 - 1 - index21), index2 + (index5 - 1 - index26), index3 + index6 - 1, index13 + index21, index14 + index26);
          }
       }
 
-      for (int var23 = 0; var23 < var7; var23++) {
-         for (int var28 = 0; var28 < var6; var28++) {
-            putPixel(var0, var1, var2, var3 + (var6 - 1 - var28), var4 + (var7 - 1 - var23), var10 + var23, var11 + var28);
+      for (int index22 = 0; index22 < index6; index22++) {
+         for (int index27 = 0; index27 < index5; index27++) {
+            putPixel(studioDocument, bufferedImage, index, index2 + (index5 - 1 - index27), index3 + (index6 - 1 - index22), index9 + index22, index10 + index27);
          }
       }
 
-      for (int var24 = 0; var24 < var7; var24++) {
-         for (int var29 = 0; var29 < var6; var29++) {
-            putPixel(var0, var1, var2 + var5 - 1, var3 + (var6 - 1 - var29), var4 + var24, var12 + var24, var13 + var29);
+      for (int index23 = 0; index23 < index6; index23++) {
+         for (int index28 = 0; index28 < index5; index28++) {
+            putPixel(studioDocument, bufferedImage, index + index4 - 1, index2 + (index5 - 1 - index28), index3 + index23, index11 + index23, index12 + index28);
          }
       }
 
-      for (int var25 = 0; var25 < var5; var25++) {
-         for (int var30 = 0; var30 < var7; var30++) {
-            putPixel(var0, var1, var2 + var25, var3 + var6 - 1, var4 + var30, var16 + var25, var17 + var30);
+      for (int index24 = 0; index24 < index4; index24++) {
+         for (int index29 = 0; index29 < index6; index29++) {
+            putPixel(studioDocument, bufferedImage, index + index24, index2 + index5 - 1, index3 + index29, index15 + index24, index16 + index29);
          }
       }
 
-      for (int var26 = 0; var26 < var5; var26++) {
-         for (int var31 = 0; var31 < var7; var31++) {
-            putPixel(var0, var1, var2 + var26, var3, var4 + var31, var18 + var26, var19 + var31);
+      for (int index25 = 0; index25 < index4; index25++) {
+         for (int index30 = 0; index30 < index6; index30++) {
+            putPixel(studioDocument, bufferedImage, index + index25, index2, index3 + index30, index17 + index25, index18 + index30);
          }
       }
    }
 
-   private static void putPixel(StudioDocument var0, BufferedImage var1, int var2, int var3, int var4, int var5, int var6) {
-      if (var5 >= 0 && var6 >= 0 && var5 < var1.getWidth() && var6 < var1.getHeight()) {
-         int var7 = var1.getRGB(var5, var6);
-         if ((var7 >>> 24 & 0xFF) >= 64) {
-            BlockEntry var8 = PixelArtConverter.nearestBlock(var7);
-            var0.setBlockRaw(var2, var3, var4, var8);
+   private static void putPixel(StudioDocument studioDocument, BufferedImage bufferedImage, int index, int index2, int index3, int index4, int index5) {
+      if (index4 >= 0 && index5 >= 0 && index4 < bufferedImage.getWidth() && index5 < bufferedImage.getHeight()) {
+         int rgb = bufferedImage.getRGB(index4, index5);
+         if ((rgb >>> 24 & 0xFF) >= 64) {
+            BlockEntry nearestBlock2 = PixelArtConverter.nearestBlock(rgb);
+            studioDocument.setBlockRaw(index, index2, index3, nearestBlock2);
          }
       }
    }

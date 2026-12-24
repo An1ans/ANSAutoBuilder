@@ -30,12 +30,12 @@ public final class GuiTerraformer extends GuiScreen {
    private long baseRevision = -1L;
    private String status = "Задайте параметри і натисніть «Перегляд»";
 
-   public GuiTerraformer(GuiScreen var1, StudioDocument var2) {
-      if (var2 == null) {
+   public GuiTerraformer(GuiScreen guiScreen, StudioDocument studioDocument) {
+      if (studioDocument == null) {
          throw new IllegalArgumentException("Потрібен проєкт");
       } else {
-         this.parent = var1;
-         this.source = var2;
+         this.parent = guiScreen;
+         this.source = studioDocument;
          this.viewport.cinematic = true;
          this.viewport.showAxes = false;
          this.viewport.showHandles = false;
@@ -44,9 +44,9 @@ public final class GuiTerraformer extends GuiScreen {
    }
 
    private void remember() {
-      for (int var1 = 0; var1 < this.fields.length; var1++) {
-         if (this.fields[var1] != null) {
-            this.values[var1] = this.fields[var1].getText();
+      for (int index = 0; index < this.fields.length; index++) {
+         if (this.fields[index] != null) {
+            this.values[index] = this.fields[index].getText();
          }
       }
    }
@@ -63,32 +63,32 @@ public final class GuiTerraformer extends GuiScreen {
       this.buttonList.clear();
       this.panelWidth = Math.min(218, Math.max(150, this.width / 2));
       this.previewWidth = this.width - this.panelWidth - 12;
-      int var1 = 10 + this.pnel();
-      int var2 = (this.panelWidth - 29) / 2;
-      this.add(1, var1, 28, var2, this.sculpt ? "Редактор" : "Генератор", true);
-      this.add(2, var1 + var2 + 3, 28, var2, "Вийти", false);
-      this.add(3, var1, 49, 18, "<", false);
-      this.add(4, var1 + this.panelWidth - 37, 49, 18, ">", false);
-      this.add(5, var1, 73, this.panelWidth - 19, Terraformer.Palette.values()[this.palette].label, false);
-      int var3 = (this.panelWidth - 25) / 3;
+      int index = 10 + this.pnel();
+      int index2 = (this.panelWidth - 29) / 2;
+      this.add(1, index, 28, index2, this.sculpt ? "Редактор" : "Генератор", true);
+      this.add(2, index + index2 + 3, 28, index2, "Вийти", false);
+      this.add(3, index, 49, 18, "<", false);
+      this.add(4, index + this.panelWidth - 37, 49, 18, ">", false);
+      this.add(5, index, 73, this.panelWidth - 19, Terraformer.Palette.values()[this.palette].label, false);
+      int index3 = (this.panelWidth - 25) / 3;
 
-      for (int var4 = 0; var4 < 3; var4++) {
-         this.field(var4, var1 + var4 * (var3 + 2), 104, var3, !this.sculpt);
+      for (int index4 = 0; index4 < 3; index4++) {
+         this.field(index4, index + index4 * (index3 + 2), 104, index3, !this.sculpt);
       }
 
-      for (int var6 = 3; var6 <= 4; var6++) {
-         this.field(var6, var1 + (var6 - 3) * (var2 + 3), 132, var2, true);
+      for (int index5 = 3; index5 <= 4; index5++) {
+         this.field(index5, index + (index5 - 3) * (index2 + 3), 132, index2, true);
       }
 
-      for (int var7 = 5; var7 <= 6; var7++) {
-         this.field(var7, var1 + (var7 - 5) * (var2 + 3), 160, var2, true);
+      for (int index6 = 5; index6 <= 6; index6++) {
+         this.field(index6, index + (index6 - 5) * (index2 + 3), 160, index2, true);
       }
 
-      this.add(6, var1, 181, this.panelWidth - 19, this.fluid ? "Джерела (не принтер)" : "Вода: синє скло", this.fluid);
-      int var8 = this.height - 27;
-      this.add(7, var1, var8, var2, "Перегляд", true);
-      GuiButton var5 = this.add(8, var1 + var2 + 3, var8, var2, "Застосувати", true);
-      var5.enabled = this.candidate != null;
+      this.add(6, index, 181, this.panelWidth - 19, this.fluid ? "Джерела (не принтер)" : "Вода: синє скло", this.fluid);
+      int index7 = this.height - 27;
+      this.add(7, index, index7, index2, "Перегляд", true);
+      GuiButton add2 = this.add(8, index + index2 + 3, index7, index2, "Застосувати", true);
+      add2.enabled = this.candidate != null;
       this.add(9, 8, this.height - 27, Math.max(48, this.previewWidth / 2 - 6), this.section ? "Зріз: увімк." : "Зріз: вимк.", this.section);
       this.add(10, Math.max(58, this.previewWidth / 2 + 5), this.height - 27, Math.max(48, this.previewWidth / 2 - 6), "Камера", false);
    }
@@ -97,52 +97,52 @@ public final class GuiTerraformer extends GuiScreen {
       return this.width - this.panelWidth;
    }
 
-   private GuiButton add(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 18, this.fontRendererObj.trimStringToWidth(var5, var4 - 5), UiTheme.ACCENT_CYAN);
-      if (var6) {
-         var7.kind = 3;
+   private GuiButton add(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 5), UiTheme.ACCENT_CYAN);
+      if (flag) {
+         flatButton.kind = 3;
       }
 
-      this.buttonList.add(var7);
-      return var7;
+      this.buttonList.add(flatButton);
+      return flatButton;
    }
 
-   private void field(int var1, int var2, int var3, int var4, boolean var5) {
-      GuiTextField var6 = new GuiTextField(this.fontRendererObj, var2, var3, var4, 17);
-      var6.setMaxStringLength(var1 == 3 ? 11 : 4);
-      var6.setText(this.values[var1]);
-      var6.setEnabled(var5);
-      this.fields[var1] = var6;
+   private void field(int index, int index2, int index3, int index4, boolean flag) {
+      GuiTextField guiTextField = new GuiTextField(this.fontRendererObj, index2, index3, index4, 17);
+      guiTextField.setMaxStringLength(index == 3 ? 11 : 4);
+      guiTextField.setText(this.values[index]);
+      guiTextField.setEnabled(flag);
+      this.fields[index] = guiTextField;
    }
 
-   private int value(int var1) {
-      return Integer.parseInt(this.fields[var1].getText().trim());
+   private int value(int index) {
+      return Integer.parseInt(this.fields[index].getText().trim());
    }
 
    private void preview() {
       try {
-         Terraformer.Params var1 = new Terraformer.Params(
+         Terraformer.Params params = new Terraformer.Params(
             this.value(3), this.value(4), this.value(5), this.value(6), Terraformer.Palette.values()[this.palette], this.fluid
          );
-         long var2 = System.nanoTime();
-         StudioDocument var4 = this.sculpt
-            ? Terraformer.edit(this.source, Terraformer.Edit.values()[this.edit], var1)
-            : Terraformer.generate(Terraformer.Shape.values()[this.shape], this.value(0), this.value(1), this.value(2), var1);
-         this.candidate = var4;
+         long nanoTime2 = System.nanoTime();
+         StudioDocument studioDocument = this.sculpt
+            ? Terraformer.edit(this.source, Terraformer.Edit.values()[this.edit], params)
+            : Terraformer.generate(Terraformer.Shape.values()[this.shape], this.value(0), this.value(1), this.value(2), params);
+         this.candidate = studioDocument;
          this.baseRevision = this.source.revision();
          this.status = "Перегляд • "
-            + var4.getWidth()
+            + studioDocument.getWidth()
             + "×"
-            + var4.getHeight()
+            + studioDocument.getHeight()
             + "×"
-            + var4.getLength()
+            + studioDocument.getLength()
             + " • "
-            + (System.nanoTime() - var2) / 1000000L
+            + (System.nanoTime() - nanoTime2) / 1000000L
             + " мс";
          this.initGui();
-      } catch (IllegalArgumentException var5) {
+      } catch (IllegalArgumentException illegalArgumentException) {
          this.invalidate();
-         this.status = var5.getMessage();
+         this.status = illegalArgumentException.getMessage();
          if (this.status == null || this.status.isEmpty()) {
             this.status = "Перевірте параметри";
          }
@@ -151,8 +151,8 @@ public final class GuiTerraformer extends GuiScreen {
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      switch (var1.id) {
+   protected void actionPerformed(GuiButton guiButton) {
+      switch (guiButton.id) {
          case 1:
             this.sculpt = !this.sculpt;
             this.invalidate();
@@ -163,11 +163,11 @@ public final class GuiTerraformer extends GuiScreen {
             return;
          case 3:
          case 4:
-            int var2 = var1.id == 3 ? -1 : 1;
+            int index = guiButton.id == 3 ? -1 : 1;
             if (this.sculpt) {
-               this.edit = Math.floorMod(this.edit + var2, Terraformer.Edit.values().length);
+               this.edit = Math.floorMod(this.edit + index, Terraformer.Edit.values().length);
             } else {
-               this.shape = Math.floorMod(this.shape + var2, Terraformer.Shape.values().length);
+               this.shape = Math.floorMod(this.shape + index, Terraformer.Shape.values().length);
             }
 
             this.invalidate();
@@ -216,7 +216,7 @@ public final class GuiTerraformer extends GuiScreen {
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int index, int index2, float scale) {
       drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
       UiTheme.drawPanel(5, 5, this.previewWidth, this.height - 35, UiTheme.BG_INPUT, UiTheme.BORDER_SUBTLE);
       UiTheme.drawPanel(this.pnel() + 3, 5, this.panelWidth - 8, this.height - 10, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
@@ -228,10 +228,10 @@ public final class GuiTerraformer extends GuiScreen {
          23,
          UiTheme.TEXT_MUTED
       );
-      StudioDocument var4 = this.candidate == null ? this.source : this.candidate;
+      StudioDocument studioDocument = this.candidate == null ? this.source : this.candidate;
       this.viewport.cutAxis = this.section ? 1 : 0;
-      this.viewport.cutPlane = var4.getWidth() / 2;
-      this.viewport.render(var4, 7, 35, this.previewWidth - 4, this.height - 117);
+      this.viewport.cutPlane = studioDocument.getWidth() / 2;
+      this.viewport.render(studioDocument, 7, 35, this.previewWidth - 4, this.height - 117);
       if (this.sculpt) {
          this.drawString(
             this.fontRendererObj,
@@ -274,8 +274,8 @@ public final class GuiTerraformer extends GuiScreen {
          this.height - 45,
          UiTheme.TEXT_MUTED
       );
-      int var5 = this.pnel() + 10;
-      this.drawString(this.fontRendererObj, "ТЕРАФОРМУВАННЯ", var5, 12, UiTheme.TEXT_PRIMARY);
+      int index3 = this.pnel() + 10;
+      this.drawString(this.fontRendererObj, "ТЕРАФОРМУВАННЯ", index3, 12, UiTheme.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          this.fontRendererObj
@@ -284,70 +284,70 @@ public final class GuiTerraformer extends GuiScreen {
          54,
          UiTheme.TEXT_PRIMARY
       );
-      this.drawString(this.fontRendererObj, this.sculpt ? "Розміри — з виділення" : "X / Y / Z", var5, 95, UiTheme.TEXT_DIM);
-      this.drawString(this.fontRendererObj, "Seed / сила", var5, 123, UiTheme.TEXT_DIM);
-      this.drawString(this.fontRendererObj, "Висота води / крок терас", var5, 151, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, this.sculpt ? "Розміри — з виділення" : "X / Y / Z", index3, 95, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, "Seed / сила", index3, 123, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, "Висота води / крок терас", index3, 151, UiTheme.TEXT_DIM);
 
-      for (GuiTextField var9 : this.fields) {
-         var9.drawTextBox();
+      for (GuiTextField guiTextField : this.fields) {
+         guiTextField.drawTextBox();
       }
 
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      GuiTextField[] var4 = this.fields;
-      super.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int index, int index2, int index3) {
+      GuiTextField[] fields2 = this.fields;
+      super.mouseClicked(index, index2, index3);
       if (this.mc.currentScreen == this) {
-         if (var4 == this.fields) {
-            for (GuiTextField var8 : this.fields) {
-               var8.mouseClicked(var1, var2, var3);
+         if (fields2 == this.fields) {
+            for (GuiTextField guiTextField : this.fields) {
+               guiTextField.mouseClicked(index, index2, index3);
             }
          }
 
-         if (var1 < this.previewWidth && var2 >= 35 && var2 < this.height - 82) {
+         if (index < this.previewWidth && index2 >= 35 && index2 < this.height - 82) {
             this.dragging = true;
-            this.lastX = var1;
-            this.lastY = var2;
+            this.lastX = index;
+            this.lastY = index2;
          }
       }
    }
 
-   protected void mouseClickMove(int var1, int var2, int var3, long var4) {
+   protected void mouseClickMove(int index, int index2, int index3, long time) {
       if (this.dragging) {
-         this.viewport.yaw = this.viewport.yaw + (var1 - this.lastX);
-         this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (var2 - this.lastY) * 0.65F));
-         this.lastX = var1;
-         this.lastY = var2;
+         this.viewport.yaw = this.viewport.yaw + (index - this.lastX);
+         this.viewport.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport.pitch + (index2 - this.lastY) * 0.65F));
+         this.lastX = index;
+         this.lastY = index2;
       }
    }
 
-   protected void mouseMovedOrUp(int var1, int var2, int var3) {
-      super.mouseMovedOrUp(var1, var2, var3);
+   protected void mouseMovedOrUp(int index, int index2, int index3) {
+      super.mouseMovedOrUp(index, index2, index3);
       this.dragging = false;
    }
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (var1 != 0) {
-         this.viewport.zoom = Math.max(0.1F, Math.min(5.0F, this.viewport.zoom * (var1 > 0 ? 1.12F : 0.89F)));
+      int eventDWheel = Mouse.getEventDWheel();
+      if (eventDWheel != 0) {
+         this.viewport.zoom = Math.max(0.1F, Math.min(5.0F, this.viewport.zoom * (eventDWheel > 0 ? 1.12F : 0.89F)));
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          this.mc.displayGuiScreen(this.parent);
-      } else if (var2 == 28) {
+      } else if (index == 28) {
          this.preview();
       } else {
-         for (GuiTextField var6 : this.fields) {
-            if (var6.textboxKeyTyped(var1, var2)) {
+         for (GuiTextField guiTextField : this.fields) {
+            if (guiTextField.textboxKeyTyped(ch, index)) {
                this.invalidate();
 
-               for (Object var8 : this.buttonList) {
-                  if (var8 instanceof GuiButton && ((GuiButton)var8).id == 8) {
-                     ((GuiButton)var8).enabled = false;
+               for (Object object : this.buttonList) {
+                  if (object instanceof GuiButton && ((GuiButton)object).id == 8) {
+                     ((GuiButton)object).enabled = false;
                   }
                }
 
@@ -358,8 +358,8 @@ public final class GuiTerraformer extends GuiScreen {
    }
 
    public void updateScreen() {
-      for (GuiTextField var4 : this.fields) {
-         var4.updateCursorCounter();
+      for (GuiTextField guiTextField : this.fields) {
+         guiTextField.updateCursorCounter();
       }
    }
 

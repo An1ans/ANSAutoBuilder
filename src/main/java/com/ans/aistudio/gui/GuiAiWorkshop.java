@@ -53,43 +53,43 @@ public final class GuiAiWorkshop extends GuiScreen {
       "Додає оздоблення без зміни основного планування."
    };
 
-   public GuiAiWorkshop(GuiScreen var1, StudioDocument var2, AiService.Callback var3) {
+   public GuiAiWorkshop(GuiScreen guiScreen, StudioDocument studioDocument, AiService.Callback callback2) {
       this.pattern = lastPattern;
       this.draft = "";
       this.status = "";
       this.report = "Аналізую схему...";
-      this.parent = var1;
-      this.target = new WorkshopFloorDecor.Target(var2);
-      this.source = AiWorkshop.copy(var2);
-      this.callback = var3;
+      this.parent = guiScreen;
+      this.target = new WorkshopFloorDecor.Target(studioDocument);
+      this.source = AiWorkshop.copy(studioDocument);
+      this.callback = callback2;
       this.notes = StudioConfig.aiMemoryText == null ? "" : StudioConfig.aiMemoryText;
       this.notesEnabled = StudioConfig.aiMemoryEnabled;
-      Thread var4 = new Thread(() -> {
+      Thread thread = new Thread(() -> {
          try {
-            StringBuilder var1x = new StringBuilder();
+            StringBuilder stringBuilder = new StringBuilder();
 
-            for (String var5 : AiWorkshop.analyze(this.source).split("\\r?\\n")) {
-               if (!var5.startsWith("Декор може додати врівень лампи")) {
-                  var1x.append(var5.split(" · місця для ламп:", 2)[0]).append('\n');
+            for (String text : AiWorkshop.analyze(this.source).split("\\r?\\n")) {
+               if (!text.startsWith("Декор може додати врівень лампи")) {
+                  stringBuilder.append(text.split(" · місця для ламп:", 2)[0]).append('\n');
                }
             }
 
-            this.report = var1x.append("Автодекор застосовується тільки до відкритої підлоги.").toString();
-         } catch (Exception var6) {
+            this.report = stringBuilder.append("Автодекор застосовується тільки до відкритої підлоги.").toString();
+         } catch (Exception exception) {
             this.report = "Не вдалося проаналізувати схему.";
          }
       }, "ANS Workshop Analysis");
-      var4.setDaemon(true);
-      var4.start();
+      thread.setDaemon(true);
+      thread.start();
    }
 
-   private void button(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(
-         var1, this.x + var2, this.y + var3, var4, 17, this.fontRendererObj.trimStringToWidth(var5, var4 - 8), UiTheme.ACCENT_CYAN
+   private void button(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(
+         index, this.x + index2, this.y + index3, index4, 17, this.fontRendererObj.trimStringToWidth(text, index4 - 8), UiTheme.ACCENT_CYAN
       );
-      var7.active = var6;
-      var7.enabled = !this.busy || var1 == 0;
-      this.buttonList.add(var7);
+      flatButton.active = flag;
+      flatButton.enabled = !this.busy || index == 0;
+      this.buttonList.add(flatButton);
    }
 
    public void initGui() {
@@ -114,10 +114,10 @@ public final class GuiAiWorkshop extends GuiScreen {
       }
    }
 
-   private void createField(String var1, int var2, int var3) {
-      this.field = new GuiTextField(this.fontRendererObj, this.x + 9, this.y + var2, this.w - 18, 17);
-      this.field.setMaxStringLength(var3);
-      this.field.setText(var1);
+   private void createField(String text, int index, int index2) {
+      this.field = new GuiTextField(this.fontRendererObj, this.x + 9, this.y + index, this.w - 18, 17);
+      this.field.setMaxStringLength(index2);
+      this.field.setText(text);
    }
 
    private String[] choices() {
@@ -132,24 +132,24 @@ public final class GuiAiWorkshop extends GuiScreen {
       return (this.choices().length + this.listRows() - 1) / this.listRows();
    }
 
-   private void flipList(int var1) {
-      this.page = Math.max(0, Math.min(this.listPages() - 1, this.page + var1));
+   private void flipList(int index) {
+      this.page = Math.max(0, Math.min(this.listPages() - 1, this.page + index));
       this.rebuild();
    }
 
-   private void openList(int var1) {
-      this.picker = var1;
-      this.page = (var1 == 1 ? this.style : this.pattern) / this.listRows();
+   private void openList(int index) {
+      this.picker = index;
+      this.page = (index == 1 ? this.style : this.pattern) / this.listRows();
       this.rebuild();
    }
 
    private void pickerButtons() {
-      String[] var1 = this.choices();
-      int var2 = this.page * this.listRows();
+      String[] choices2 = this.choices();
+      int index = this.page * this.listRows();
 
-      for (int var3 = 0; var3 < this.listRows() && var2 + var3 < var1.length; var3++) {
-         int var4 = var2 + var3;
-         this.button(100 + var4, 8, 67 + var3 * 18, this.w - 16, var1[var4], var4 == (this.picker == 1 ? this.style : this.pattern));
+      for (int index2 = 0; index2 < this.listRows() && index + index2 < choices2.length; index2++) {
+         int index3 = index + index2;
+         this.button(100 + index3, 8, 67 + index2 * 18, this.w - 16, choices2[index3], index3 == (this.picker == 1 ? this.style : this.pattern));
       }
 
       this.button(90, 8, this.h - 30, 31, "‹", false);
@@ -161,151 +161,151 @@ public final class GuiAiWorkshop extends GuiScreen {
       this.buttonList.clear();
       this.field = null;
       this.button(0, this.w - 65, 5, 57, "Назад", false);
-      String[] var2 = new String[]{"Без AI", "Запит до AI", "Стан схеми", "Нотатки"};
-      int var3 = (this.w - 19) / 4;
+      String[] string = new String[]{"Без AI", "Запит до AI", "Стан схеми", "Нотатки"};
+      int index2 = (this.w - 19) / 4;
 
-      for (int var1 = 0; var1 < 4; var1++) {
-         this.button(30 + var1, 8 + var1 * var3, 26, var3 - 3, var2[var1], var1 == this.tab);
+      for (int index = 0; index < 4; index++) {
+         this.button(30 + index, 8 + index * index2, 26, index2 - 3, string[index], index == this.tab);
       }
 
-      int var8 = (this.w - 21) / 2;
+      int index7 = (this.w - 21) / 2;
       if (this.tab == 0) {
          if (this.picker != 0) {
             this.pickerButtons();
             return;
          }
 
-         this.button(3, 8, 66, var8, "Матеріали: " + WorkshopFloorDecor.STYLES[this.style] + " ▾", true);
-         this.button(9, 12 + var8, 66, var8, "Візерунок: " + WorkshopFloorDecor.PATTERNS[this.pattern] + " ▾", true);
-         this.button(20, 8, 88, var8, this.activeOnly ? "Зона: активний шар" : "Зона: " + (this.target.selected ? "виділення" : "авто"), this.activeOnly);
-         this.button(21, 12 + var8, 88, var8, "Випадковий варіант", false);
+         this.button(3, 8, 66, index7, "Матеріали: " + WorkshopFloorDecor.STYLES[this.style] + " ▾", true);
+         this.button(9, 12 + index7, 66, index7, "Візерунок: " + WorkshopFloorDecor.PATTERNS[this.pattern] + " ▾", true);
+         this.button(20, 8, 88, index7, this.activeOnly ? "Зона: активний шар" : "Зона: " + (this.target.selected ? "виділення" : "авто"), this.activeOnly);
+         this.button(21, 12 + index7, 88, index7, "Випадковий варіант", false);
          this.button(2, 8, 111, this.w - 16, "Автодекор підлоги · перегляд", false);
-         this.button(1, 8, 153, var8, "Дрібні порожнини", false);
-         this.button(4, 12 + var8, 153, var8, "Палітра споруди", false);
+         this.button(1, 8, 153, index7, "Дрібні порожнини", false);
+         this.button(4, 12 + index7, 153, index7, "Палітра споруди", false);
       } else if (this.tab == 1) {
-         for (int var4 = 0; var4 < AiWorkshop.Role.values().length; var4++) {
-            int var5 = var4 % 3;
-            int var6 = var4 / 3;
-            int var7 = (this.w - 14) / 3;
-            this.button(10 + var4, 8 + var5 * var7, 76 + var6 * 19, var7 - 4, AiWorkshop.Role.values()[var4].label, this.role.ordinal() == var4);
+         for (int index3 = 0; index3 < AiWorkshop.Role.values().length; index3++) {
+            int index4 = index3 % 3;
+            int index5 = index3 / 3;
+            int index6 = (this.w - 14) / 3;
+            this.button(10 + index3, 8 + index4 * index6, 76 + index5 * 19, index6 - 4, AiWorkshop.Role.values()[index3].label, this.role.ordinal() == index3);
          }
 
          this.createField(this.draft, 131, 1200);
          this.button(5, 8, 152, this.w - 16, "Підготувати попередній перегляд", false);
       } else if (this.tab == 3) {
          this.createField(this.notes, 81, 1500);
-         this.button(6, 8, 105, var8, this.notesEnabled ? "Додавати до AI: так" : "Додавати до AI: ні", this.notesEnabled);
-         this.button(7, 12 + var8, 105, var8, "Очистити введене", false);
+         this.button(6, 8, 105, index7, this.notesEnabled ? "Додавати до AI: так" : "Додавати до AI: ні", this.notesEnabled);
+         this.button(7, 12 + index7, 105, index7, "Очистити введене", false);
          this.button(8, 8, 128, this.w - 16, "Зберегти нотатки", false);
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.enabled) {
-         int var2 = var1.id;
-         if (var2 == 0) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.enabled) {
+         int id2 = guiButton.id;
+         if (id2 == 0) {
             this.mc.displayGuiScreen(this.parent);
          } else if (!this.busy) {
             this.remember();
-            if (var2 >= 30 && var2 < 34) {
+            if (id2 >= 30 && id2 < 34) {
                this.picker = 0;
-               this.tab = var2 - 30;
+               this.tab = id2 - 30;
                this.status = "";
                this.rebuild();
-            } else if (var2 >= 10 && var2 < 10 + AiWorkshop.Role.values().length) {
-               this.role = AiWorkshop.Role.values()[var2 - 10];
+            } else if (id2 >= 10 && id2 < 10 + AiWorkshop.Role.values().length) {
+               this.role = AiWorkshop.Role.values()[id2 - 10];
                this.rebuild();
             } else if (this.picker != 0) {
-               if (var2 == 90) {
+               if (id2 == 90) {
                   this.flipList(-1);
-               } else if (var2 == 91) {
+               } else if (id2 == 91) {
                   this.flipList(1);
-               } else if (var2 == 92) {
+               } else if (id2 == 92) {
                   this.picker = 0;
                   this.rebuild();
                } else {
-                  if (var2 >= 100 && var2 < 100 + this.choices().length) {
+                  if (id2 >= 100 && id2 < 100 + this.choices().length) {
                      if (this.picker == 1) {
-                        lastStyle = this.style = var2 - 100;
+                        lastStyle = this.style = id2 - 100;
                      } else {
-                        lastPattern = this.pattern = var2 - 100;
+                        lastPattern = this.pattern = id2 - 100;
                      }
 
                      this.picker = 0;
                      this.rebuild();
                   }
                }
-            } else if (var2 == 3 || var2 == 9) {
-               this.openList(var2 == 3 ? 1 : 2);
-            } else if (var2 == 20) {
+            } else if (id2 == 3 || id2 == 9) {
+               this.openList(id2 == 3 ? 1 : 2);
+            } else if (id2 == 20) {
                this.activeOnly = !this.activeOnly;
                this.rebuild();
-            } else if (var2 == 6) {
+            } else if (id2 == 6) {
                this.notesEnabled = !this.notesEnabled;
                this.rebuild();
-            } else if (var2 == 7) {
+            } else if (id2 == 7) {
                this.notes = "";
                this.rebuild();
-            } else if (var2 == 8) {
+            } else if (id2 == 8) {
                StudioConfig.aiMemoryText = this.notes.trim();
                StudioConfig.aiMemoryEnabled = this.notesEnabled;
                StudioConfig.sync(true);
                this.status = "Нотатки збережено.";
-            } else if (var2 == 5) {
+            } else if (id2 == 5) {
                this.busy = true;
                this.status = "AI готує варіант…";
                this.rebuild();
 
                try {
                   AiService.generateRoleAsync(this.source, this.role, this.draft, this::done);
-               } catch (RuntimeException var9) {
+               } catch (RuntimeException runtimeException) {
                   this.busy = false;
                   this.status = "Не вдалося надіслати запит.";
                   this.rebuild();
                }
-            } else if (var2 == 1 || var2 == 2 || var2 == 4 || var2 == 21) {
-               int var3 = var2 == 21 ? 0 : this.style;
-               int var4 = var2 == 21 ? 0 : this.pattern;
-               boolean var5 = this.activeOnly;
-               long var6 = ThreadLocalRandom.current().nextLong();
+            } else if (id2 == 1 || id2 == 2 || id2 == 4 || id2 == 21) {
+               int index = id2 == 21 ? 0 : this.style;
+               int index2 = id2 == 21 ? 0 : this.pattern;
+               boolean activeOnly2 = this.activeOnly;
+               long nextLong2 = ThreadLocalRandom.current().nextLong();
                this.busy = true;
                this.status = "Готую варіант без AI…";
                this.rebuild();
-               Thread var8 = new Thread(() -> {
+               Thread thread = new Thread(() -> {
                   try {
-                     AiResult var7;
-                     if (var2 == 1) {
-                        var7 = AiWorkshop.repair(this.source);
-                        if (var7.document == null) {
-                           var7 = new AiResult(null, "Ремонт", "Замкнених порожнин не знайдено. Схема без змін.", "");
+                     AiResult aiResult;
+                     if (id2 == 1) {
+                        aiResult = AiWorkshop.repair(this.source);
+                        if (aiResult.document == null) {
+                           aiResult = new AiResult(null, "Ремонт", "Замкнених порожнин не знайдено. Схема без змін.", "");
                         }
-                     } else if (var2 == 4) {
-                        var7 = WorkshopFloorDecor.restyle(this.source, this.target, var3, var6);
+                     } else if (id2 == 4) {
+                        aiResult = WorkshopFloorDecor.restyle(this.source, this.target, index, nextLong2);
                      } else {
-                        var7 = WorkshopFloorDecor.preview(this.source, this.target, var3, var4, var5, var6);
+                        aiResult = WorkshopFloorDecor.preview(this.source, this.target, index, index2, activeOnly2, nextLong2);
                      }
 
-                     this.done(var7);
-                  } catch (Exception var8x) {
+                     this.done(aiResult);
+                  } catch (Exception exception) {
                      this.done(new AiResult(null, "Offline", "Не вдалося підготувати зміни.", ""));
                   }
                }, "ANS Workshop Action");
-               var8.setDaemon(true);
-               var8.start();
+               thread.setDaemon(true);
+               thread.start();
             }
          }
       }
    }
 
-   private void done(AiResult var1) {
+   private void done(AiResult aiResult) {
       this.mc.func_152344_a(() -> {
          this.busy = false;
          if (!this.closed && this.mc.currentScreen == this) {
-            String var2 = this.status = var1 == null ? "Порожня відповідь." : var1.message;
-            if (var1 != null && var1.document != null) {
+            String text = this.status = aiResult == null ? "Порожня відповідь." : aiResult.message;
+            if (aiResult != null && aiResult.document != null) {
                this.mc.displayGuiScreen(this.parent);
                if (this.callback != null) {
-                  this.callback.onComplete(var1);
+                  this.callback.onComplete(aiResult);
                }
             } else {
                this.rebuild();
@@ -314,23 +314,23 @@ public final class GuiAiWorkshop extends GuiScreen {
       });
    }
 
-   private void line(String var1, int var2, int var3) {
-      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, this.w - 17), this.x + 8, this.y + var2, var3);
+   private void line(String text, int index, int index2) {
+      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(text, this.w - 17), this.x + 8, this.y + index, index2);
    }
 
-   private void line(String var1, int var2, int var3, int var4) {
-      this.drawString(this.fontRendererObj, var1, this.x + var4, this.y + var2, var3);
+   private void line(String text, int index, int index2, int index3) {
+      this.drawString(this.fontRendererObj, text, this.x + index3, this.y + index, index2);
    }
 
    public void handleMouseInput() {
       super.handleMouseInput();
-      int var1 = Mouse.getEventDWheel();
-      if (this.picker != 0 && var1 != 0 && !this.busy) {
-         this.flipList(var1 > 0 ? -1 : 1);
+      int eventDWheel = Mouse.getEventDWheel();
+      if (this.picker != 0 && eventDWheel != 0 && !this.busy) {
+         this.flipList(eventDWheel > 0 ? -1 : 1);
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int index, int index2, float scale) {
       UiTheme.drawPanel(this.x, this.y, this.w, this.h, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       this.line("Помічник схем", 10, UiTheme.TEXT_PRIMARY);
       if (this.tab == 0) {
@@ -349,20 +349,20 @@ public final class GuiAiWorkshop extends GuiScreen {
          this.line("Використовується вибраний AI-провайдер.", 174, UiTheme.TEXT_MUTED);
       } else if (this.tab == 2) {
          this.line("Що є у схемі зараз (без змін і без AI)", 53, UiTheme.TEXT_PRIMARY);
-         byte var4 = 70;
+         byte value = 70;
 
-         for (String var8 : this.report.split("\\r?\\n")) {
-            if (var4 > this.h - 26) {
+         for (String text : this.report.split("\\r?\\n")) {
+            if (value > this.h - 26) {
                break;
             }
 
-            for (Object var10 : this.fontRendererObj.listFormattedStringToWidth(var8, this.w - 17)) {
-               if (var4 > this.h - 26) {
+            for (Object object : this.fontRendererObj.listFormattedStringToWidth(text, this.w - 17)) {
+               if (value > this.h - 26) {
                   break;
                }
 
-               this.line(String.valueOf(var10), var4, UiTheme.TEXT_MUTED);
-               var4 += 11;
+               this.line(String.valueOf(object), value, UiTheme.TEXT_MUTED);
+               value += 11;
             }
          }
       } else {
@@ -379,30 +379,30 @@ public final class GuiAiWorkshop extends GuiScreen {
          this.line(this.status, this.h - 16, UiTheme.ACCENT_CYAN);
       }
 
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          if (this.picker != 0) {
             this.picker = 0;
             this.rebuild();
          } else {
             this.mc.displayGuiScreen(this.parent);
          }
-      } else if (this.picker == 0 || var2 != 201 && var2 != 209) {
+      } else if (this.picker == 0 || index != 201 && index != 209) {
          if (!this.busy && this.field != null) {
-            this.field.textboxKeyTyped(var1, var2);
+            this.field.textboxKeyTyped(ch, index);
          }
       } else {
-         this.flipList(var2 == 201 ? -1 : 1);
+         this.flipList(index == 201 ? -1 : 1);
       }
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int index, int index2, int index3) {
+      super.mouseClicked(index, index2, index3);
       if (!this.busy && this.field != null) {
-         this.field.mouseClicked(var1, var2, var3);
+         this.field.mouseClicked(index, index2, index3);
       }
    }
 

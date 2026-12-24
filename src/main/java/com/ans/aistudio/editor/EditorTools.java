@@ -7,158 +7,158 @@ public final class EditorTools {
    private EditorTools() {
    }
 
-   public static void drawLine2D(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, BlockEntry var6) {
-      int var7 = Math.abs(var4 - var2);
-      int var8 = Math.abs(var5 - var3);
-      int var9 = var2 < var4 ? 1 : -1;
-      int var10 = var3 < var5 ? 1 : -1;
-      int var11 = var7 - var8;
-      int var12 = var2;
-      int var13 = var3;
-      var0.beginAction("Line 2D");
+   public static void drawLine2D(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, BlockEntry blockEntry) {
+      int abs2 = Math.abs(index4 - index2);
+      int abs3 = Math.abs(index5 - index3);
+      int index6 = index2 < index4 ? 1 : -1;
+      int index7 = index3 < index5 ? 1 : -1;
+      int index8 = abs2 - abs3;
+      int index9 = index2;
+      int index10 = index3;
+      studioDocument.beginAction("Line 2D");
 
       while (true) {
-         var0.setBlockWithHistory(var12, var1, var13, var6);
-         if (var12 == var4 && var13 == var5) {
-            var0.commitAction();
+         studioDocument.setBlockWithHistory(index9, index, index10, blockEntry);
+         if (index9 == index4 && index10 == index5) {
+            studioDocument.commitAction();
             return;
          }
 
-         int var14 = var11 * 2;
-         if (var14 > -var8) {
-            var11 -= var8;
-            var12 += var9;
+         int index11 = index8 * 2;
+         if (index11 > -abs3) {
+            index8 -= abs3;
+            index9 += index6;
          }
 
-         if (var14 < var7) {
-            var11 += var7;
-            var13 += var10;
+         if (index11 < abs2) {
+            index8 += abs2;
+            index10 += index7;
          }
       }
    }
 
-   public static void drawRect2D(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, BlockEntry var6, boolean var7) {
-      int var8 = Math.min(var2, var4);
-      int var9 = Math.max(var2, var4);
-      int var10 = Math.min(var3, var5);
-      int var11 = Math.max(var3, var5);
-      var0.beginAction(var7 ? "Hollow Rect 2D" : "Rect 2D");
+   public static void drawRect2D(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, BlockEntry blockEntry, boolean flag) {
+      int min2 = Math.min(index2, index4);
+      int max2 = Math.max(index2, index4);
+      int min3 = Math.min(index3, index5);
+      int max3 = Math.max(index3, index5);
+      studioDocument.beginAction(flag ? "Hollow Rect 2D" : "Rect 2D");
 
-      for (int var12 = var10; var12 <= var11; var12++) {
-         for (int var13 = var8; var13 <= var9; var13++) {
-            if (!var7 || var13 == var8 || var13 == var9 || var12 == var10 || var12 == var11) {
-               var0.setBlockWithHistory(var13, var1, var12, var6);
+      for (int index6 = min3; index6 <= max3; index6++) {
+         for (int index7 = min2; index7 <= max2; index7++) {
+            if (!flag || index7 == min2 || index7 == max2 || index6 == min3 || index6 == max3) {
+               studioDocument.setBlockWithHistory(index7, index, index6, blockEntry);
             }
          }
       }
 
-      var0.commitAction();
+      studioDocument.commitAction();
    }
 
-   public static void drawCircle2D(StudioDocument var0, int var1, int var2, int var3, int var4, BlockEntry var5, boolean var6) {
-      int var7 = Math.max(0, var4);
-      int var8 = var7 * var7;
-      int var9 = Math.max(0, (var7 - 1) * (var7 - 1));
-      var0.beginAction(var6 ? "Ring 2D" : "Circle 2D");
+   public static void drawCircle2D(StudioDocument studioDocument, int index, int index2, int index3, int index4, BlockEntry blockEntry, boolean flag) {
+      int max2 = Math.max(0, index4);
+      int index5 = max2 * max2;
+      int max3 = Math.max(0, (max2 - 1) * (max2 - 1));
+      studioDocument.beginAction(flag ? "Ring 2D" : "Circle 2D");
 
-      for (int var10 = -var7; var10 <= var7; var10++) {
-         for (int var11 = -var7; var11 <= var7; var11++) {
-            int var12 = var11 * var11 + var10 * var10;
-            if (var12 <= var8 && (!var6 || var12 >= var9)) {
-               var0.setBlockWithHistory(var2 + var11, var1, var3 + var10, var5);
+      for (int index6 = -max2; index6 <= max2; index6++) {
+         for (int index7 = -max2; index7 <= max2; index7++) {
+            int index8 = index7 * index7 + index6 * index6;
+            if (index8 <= index5 && (!flag || index8 >= max3)) {
+               studioDocument.setBlockWithHistory(index2 + index7, index, index3 + index6, blockEntry);
             }
          }
       }
 
-      var0.commitAction();
+      studioDocument.commitAction();
    }
 
-   public static void floodFill2D(StudioDocument var0, int var1, int var2, int var3, BlockEntry var4) {
-      if (var0.inBounds(var2, var1, var3)) {
-         BlockEntry var5 = var0.getBlock(var2, var1, var3);
-         if (!var5.equals(var4)) {
-            int var6 = var0.getWidth();
-            int var7 = var0.getLength();
-            boolean[] var8 = new boolean[var6 * var7];
-            int[] var9 = new int[var6 * var7];
-            int var10 = 0;
-            int var11 = 0;
-            var9[var11++] = var3 * var6 + var2;
-            var8[var9[0]] = true;
-            int[] var12 = new int[]{1, -1, 0, 0};
-            int[] var13 = new int[]{0, 0, 1, -1};
-            var0.beginAction("Flood Fill 2D");
+   public static void floodFill2D(StudioDocument studioDocument, int index, int index2, int index3, BlockEntry blockEntry) {
+      if (studioDocument.inBounds(index2, index, index3)) {
+         BlockEntry block = studioDocument.getBlock(index2, index, index3);
+         if (!block.equals(blockEntry)) {
+            int width = studioDocument.getWidth();
+            int length = studioDocument.getLength();
+            boolean[] booleanArray = new boolean[width * length];
+            int[] intArray = new int[width * length];
+            int index4 = 0;
+            int index5 = 0;
+            intArray[index5++] = index3 * width + index2;
+            booleanArray[intArray[0]] = true;
+            int[] intArray2 = new int[]{1, -1, 0, 0};
+            int[] intArray3 = new int[]{0, 0, 1, -1};
+            studioDocument.beginAction("Flood Fill 2D");
 
-            while (var10 < var11) {
-               int var14 = var9[var10++];
-               int var15 = var14 % var6;
-               int var16 = var14 / var6;
-               var0.setBlockWithHistory(var15, var1, var16, var4);
+            while (index4 < index5) {
+               int index6 = intArray[index4++];
+               int index7 = index6 % width;
+               int index8 = index6 / width;
+               studioDocument.setBlockWithHistory(index7, index, index8, blockEntry);
 
-               for (int var17 = 0; var17 < 4; var17++) {
-                  int var18 = var15 + var12[var17];
-                  int var19 = var16 + var13[var17];
-                  int var20 = var19 * var6 + var18;
-                  if (var0.inBounds(var18, var1, var19) && !var8[var20] && var0.getBlock(var18, var1, var19).equals(var5)) {
-                     var8[var20] = true;
-                     var9[var11++] = var20;
+               for (int index9 = 0; index9 < 4; index9++) {
+                  int index10 = index7 + intArray2[index9];
+                  int index11 = index8 + intArray3[index9];
+                  int index12 = index11 * width + index10;
+                  if (studioDocument.inBounds(index10, index, index11) && !booleanArray[index12] && studioDocument.getBlock(index10, index, index11).equals(block)) {
+                     booleanArray[index12] = true;
+                     intArray[index5++] = index12;
                   }
                }
             }
 
-            var0.commitAction();
+            studioDocument.commitAction();
          }
       }
    }
 
-   public static void fillBox3D(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, int var6, BlockEntry var7, boolean var8) {
-      int var9 = Math.max(0, Math.min(var1, var4));
-      int var10 = Math.min(var0.getWidth() - 1, Math.max(var1, var4));
-      int var11 = Math.max(0, Math.min(var2, var5));
-      int var12 = Math.min(var0.getHeight() - 1, Math.max(var2, var5));
-      int var13 = Math.max(0, Math.min(var3, var6));
-      int var14 = Math.min(var0.getLength() - 1, Math.max(var3, var6));
+   public static void fillBox3D(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6, BlockEntry blockEntry, boolean flag) {
+      int max2 = Math.max(0, Math.min(index, index4));
+      int min2 = Math.min(studioDocument.getWidth() - 1, Math.max(index, index4));
+      int max3 = Math.max(0, Math.min(index2, index5));
+      int min3 = Math.min(studioDocument.getHeight() - 1, Math.max(index2, index5));
+      int max4 = Math.max(0, Math.min(index3, index6));
+      int min4 = Math.min(studioDocument.getLength() - 1, Math.max(index3, index6));
 
-      for (int var15 = var11; var15 <= var12; var15++) {
-         for (int var16 = var13; var16 <= var14; var16++) {
-            for (int var17 = var9; var17 <= var10; var17++) {
-               if (!var8 || var17 == var9 || var17 == var10 || var15 == var11 || var15 == var12 || var16 == var13 || var16 == var14) {
-                  var0.setBlockRaw(var17, var15, var16, var7);
+      for (int index7 = max3; index7 <= min3; index7++) {
+         for (int index8 = max4; index8 <= min4; index8++) {
+            for (int index9 = max2; index9 <= min2; index9++) {
+               if (!flag || index9 == max2 || index9 == min2 || index7 == max3 || index7 == min3 || index8 == max4 || index8 == min4) {
+                  studioDocument.setBlockRaw(index9, index7, index8, blockEntry);
                }
             }
          }
       }
    }
 
-   public static void fillCylinder3D(StudioDocument var0, int var1, int var2, int var3, int var4, int var5, BlockEntry var6, boolean var7) {
-      int var8 = Math.max(1, var5);
-      int var9 = var8 * var8;
-      int var10 = Math.max(0, (var8 - 1) * (var8 - 1));
+   public static void fillCylinder3D(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, BlockEntry blockEntry, boolean flag) {
+      int max2 = Math.max(1, index5);
+      int index6 = max2 * max2;
+      int max3 = Math.max(0, (max2 - 1) * (max2 - 1));
 
-      for (int var11 = var2; var11 < var2 + var4; var11++) {
-         for (int var12 = -var8; var12 <= var8; var12++) {
-            for (int var13 = -var8; var13 <= var8; var13++) {
-               int var14 = var13 * var13 + var12 * var12;
-               if (var14 <= var9 && (!var7 || var14 >= var10)) {
-                  var0.setBlockRaw(var1 + var13, var11, var3 + var12, var6);
+      for (int index7 = index2; index7 < index2 + index4; index7++) {
+         for (int index8 = -max2; index8 <= max2; index8++) {
+            for (int index9 = -max2; index9 <= max2; index9++) {
+               int index10 = index9 * index9 + index8 * index8;
+               if (index10 <= index6 && (!flag || index10 >= max3)) {
+                  studioDocument.setBlockRaw(index + index9, index7, index3 + index8, blockEntry);
                }
             }
          }
       }
    }
 
-   public static void fillSphere3D(StudioDocument var0, int var1, int var2, int var3, int var4, BlockEntry var5, boolean var6, boolean var7) {
-      int var8 = Math.max(1, var4);
-      int var9 = var8 * var8;
-      int var10 = Math.max(0, (var8 - 1) * (var8 - 1));
-      int var11 = var7 ? 0 : -var8;
+   public static void fillSphere3D(StudioDocument studioDocument, int index, int index2, int index3, int index4, BlockEntry blockEntry, boolean flag, boolean flag2) {
+      int max2 = Math.max(1, index4);
+      int index5 = max2 * max2;
+      int max3 = Math.max(0, (max2 - 1) * (max2 - 1));
+      int index6 = flag2 ? 0 : -max2;
 
-      for (int var12 = var11; var12 <= var8; var12++) {
-         for (int var13 = -var8; var13 <= var8; var13++) {
-            for (int var14 = -var8; var14 <= var8; var14++) {
-               int var15 = var14 * var14 + var12 * var12 + var13 * var13;
-               if (var15 <= var9 && (!var6 || var15 >= var10)) {
-                  var0.setBlockRaw(var1 + var14, var2 + var12, var3 + var13, var5);
+      for (int index7 = index6; index7 <= max2; index7++) {
+         for (int index8 = -max2; index8 <= max2; index8++) {
+            for (int index9 = -max2; index9 <= max2; index9++) {
+               int index10 = index9 * index9 + index7 * index7 + index8 * index8;
+               if (index10 <= index5 && (!flag || index10 >= max3)) {
+                  studioDocument.setBlockRaw(index + index9, index2 + index7, index3 + index8, blockEntry);
                }
             }
          }

@@ -20,8 +20,8 @@ public final class GuiAiQuota extends GuiScreen {
    private String status = "";
    private long refreshed;
 
-   public GuiAiQuota(GuiScreen var1) {
-      this.parent = var1;
+   public GuiAiQuota(GuiScreen guiScreen) {
+      this.parent = guiScreen;
    }
 
    public void initGui() {
@@ -30,9 +30,9 @@ public final class GuiAiQuota extends GuiScreen {
       this.h = Math.min(230, this.height - 8);
       this.x = (this.width - this.w) / 2;
       this.y = (this.height - this.h) / 2;
-      int var1 = (this.w - 22) / 2;
-      this.requests = new GuiTextField(this.fontRendererObj, this.x + 8, this.y + 90, var1, 16);
-      this.units = new GuiTextField(this.fontRendererObj, this.x + 14 + var1, this.y + 90, var1, 16);
+      int index = (this.w - 22) / 2;
+      this.requests = new GuiTextField(this.fontRendererObj, this.x + 8, this.y + 90, index, 16);
+      this.units = new GuiTextField(this.fontRendererObj, this.x + 14 + index, this.y + 90, index, 16);
       this.requests.setMaxStringLength(9);
       this.units.setMaxStringLength(9);
       this.requests.setText(Integer.toString(StudioConfig.aiQuotaDailyRequests));
@@ -40,69 +40,69 @@ public final class GuiAiQuota extends GuiScreen {
       this.rebuild();
    }
 
-   private void btn(int var1, int var2, int var3, int var4, String var5, boolean var6) {
-      UiTheme.FlatButton var7 = new UiTheme.FlatButton(var1, var2, var3, var4, 17, var5, UiTheme.ACCENT_CYAN);
-      var7.active = var6;
-      this.buttonList.add(var7);
+   private void btn(int index, int index2, int index3, int index4, String text, boolean flag) {
+      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 17, text, UiTheme.ACCENT_CYAN);
+      flatButton.active = flag;
+      this.buttonList.add(flatButton);
    }
 
    private void rebuild() {
       this.buttonList.clear();
-      int var1 = (this.w - 22) / 2;
-      this.btn(1, this.x + 8, this.y + 23, var1, "Кеш: " + this.on(StudioConfig.aiQuotaCache), StudioConfig.aiQuotaCache);
-      this.btn(2, this.x + 14 + var1, this.y + 23, var1, "Пауза API: " + this.on(StudioConfig.aiQuotaCooldown), StudioConfig.aiQuotaCooldown);
+      int index = (this.w - 22) / 2;
+      this.btn(1, this.x + 8, this.y + 23, index, "Кеш: " + this.on(StudioConfig.aiQuotaCache), StudioConfig.aiQuotaCache);
+      this.btn(2, this.x + 14 + index, this.y + 23, index, "Пауза API: " + this.on(StudioConfig.aiQuotaCooldown), StudioConfig.aiQuotaCooldown);
       this.btn(3, this.x + 8, this.y + 43, this.w - 16, "Локальні команди Hybrid: " + this.on(StudioConfig.aiQuotaLocalEdits), StudioConfig.aiQuotaLocalEdits);
-      this.btn(4, this.x + 8, this.y + 111, var1, "Зберегти бюджет", true);
-      this.btn(5, this.x + 14 + var1, this.y + 111, var1, "Очистити кеш", false);
+      this.btn(4, this.x + 8, this.y + 111, index, "Зберегти бюджет", true);
+      this.btn(5, this.x + 14 + index, this.y + 111, index, "Очистити кеш", false);
       this.btn(6, this.x + 8, this.y + this.h - 21, this.w - 16, "Назад", false);
    }
 
-   private String on(boolean var1) {
-      return var1 ? "УВІМК." : "ВИМК.";
+   private String on(boolean flag) {
+      return flag ? "УВІМК." : "ВИМК.";
    }
 
    private boolean saveBudget() {
       try {
-         int var1 = Integer.parseInt(this.requests.getText());
-         int var2 = Integer.parseInt(this.units.getText());
-         if (var1 >= 0 && var1 <= 1000000 && var2 >= 0) {
-            StudioConfig.aiQuotaDailyRequests = var1;
-            StudioConfig.aiQuotaDailyInputUnits = var2;
+         int parseInt2 = Integer.parseInt(this.requests.getText());
+         int parseInt3 = Integer.parseInt(this.units.getText());
+         if (parseInt2 >= 0 && parseInt2 <= 1000000 && parseInt3 >= 0) {
+            StudioConfig.aiQuotaDailyRequests = parseInt2;
+            StudioConfig.aiQuotaDailyInputUnits = parseInt3;
             StudioConfig.sync(true);
             this.notice = "Бюджет збережено";
             return true;
          } else {
             throw new NumberFormatException();
          }
-      } catch (NumberFormatException var3) {
+      } catch (NumberFormatException numberFormatException) {
          this.notice = "Запити: 0–1000000; одиниці: від 0";
          return false;
       }
    }
 
-   protected void actionPerformed(GuiButton var1) {
-      if (var1.id == 1) {
+   protected void actionPerformed(GuiButton guiButton) {
+      if (guiButton.id == 1) {
          StudioConfig.aiQuotaCache = !StudioConfig.aiQuotaCache;
          if (!StudioConfig.aiQuotaCache) {
             AiService.clearCache();
          }
-      } else if (var1.id == 2) {
+      } else if (guiButton.id == 2) {
          StudioConfig.aiQuotaCooldown = !StudioConfig.aiQuotaCooldown;
-      } else if (var1.id == 3) {
+      } else if (guiButton.id == 3) {
          StudioConfig.aiQuotaLocalEdits = !StudioConfig.aiQuotaLocalEdits;
       } else {
-         if (var1.id == 4) {
+         if (guiButton.id == 4) {
             this.saveBudget();
             return;
          }
 
-         if (var1.id == 5) {
+         if (guiButton.id == 5) {
             AiService.clearCache();
             this.notice = "Кеш очищено (лічильники збережено)";
             return;
          }
 
-         if (var1.id == 6) {
+         if (guiButton.id == 6) {
             if (this.saveBudget()) {
                this.mc.displayGuiScreen(this.parent);
             }
@@ -115,7 +115,7 @@ public final class GuiAiQuota extends GuiScreen {
       this.rebuild();
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
+   public void drawScreen(int index, int index2, float scale) {
       UiTheme.drawPanel(this.x, this.y, this.w, this.h, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       this.drawString(this.fontRendererObj, "AI · Економія запитів", this.x + 8, this.y + 8, UiTheme.ACCENT_CYAN);
       this.drawString(this.fontRendererObj, "Денні ліміти (UTC), 0 = без обмежень", this.x + 8, this.y + 65, UiTheme.TEXT_MUTED);
@@ -127,40 +127,40 @@ public final class GuiAiQuota extends GuiScreen {
          this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.notice, this.w - 16), this.x + 8, this.y + 130, UiTheme.ACCENT_AMBER);
       }
 
-      int var4 = this.y + 141;
-      long var5 = System.currentTimeMillis();
-      if (var5 - this.refreshed >= 1000L || var5 < this.refreshed) {
+      int index3 = this.y + 141;
+      long currentTimeMillis2 = System.currentTimeMillis();
+      if (currentTimeMillis2 - this.refreshed >= 1000L || currentTimeMillis2 < this.refreshed) {
          this.status = AiQuota.status();
-         this.refreshed = var5;
+         this.refreshed = currentTimeMillis2;
       }
 
-      for (Object var8 : this.fontRendererObj.listFormattedStringToWidth(this.status, this.w - 16)) {
-         if (var4 + 9 >= this.y + this.h - 22) {
+      for (Object object : this.fontRendererObj.listFormattedStringToWidth(this.status, this.w - 16)) {
+         if (index3 + 9 >= this.y + this.h - 22) {
             break;
          }
 
-         this.drawString(this.fontRendererObj, String.valueOf(var8), this.x + 8, var4, UiTheme.TEXT_PRIMARY);
-         var4 += 10;
+         this.drawString(this.fontRendererObj, String.valueOf(object), this.x + 8, index3, UiTheme.TEXT_PRIMARY);
+         index3 += 10;
       }
 
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      super.mouseClicked(var1, var2, var3);
-      this.requests.mouseClicked(var1, var2, var3);
-      this.units.mouseClicked(var1, var2, var3);
+   protected void mouseClicked(int index, int index2, int index3) {
+      super.mouseClicked(index, index2, index3);
+      this.requests.mouseClicked(index, index2, index3);
+      this.units.mouseClicked(index, index2, index3);
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          this.mc.displayGuiScreen(this.parent);
-      } else if (var2 == 28) {
+      } else if (index == 28) {
          this.saveBudget();
       } else {
-         if (Character.isDigit(var1) || var1 < ' ' || var2 == 199 || var2 == 207 || var2 == 203 || var2 == 205 || var2 == 211) {
-            this.requests.textboxKeyTyped(var1, var2);
-            this.units.textboxKeyTyped(var1, var2);
+         if (Character.isDigit(ch) || ch < ' ' || index == 199 || index == 207 || index == 203 || index == 205 || index == 211) {
+            this.requests.textboxKeyTyped(ch, index);
+            this.units.textboxKeyTyped(ch, index);
          }
       }
    }

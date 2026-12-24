@@ -38,27 +38,27 @@ public final class GuiPresetCatalog extends GuiScreen {
    static final int FOOT = 48;
    static final int TILE = 34;
 
-   public GuiPresetCatalog(GuiAnsStudio var1) {
-      this.parent = var1;
+   public GuiPresetCatalog(GuiAnsStudio guiAnsStudio) {
+      this.parent = guiAnsStudio;
    }
 
-   private static GuiPresetCatalog of(GuiAnsStudio var0) {
-      return opened != null && opened.parent == var0 ? opened : null;
+   private static GuiPresetCatalog of(GuiAnsStudio guiAnsStudio) {
+      return opened != null && opened.parent == guiAnsStudio ? opened : null;
    }
 
-   public static boolean intercept(GuiAnsStudio var0, GuiButton var1) {
-      int var2 = var1.id;
-      if ((var2 == 3 || var2 == 6) && var1.enabled) {
-         Minecraft var3 = Minecraft.getMinecraft();
-         if (var3 != null && var3.currentScreen == var0 && var0.ansBeforeCatalog()) {
-            if (var2 == 6) {
-               if (GuiGtnhCatalog.of(var0) == null) {
-                  close(var0);
-                  GuiGtnhCatalog.init(var0, var3, true);
+   public static boolean intercept(GuiAnsStudio guiAnsStudio, GuiButton guiButton) {
+      int id2 = guiButton.id;
+      if ((id2 == 3 || id2 == 6) && guiButton.enabled) {
+         Minecraft minecraft2 = Minecraft.getMinecraft();
+         if (minecraft2 != null && minecraft2.currentScreen == guiAnsStudio && guiAnsStudio.ansBeforeCatalog()) {
+            if (id2 == 6) {
+               if (GuiGtnhCatalog.of(guiAnsStudio) == null) {
+                  close(guiAnsStudio);
+                  GuiGtnhCatalog.init(guiAnsStudio, minecraft2, true);
                }
-            } else if (of(var0) == null) {
-               close(var0);
-               new GuiPresetCatalog(var0).attach(var3);
+            } else if (of(guiAnsStudio) == null) {
+               close(guiAnsStudio);
+               new GuiPresetCatalog(guiAnsStudio).attach(minecraft2);
             }
 
             return true;
@@ -70,29 +70,29 @@ public final class GuiPresetCatalog extends GuiScreen {
       }
    }
 
-   private void attach(Minecraft var1) {
+   private void attach(Minecraft minecraft2) {
       opened = this;
-      this.setWorldAndResolution(var1, this.parent.width, this.parent.height);
+      this.setWorldAndResolution(minecraft2, this.parent.width, this.parent.height);
    }
 
-   static void openFromGtnh(GuiAnsStudio var0, Minecraft var1) {
-      new GuiPresetCatalog(var0).attach(var1);
+   static void openFromGtnh(GuiAnsStudio guiAnsStudio, Minecraft minecraft2) {
+      new GuiPresetCatalog(guiAnsStudio).attach(minecraft2);
    }
 
-   static int normalizeTab(GuiAnsStudio var0, int var1) {
-      if (var1 != 2 && var1 != 5) {
-         return var1;
+   static int normalizeTab(GuiAnsStudio guiAnsStudio, int index) {
+      if (index != 2 && index != 5) {
+         return index;
       } else {
-         Minecraft var2 = Minecraft.getMinecraft();
-         if (var2 != null && var2.currentScreen == var0) {
-            if (var1 == 2 && of(var0) == null) {
-               close(var0);
-               opened = new GuiPresetCatalog(var0);
+         Minecraft minecraft2 = Minecraft.getMinecraft();
+         if (minecraft2 != null && minecraft2.currentScreen == guiAnsStudio) {
+            if (index == 2 && of(guiAnsStudio) == null) {
+               close(guiAnsStudio);
+               opened = new GuiPresetCatalog(guiAnsStudio);
             }
 
-            if (var1 == 5 && GuiGtnhCatalog.of(var0) == null) {
-               close(var0);
-               GuiGtnhCatalog.init(var0, var2, false);
+            if (index == 5 && GuiGtnhCatalog.of(guiAnsStudio) == null) {
+               close(guiAnsStudio);
+               GuiGtnhCatalog.init(guiAnsStudio, minecraft2, false);
             }
          }
 
@@ -100,90 +100,90 @@ public final class GuiPresetCatalog extends GuiScreen {
       }
    }
 
-   static void close(GuiAnsStudio var0) {
-      if (of(var0) != null) {
+   static void close(GuiAnsStudio guiAnsStudio) {
+      if (of(guiAnsStudio) != null) {
          opened = null;
       }
 
-      GuiGtnhCatalog.close(var0);
+      GuiGtnhCatalog.close(guiAnsStudio);
    }
 
-   static void resize(GuiAnsStudio var0) {
-      GuiPresetCatalog var1 = of(var0);
-      if (var1 != null) {
-         var1.attach(Minecraft.getMinecraft());
+   static void resize(GuiAnsStudio guiAnsStudio) {
+      GuiPresetCatalog of2 = of(guiAnsStudio);
+      if (of2 != null) {
+         of2.attach(Minecraft.getMinecraft());
       }
 
-      GuiGtnhCatalog var2 = GuiGtnhCatalog.of(var0);
-      if (var2 != null) {
-         var2.resize(Minecraft.getMinecraft());
+      GuiGtnhCatalog of3 = GuiGtnhCatalog.of(guiAnsStudio);
+      if (of3 != null) {
+         of3.resize(Minecraft.getMinecraft());
       }
    }
 
-   static boolean draw(GuiAnsStudio var0, int var1, int var2, float var3) {
-      GuiGtnhCatalog var4 = GuiGtnhCatalog.of(var0);
-      if (var4 != null) {
-         var4.drawScreen(var1, var2, var3);
+   static boolean draw(GuiAnsStudio guiAnsStudio, int index, int index2, float scale) {
+      GuiGtnhCatalog of2 = GuiGtnhCatalog.of(guiAnsStudio);
+      if (of2 != null) {
+         of2.drawScreen(index, index2, scale);
          return true;
       } else {
-         GuiPresetCatalog var5 = of(var0);
-         if (var5 == null) {
+         GuiPresetCatalog of3 = of(guiAnsStudio);
+         if (of3 == null) {
             return false;
          } else {
-            var5.drawScreen(var1, var2, var3);
+            of3.drawScreen(index, index2, scale);
             return true;
          }
       }
    }
 
-   static boolean click(GuiAnsStudio var0, int var1, int var2, int var3) {
-      GuiGtnhCatalog var4 = GuiGtnhCatalog.of(var0);
-      if (var4 != null) {
-         var4.mouseClicked(var1, var2, var3);
+   static boolean click(GuiAnsStudio guiAnsStudio, int index, int index2, int index3) {
+      GuiGtnhCatalog of2 = GuiGtnhCatalog.of(guiAnsStudio);
+      if (of2 != null) {
+         of2.mouseClicked(index, index2, index3);
          return true;
       } else {
-         GuiPresetCatalog var5 = of(var0);
-         if (var5 == null) {
+         GuiPresetCatalog of3 = of(guiAnsStudio);
+         if (of3 == null) {
             return false;
          } else {
-            var5.mouseClicked(var1, var2, var3);
+            of3.mouseClicked(index, index2, index3);
             return true;
          }
       }
    }
 
-   static boolean key(GuiAnsStudio var0, char var1, int var2) {
-      GuiGtnhCatalog var3 = GuiGtnhCatalog.of(var0);
-      if (var3 != null) {
-         var3.keyTyped(var1, var2);
+   static boolean key(GuiAnsStudio guiAnsStudio, char ch, int index) {
+      GuiGtnhCatalog of2 = GuiGtnhCatalog.of(guiAnsStudio);
+      if (of2 != null) {
+         of2.keyTyped(ch, index);
          return true;
       } else {
-         GuiPresetCatalog var4 = of(var0);
-         if (var4 == null) {
+         GuiPresetCatalog of3 = of(guiAnsStudio);
+         if (of3 == null) {
             return false;
          } else {
-            var4.keyTyped(var1, var2);
+            of3.keyTyped(ch, index);
             return true;
          }
       }
    }
 
-   static boolean captured(GuiAnsStudio var0) {
-      return of(var0) != null || GuiGtnhCatalog.of(var0) != null;
+   static boolean captured(GuiAnsStudio guiAnsStudio) {
+      return of(guiAnsStudio) != null || GuiGtnhCatalog.of(guiAnsStudio) != null;
    }
 
-   static boolean wheel(GuiAnsStudio var0) {
-      GuiGtnhCatalog var1 = GuiGtnhCatalog.of(var0);
-      if (var1 != null) {
-         return var1.mouse();
+   static boolean wheel(GuiAnsStudio guiAnsStudio) {
+      GuiGtnhCatalog of2 = GuiGtnhCatalog.of(guiAnsStudio);
+      if (of2 != null) {
+         return of2.mouse();
       } else {
-         GuiPresetCatalog var2 = of(var0);
-         if (var2 == null) {
+         GuiPresetCatalog of3 = of(guiAnsStudio);
+         if (of3 == null) {
             return false;
          } else {
-            int var3 = Mouse.getEventDWheel();
-            if (var3 != 0 && !var2.dropdown) {
-               var2.move(var3 > 0 ? -1 : 1);
+            int eventDWheel = Mouse.getEventDWheel();
+            if (eventDWheel != 0 && !of3.dropdown) {
+               of3.move(eventDWheel > 0 ? -1 : 1);
             }
 
             return true;
@@ -191,15 +191,15 @@ public final class GuiPresetCatalog extends GuiScreen {
       }
    }
 
-   static void tick(GuiAnsStudio var0) {
-      GuiPresetCatalog var1 = of(var0);
-      if (var1 != null && var1.search != null) {
-         var1.search.updateCursorCounter();
+   static void tick(GuiAnsStudio guiAnsStudio) {
+      GuiPresetCatalog of2 = of(guiAnsStudio);
+      if (of2 != null && of2.search != null) {
+         of2.search.updateCursorCounter();
       }
 
-      GuiGtnhCatalog var2 = GuiGtnhCatalog.of(var0);
-      if (var2 != null) {
-         var2.tick();
+      GuiGtnhCatalog of3 = GuiGtnhCatalog.of(guiAnsStudio);
+      if (of3 != null) {
+         of3.tick();
       }
    }
 
@@ -211,17 +211,17 @@ public final class GuiPresetCatalog extends GuiScreen {
       return this.height;
    }
 
-   static int columns(int var0) {
-      return Math.max(2, Math.min(8, (var0 - 18 + 5) / 122));
+   static int columns(int index) {
+      return Math.max(2, Math.min(8, (index - 18 + 5) / 122));
    }
 
-   static int rows(int var0) {
-      return Math.max(0, (var0 - 48 - 97 + 5) / 39);
+   static int rows(int index) {
+      return Math.max(0, (index - 48 - 97 + 5) / 39);
    }
 
-   static int previewWidth(int var0) {
-      int var1 = var0 - 18 - 5 - 3;
-      return Math.min(Math.max(68, var1 / 2), Math.max(105, var0 * 39 / 100));
+   static int previewWidth(int index) {
+      int index2 = index - 18 - 5 - 3;
+      return Math.min(Math.max(68, index2 / 2), Math.max(105, index * 39 / 100));
    }
 
    private int previewX() {
@@ -248,12 +248,12 @@ public final class GuiPresetCatalog extends GuiScreen {
       return (this.gridWidth() - (this.cols() - 1) * 5) / this.cols();
    }
 
-   private int tileX(int var1) {
-      return 9 + var1 % this.cols() * (this.tileWidth() + 5);
+   private int tileX(int index) {
+      return 9 + index % this.cols() * (this.tileWidth() + 5);
    }
 
-   private int tileY(int var1) {
-      return 97 + var1 / this.cols() * 39;
+   private int tileY(int index) {
+      return 97 + index / this.cols() * 39;
    }
 
    private int modeW() {
@@ -288,17 +288,17 @@ public final class GuiPresetCatalog extends GuiScreen {
       return Math.min(172, (this.w() - 18 - (this.menuCols() - 1) * 5) / this.menuCols());
    }
 
-   private int menuX(int var1) {
-      return 9 + var1 % this.menuCols() * (this.menuW() + 5);
+   private int menuX(int index) {
+      return 9 + index % this.menuCols() * (this.menuW() + 5);
    }
 
    private int menuStep() {
-      int var1 = (this.categories.length + this.menuCols() - 1) / this.menuCols();
-      return Math.max(10, Math.min(20, (this.h() - 94) / var1));
+      int index = (this.categories.length + this.menuCols() - 1) / this.menuCols();
+      return Math.max(10, Math.min(20, (this.h() - 94) / index));
    }
 
-   private int menuY(int var1) {
-      return 93 + var1 / this.menuCols() * this.menuStep();
+   private int menuY(int index) {
+      return 93 + index / this.menuCols() * this.menuStep();
    }
 
    private void clearPick() {
@@ -311,19 +311,19 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.notice = "";
    }
 
-   private void move(int var1) {
-      this.page = Math.max(0, Math.min(this.pages() - 1, this.page + var1));
+   private void move(int index) {
+      this.page = Math.max(0, Math.min(this.pages() - 1, this.page + index));
       this.armed = false;
    }
 
    private void refresh() {
-      String var1 = this.categories[this.category];
-      this.items = AuthorPresets.authorOnly(var1) ? new ArrayList<>() : new ArrayList<>(LocalPresets.filterCached(var1, this.query));
-      this.items.addAll(AuthorPresets.filter(var1, this.query));
+      String text2 = this.categories[this.category];
+      this.items = AuthorPresets.authorOnly(text2) ? new ArrayList<>() : new ArrayList<>(LocalPresets.filterCached(text2, this.query));
+      this.items.addAll(AuthorPresets.filter(text2, this.query));
       if (this.sort != 0) {
-         this.items.sort((var1x, var2) -> {
-            int var3 = var1x.name.compareToIgnoreCase(var2.name);
-            return var3 == 0 ? var1x.id.compareTo(var2.id) : (this.sort == 1 ? var3 : -var3);
+         this.items.sort((value, value2) -> {
+            int compareToIgnoreCase2 = value.name.compareToIgnoreCase(value2.name);
+            return compareToIgnoreCase2 == 0 ? value.id.compareTo(value2.id) : (this.sort == 1 ? compareToIgnoreCase2 : -compareToIgnoreCase2);
          });
       }
 
@@ -340,8 +340,8 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.tabs = StudioLayout.header(this.w());
       this.buttonList.clear();
 
-      for (StudioLayout.Control var2 : this.tabs) {
-         this.buttonList.add(new UiTheme.FlatButton(var2, var2.id == 3));
+      for (StudioLayout.Control control : this.tabs) {
+         this.buttonList.add(new UiTheme.FlatButton(control, control.id == 3));
       }
 
       this.search = new GuiTextField(this.fontRendererObj, 9, 49, Math.max(45, this.w() - 165), 17);
@@ -351,18 +351,18 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.refresh();
    }
 
-   void returnInline(Minecraft var1) {
-      var1.displayGuiScreen(this.parent);
-      this.attach(var1);
+   void returnInline(Minecraft minecraft2) {
+      minecraft2.displayGuiScreen(this.parent);
+      this.attach(minecraft2);
    }
 
-   void showImported(SchematicImport.Result var1, String var2) {
-      if (var1 != null && var1.document != null) {
+   void showImported(SchematicImport.Result result, String text2) {
+      if (result != null && result.document != null) {
          this.clearPick();
-         this.imported = var1.document;
+         this.imported = result.document;
          this.preview.show(this.imported);
-         this.importedName = var2;
-         this.notice = var1.summary();
+         this.importedName = text2;
+         this.notice = result.summary();
       }
    }
 
@@ -373,17 +373,17 @@ public final class GuiPresetCatalog extends GuiScreen {
             this.notice = "Підтвердь заміну поточної схеми. Попередню можна повернути через Undo.";
          } else {
             try {
-               StudioDocument var1 = this.preview.document();
-               if (var1 == null) {
+               StudioDocument document2 = this.preview.document();
+               if (document2 == null) {
                   this.armed = false;
                   this.notice = "Не вдалося прочитати схему.";
                   return;
                }
 
-               this.parent.ansApplyCatalogPreset(var1);
+               this.parent.ansApplyCatalogPreset(document2);
                close(this.parent);
                this.parent.initGui();
-            } catch (RuntimeException var2) {
+            } catch (RuntimeException runtimeException) {
                this.armed = false;
                this.notice = "Не вдалося відкрити схему.";
             }
@@ -391,31 +391,31 @@ public final class GuiPresetCatalog extends GuiScreen {
       }
    }
 
-   private static boolean inside(int var0, int var1, int var2, int var3, int var4, int var5) {
-      return var0 >= var2 && var0 < var2 + var4 && var1 >= var3 && var1 < var3 + var5;
+   private static boolean inside(int index, int index2, int index3, int index4, int index5, int index6) {
+      return index >= index3 && index < index3 + index5 && index2 >= index4 && index2 < index4 + index6;
    }
 
-   protected void mouseClicked(int var1, int var2, int var3) {
-      if (var3 == 0) {
-         for (int var4 = 0; var4 < this.tabs.size(); var4++) {
-            StudioLayout.Control var5 = this.tabs.get(var4);
-            if (var5.contains(var1, var2)) {
-               if (var5.id == 3) {
+   protected void mouseClicked(int index, int index2, int index3) {
+      if (index3 == 0) {
+         for (int index4 = 0; index4 < this.tabs.size(); index4++) {
+            StudioLayout.Control get2 = this.tabs.get(index4);
+            if (get2.contains(index, index2)) {
+               if (get2.id == 3) {
                   this.dropdown = false;
                   return;
                }
 
-               GuiButton var6 = (GuiButton)this.buttonList.get(var4);
+               GuiButton get3 = (GuiButton)this.buttonList.get(index4);
                close(this.parent);
-               this.parent.actionPerformed(var6);
+               this.parent.actionPerformed(get3);
                return;
             }
          }
 
          if (this.dropdown) {
-            for (int var9 = 0; var9 < this.categories.length; var9++) {
-               if (inside(var1, var2, this.menuX(var9), this.menuY(var9), this.menuW(), this.menuStep() - 2)) {
-                  this.category = var9;
+            for (int index5 = 0; index5 < this.categories.length; index5++) {
+               if (inside(index, index2, this.menuX(index5), this.menuY(index5), this.menuW(), this.menuStep() - 2)) {
+                  this.category = index5;
                   this.page = 0;
                   this.clearPick();
                   this.refresh();
@@ -424,49 +424,49 @@ public final class GuiPresetCatalog extends GuiScreen {
             }
 
             this.dropdown = false;
-         } else if (inside(var1, var2, this.w() - 151, 28, 142, 17)) {
-            int var8 = Arrays.asList(this.categories).indexOf("Відкрита ліцензія");
-            if (var8 >= 0) {
-               this.category = this.category == var8 ? 0 : var8;
+         } else if (inside(index, index2, this.w() - 151, 28, 142, 17)) {
+            int indexOf2 = Arrays.asList(this.categories).indexOf("Відкрита ліцензія");
+            if (indexOf2 >= 0) {
+               this.category = this.category == indexOf2 ? 0 : indexOf2;
                this.page = 0;
                this.clearPick();
                this.refresh();
             }
          } else {
-            this.search.mouseClicked(var1, var2, var3);
-            if (inside(var1, var2, this.w() - 80, 48, 71, 19)) {
+            this.search.mouseClicked(index, index2, index3);
+            if (inside(index, index2, this.w() - 80, 48, 71, 19)) {
                this.mc.displayGuiScreen(new GuiPresetImport(this));
-            } else if (inside(var1, var2, this.w() - 151, 48, 66, 19)) {
+            } else if (inside(index, index2, this.w() - 151, 48, 66, 19)) {
                this.query = "";
                this.search.setText("");
                this.page = 0;
                this.clearPick();
                this.refresh();
-            } else if (inside(var1, var2, 9, 72, this.filterW(), 19)) {
+            } else if (inside(index, index2, 9, 72, this.filterW(), 19)) {
                this.dropdown = true;
-            } else if (inside(var1, var2, this.sortX(), 72, this.sortW(), 19)) {
+            } else if (inside(index, index2, this.sortX(), 72, this.sortW(), 19)) {
                this.sort = (this.sort + 1) % 3;
                this.page = 0;
                this.refresh();
-            } else if (inside(var1, var2, this.presetsBtnX(), 72, this.modeW(), 19)) {
+            } else if (inside(index, index2, this.presetsBtnX(), 72, this.modeW(), 19)) {
                return;
-            } else if (inside(var1, var2, this.factoriesBtnX(), 72, this.modeW(), 19)) {
+            } else if (inside(index, index2, this.factoriesBtnX(), 72, this.modeW(), 19)) {
                close(this.parent);
                GuiGtnhCatalog.init(this.parent, this.mc, true);
                return;
-            } else if (inside(var1, var2, 9, this.h() - 29, 24, 19)) {
+            } else if (inside(index, index2, 9, this.h() - 29, 24, 19)) {
                this.move(-1);
-            } else if (inside(var1, var2, 38, this.h() - 29, 24, 19)) {
+            } else if (inside(index, index2, 38, this.h() - 29, 24, 19)) {
                this.move(1);
-            } else if (inside(var1, var2, this.w() - 146, this.h() - 29, 137, 19)) {
+            } else if (inside(index, index2, this.w() - 146, this.h() - 29, 137, 19)) {
                this.apply();
             } else {
-               int var7 = Math.min(this.perPage(), this.items.size() - this.page * this.perPage());
+               int min2 = Math.min(this.perPage(), this.items.size() - this.page * this.perPage());
                if (rows(this.h()) > 0) {
-                  for (int var10 = 0; var10 < var7; var10++) {
-                     if (inside(var1, var2, this.tileX(var10), this.tileY(var10), this.tileWidth(), 34)) {
+                  for (int index6 = 0; index6 < min2; index6++) {
+                     if (inside(index, index2, this.tileX(index6), this.tileY(index6), this.tileWidth(), 34)) {
                         this.clearPick();
-                        this.picked = this.items.get(this.page * this.perPage() + var10);
+                        this.picked = this.items.get(this.page * this.perPage() + index6);
                         this.preview.load(this.picked);
                         return;
                      }
@@ -477,8 +477,8 @@ public final class GuiPresetCatalog extends GuiScreen {
       }
    }
 
-   protected void keyTyped(char var1, int var2) {
-      if (var2 == 1) {
+   protected void keyTyped(char ch, int index) {
+      if (index == 1) {
          if (this.dropdown) {
             this.dropdown = false;
          } else {
@@ -486,98 +486,98 @@ public final class GuiPresetCatalog extends GuiScreen {
             this.parent.initGui();
          }
       } else if (!this.dropdown) {
-         if (var2 != 201 && var2 != 209) {
-            if (this.search != null && this.search.textboxKeyTyped(var1, var2)) {
-               String var3 = this.search.getText();
-               if (!var3.equals(this.query)) {
-                  this.query = var3;
+         if (index != 201 && index != 209) {
+            if (this.search != null && this.search.textboxKeyTyped(ch, index)) {
+               String text2 = this.search.getText();
+               if (!text2.equals(this.query)) {
+                  this.query = text2;
                   this.page = 0;
                   this.clearPick();
                   this.refresh();
                }
             }
          } else {
-            this.move(var2 == 201 ? -1 : 1);
+            this.move(index == 201 ? -1 : 1);
          }
       }
    }
 
-   private void text(String var1, int var2, int var3, int var4, int var5) {
-      if (var4 > 0) {
-         this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(var1, var4), var2, var3, var5);
+   private void text(String text2, int index, int index2, int index3, int index4) {
+      if (index3 > 0) {
+         this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(text2, index3), index, index2, index4);
       }
    }
 
-   private void box(String var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8, boolean var9) {
-      int var10 = var8 ? UiTheme.BG_CARD : UiTheme.BG_PANEL;
-      if (!var8 && var9 && inside(var6, var7, var2, var3, var4, var5)) {
-         var10 = UiTheme.BG_CARD;
+   private void box(String text2, int index, int index2, int index3, int index4, int index5, int index6, boolean flag, boolean flag2) {
+      int index7 = flag ? UiTheme.BG_CARD : UiTheme.BG_PANEL;
+      if (!flag && flag2 && inside(index5, index6, index, index2, index3, index4)) {
+         index7 = UiTheme.BG_CARD;
       }
 
-      UiTheme.drawPanel(var2, var3, var4, var5, var10, var8 ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
-      this.text(var1, var2 + 5, var3 + 5, var4 - 10, var8 ? UiTheme.ACCENT_CYAN : (var9 ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED));
+      UiTheme.drawPanel(index, index2, index3, index4, index7, flag ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
+      this.text(text2, index + 5, index2 + 5, index3 - 10, flag ? UiTheme.ACCENT_CYAN : (flag2 ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED));
    }
 
    private void drawPreview(OfflinePresetLibrary.PresetInfo shown) {
-      int var1 = this.previewX();
-      byte var2 = 97;
-      int var3 = previewWidth(this.w());
-      int var4 = Math.max(0, this.h() - 48 - var2);
-      if (var3 >= 30 && var4 >= 35) {
-         UiTheme.drawPanel(var1, var2, var3, var4, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-         StudioDocument var5 = this.preview.document();
-         if (var5 == null) {
-            this.text("3D-вигляд", var1 + 7, var2 + 6, var3 - 14, UiTheme.TEXT_PRIMARY);
-            this.text(this.preview.failed() ? "Не вдалося прочитати схему." : "Вибери плитку ліворуч.", var1 + 7, var2 + 21, var3 - 14, UiTheme.TEXT_MUTED);
+      int previewX2 = this.previewX();
+      byte value = 97;
+      int previewWidth2 = previewWidth(this.w());
+      int max2 = Math.max(0, this.h() - 48 - value);
+      if (previewWidth2 >= 30 && max2 >= 35) {
+         UiTheme.drawPanel(previewX2, value, previewWidth2, max2, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
+         StudioDocument document2 = this.preview.document();
+         if (document2 == null) {
+            this.text("3D-вигляд", previewX2 + 7, value + 6, previewWidth2 - 14, UiTheme.TEXT_PRIMARY);
+            this.text(this.preview.failed() ? "Не вдалося прочитати схему." : "Вибери плитку ліворуч.", previewX2 + 7, value + 21, previewWidth2 - 14, UiTheme.TEXT_MUTED);
          } else {
-            String var6 = shown != null ? shown.name : (this.imported != null ? this.importedName : var5.getName());
-            this.text(var6, var1 + 7, var2 + 6, var3 - 14, UiTheme.TEXT_PRIMARY);
-            this.text(var5.getWidth() + " × " + var5.getHeight() + " × " + var5.getLength(), var1 + 7, var2 + 20, var3 - 14, UiTheme.TEXT_MUTED);
-            this.preview.draw(var1 + 3, var2 + 32, var3 - 6, var4 - 35);
+            String text2 = shown != null ? shown.name : (this.imported != null ? this.importedName : document2.getName());
+            this.text(text2, previewX2 + 7, value + 6, previewWidth2 - 14, UiTheme.TEXT_PRIMARY);
+            this.text(document2.getWidth() + " × " + document2.getHeight() + " × " + document2.getLength(), previewX2 + 7, value + 20, previewWidth2 - 14, UiTheme.TEXT_MUTED);
+            this.preview.draw(previewX2 + 3, value + 32, previewWidth2 - 6, max2 - 35);
          }
       }
    }
 
-   public void drawScreen(int var1, int var2, float var3) {
-      int var4 = this.w();
-      int var5 = this.h();
-      drawRect(0, 0, var4, var5, UiTheme.BG_BACKDROP);
+   public void drawScreen(int index, int index2, float scale) {
+      int index3 = this.w();
+      int index4 = this.h();
+      drawRect(0, 0, index3, index4, UiTheme.BG_BACKDROP);
       this.text("ANS AI STUDIO", 9, 10, 92, UiTheme.ACCENT_CYAN);
-      this.text("КАТАЛОГ ПРЕСЕТІВ", 9, 33, var4 - 18, UiTheme.TEXT_PRIMARY);
-      boolean var6 = "Відкрита ліцензія".equals(this.categories[this.category]) || AuthorPresets.authorOnly(this.categories[this.category]);
-      this.box("Схеми з інтернету", var4 - 151, 28, 142, 17, var1, var2, var6, true);
+      this.text("КАТАЛОГ ПРЕСЕТІВ", 9, 33, index3 - 18, UiTheme.TEXT_PRIMARY);
+      boolean flag = "Відкрита ліцензія".equals(this.categories[this.category]) || AuthorPresets.authorOnly(this.categories[this.category]);
+      this.box("Схеми з інтернету", index3 - 151, 28, 142, 17, index, index2, flag, true);
       this.search.drawTextBox();
       if (this.query.isEmpty() && !this.search.isFocused()) {
-         this.text("Назва або автор…", 13, 54, var4 - 177, UiTheme.TEXT_MUTED);
+         this.text("Назва або автор…", 13, 54, index3 - 177, UiTheme.TEXT_MUTED);
       }
 
-      this.box("Очистити", var4 - 151, 48, 66, 19, var1, var2, false, !this.query.isEmpty());
-      this.box("Імпорт", var4 - 80, 48, 71, 19, var1, var2, false, true);
-      String var7 = this.categories[this.category];
-      this.box("Категорія: " + var7 + "  ▾", 9, 72, this.filterW(), 19, var1, var2, this.dropdown, true);
+      this.box("Очистити", index3 - 151, 48, 66, 19, index, index2, false, !this.query.isEmpty());
+      this.box("Імпорт", index3 - 80, 48, 71, 19, index, index2, false, true);
+      String text2 = this.categories[this.category];
+      this.box("Категорія: " + text2 + "  ▾", 9, 72, this.filterW(), 19, index, index2, this.dropdown, true);
       this.box(
          this.sort == 0 ? "Типове сортування" : (this.sort == 1 ? "Назва: А–Я" : "Назва: Я–А"),
          this.sortX(),
          72,
          this.sortW(),
          19,
-         var1,
-         var2,
+         index,
+         index2,
          false,
          true
       );
-      this.box("Пресети", this.presetsBtnX(), 72, this.modeW(), 19, var1, var2, true, true);
-      this.box("Заводи", this.factoriesBtnX(), 72, this.modeW(), 19, var1, var2, false, true);
+      this.box("Пресети", this.presetsBtnX(), 72, this.modeW(), 19, index, index2, true, true);
+      this.box("Заводи", this.factoriesBtnX(), 72, this.modeW(), 19, index, index2, false, true);
       if (this.items.isEmpty()) {
          this.text("Нічого не знайдено.", 9, 97, this.gridWidth(), UiTheme.TEXT_MUTED);
       }
 
       OfflinePresetLibrary.PresetInfo hoverInfo = null;
       if (rows(this.h()) > 0 && !this.dropdown) {
-         for (int var8 = 0; var8 < this.perPage() && this.page * this.perPage() + var8 < this.items.size(); var8++) {
-            OfflinePresetLibrary.PresetInfo var9 = this.items.get(this.page * this.perPage() + var8);
-            if (inside(var1, var2, this.tileX(var8), this.tileY(var8), this.tileWidth(), 34)) {
-               hoverInfo = var9;
+         for (int index5 = 0; index5 < this.perPage() && this.page * this.perPage() + index5 < this.items.size(); index5++) {
+            OfflinePresetLibrary.PresetInfo get2 = this.items.get(this.page * this.perPage() + index5);
+            if (inside(index, index2, this.tileX(index5), this.tileY(index5), this.tileWidth(), 34)) {
+               hoverInfo = get2;
                break;
             }
          }
@@ -599,17 +599,17 @@ public final class GuiPresetCatalog extends GuiScreen {
 
       OfflinePresetLibrary.PresetInfo activeInfo = hoverInfo != null ? hoverInfo : this.picked;
       if (rows(this.h()) > 0) {
-         for (int var8 = 0; var8 < this.perPage() && this.page * this.perPage() + var8 < this.items.size(); var8++) {
-            OfflinePresetLibrary.PresetInfo var9 = this.items.get(this.page * this.perPage() + var8);
-            int var10 = this.tileX(var8);
-            int var11 = this.tileY(var8);
-            int var12 = this.tileWidth();
-            boolean var13 = activeInfo != null && activeInfo.id.equals(var9.id);
-            this.box(var9.name, var10, var11, var12, 34, var1, var2, var13, true);
-            String var14 = AuthorPresets.has(var9)
-               ? AuthorPresets.credit(var9)
-               : (LocalPresets.local(var9) ? var9.category : var9.category + "  ·  " + var9.w + " × " + var9.h + " × " + var9.l);
-            this.text(var14, var10 + 5, var11 + 20, var12 - 10, UiTheme.TEXT_MUTED);
+         for (int index5 = 0; index5 < this.perPage() && this.page * this.perPage() + index5 < this.items.size(); index5++) {
+            OfflinePresetLibrary.PresetInfo get2 = this.items.get(this.page * this.perPage() + index5);
+            int tileX2 = this.tileX(index5);
+            int tileY2 = this.tileY(index5);
+            int tileWidth2 = this.tileWidth();
+            boolean flag2 = activeInfo != null && activeInfo.id.equals(get2.id);
+            this.box(get2.name, tileX2, tileY2, tileWidth2, 34, index, index2, flag2, true);
+            String text3 = AuthorPresets.has(get2)
+               ? AuthorPresets.credit(get2)
+               : (LocalPresets.local(get2) ? get2.category : get2.category + "  ·  " + get2.w + " × " + get2.h + " × " + get2.l);
+            this.text(text3, tileX2 + 5, tileY2 + 20, tileWidth2 - 10, UiTheme.TEXT_MUTED);
          }
       }
 
@@ -631,22 +631,22 @@ public final class GuiPresetCatalog extends GuiScreen {
                   )
             ),
          9,
-         var5 - 43,
-         var4 - 18,
+         index4 - 43,
+         index3 - 18,
          UiTheme.TEXT_DIM
       );
-      this.box("‹", 9, var5 - 29, 24, 19, var1, var2, false, this.page > 0);
-      this.box("›", 38, var5 - 29, 24, 19, var1, var2, false, this.page + 1 < this.pages());
-      this.text(this.page + 1 + " / " + this.pages() + " · " + this.items.size() + " схем", 68, var5 - 24, var4 - 224, UiTheme.TEXT_MUTED);
+      this.box("‹", 9, index4 - 29, 24, 19, index, index2, false, this.page > 0);
+      this.box("›", 38, index4 - 29, 24, 19, index, index2, false, this.page + 1 < this.pages());
+      this.text(this.page + 1 + " / " + this.pages() + " · " + this.items.size() + " схем", 68, index4 - 24, index3 - 224, UiTheme.TEXT_MUTED);
       this.box(
-         this.armed ? "Підтвердити заміну" : "У редактор", var4 - 146, var5 - 29, 137, 19, var1, var2, this.armed, this.picked != null || this.imported != null
+         this.armed ? "Підтвердити заміну" : "У редактор", index3 - 146, index4 - 29, 137, 19, index, index2, this.armed, this.picked != null || this.imported != null
       );
       if (this.dropdown) {
-         for (int var15 = 0; var15 < this.categories.length; var15++) {
-            this.box(this.categories[var15], this.menuX(var15), this.menuY(var15), this.menuW(), this.menuStep() - 2, var1, var2, var15 == this.category, true);
+         for (int index6 = 0; index6 < this.categories.length; index6++) {
+            this.box(this.categories[index6], this.menuX(index6), this.menuY(index6), this.menuW(), this.menuStep() - 2, index, index2, index6 == this.category, true);
          }
       }
 
-      super.drawScreen(var1, var2, var3);
+      super.drawScreen(index, index2, scale);
    }
 }
