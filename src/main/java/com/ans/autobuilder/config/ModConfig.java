@@ -64,8 +64,8 @@ public class ModConfig {
    public static int liveMaxBlocks = 50000;
    public static int liveEditsPerSecond = 20;
 
-   public static void init(File var0) {
-      config = new Configuration(var0);
+   public static void init(File file) {
+      config = new Configuration(file);
       sync();
    }
 
@@ -151,17 +151,17 @@ public class ModConfig {
             "Максимум одночасних активних будівництв на сервері (решта завдань чекають своєї черги)."
          );
          enableDimensionLimits = config.getBoolean("enableDimensionLimits", "limits", false, "Увімкнути чорний список вимірів (false = вимкнено).");
-         Property var0 = config.get(
+         Property get2 = config.get(
             "limits",
             "blacklistedDimensions",
             new int[0],
             "Список ID вимірів, де автобудівництво заборонено (працює лише коли enableDimensionLimits = true). Приклад: -1 (Пекло), 1 (Край)."
          );
-         blacklistedDimensions = var0.getIntList();
+         blacklistedDimensions = get2.getIntList();
          BLACKLIST_DIM_SET.clear();
 
-         for (int var4 : blacklistedDimensions) {
-            BLACKLIST_DIM_SET.add(var4);
+         for (int number : blacklistedDimensions) {
+            BLACKLIST_DIM_SET.add(number);
          }
 
          enableDailyQuotas = config.getBoolean(
@@ -253,52 +253,52 @@ public class ModConfig {
    private static void rebuildBlacklistSet() {
       BLACKLIST_SET.clear();
       if (blacklistedBlocks != null) {
-         for (String var3 : blacklistedBlocks) {
-            if (var3 != null) {
-               String var4 = var3.trim().toLowerCase();
-               if (!var4.isEmpty()) {
-                  BLACKLIST_SET.add(var4);
+         for (String string : blacklistedBlocks) {
+            if (string != null) {
+               String lowerCase = string.trim().toLowerCase();
+               if (!lowerCase.isEmpty()) {
+                  BLACKLIST_SET.add(lowerCase);
                }
             }
          }
       }
    }
 
-   public static boolean isBlockBlacklisted(Block var0, int var1) {
-      if (var0 != null && !BLACKLIST_SET.isEmpty()) {
+   public static boolean isBlockBlacklisted(Block block2, int number2) {
+      if (block2 != null && !BLACKLIST_SET.isEmpty()) {
          try {
-            UniqueIdentifier var2 = GameRegistry.findUniqueIdentifierFor(var0);
-            if (var2 != null) {
-               String var3 = (var2.modId + ":" + var2.name).toLowerCase();
-               if (BLACKLIST_SET.contains(var3)) {
+            UniqueIdentifier uniqueIdentifierFor = GameRegistry.findUniqueIdentifierFor(block2);
+            if (uniqueIdentifierFor != null) {
+               String lowerCase2 = (uniqueIdentifierFor.modId + ":" + uniqueIdentifierFor.name).toLowerCase();
+               if (BLACKLIST_SET.contains(lowerCase2)) {
                   return true;
                }
 
-               if (BLACKLIST_SET.contains(var3 + ":" + (var1 & 15))) {
+               if (BLACKLIST_SET.contains(lowerCase2 + ":" + (number2 & 15))) {
                   return true;
                }
 
-               if (BLACKLIST_SET.contains(var3 + ":" + var1)) {
+               if (BLACKLIST_SET.contains(lowerCase2 + ":" + number2)) {
                   return true;
                }
             }
 
-            String var6 = Block.blockRegistry.getNameForObject(var0);
-            if (var6 != null) {
-               String var4 = var6.toLowerCase();
-               if (BLACKLIST_SET.contains(var4)) {
+            String nameForObject = Block.blockRegistry.getNameForObject(block2);
+            if (nameForObject != null) {
+               String lowerCase3 = nameForObject.toLowerCase();
+               if (BLACKLIST_SET.contains(lowerCase3)) {
                   return true;
                }
 
-               if (BLACKLIST_SET.contains(var4 + ":" + (var1 & 15))) {
+               if (BLACKLIST_SET.contains(lowerCase3 + ":" + (number2 & 15))) {
                   return true;
                }
 
-               if (BLACKLIST_SET.contains(var4 + ":" + var1)) {
+               if (BLACKLIST_SET.contains(lowerCase3 + ":" + number2)) {
                   return true;
                }
             }
-         } catch (Throwable var5) {
+         } catch (Throwable throwable) {
             return true;
          }
 
@@ -308,78 +308,78 @@ public class ModConfig {
       }
    }
 
-   public static boolean isDimensionBlocked(int var0) {
-      return enableDimensionLimits && BLACKLIST_DIM_SET.contains(var0);
+   public static boolean isDimensionBlocked(int number3) {
+      return enableDimensionLimits && BLACKLIST_DIM_SET.contains(number3);
    }
 
-   public static boolean addDeluxePlayer(String var0) {
-      ArrayList<String> var1 = new ArrayList<>(Arrays.asList(deluxePlayers));
+   public static boolean addDeluxePlayer(String string2) {
+      ArrayList<String> arrayList = new ArrayList<>(Arrays.asList(deluxePlayers));
 
-      for (String var3 : var1) {
-         if (var3.equalsIgnoreCase(var0)) {
+      for (String string3 : arrayList) {
+         if (string3.equalsIgnoreCase(string2)) {
             return false;
          }
       }
 
-      var1.add(var0);
-      saveDeluxeList(var1);
+      arrayList.add(string2);
+      saveDeluxeList(arrayList);
       return true;
    }
 
-   public static boolean removeDeluxePlayer(String var0) {
-      ArrayList<String> var1 = new ArrayList<>(Arrays.asList(deluxePlayers));
-      boolean var2 = false;
+   public static boolean removeDeluxePlayer(String string4) {
+      ArrayList<String> arrayList2 = new ArrayList<>(Arrays.asList(deluxePlayers));
+      boolean flag = false;
 
-      for (int var3 = var1.size() - 1; var3 >= 0; var3--) {
-         if (((String)var1.get(var3)).equalsIgnoreCase(var0)) {
-            var1.remove(var3);
-            var2 = true;
+      for (int number4 = arrayList2.size() - 1; number4 >= 0; number4--) {
+         if (((String)arrayList2.get(number4)).equalsIgnoreCase(string4)) {
+            arrayList2.remove(number4);
+            flag = true;
          }
       }
 
-      if (var2) {
-         saveDeluxeList(var1);
+      if (flag) {
+         saveDeluxeList(arrayList2);
       }
 
-      return var2;
+      return flag;
    }
 
-   private static String normalizeSchemKey(String var0) {
-      return var0 == null ? "" : var0.trim().toLowerCase().replaceAll("[^a-z0-9._-]", "_");
+   private static String normalizeSchemKey(String string5) {
+      return string5 == null ? "" : string5.trim().toLowerCase().replaceAll("[^a-z0-9._-]", "_");
    }
 
-   public static void saveSchematicCoords(String var0, int var1, int var2, int var3) {
-      saveSchematicCoords(var0, var1, var2, var3, "");
+   public static void saveSchematicCoords(String string6, int number5, int number6, int number7) {
+      saveSchematicCoords(string6, number5, number6, number7, "");
    }
 
-   public static void saveSchematicCoords(String var0, int var1, int var2, int var3, String var4) {
-      if (config != null && var0 != null && !var0.isEmpty()) {
-         String var5 = normalizeSchemKey(var0);
-         String var6 = var1 + "," + var2 + "," + var3;
-         if (var4 != null && !var4.isEmpty()) {
-            var6 = var6 + "," + var4;
+   public static void saveSchematicCoords(String string7, int number8, int number9, int number10, String string8) {
+      if (config != null && string7 != null && !string7.isEmpty()) {
+         String normalizeSchemKey2 = normalizeSchemKey(string7);
+         String string9 = number8 + "," + number9 + "," + number10;
+         if (string8 != null && !string8.isEmpty()) {
+            string9 = string9 + "," + string8;
          }
 
-         config.get("saved_schematics", var5, "").set(var6);
+         config.get("saved_schematics", normalizeSchemKey2, "").set(string9);
          config.save();
       }
    }
 
-   public static int[] getSavedSchematicCoords(String var0) {
-      if (config != null && var0 != null && !var0.isEmpty()) {
-         String var1 = normalizeSchemKey(var0);
-         if (!config.hasKey("saved_schematics", var1)) {
+   public static int[] getSavedSchematicCoords(String string10) {
+      if (config != null && string10 != null && !string10.isEmpty()) {
+         String normalizeSchemKey3 = normalizeSchemKey(string10);
+         if (!config.hasKey("saved_schematics", normalizeSchemKey3)) {
             return null;
          } else {
-            String var2 = config.getString(var1, "saved_schematics", "", "");
-            if (var2 != null && !var2.isEmpty()) {
-               String[] var3 = var2.split(",");
-               if (var3.length < 3) {
+            String string11 = config.getString(normalizeSchemKey3, "saved_schematics", "", "");
+            if (string11 != null && !string11.isEmpty()) {
+               String[] split2 = string11.split(",");
+               if (split2.length < 3) {
                   return null;
                } else {
                   try {
-                     return new int[]{Integer.parseInt(var3[0].trim()), Integer.parseInt(var3[1].trim()), Integer.parseInt(var3[2].trim())};
-                  } catch (NumberFormatException var5) {
+                     return new int[]{Integer.parseInt(split2[0].trim()), Integer.parseInt(split2[1].trim()), Integer.parseInt(split2[2].trim())};
+                  } catch (NumberFormatException numberFormatException) {
                      return null;
                   }
                }
@@ -392,16 +392,16 @@ public class ModConfig {
       }
    }
 
-   public static String getSavedSchematicTransforms(String var0) {
-      if (config != null && var0 != null && !var0.isEmpty()) {
-         String var1 = normalizeSchemKey(var0);
-         if (!config.hasKey("saved_schematics", var1)) {
+   public static String getSavedSchematicTransforms(String string12) {
+      if (config != null && string12 != null && !string12.isEmpty()) {
+         String normalizeSchemKey4 = normalizeSchemKey(string12);
+         if (!config.hasKey("saved_schematics", normalizeSchemKey4)) {
             return "";
          } else {
-            String var2 = config.getString(var1, "saved_schematics", "", "");
-            if (var2 != null && !var2.isEmpty()) {
-               String[] var3 = var2.split(",", 4);
-               return var3.length >= 4 ? var3[3].trim() : "";
+            String string13 = config.getString(normalizeSchemKey4, "saved_schematics", "", "");
+            if (string13 != null && !string13.isEmpty()) {
+               String[] split3 = string13.split(",", 4);
+               return split3.length >= 4 ? split3[3].trim() : "";
             } else {
                return "";
             }
@@ -411,78 +411,78 @@ public class ModConfig {
       }
    }
 
-   public static void clearSchematicCoords(String var0) {
-      if (config != null && var0 != null && !var0.isEmpty()) {
-         String var1 = normalizeSchemKey(var0);
-         if (config.hasCategory("saved_schematics") && config.getCategory("saved_schematics").containsKey(var1)) {
-            config.getCategory("saved_schematics").remove(var1);
+   public static void clearSchematicCoords(String string14) {
+      if (config != null && string14 != null && !string14.isEmpty()) {
+         String normalizeSchemKey5 = normalizeSchemKey(string14);
+         if (config.hasCategory("saved_schematics") && config.getCategory("saved_schematics").containsKey(normalizeSchemKey5)) {
+            config.getCategory("saved_schematics").remove(normalizeSchemKey5);
             config.save();
          }
       }
    }
 
-   public static void saveSchematicAuthor(String var0, String var1) {
-      if (config != null && var0 != null && !var0.isEmpty() && var1 != null && !var1.isEmpty()) {
-         String var2 = normalizeSchemKey(var0);
-         config.get("taken_authors", var2, "").set(var1);
+   public static void saveSchematicAuthor(String string15, String string16) {
+      if (config != null && string15 != null && !string15.isEmpty() && string16 != null && !string16.isEmpty()) {
+         String normalizeSchemKey6 = normalizeSchemKey(string15);
+         config.get("taken_authors", normalizeSchemKey6, "").set(string16);
          config.save();
       }
    }
 
-   public static String getSchematicAuthor(String var0) {
-      if (config != null && var0 != null && !var0.isEmpty()) {
-         String var1 = normalizeSchemKey(var0);
-         if (!config.hasKey("taken_authors", var1)) {
+   public static String getSchematicAuthor(String string17) {
+      if (config != null && string17 != null && !string17.isEmpty()) {
+         String normalizeSchemKey7 = normalizeSchemKey(string17);
+         if (!config.hasKey("taken_authors", normalizeSchemKey7)) {
             return null;
          } else {
-            String var2 = config.getString(var1, "taken_authors", "", "");
-            return var2 != null && !var2.isEmpty() ? var2 : null;
+            String string18 = config.getString(normalizeSchemKey7, "taken_authors", "", "");
+            return string18 != null && !string18.isEmpty() ? string18 : null;
          }
       } else {
          return null;
       }
    }
 
-   public static void clearSchematicAuthor(String var0) {
-      if (config != null && var0 != null && !var0.isEmpty()) {
-         String var1 = normalizeSchemKey(var0);
-         if (config.hasCategory("taken_authors") && config.getCategory("taken_authors").containsKey(var1)) {
-            config.getCategory("taken_authors").remove(var1);
+   public static void clearSchematicAuthor(String string19) {
+      if (config != null && string19 != null && !string19.isEmpty()) {
+         String normalizeSchemKey8 = normalizeSchemKey(string19);
+         if (config.hasCategory("taken_authors") && config.getCategory("taken_authors").containsKey(normalizeSchemKey8)) {
+            config.getCategory("taken_authors").remove(normalizeSchemKey8);
             config.save();
          }
       }
    }
 
-   public static void saveCoordsPanelPos(int var0, int var1) {
-      coordsPanelX = var0;
-      coordsPanelY = var1;
+   public static void saveCoordsPanelPos(int number11, int number12) {
+      coordsPanelX = number11;
+      coordsPanelY = number12;
       if (config != null) {
-         config.get("client", "coordsPanelX", -1).set(var0);
-         config.get("client", "coordsPanelY", 16).set(var1);
+         config.get("client", "coordsPanelX", -1).set(number11);
+         config.get("client", "coordsPanelY", 16).set(number12);
          config.save();
       }
    }
 
-   public static void saveCoordsCollapsed(boolean var0) {
-      coordsCollapsed = var0;
+   public static void saveCoordsCollapsed(boolean flag2) {
+      coordsCollapsed = flag2;
       if (config != null) {
-         config.get("client", "coordsCollapsed", false).set(var0);
+         config.get("client", "coordsCollapsed", false).set(flag2);
          config.save();
       }
    }
 
-   public static void saveGtPresetsBetaAccepted(boolean var0) {
-      gtPresetsBetaAccepted = var0;
+   public static void saveGtPresetsBetaAccepted(boolean flag3) {
+      gtPresetsBetaAccepted = flag3;
       if (config != null) {
-         config.get("client", "gtPresetsBetaAccepted", false).set(var0);
+         config.get("client", "gtPresetsBetaAccepted", false).set(flag3);
          config.save();
       }
    }
 
-   public static void saveWelcomeNoticeShown(boolean var0) {
-      welcomeNoticeShown = var0;
+   public static void saveWelcomeNoticeShown(boolean flag4) {
+      welcomeNoticeShown = flag4;
       if (config != null) {
-         config.get("client", "welcomeNoticeShown", false).set(var0);
+         config.get("client", "welcomeNoticeShown", false).set(flag4);
          config.save();
       }
    }
@@ -499,11 +499,11 @@ public class ModConfig {
       }
    }
 
-   private static void saveDeluxeList(List<String> var0) {
-      deluxePlayers = var0.toArray(new String[0]);
+   private static void saveDeluxeList(List<String> list) {
+      deluxePlayers = list.toArray(new String[0]);
       if (config != null) {
-         Property var1 = config.get("permissions", "deluxePlayers", new String[0]);
-         var1.set(deluxePlayers);
+         Property get3 = config.get("permissions", "deluxePlayers", new String[0]);
+         get3.set(deluxePlayers);
          config.save();
       }
    }

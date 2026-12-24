@@ -10,83 +10,83 @@ public class BlockMapper1710 {
    private static final Map<String, Integer> COLOR_META = new HashMap<>();
    private static final Map<String, BlockMapper1710.MappedBlock> DIRECT_MAP = new HashMap<>();
 
-   private static void reg(String var0, Block var1, int var2) {
-      DIRECT_MAP.put(var0, new BlockMapper1710.MappedBlock(var1, var2, false));
+   private static void reg(String string, Block block2, int number) {
+      DIRECT_MAP.put(string, new BlockMapper1710.MappedBlock(block2, number, false));
    }
 
-   public static BlockMapper1710.MappedBlock map(String var0) {
-      if (var0 != null && !var0.isEmpty()) {
-         int var1 = var0.indexOf(91);
-         String var2 = (var1 >= 0 ? var0.substring(0, var1) : var0).trim();
-         String var3 = var2.toLowerCase();
-         int var4 = 0;
-         if (var1 >= 0) {
-            int var5 = var0.indexOf(93, var1);
-            String var6 = var5 > var1 ? var0.substring(var1 + 1, var5) : var0.substring(var1 + 1);
-            String[] var7 = var6.split(",");
+   public static BlockMapper1710.MappedBlock map(String string2) {
+      if (string2 != null && !string2.isEmpty()) {
+         int indexOf2 = string2.indexOf(91);
+         String trim2 = (indexOf2 >= 0 ? string2.substring(0, indexOf2) : string2).trim();
+         String lowerCase = trim2.toLowerCase();
+         int number2 = 0;
+         if (indexOf2 >= 0) {
+            int indexOf3 = string2.indexOf(93, indexOf2);
+            String substring2 = indexOf3 > indexOf2 ? string2.substring(indexOf2 + 1, indexOf3) : string2.substring(indexOf2 + 1);
+            String[] split2 = substring2.split(",");
 
-            for (int var8 = 0; var8 < var7.length; var8++) {
-               String var9 = var7[var8].trim();
-               if (var9.startsWith("meta=")) {
+            for (int number3 = 0; number3 < split2.length; number3++) {
+               String trim3 = split2[number3].trim();
+               if (trim3.startsWith("meta=")) {
                   try {
-                     var4 = Integer.parseInt(var9.substring(5).trim()) & 15;
-                  } catch (NumberFormatException var11) {
+                     number2 = Integer.parseInt(trim3.substring(5).trim()) & 15;
+                  } catch (NumberFormatException numberFormatException) {
                   }
                }
             }
          }
 
-         BlockMapper1710.MappedBlock var12 = DIRECT_MAP.get(var3);
-         if (var12 != null) {
-            return var12;
+         BlockMapper1710.MappedBlock get2 = DIRECT_MAP.get(lowerCase);
+         if (get2 != null) {
+            return get2;
          } else {
-            String var13 = var3.startsWith("minecraft:") ? var3.substring("minecraft:".length()) : var3;
+            String string3 = lowerCase.startsWith("minecraft:") ? lowerCase.substring("minecraft:".length()) : lowerCase;
 
-            for (Entry var16 : COLOR_META.entrySet()) {
-               String var18 = (String)var16.getKey();
-               int var10 = (Integer)var16.getValue();
-               if (var13.equals(var18 + "_wool")) {
-                  return new BlockMapper1710.MappedBlock(Blocks.wool, var10, false);
+            for (Entry entry : COLOR_META.entrySet()) {
+               String key = (String)entry.getKey();
+               int value = (Integer)entry.getValue();
+               if (string3.equals(key + "_wool")) {
+                  return new BlockMapper1710.MappedBlock(Blocks.wool, value, false);
                }
 
-               if (var13.equals(var18 + "_stained_glass")) {
-                  return new BlockMapper1710.MappedBlock(Blocks.stained_glass, var10, false);
+               if (string3.equals(key + "_stained_glass")) {
+                  return new BlockMapper1710.MappedBlock(Blocks.stained_glass, value, false);
                }
 
-               if (var13.equals(var18 + "_stained_glass_pane")) {
-                  return new BlockMapper1710.MappedBlock(Blocks.stained_glass_pane, var10, false);
+               if (string3.equals(key + "_stained_glass_pane")) {
+                  return new BlockMapper1710.MappedBlock(Blocks.stained_glass_pane, value, false);
                }
 
-               if (!var13.equals(var18 + "_terracotta") && !var13.equals(var18 + "_glazed_terracotta")) {
-                  if (var13.equals(var18 + "_carpet")) {
-                     return new BlockMapper1710.MappedBlock(Blocks.carpet, var10, false);
+               if (!string3.equals(key + "_terracotta") && !string3.equals(key + "_glazed_terracotta")) {
+                  if (string3.equals(key + "_carpet")) {
+                     return new BlockMapper1710.MappedBlock(Blocks.carpet, value, false);
                   }
 
-                  if (!var13.equals(var18 + "_concrete") && !var13.equals(var18 + "_concrete_powder")) {
+                  if (!string3.equals(key + "_concrete") && !string3.equals(key + "_concrete_powder")) {
                      continue;
                   }
 
-                  return new BlockMapper1710.MappedBlock(Blocks.wool, var10, true);
+                  return new BlockMapper1710.MappedBlock(Blocks.wool, value, true);
                }
 
-               return new BlockMapper1710.MappedBlock(Blocks.stained_hardened_clay, var10, false);
+               return new BlockMapper1710.MappedBlock(Blocks.stained_hardened_clay, value, false);
             }
 
-            Object var15 = Block.blockRegistry.getObject(var2);
-            if (var15 instanceof Block && var15 != Blocks.air) {
-               return new BlockMapper1710.MappedBlock((Block)var15, var4, false);
+            Object object = Block.blockRegistry.getObject(trim2);
+            if (object instanceof Block && object != Blocks.air) {
+               return new BlockMapper1710.MappedBlock((Block)object, number2, false);
             } else {
-               Block var17 = Block.getBlockFromName(var3);
-               if (var17 != null) {
-                  return new BlockMapper1710.MappedBlock(var17, var4, false);
-               } else if (var13.contains("air")) {
+               Block blockFromName = Block.getBlockFromName(lowerCase);
+               if (blockFromName != null) {
+                  return new BlockMapper1710.MappedBlock(blockFromName, number2, false);
+               } else if (string3.contains("air")) {
                   return new BlockMapper1710.MappedBlock(Blocks.air, 0, false);
-               } else if (var13.contains("glass")) {
+               } else if (string3.contains("glass")) {
                   return new BlockMapper1710.MappedBlock(Blocks.glass, 0, true);
-               } else if (var13.contains("planks") || var13.contains("wood")) {
+               } else if (string3.contains("planks") || string3.contains("wood")) {
                   return new BlockMapper1710.MappedBlock(Blocks.planks, 0, true);
                } else {
-                  return !var13.contains("deepslate") && !var13.contains("blackstone") && !var13.contains("basalt")
+                  return !string3.contains("deepslate") && !string3.contains("blackstone") && !string3.contains("basalt")
                      ? new BlockMapper1710.MappedBlock(Blocks.stone, 0, true)
                      : new BlockMapper1710.MappedBlock(Blocks.cobblestone, 0, true);
                }
@@ -98,12 +98,12 @@ public class BlockMapper1710 {
    }
 
    static {
-      String[] var0 = new String[]{
+      String[] stringArray = new String[]{
          "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray", "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black"
       };
 
-      for (int var1 = 0; var1 < var0.length; var1++) {
-         COLOR_META.put(var0[var1], var1);
+      for (int number4 = 0; number4 < stringArray.length; number4++) {
+         COLOR_META.put(stringArray[number4], number4);
       }
 
       reg("minecraft:air", Blocks.air, 0);
@@ -224,10 +224,10 @@ public class BlockMapper1710 {
       public final int meta;
       public final boolean approximated;
 
-      public MappedBlock(Block var1, int var2, boolean var3) {
-         this.block = var1;
-         this.meta = var2;
-         this.approximated = var3;
+      public MappedBlock(Block block3, int number5, boolean flag) {
+         this.block = block3;
+         this.meta = number5;
+         this.approximated = flag;
       }
    }
 }

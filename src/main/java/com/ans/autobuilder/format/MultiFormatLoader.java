@@ -38,361 +38,361 @@ import net.minecraft.tileentity.TileEntity;
 public class MultiFormatLoader {
    private static final int AXIOM_MAGIC = 182827830;
 
-   public static MultiFormatLoader.LoadResult load(File var0) throws Exception {
-      String var1 = var0.getName().toLowerCase();
-      if (var1.endsWith(".schematic")) {
-         ISchematic var4 = tryLoadSchematic16(var0);
-         if (var4 != null) {
-            return new MultiFormatLoader.LoadResult(var4, 0);
+   public static MultiFormatLoader.LoadResult load(File file) throws Exception {
+      String lowerCase = file.getName().toLowerCase();
+      if (lowerCase.endsWith(".schematic")) {
+         ISchematic tryLoadSchematic162 = tryLoadSchematic16(file);
+         if (tryLoadSchematic162 != null) {
+            return new MultiFormatLoader.LoadResult(tryLoadSchematic162, 0);
          } else {
-            ISchematic var5 = SchematicFormat.readFromFile(var0);
-            repairTruncatedHighIds(var0, var5);
-            return new MultiFormatLoader.LoadResult(var5, 0);
+            ISchematic fromFile = SchematicFormat.readFromFile(file);
+            repairTruncatedHighIds(file, fromFile);
+            return new MultiFormatLoader.LoadResult(fromFile, 0);
          }
-      } else if (var1.endsWith(".bp")) {
-         return loadAxiomBp(var0);
+      } else if (lowerCase.endsWith(".bp")) {
+         return loadAxiomBp(file);
       } else {
-         MultiFormatLoader.NbtTag var2 = readNbtFile(var0);
-         if (!(var2 instanceof MultiFormatLoader.NbtCompound)) {
-            throw new IllegalArgumentException("Невірний NBT файл: " + var0.getName());
+         MultiFormatLoader.NbtTag nbtFile = readNbtFile(file);
+         if (!(nbtFile instanceof MultiFormatLoader.NbtCompound)) {
+            throw new IllegalArgumentException("Невірний NBT файл: " + file.getName());
          } else {
-            MultiFormatLoader.NbtCompound var3 = (MultiFormatLoader.NbtCompound)var2;
-            if (var1.endsWith(".schem") || var1.endsWith(".schemplus")) {
-               return loadSpongeSchem(var3);
-            } else if (var1.endsWith(".nbt")) {
-               return loadVanillaNbt(var3);
-            } else if (var1.endsWith(".litematic")) {
-               return loadLitematic(var3);
+            MultiFormatLoader.NbtCompound nbtCompound = (MultiFormatLoader.NbtCompound)nbtFile;
+            if (lowerCase.endsWith(".schem") || lowerCase.endsWith(".schemplus")) {
+               return loadSpongeSchem(nbtCompound);
+            } else if (lowerCase.endsWith(".nbt")) {
+               return loadVanillaNbt(nbtCompound);
+            } else if (lowerCase.endsWith(".litematic")) {
+               return loadLitematic(nbtCompound);
             } else {
-               throw new IllegalArgumentException("Непідтримуваний формат: " + var0.getName());
+               throw new IllegalArgumentException("Непідтримуваний формат: " + file.getName());
             }
          }
       }
    }
 
-   private static ISchematic tryLoadSchematic16(File var0) {
+   private static ISchematic tryLoadSchematic16(File file2) {
       try {
-         MultiFormatLoader.NbtTag var1 = readNbtFile(var0);
-         if (!(var1 instanceof MultiFormatLoader.NbtCompound)) {
+         MultiFormatLoader.NbtTag nbtFile2 = readNbtFile(file2);
+         if (!(nbtFile2 instanceof MultiFormatLoader.NbtCompound)) {
             return null;
          } else {
-            MultiFormatLoader.NbtCompound var2 = (MultiFormatLoader.NbtCompound)var1;
-            if (!"unsigned16".equals(var2.getString("SchematicaBlockIdEncoding"))) {
+            MultiFormatLoader.NbtCompound nbtCompound2 = (MultiFormatLoader.NbtCompound)nbtFile2;
+            if (!"unsigned16".equals(nbtCompound2.getString("SchematicaBlockIdEncoding"))) {
                return null;
             } else {
-               int var3 = var2.getInt("Width") & 65535;
-               int var4 = var2.getInt("Height") & 65535;
-               int var5 = var2.getInt("Length") & 65535;
-               byte[] var6 = var2.getByteArray("Blocks");
-               byte[] var7 = var2.getByteArray("Data");
-               byte[] var8 = var2.getByteArray("Add");
-               if (var3 > 0 && var4 > 0 && var5 > 0 && var6 != null && var7 != null) {
-                  HashMap var9 = new HashMap();
-                  MultiFormatLoader.NbtCompound var10 = var2.getCompound("SchematicaMapping");
-                  if (var10 != null) {
-                     for (Entry var12 : var10.tags.entrySet()) {
-                        int var13 = ((MultiFormatLoader.NbtTag)var12.getValue()).asInt() & 65535;
-                        Object var14 = Block.blockRegistry.getObject((String)var12.getKey());
-                        if (var14 instanceof Block) {
-                           var9.put(var13, (Block)var14);
+               int number = nbtCompound2.getInt("Width") & 65535;
+               int number2 = nbtCompound2.getInt("Height") & 65535;
+               int number3 = nbtCompound2.getInt("Length") & 65535;
+               byte[] byteArray = nbtCompound2.getByteArray("Blocks");
+               byte[] byteArray2 = nbtCompound2.getByteArray("Data");
+               byte[] byteArray3 = nbtCompound2.getByteArray("Add");
+               if (number > 0 && number2 > 0 && number3 > 0 && byteArray != null && byteArray2 != null) {
+                  HashMap hashMap = new HashMap();
+                  MultiFormatLoader.NbtCompound compound = nbtCompound2.getCompound("SchematicaMapping");
+                  if (compound != null) {
+                     for (Entry entry : compound.tags.entrySet()) {
+                        int number4 = ((MultiFormatLoader.NbtTag)entry.getValue()).asInt() & 65535;
+                        Object object = Block.blockRegistry.getObject((String)entry.getKey());
+                        if (object instanceof Block) {
+                           hashMap.put(number4, (Block)object);
                         }
                      }
                   }
 
-                  checkVolume(var3, var4, var5);
-                  Schematic var24 = new Schematic(new ItemStack(Blocks.grass), var3, var4, var5);
-                  int var25 = var3 * var4 * var5;
+                  checkVolume(number, number2, number3);
+                  Schematic schematic2 = new Schematic(new ItemStack(Blocks.grass), number, number2, number3);
+                  int number5 = number * number2 * number3;
 
-                  for (int var26 = 0; var26 < var25 && var26 < var6.length; var26++) {
-                     int var28 = var6[var26] & 255;
-                     int var15 = var8 != null && var26 < var8.length ? var8[var26] & 255 : 0;
-                     int var16 = var15 << 8 | var28;
-                     if (var16 != 0) {
-                        Block var17 = (Block)var9.get(var16);
-                        if (var17 == null) {
-                           var17 = Block.getBlockById(var16);
+                  for (int number6 = 0; number6 < number5 && number6 < byteArray.length; number6++) {
+                     int number7 = byteArray[number6] & 255;
+                     int number8 = byteArray3 != null && number6 < byteArray3.length ? byteArray3[number6] & 255 : 0;
+                     int number9 = number8 << 8 | number7;
+                     if (number9 != 0) {
+                        Block get2 = (Block)hashMap.get(number9);
+                        if (get2 == null) {
+                           get2 = Block.getBlockById(number9);
                         }
 
-                        if (var17 != null && var17 != Blocks.air) {
-                           int var18 = var26 / (var3 * var5);
-                           int var19 = var26 % (var3 * var5);
-                           int var20 = var19 / var3;
-                           int var21 = var19 % var3;
-                           int var22 = var26 < var7.length ? var7[var26] & 15 : 0;
-                           var24.setBlock(var21, var18, var20, var17, var22);
-                        }
-                     }
-                  }
-
-                  MultiFormatLoader.NbtList var27 = var2.getList("TileEntities");
-                  if (var27 != null) {
-                     for (MultiFormatLoader.NbtTag var30 : var27.items) {
-                        if (var30 instanceof MultiFormatLoader.NbtCompound) {
-                           MultiFormatLoader.NbtCompound var31 = (MultiFormatLoader.NbtCompound)var30;
-                           restoreTileEntity(var24, var31, var31.getInt("x"), var31.getInt("y"), var31.getInt("z"));
+                        if (get2 != null && get2 != Blocks.air) {
+                           int number10 = number6 / (number * number3);
+                           int number11 = number6 % (number * number3);
+                           int number12 = number11 / number;
+                           int number13 = number11 % number;
+                           int number14 = number6 < byteArray2.length ? byteArray2[number6] & 15 : 0;
+                           schematic2.setBlock(number13, number10, number12, get2, number14);
                         }
                      }
                   }
 
-                  return var24;
+                  MultiFormatLoader.NbtList list = nbtCompound2.getList("TileEntities");
+                  if (list != null) {
+                     for (MultiFormatLoader.NbtTag nbtTag : list.items) {
+                        if (nbtTag instanceof MultiFormatLoader.NbtCompound) {
+                           MultiFormatLoader.NbtCompound nbtCompound3 = (MultiFormatLoader.NbtCompound)nbtTag;
+                           restoreTileEntity(schematic2, nbtCompound3, nbtCompound3.getInt("x"), nbtCompound3.getInt("y"), nbtCompound3.getInt("z"));
+                        }
+                     }
+                  }
+
+                  return schematic2;
                } else {
                   return null;
                }
             }
          }
-      } catch (Throwable var23) {
+      } catch (Throwable throwable) {
          return null;
       }
    }
 
-   private static void repairTruncatedHighIds(File var0, ISchematic var1) {
-      if (var1 != null && var0 != null) {
+   private static void repairTruncatedHighIds(File file3, ISchematic iSchematic) {
+      if (iSchematic != null && file3 != null) {
          try {
-            MultiFormatLoader.NbtTag var2 = readNbtFile(var0);
-            if (!(var2 instanceof MultiFormatLoader.NbtCompound)) {
+            MultiFormatLoader.NbtTag nbtFile3 = readNbtFile(file3);
+            if (!(nbtFile3 instanceof MultiFormatLoader.NbtCompound)) {
                return;
             }
 
-            MultiFormatLoader.NbtCompound var3 = (MultiFormatLoader.NbtCompound)var2;
-            if ("unsigned16".equals(var3.getString("SchematicaBlockIdEncoding"))) {
+            MultiFormatLoader.NbtCompound nbtCompound4 = (MultiFormatLoader.NbtCompound)nbtFile3;
+            if ("unsigned16".equals(nbtCompound4.getString("SchematicaBlockIdEncoding"))) {
                return;
             }
 
-            MultiFormatLoader.NbtCompound var4 = var3.getCompound("SchematicaMapping");
-            if (var4 == null || var4.tags.isEmpty()) {
+            MultiFormatLoader.NbtCompound compound2 = nbtCompound4.getCompound("SchematicaMapping");
+            if (compound2 == null || compound2.tags.isEmpty()) {
                return;
             }
 
-            HashSet var5 = new HashSet();
+            HashSet hashSet = new HashSet();
 
-            for (MultiFormatLoader.NbtTag var7 : var4.tags.values()) {
-               var5.add(var7.asInt() & 65535);
+            for (MultiFormatLoader.NbtTag nbtTag2 : compound2.tags.values()) {
+               hashSet.add(nbtTag2.asInt() & 65535);
             }
 
-            HashMap var17 = new HashMap();
+            HashMap hashMap2 = new HashMap();
 
-            for (Entry var8 : var4.tags.entrySet()) {
-               int var9 = ((MultiFormatLoader.NbtTag)var8.getValue()).asInt() & 65535;
-               if (var9 > 4095) {
-                  int var10 = var9 & 4095;
-                  if (!var5.contains(var10)) {
-                     List<String> var11 = (List<String>)var17.get(var10);
-                     if (var11 == null) {
-                        var11 = new ArrayList(1);
-                        var17.put(var10, var11);
+            for (Entry entry2 : compound2.tags.entrySet()) {
+               int number15 = ((MultiFormatLoader.NbtTag)entry2.getValue()).asInt() & 65535;
+               if (number15 > 4095) {
+                  int number16 = number15 & 4095;
+                  if (!hashSet.contains(number16)) {
+                     List<String> get3 = (List<String>)hashMap2.get(number16);
+                     if (get3 == null) {
+                        get3 = new ArrayList(1);
+                        hashMap2.put(number16, get3);
                      }
 
-                     var11.add((String)var8.getKey());
+                     get3.add((String)entry2.getKey());
                   }
                }
             }
 
-            if (var17.isEmpty()) {
+            if (hashMap2.isEmpty()) {
                return;
             }
 
-            HashMap var19 = new HashMap();
+            HashMap hashMap3 = new HashMap();
 
-            for (Entry var22 : (java.util.Set<Entry>)var17.entrySet()) {
-               if (((List)var22.getValue()).size() == 1) {
-                  Block var24 = Block.getBlockById((Integer)var22.getKey());
-                  Object var26 = Block.blockRegistry.getObject((String)((List)var22.getValue()).get(0));
-                  Block var12 = var26 instanceof Block ? (Block)var26 : null;
-                  if (var12 != null && var12 != Blocks.air && var24 != null && var24 != Blocks.air && var24 != var12) {
-                     var19.put(var24, var12);
+            for (Entry entry3 : (java.util.Set<Entry>)hashMap2.entrySet()) {
+               if (((List)entry3.getValue()).size() == 1) {
+                  Block blockById = Block.getBlockById((Integer)entry3.getKey());
+                  Object object2 = Block.blockRegistry.getObject((String)((List)entry3.getValue()).get(0));
+                  Block block2 = object2 instanceof Block ? (Block)object2 : null;
+                  if (block2 != null && block2 != Blocks.air && blockById != null && blockById != Blocks.air && blockById != block2) {
+                     hashMap3.put(blockById, block2);
                   }
                }
             }
 
-            if (var19.isEmpty()) {
+            if (hashMap3.isEmpty()) {
                return;
             }
 
-            int var21 = var1.getWidth();
-            int var23 = var1.getHeight();
-            int var25 = var1.getLength();
+            int width = iSchematic.getWidth();
+            int height = iSchematic.getHeight();
+            int length2 = iSchematic.getLength();
 
-            for (int var27 = 0; var27 < var23; var27++) {
-               for (int var28 = 0; var28 < var21; var28++) {
-                  for (int var13 = 0; var13 < var25; var13++) {
-                     Block var14 = var1.getBlock(var28, var27, var13);
-                     Block var15 = (Block)var19.get(var14);
-                     if (var15 != null) {
-                        var1.setBlock(var28, var27, var13, var15, var1.getBlockMetadata(var28, var27, var13));
+            for (int number17 = 0; number17 < height; number17++) {
+               for (int number18 = 0; number18 < width; number18++) {
+                  for (int number19 = 0; number19 < length2; number19++) {
+                     Block block3 = iSchematic.getBlock(number18, number17, number19);
+                     Block get4 = (Block)hashMap3.get(block3);
+                     if (get4 != null) {
+                        iSchematic.setBlock(number18, number17, number19, get4, iSchematic.getBlockMetadata(number18, number17, number19));
                      }
                   }
                }
             }
-         } catch (Throwable var16) {
+         } catch (Throwable throwable2) {
          }
       }
    }
 
-   private static MultiFormatLoader.LoadResult loadAxiomBp(File var0) throws Exception {
-      FileInputStream var1 = new FileInputStream(var0);
-      DataInputStream var2 = new DataInputStream(new BufferedInputStream(var1));
+   private static MultiFormatLoader.LoadResult loadAxiomBp(File file4) throws Exception {
+      FileInputStream fileInputStream = new FileInputStream(file4);
+      DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(fileInputStream));
 
       try {
-         int var3 = var2.readInt();
-         if (var3 == 182827830) {
-            int var20 = var2.readInt();
-            if (var20 > 0) {
-               skipFully(var2, var20);
+         int intValue2 = dataInputStream.readInt();
+         if (intValue2 == 182827830) {
+            int intValue3 = dataInputStream.readInt();
+            if (intValue3 > 0) {
+               skipFully(dataInputStream, intValue3);
             }
 
-            int var5 = var2.readInt();
-            if (var5 > 0) {
-               skipFully(var2, var5);
+            int intValue4 = dataInputStream.readInt();
+            if (intValue4 > 0) {
+               skipFully(dataInputStream, intValue4);
             }
 
-            int var6 = var2.readInt();
-            if (var6 <= 0) {
+            int intValue5 = dataInputStream.readInt();
+            if (intValue5 <= 0) {
                throw new IllegalArgumentException("Порожній .bp файл (немає BlockData).");
             }
 
-            byte[] var7 = new byte[var6];
-            var2.readFully(var7);
-            GZIPInputStream var8 = new GZIPInputStream(new ByteArrayInputStream(var7));
+            byte[] byteArray4 = new byte[intValue5];
+            dataInputStream.readFully(byteArray4);
+            GZIPInputStream gZIPInputStream = new GZIPInputStream(new ByteArrayInputStream(byteArray4));
 
             try {
-               MultiFormatLoader.NbtTag var9 = readNbtStream(new DataInputStream(new BufferedInputStream(var8)));
-               if (!(var9 instanceof MultiFormatLoader.NbtCompound)) {
+               MultiFormatLoader.NbtTag nbtStream = readNbtStream(new DataInputStream(new BufferedInputStream(gZIPInputStream)));
+               if (!(nbtStream instanceof MultiFormatLoader.NbtCompound)) {
                   throw new IllegalArgumentException("Невірні NBT-дані всередині .bp файлу.");
                }
 
-               return parseAxiomBlockData((MultiFormatLoader.NbtCompound)var9);
+               return parseAxiomBlockData((MultiFormatLoader.NbtCompound)nbtStream);
             } finally {
-               var8.close();
+               gZIPInputStream.close();
             }
          }
       } finally {
-         var2.close();
+         dataInputStream.close();
       }
 
-      MultiFormatLoader.NbtTag var19 = readNbtFile(var0);
-      if (var19 instanceof MultiFormatLoader.NbtCompound) {
-         MultiFormatLoader.NbtCompound var4 = (MultiFormatLoader.NbtCompound)var19;
-         if (var4.has("BlockRegion")) {
-            return parseAxiomBlockData(var4);
+      MultiFormatLoader.NbtTag nbtFile4 = readNbtFile(file4);
+      if (nbtFile4 instanceof MultiFormatLoader.NbtCompound) {
+         MultiFormatLoader.NbtCompound nbtCompound5 = (MultiFormatLoader.NbtCompound)nbtFile4;
+         if (nbtCompound5.has("BlockRegion")) {
+            return parseAxiomBlockData(nbtCompound5);
          }
 
-         if (var4.has("Palette") || var4.has("Schematic") || var4.has("Blocks")) {
-            return loadSpongeSchem(var4);
+         if (nbtCompound5.has("Palette") || nbtCompound5.has("Schematic") || nbtCompound5.has("Blocks")) {
+            return loadSpongeSchem(nbtCompound5);
          }
 
-         if (var4.has("Regions")) {
-            return loadLitematic(var4);
+         if (nbtCompound5.has("Regions")) {
+            return loadLitematic(nbtCompound5);
          }
 
-         if (var4.has("size") && var4.has("blocks")) {
-            return loadVanillaNbt(var4);
+         if (nbtCompound5.has("size") && nbtCompound5.has("blocks")) {
+            return loadVanillaNbt(nbtCompound5);
          }
       }
 
-      throw new IllegalArgumentException("Невідомий формат .bp файлу: " + var0.getName());
+      throw new IllegalArgumentException("Невідомий формат .bp файлу: " + file4.getName());
    }
 
-   private static void skipFully(DataInputStream var0, int var1) throws IOException {
-      int var2 = var1;
+   private static void skipFully(DataInputStream dataInputStream2, int number20) throws IOException {
+      int number21 = number20;
 
-      while (var2 > 0) {
-         int var3 = var0.skipBytes(var2);
-         if (var3 <= 0) {
-            if (var0.read() == -1) {
+      while (number21 > 0) {
+         int skipBytes2 = dataInputStream2.skipBytes(number21);
+         if (skipBytes2 <= 0) {
+            if (dataInputStream2.read() == -1) {
                throw new EOFException();
             }
 
-            var2--;
+            number21--;
          } else {
-            var2 -= var3;
+            number21 -= skipBytes2;
          }
       }
    }
 
-   private static MultiFormatLoader.LoadResult parseAxiomBlockData(MultiFormatLoader.NbtCompound var0) {
-      MultiFormatLoader.NbtList var1 = var0.getList("BlockRegion");
-      if (var1 != null && !var1.items.isEmpty()) {
-         int var2 = Integer.MAX_VALUE;
-         int var3 = Integer.MAX_VALUE;
-         int var4 = Integer.MAX_VALUE;
-         int var5 = Integer.MIN_VALUE;
-         int var6 = Integer.MIN_VALUE;
-         int var7 = Integer.MIN_VALUE;
-         ArrayList var8 = new ArrayList();
-         ArrayList var9 = new ArrayList();
-         int var10 = 0;
+   private static MultiFormatLoader.LoadResult parseAxiomBlockData(MultiFormatLoader.NbtCompound nbtCompound6) {
+      MultiFormatLoader.NbtList list2 = nbtCompound6.getList("BlockRegion");
+      if (list2 != null && !list2.items.isEmpty()) {
+         int mAX_VALUE = Integer.MAX_VALUE;
+         int mAX_VALUE2 = Integer.MAX_VALUE;
+         int mAX_VALUE3 = Integer.MAX_VALUE;
+         int mIN_VALUE = Integer.MIN_VALUE;
+         int mIN_VALUE2 = Integer.MIN_VALUE;
+         int mIN_VALUE3 = Integer.MIN_VALUE;
+         ArrayList arrayList = new ArrayList();
+         ArrayList arrayList2 = new ArrayList();
+         int number22 = 0;
 
-         for (MultiFormatLoader.NbtTag var12 : var1.items) {
-            if (var12 instanceof MultiFormatLoader.NbtCompound) {
-               MultiFormatLoader.NbtCompound var13 = (MultiFormatLoader.NbtCompound)var12;
-               int var14 = var13.getInt("X") * 16;
-               int var15 = var13.getInt("Y") * 16;
-               int var16 = var13.getInt("Z") * 16;
-               MultiFormatLoader.NbtCompound var17 = var13.getCompound("BlockStates");
-               if (var17 != null) {
-                  MultiFormatLoader.NbtList var18 = var17.getList("palette");
-                  if (var18 != null && !var18.items.isEmpty()) {
-                     ArrayList var19 = new ArrayList(var18.items.size());
+         for (MultiFormatLoader.NbtTag nbtTag3 : list2.items) {
+            if (nbtTag3 instanceof MultiFormatLoader.NbtCompound) {
+               MultiFormatLoader.NbtCompound nbtCompound7 = (MultiFormatLoader.NbtCompound)nbtTag3;
+               int number23 = nbtCompound7.getInt("X") * 16;
+               int number24 = nbtCompound7.getInt("Y") * 16;
+               int number25 = nbtCompound7.getInt("Z") * 16;
+               MultiFormatLoader.NbtCompound compound3 = nbtCompound7.getCompound("BlockStates");
+               if (compound3 != null) {
+                  MultiFormatLoader.NbtList list3 = compound3.getList("palette");
+                  if (list3 != null && !list3.items.isEmpty()) {
+                     ArrayList arrayList3 = new ArrayList(list3.items.size());
 
-                     for (MultiFormatLoader.NbtTag var21 : var18.items) {
-                        if (var21 instanceof MultiFormatLoader.NbtCompound) {
-                           var19.add(BlockMapper1710.map(formatPaletteEntry((MultiFormatLoader.NbtCompound)var21)));
+                     for (MultiFormatLoader.NbtTag nbtTag4 : list3.items) {
+                        if (nbtTag4 instanceof MultiFormatLoader.NbtCompound) {
+                           arrayList3.add(BlockMapper1710.map(formatPaletteEntry((MultiFormatLoader.NbtCompound)nbtTag4)));
                         } else {
-                           var19.add(new BlockMapper1710.MappedBlock(Blocks.air, 0, false));
+                           arrayList3.add(new BlockMapper1710.MappedBlock(Blocks.air, 0, false));
                         }
                      }
 
-                     long[] var46 = var17.getLongArray("data");
-                     int var47 = var19.size();
-                     int var22 = Math.max(4, 32 - Integer.numberOfLeadingZeros(Math.max(1, var47 - 1)));
-                     int var23 = 64 / var22;
-                     long var24 = (1L << var22) - 1L;
+                     long[] longArray = compound3.getLongArray("data");
+                     int size2 = arrayList3.size();
+                     int max2 = Math.max(4, 32 - Integer.numberOfLeadingZeros(Math.max(1, size2 - 1)));
+                     int number26 = 64 / max2;
+                     long number27 = (1L << max2) - 1L;
 
-                     for (int var26 = 0; var26 < 4096; var26++) {
-                        int var27 = 0;
-                        if (var47 > 1 && var46 != null && var46.length > 0) {
-                           int var28 = var26 / var23;
-                           int var29 = var26 % var23 * var22;
-                           if (var28 < var46.length) {
-                              var27 = (int)(var46[var28] >>> var29 & var24);
+                     for (int number28 = 0; number28 < 4096; number28++) {
+                        int number29 = 0;
+                        if (size2 > 1 && longArray != null && longArray.length > 0) {
+                           int number30 = number28 / number26;
+                           int number31 = number28 % number26 * max2;
+                           if (number30 < longArray.length) {
+                              number29 = (int)(longArray[number30] >>> number31 & number27);
                            }
                         }
 
-                        if (var27 >= 0 && var27 < var47) {
-                           BlockMapper1710.MappedBlock var48 = (BlockMapper1710.MappedBlock)var19.get(var27);
-                           if (var48 != null && var48.block != Blocks.air) {
-                              int var49 = var26 & 15;
-                              int var30 = var26 >> 4 & 15;
-                              int var31 = var26 >> 8 & 15;
-                              int var32 = var14 + var49;
-                              int var33 = var15 + var31;
-                              int var34 = var16 + var30;
-                              if (var32 < var2) {
-                                 var2 = var32;
+                        if (number29 >= 0 && number29 < size2) {
+                           BlockMapper1710.MappedBlock get5 = (BlockMapper1710.MappedBlock)arrayList3.get(number29);
+                           if (get5 != null && get5.block != Blocks.air) {
+                              int number32 = number28 & 15;
+                              int number33 = number28 >> 4 & 15;
+                              int number34 = number28 >> 8 & 15;
+                              int number35 = number23 + number32;
+                              int number36 = number24 + number34;
+                              int number37 = number25 + number33;
+                              if (number35 < mAX_VALUE) {
+                                 mAX_VALUE = number35;
                               }
 
-                              if (var33 < var3) {
-                                 var3 = var33;
+                              if (number36 < mAX_VALUE2) {
+                                 mAX_VALUE2 = number36;
                               }
 
-                              if (var34 < var4) {
-                                 var4 = var34;
+                              if (number37 < mAX_VALUE3) {
+                                 mAX_VALUE3 = number37;
                               }
 
-                              if (var32 > var5) {
-                                 var5 = var32;
+                              if (number35 > mIN_VALUE) {
+                                 mIN_VALUE = number35;
                               }
 
-                              if (var33 > var6) {
-                                 var6 = var33;
+                              if (number36 > mIN_VALUE2) {
+                                 mIN_VALUE2 = number36;
                               }
 
-                              if (var34 > var7) {
-                                 var7 = var34;
+                              if (number37 > mIN_VALUE3) {
+                                 mIN_VALUE3 = number37;
                               }
 
-                              var8.add(new int[]{var32, var33, var34});
-                              var9.add(var48);
+                              arrayList.add(new int[]{number35, number36, number37});
+                              arrayList2.add(get5);
                            }
                         }
                      }
@@ -401,129 +401,129 @@ public class MultiFormatLoader {
             }
          }
 
-         if (var8.isEmpty()) {
+         if (arrayList.isEmpty()) {
             throw new IllegalArgumentException("У .bp файлі не знайдено блоків.");
          } else {
-            int var35 = var5 - var2 + 1;
-            int var36 = var6 - var3 + 1;
-            int var37 = var7 - var4 + 1;
-            checkVolume(var35, var36, var37);
-            Schematic var38 = new Schematic(new ItemStack(Blocks.grass), var35, var36, var37);
+            int number38 = mIN_VALUE - mAX_VALUE + 1;
+            int number39 = mIN_VALUE2 - mAX_VALUE2 + 1;
+            int number40 = mIN_VALUE3 - mAX_VALUE3 + 1;
+            checkVolume(number38, number39, number40);
+            Schematic schematic3 = new Schematic(new ItemStack(Blocks.grass), number38, number39, number40);
 
-            for (int var39 = 0; var39 < var8.size(); var39++) {
-               int[] var41 = (int[])var8.get(var39);
-               BlockMapper1710.MappedBlock var43 = (BlockMapper1710.MappedBlock)var9.get(var39);
-               var38.setBlock(var41[0] - var2, var41[1] - var3, var41[2] - var4, var43.block, var43.meta);
-               if (var43.approximated) {
-                  var10++;
+            for (int number41 = 0; number41 < arrayList.size(); number41++) {
+               int[] get6 = (int[])arrayList.get(number41);
+               BlockMapper1710.MappedBlock get7 = (BlockMapper1710.MappedBlock)arrayList2.get(number41);
+               schematic3.setBlock(get6[0] - mAX_VALUE, get6[1] - mAX_VALUE2, get6[2] - mAX_VALUE3, get7.block, get7.meta);
+               if (get7.approximated) {
+                  number22++;
                }
             }
 
-            MultiFormatLoader.NbtList var40 = var0.getList("TileEntities");
-            if (var40 != null) {
-               for (MultiFormatLoader.NbtTag var44 : var40.items) {
-                  if (var44 instanceof MultiFormatLoader.NbtCompound) {
-                     MultiFormatLoader.NbtCompound var45 = (MultiFormatLoader.NbtCompound)var44;
-                     restoreTileEntity(var38, var45, var45.getInt("x"), var45.getInt("y"), var45.getInt("z"));
+            MultiFormatLoader.NbtList list4 = nbtCompound6.getList("TileEntities");
+            if (list4 != null) {
+               for (MultiFormatLoader.NbtTag nbtTag5 : list4.items) {
+                  if (nbtTag5 instanceof MultiFormatLoader.NbtCompound) {
+                     MultiFormatLoader.NbtCompound nbtCompound8 = (MultiFormatLoader.NbtCompound)nbtTag5;
+                     restoreTileEntity(schematic3, nbtCompound8, nbtCompound8.getInt("x"), nbtCompound8.getInt("y"), nbtCompound8.getInt("z"));
                   }
                }
             }
 
-            return new MultiFormatLoader.LoadResult(var38, var10);
+            return new MultiFormatLoader.LoadResult(schematic3, number22);
          }
       } else {
          throw new IllegalArgumentException("У .bp файлі відсутні секції BlockRegion.");
       }
    }
 
-   private static MultiFormatLoader.LoadResult loadSpongeSchem(MultiFormatLoader.NbtCompound var0) {
-      if (var0.has("Schematic")) {
-         MultiFormatLoader.NbtCompound var1 = var0.getCompound("Schematic");
-         if (var1 != null) {
-            var0 = var1;
+   private static MultiFormatLoader.LoadResult loadSpongeSchem(MultiFormatLoader.NbtCompound nbtCompound9) {
+      if (nbtCompound9.has("Schematic")) {
+         MultiFormatLoader.NbtCompound compound4 = nbtCompound9.getCompound("Schematic");
+         if (compound4 != null) {
+            nbtCompound9 = compound4;
          }
       }
 
-      int var20 = var0.getInt("Width") & 65535;
-      int var2 = var0.getInt("Height") & 65535;
-      int var3 = var0.getInt("Length") & 65535;
-      if (var20 > 0 && var2 > 0 && var3 > 0) {
-         MultiFormatLoader.NbtCompound var4 = var0.getCompound("Palette");
-         byte[] var5 = var0.getByteArray("BlockData");
-         if (var0.has("Blocks")) {
-            MultiFormatLoader.NbtCompound var6 = var0.getCompound("Blocks");
-            if (var6 != null) {
-               if (var6.has("Palette")) {
-                  var4 = var6.getCompound("Palette");
+      int number42 = nbtCompound9.getInt("Width") & 65535;
+      int number43 = nbtCompound9.getInt("Height") & 65535;
+      int number44 = nbtCompound9.getInt("Length") & 65535;
+      if (number42 > 0 && number43 > 0 && number44 > 0) {
+         MultiFormatLoader.NbtCompound compound5 = nbtCompound9.getCompound("Palette");
+         byte[] byteArray5 = nbtCompound9.getByteArray("BlockData");
+         if (nbtCompound9.has("Blocks")) {
+            MultiFormatLoader.NbtCompound compound6 = nbtCompound9.getCompound("Blocks");
+            if (compound6 != null) {
+               if (compound6.has("Palette")) {
+                  compound5 = compound6.getCompound("Palette");
                }
 
-               if (var6.has("Data")) {
-                  var5 = var6.getByteArray("Data");
+               if (compound6.has("Data")) {
+                  byteArray5 = compound6.getByteArray("Data");
                }
             }
          }
 
-         if (var4 != null && var5 != null) {
-            HashMap var21 = new HashMap();
+         if (compound5 != null && byteArray5 != null) {
+            HashMap hashMap4 = new HashMap();
 
-            for (Entry var8 : var4.tags.entrySet()) {
-               var21.put(((MultiFormatLoader.NbtTag)var8.getValue()).asInt(), BlockMapper1710.map((String)var8.getKey()));
+            for (Entry entry4 : compound5.tags.entrySet()) {
+               hashMap4.put(((MultiFormatLoader.NbtTag)entry4.getValue()).asInt(), BlockMapper1710.map((String)entry4.getKey()));
             }
 
-            checkVolume(var20, var2, var3);
-            Schematic var22 = new Schematic(new ItemStack(Blocks.grass), var20, var2, var3);
-            int var23 = 0;
-            int var9 = 0;
-            int var10 = 0;
+            checkVolume(number42, number43, number44);
+            Schematic schematic4 = new Schematic(new ItemStack(Blocks.grass), number42, number43, number44);
+            int number45 = 0;
+            int number46 = 0;
+            int number47 = 0;
 
-            for (int var11 = var20 * var2 * var3; var10 < var5.length && var9 < var11; var9++) {
-               int var12 = 0;
-               byte var13 = 0;
+            for (int number48 = number42 * number43 * number44; number47 < byteArray5.length && number46 < number48; number46++) {
+               int number49 = 0;
+               byte number50 = 0;
 
                while (true) {
-                  if (var10 < var5.length) {
-                     int var14 = var5[var10++] & 255;
-                     var12 |= (var14 & 127) << var13;
-                     if ((var14 & 128) != 0) {
-                        var13 += 7;
+                  if (number47 < byteArray5.length) {
+                     int number51 = byteArray5[number47++] & 255;
+                     number49 |= (number51 & 127) << number50;
+                     if ((number51 & 128) != 0) {
+                        number50 += 7;
                         continue;
                      }
                   }
 
-                  int var26 = var9 / (var20 * var3);
-                  int var15 = var9 % (var20 * var3);
-                  int var16 = var15 / var20;
-                  int var17 = var15 % var20;
-                  BlockMapper1710.MappedBlock var18 = (BlockMapper1710.MappedBlock)var21.get(var12);
-                  if (var18 != null && var18.block != Blocks.air) {
-                     var22.setBlock(var17, var26, var16, var18.block, var18.meta);
-                     if (var18.approximated) {
-                        var23++;
+                  int number52 = number46 / (number42 * number44);
+                  int number53 = number46 % (number42 * number44);
+                  int number54 = number53 / number42;
+                  int number55 = number53 % number42;
+                  BlockMapper1710.MappedBlock get8 = (BlockMapper1710.MappedBlock)hashMap4.get(number49);
+                  if (get8 != null && get8.block != Blocks.air) {
+                     schematic4.setBlock(number55, number52, number54, get8.block, get8.meta);
+                     if (get8.approximated) {
+                        number45++;
                      }
                   }
                   break;
                }
             }
 
-            MultiFormatLoader.NbtList var24 = var0.getList("BlockEntities");
-            if (var24 == null) {
-               var24 = var0.getList("TileEntities");
+            MultiFormatLoader.NbtList list5 = nbtCompound9.getList("BlockEntities");
+            if (list5 == null) {
+               list5 = nbtCompound9.getList("TileEntities");
             }
 
-            if (var24 != null) {
-               for (MultiFormatLoader.NbtTag var27 : var24.items) {
-                  if (var27 instanceof MultiFormatLoader.NbtCompound) {
-                     MultiFormatLoader.NbtCompound var28 = (MultiFormatLoader.NbtCompound)var27;
-                     int[] var29 = var28.getIntArray("Pos");
-                     int var30 = var29 != null && var29.length >= 3 ? var29[0] : var28.getInt("x");
-                     int var31 = var29 != null && var29.length >= 3 ? var29[1] : var28.getInt("y");
-                     int var19 = var29 != null && var29.length >= 3 ? var29[2] : var28.getInt("z");
-                     restoreTileEntity(var22, var28, var30, var31, var19);
+            if (list5 != null) {
+               for (MultiFormatLoader.NbtTag nbtTag6 : list5.items) {
+                  if (nbtTag6 instanceof MultiFormatLoader.NbtCompound) {
+                     MultiFormatLoader.NbtCompound nbtCompound10 = (MultiFormatLoader.NbtCompound)nbtTag6;
+                     int[] intArray = nbtCompound10.getIntArray("Pos");
+                     int intValue6 = intArray != null && intArray.length >= 3 ? intArray[0] : nbtCompound10.getInt("x");
+                     int intValue7 = intArray != null && intArray.length >= 3 ? intArray[1] : nbtCompound10.getInt("y");
+                     int intValue8 = intArray != null && intArray.length >= 3 ? intArray[2] : nbtCompound10.getInt("z");
+                     restoreTileEntity(schematic4, nbtCompound10, intValue6, intValue7, intValue8);
                   }
                }
             }
 
-            return new MultiFormatLoader.LoadResult(var22, var23);
+            return new MultiFormatLoader.LoadResult(schematic4, number45);
          } else {
             throw new IllegalArgumentException("Відсутня палітра або дані блоків у .schem.");
          }
@@ -532,54 +532,54 @@ public class MultiFormatLoader {
       }
    }
 
-   private static MultiFormatLoader.LoadResult loadVanillaNbt(MultiFormatLoader.NbtCompound var0) {
-      MultiFormatLoader.NbtList var1 = var0.getList("size");
-      if (var1 != null && var1.items.size() >= 3) {
-         int var2 = var1.items.get(0).asInt();
-         int var3 = var1.items.get(1).asInt();
-         int var4 = var1.items.get(2).asInt();
-         MultiFormatLoader.NbtList var5 = var0.getList("palette");
-         if (var5 == null) {
-            MultiFormatLoader.NbtList var6 = var0.getList("palettes");
-            if (var6 != null && !var6.items.isEmpty() && var6.items.get(0) instanceof MultiFormatLoader.NbtList) {
-               var5 = (MultiFormatLoader.NbtList)var6.items.get(0);
+   private static MultiFormatLoader.LoadResult loadVanillaNbt(MultiFormatLoader.NbtCompound nbtCompound11) {
+      MultiFormatLoader.NbtList list6 = nbtCompound11.getList("size");
+      if (list6 != null && list6.items.size() >= 3) {
+         int asInt2 = list6.items.get(0).asInt();
+         int asInt3 = list6.items.get(1).asInt();
+         int asInt4 = list6.items.get(2).asInt();
+         MultiFormatLoader.NbtList list7 = nbtCompound11.getList("palette");
+         if (list7 == null) {
+            MultiFormatLoader.NbtList list8 = nbtCompound11.getList("palettes");
+            if (list8 != null && !list8.items.isEmpty() && list8.items.get(0) instanceof MultiFormatLoader.NbtList) {
+               list7 = (MultiFormatLoader.NbtList)list8.items.get(0);
             }
          }
 
-         ArrayList var20 = new ArrayList();
-         if (var5 != null) {
-            for (MultiFormatLoader.NbtTag var8 : var5.items) {
-               if (var8 instanceof MultiFormatLoader.NbtCompound) {
-                  var20.add(BlockMapper1710.map(formatPaletteEntry((MultiFormatLoader.NbtCompound)var8)));
+         ArrayList arrayList4 = new ArrayList();
+         if (list7 != null) {
+            for (MultiFormatLoader.NbtTag nbtTag7 : list7.items) {
+               if (nbtTag7 instanceof MultiFormatLoader.NbtCompound) {
+                  arrayList4.add(BlockMapper1710.map(formatPaletteEntry((MultiFormatLoader.NbtCompound)nbtTag7)));
                }
             }
          }
 
-         checkVolume(var2, var3, var4);
-         Schematic var21 = new Schematic(new ItemStack(Blocks.grass), var2, var3, var4);
-         int var22 = 0;
-         MultiFormatLoader.NbtList var9 = var0.getList("blocks");
-         if (var9 != null) {
-            for (MultiFormatLoader.NbtTag var11 : var9.items) {
-               if (var11 instanceof MultiFormatLoader.NbtCompound) {
-                  MultiFormatLoader.NbtCompound var12 = (MultiFormatLoader.NbtCompound)var11;
-                  int var13 = var12.getInt("state");
-                  MultiFormatLoader.NbtList var14 = var12.getList("pos");
-                  if (var14 != null && var14.items.size() >= 3) {
-                     int var15 = var14.items.get(0).asInt();
-                     int var16 = var14.items.get(1).asInt();
-                     int var17 = var14.items.get(2).asInt();
-                     if (var13 >= 0 && var13 < var20.size()) {
-                        BlockMapper1710.MappedBlock var18 = (BlockMapper1710.MappedBlock)var20.get(var13);
-                        if (var18 != null && var18.block != Blocks.air) {
-                           var21.setBlock(var15, var16, var17, var18.block, var18.meta);
-                           if (var18.approximated) {
-                              var22++;
+         checkVolume(asInt2, asInt3, asInt4);
+         Schematic schematic5 = new Schematic(new ItemStack(Blocks.grass), asInt2, asInt3, asInt4);
+         int number56 = 0;
+         MultiFormatLoader.NbtList list9 = nbtCompound11.getList("blocks");
+         if (list9 != null) {
+            for (MultiFormatLoader.NbtTag nbtTag8 : list9.items) {
+               if (nbtTag8 instanceof MultiFormatLoader.NbtCompound) {
+                  MultiFormatLoader.NbtCompound nbtCompound12 = (MultiFormatLoader.NbtCompound)nbtTag8;
+                  int intValue9 = nbtCompound12.getInt("state");
+                  MultiFormatLoader.NbtList list10 = nbtCompound12.getList("pos");
+                  if (list10 != null && list10.items.size() >= 3) {
+                     int asInt5 = list10.items.get(0).asInt();
+                     int asInt6 = list10.items.get(1).asInt();
+                     int asInt7 = list10.items.get(2).asInt();
+                     if (intValue9 >= 0 && intValue9 < arrayList4.size()) {
+                        BlockMapper1710.MappedBlock get9 = (BlockMapper1710.MappedBlock)arrayList4.get(intValue9);
+                        if (get9 != null && get9.block != Blocks.air) {
+                           schematic5.setBlock(asInt5, asInt6, asInt7, get9.block, get9.meta);
+                           if (get9.approximated) {
+                              number56++;
                            }
 
-                           MultiFormatLoader.NbtCompound var19 = var12.getCompound("nbt");
-                           if (var19 != null) {
-                              restoreTileEntity(var21, var19, var15, var16, var17);
+                           MultiFormatLoader.NbtCompound compound7 = nbtCompound12.getCompound("nbt");
+                           if (compound7 != null) {
+                              restoreTileEntity(schematic5, compound7, asInt5, asInt6, asInt7);
                            }
                         }
                      }
@@ -588,97 +588,97 @@ public class MultiFormatLoader {
             }
          }
 
-         return new MultiFormatLoader.LoadResult(var21, var22);
+         return new MultiFormatLoader.LoadResult(schematic5, number56);
       } else {
          throw new IllegalArgumentException("Невірний .nbt файл структури (немає тегу size).");
       }
    }
 
-   private static MultiFormatLoader.LoadResult loadLitematic(MultiFormatLoader.NbtCompound var0) {
-      MultiFormatLoader.NbtCompound var1 = var0.getCompound("Regions");
-      if (var1 != null && !var1.tags.isEmpty()) {
-         MultiFormatLoader.NbtCompound var2 = null;
+   private static MultiFormatLoader.LoadResult loadLitematic(MultiFormatLoader.NbtCompound nbtCompound13) {
+      MultiFormatLoader.NbtCompound compound8 = nbtCompound13.getCompound("Regions");
+      if (compound8 != null && !compound8.tags.isEmpty()) {
+         MultiFormatLoader.NbtCompound nbtCompound14 = null;
 
-         for (MultiFormatLoader.NbtTag var4 : var1.tags.values()) {
-            if (var4 instanceof MultiFormatLoader.NbtCompound) {
-               var2 = (MultiFormatLoader.NbtCompound)var4;
+         for (MultiFormatLoader.NbtTag nbtTag9 : compound8.tags.values()) {
+            if (nbtTag9 instanceof MultiFormatLoader.NbtCompound) {
+               nbtCompound14 = (MultiFormatLoader.NbtCompound)nbtTag9;
                break;
             }
          }
 
-         if (var2 == null) {
+         if (nbtCompound14 == null) {
             throw new IllegalArgumentException("Порожній регіон у .litematic.");
          } else {
-            MultiFormatLoader.NbtCompound var28 = var2.getCompound("Size");
-            int var29 = Math.abs(var28.getInt("x"));
-            int var5 = Math.abs(var28.getInt("y"));
-            int var6 = Math.abs(var28.getInt("z"));
-            if (var29 > 0 && var5 > 0 && var6 > 0) {
-               MultiFormatLoader.NbtList var7 = var2.getList("BlockStatePalette");
-               ArrayList var8 = new ArrayList();
-               if (var7 != null) {
-                  for (MultiFormatLoader.NbtTag var10 : var7.items) {
-                     if (var10 instanceof MultiFormatLoader.NbtCompound) {
-                        var8.add(BlockMapper1710.map(formatPaletteEntry((MultiFormatLoader.NbtCompound)var10)));
+            MultiFormatLoader.NbtCompound compound9 = nbtCompound14.getCompound("Size");
+            int abs2 = Math.abs(compound9.getInt("x"));
+            int abs3 = Math.abs(compound9.getInt("y"));
+            int abs4 = Math.abs(compound9.getInt("z"));
+            if (abs2 > 0 && abs3 > 0 && abs4 > 0) {
+               MultiFormatLoader.NbtList list11 = nbtCompound14.getList("BlockStatePalette");
+               ArrayList arrayList5 = new ArrayList();
+               if (list11 != null) {
+                  for (MultiFormatLoader.NbtTag nbtTag10 : list11.items) {
+                     if (nbtTag10 instanceof MultiFormatLoader.NbtCompound) {
+                        arrayList5.add(BlockMapper1710.map(formatPaletteEntry((MultiFormatLoader.NbtCompound)nbtTag10)));
                      }
                   }
                }
 
-               long[] var30 = var2.getLongArray("BlockStates");
-               int var31 = Math.max(1, var8.size());
-               int var11 = Math.max(2, 32 - Integer.numberOfLeadingZeros(var31 - 1));
-               long var12 = (1L << var11) - 1L;
-               checkVolume(var29, var5, var6);
-               Schematic var14 = new Schematic(new ItemStack(Blocks.grass), var29, var5, var6);
-               int var15 = 0;
-               if (var30 != null) {
-                  int var16 = var29 * var5 * var6;
+               long[] longArray2 = nbtCompound14.getLongArray("BlockStates");
+               int max3 = Math.max(1, arrayList5.size());
+               int max4 = Math.max(2, 32 - Integer.numberOfLeadingZeros(max3 - 1));
+               long number57 = (1L << max4) - 1L;
+               checkVolume(abs2, abs3, abs4);
+               Schematic schematic6 = new Schematic(new ItemStack(Blocks.grass), abs2, abs3, abs4);
+               int number58 = 0;
+               if (longArray2 != null) {
+                  int number59 = abs2 * abs3 * abs4;
 
-                  for (int var17 = 0; var17 < var16; var17++) {
-                     long var18 = (long)var17 * var11;
-                     int var20 = (int)(var18 >>> 6);
-                     int var21 = (int)(var18 & 63L);
-                     if (var20 >= var30.length) {
+                  for (int number60 = 0; number60 < number59; number60++) {
+                     long number61 = (long)number60 * max4;
+                     int number62 = (int)(number61 >>> 6);
+                     int number63 = (int)(number61 & 63L);
+                     if (number62 >= longArray2.length) {
                         break;
                      }
 
-                     int var22;
-                     if (var21 + var11 <= 64) {
-                        var22 = (int)(var30[var20] >>> var21 & var12);
+                     int number64;
+                     if (number63 + max4 <= 64) {
+                        number64 = (int)(longArray2[number62] >>> number63 & number57);
                      } else {
-                        int var23 = 64 - var21;
-                        long var24 = var30[var20] >>> var21;
-                        long var26 = var20 + 1 < var30.length ? var30[var20 + 1] << var23 : 0L;
-                        var22 = (int)((var24 | var26) & var12);
+                        int number65 = 64 - number63;
+                        long number66 = longArray2[number62] >>> number63;
+                        long number67 = number62 + 1 < longArray2.length ? longArray2[number62 + 1] << number65 : 0L;
+                        number64 = (int)((number66 | number67) & number57);
                      }
 
-                     if (var22 >= 0 && var22 < var8.size()) {
-                        BlockMapper1710.MappedBlock var35 = (BlockMapper1710.MappedBlock)var8.get(var22);
-                        if (var35 != null && var35.block != Blocks.air) {
-                           int var36 = var17 / (var29 * var6);
-                           int var25 = var17 % (var29 * var6);
-                           int var37 = var25 / var29;
-                           int var27 = var25 % var29;
-                           var14.setBlock(var27, var36, var37, var35.block, var35.meta);
-                           if (var35.approximated) {
-                              var15++;
+                     if (number64 >= 0 && number64 < arrayList5.size()) {
+                        BlockMapper1710.MappedBlock get10 = (BlockMapper1710.MappedBlock)arrayList5.get(number64);
+                        if (get10 != null && get10.block != Blocks.air) {
+                           int number68 = number60 / (abs2 * abs4);
+                           int number69 = number60 % (abs2 * abs4);
+                           int number70 = number69 / abs2;
+                           int number71 = number69 % abs2;
+                           schematic6.setBlock(number71, number68, number70, get10.block, get10.meta);
+                           if (get10.approximated) {
+                              number58++;
                            }
                         }
                      }
                   }
                }
 
-               MultiFormatLoader.NbtList var32 = var2.getList("TileEntities");
-               if (var32 != null) {
-                  for (MultiFormatLoader.NbtTag var34 : var32.items) {
-                     if (var34 instanceof MultiFormatLoader.NbtCompound) {
-                        MultiFormatLoader.NbtCompound var19 = (MultiFormatLoader.NbtCompound)var34;
-                        restoreTileEntity(var14, var19, var19.getInt("x"), var19.getInt("y"), var19.getInt("z"));
+               MultiFormatLoader.NbtList list12 = nbtCompound14.getList("TileEntities");
+               if (list12 != null) {
+                  for (MultiFormatLoader.NbtTag nbtTag11 : list12.items) {
+                     if (nbtTag11 instanceof MultiFormatLoader.NbtCompound) {
+                        MultiFormatLoader.NbtCompound nbtCompound15 = (MultiFormatLoader.NbtCompound)nbtTag11;
+                        restoreTileEntity(schematic6, nbtCompound15, nbtCompound15.getInt("x"), nbtCompound15.getInt("y"), nbtCompound15.getInt("z"));
                      }
                   }
                }
 
-               return new MultiFormatLoader.LoadResult(var14, var15);
+               return new MultiFormatLoader.LoadResult(schematic6, number58);
             } else {
                throw new IllegalArgumentException("Невірні розміри регіону .litematic.");
             }
@@ -688,160 +688,160 @@ public class MultiFormatLoader {
       }
    }
 
-   private static void restoreTileEntity(Schematic var0, MultiFormatLoader.NbtCompound var1, int var2, int var3, int var4) {
+   private static void restoreTileEntity(Schematic schematic7, MultiFormatLoader.NbtCompound nbtCompound16, int number72, int number73, int number74) {
       try {
-         NBTTagCompound var5 = toMcCompound(var1);
-         if (!var5.hasKey("id") && var1.has("Id")) {
-            var5.setString("id", var1.getString("Id"));
+         NBTTagCompound mcCompound = toMcCompound(nbtCompound16);
+         if (!mcCompound.hasKey("id") && nbtCompound16.has("Id")) {
+            mcCompound.setString("id", nbtCompound16.getString("Id"));
          }
 
-         var5.setInteger("x", var2);
-         var5.setInteger("y", var3);
-         var5.setInteger("z", var4);
-         if (var5.hasKey("id")) {
-            TileEntity var6 = TileEntity.createAndLoadEntity(var5);
-            if (var6 != null) {
-               var0.setTileEntity(var2, var3, var4, var6);
+         mcCompound.setInteger("x", number72);
+         mcCompound.setInteger("y", number73);
+         mcCompound.setInteger("z", number74);
+         if (mcCompound.hasKey("id")) {
+            TileEntity andLoadEntity = TileEntity.createAndLoadEntity(mcCompound);
+            if (andLoadEntity != null) {
+               schematic7.setTileEntity(number72, number73, number74, andLoadEntity);
             }
          }
-      } catch (Throwable var7) {
+      } catch (Throwable throwable3) {
       }
    }
 
-   private static NBTTagCompound toMcCompound(MultiFormatLoader.NbtCompound var0) {
-      NBTTagCompound var1 = new NBTTagCompound();
+   private static NBTTagCompound toMcCompound(MultiFormatLoader.NbtCompound nbtCompound17) {
+      NBTTagCompound nBTTagCompound = new NBTTagCompound();
 
-      for (Entry var3 : var0.tags.entrySet()) {
-         NBTBase var4 = toMcBase((MultiFormatLoader.NbtTag)var3.getValue());
-         if (var4 != null) {
-            var1.setTag((String)var3.getKey(), var4);
+      for (Entry entry5 : nbtCompound17.tags.entrySet()) {
+         NBTBase mcBase = toMcBase((MultiFormatLoader.NbtTag)entry5.getValue());
+         if (mcBase != null) {
+            nBTTagCompound.setTag((String)entry5.getKey(), mcBase);
          }
       }
 
-      return var1;
+      return nBTTagCompound;
    }
 
-   private static NBTBase toMcBase(MultiFormatLoader.NbtTag var0) {
-      if (var0 instanceof MultiFormatLoader.NbtNumber) {
-         Number var1 = ((MultiFormatLoader.NbtNumber)var0).val;
-         if (var1 instanceof Byte) {
-            return new NBTTagByte(var1.byteValue());
+   private static NBTBase toMcBase(MultiFormatLoader.NbtTag nbtTag12) {
+      if (nbtTag12 instanceof MultiFormatLoader.NbtNumber) {
+         Number val2 = ((MultiFormatLoader.NbtNumber)nbtTag12).val;
+         if (val2 instanceof Byte) {
+            return new NBTTagByte(val2.byteValue());
          }
 
-         if (var1 instanceof Short) {
-            return new NBTTagShort(var1.shortValue());
+         if (val2 instanceof Short) {
+            return new NBTTagShort(val2.shortValue());
          }
 
-         if (var1 instanceof Integer) {
-            return new NBTTagInt(var1.intValue());
+         if (val2 instanceof Integer) {
+            return new NBTTagInt(val2.intValue());
          }
 
-         if (var1 instanceof Long) {
-            return new NBTTagLong(var1.longValue());
+         if (val2 instanceof Long) {
+            return new NBTTagLong(val2.longValue());
          }
 
-         if (var1 instanceof Float) {
-            return new NBTTagFloat(var1.floatValue());
+         if (val2 instanceof Float) {
+            return new NBTTagFloat(val2.floatValue());
          }
 
-         if (var1 instanceof Double) {
-            return new NBTTagDouble(var1.doubleValue());
+         if (val2 instanceof Double) {
+            return new NBTTagDouble(val2.doubleValue());
          }
       } else {
-         if (var0 instanceof MultiFormatLoader.NbtString) {
-            return new NBTTagString(((MultiFormatLoader.NbtString)var0).val);
+         if (nbtTag12 instanceof MultiFormatLoader.NbtString) {
+            return new NBTTagString(((MultiFormatLoader.NbtString)nbtTag12).val);
          }
 
-         if (var0 instanceof MultiFormatLoader.NbtByteArray) {
-            return new NBTTagByteArray(((MultiFormatLoader.NbtByteArray)var0).val);
+         if (nbtTag12 instanceof MultiFormatLoader.NbtByteArray) {
+            return new NBTTagByteArray(((MultiFormatLoader.NbtByteArray)nbtTag12).val);
          }
 
-         if (var0 instanceof MultiFormatLoader.NbtIntArray) {
-            return new NBTTagIntArray(((MultiFormatLoader.NbtIntArray)var0).val);
+         if (nbtTag12 instanceof MultiFormatLoader.NbtIntArray) {
+            return new NBTTagIntArray(((MultiFormatLoader.NbtIntArray)nbtTag12).val);
          }
 
-         if (var0 instanceof MultiFormatLoader.NbtCompound) {
-            return toMcCompound((MultiFormatLoader.NbtCompound)var0);
+         if (nbtTag12 instanceof MultiFormatLoader.NbtCompound) {
+            return toMcCompound((MultiFormatLoader.NbtCompound)nbtTag12);
          }
 
-         if (var0 instanceof MultiFormatLoader.NbtList) {
-            NBTTagList var5 = new NBTTagList();
+         if (nbtTag12 instanceof MultiFormatLoader.NbtList) {
+            NBTTagList nBTTagList = new NBTTagList();
 
-            for (MultiFormatLoader.NbtTag var3 : ((MultiFormatLoader.NbtList)var0).items) {
-               NBTBase var4 = toMcBase(var3);
-               if (var4 != null) {
-                  var5.appendTag(var4);
+            for (MultiFormatLoader.NbtTag nbtTag13 : ((MultiFormatLoader.NbtList)nbtTag12).items) {
+               NBTBase mcBase2 = toMcBase(nbtTag13);
+               if (mcBase2 != null) {
+                  nBTTagList.appendTag(mcBase2);
                }
             }
 
-            return var5;
+            return nBTTagList;
          }
       }
 
       return null;
    }
 
-   private static String formatPaletteEntry(MultiFormatLoader.NbtCompound var0) {
-      String var1 = var0.getString("Name");
-      MultiFormatLoader.NbtCompound var2 = var0.getCompound("Properties");
-      if (var2 != null && !var2.tags.isEmpty()) {
-         StringBuilder var3 = new StringBuilder(var1).append('[');
-         boolean var4 = true;
+   private static String formatPaletteEntry(MultiFormatLoader.NbtCompound nbtCompound18) {
+      String string = nbtCompound18.getString("Name");
+      MultiFormatLoader.NbtCompound compound10 = nbtCompound18.getCompound("Properties");
+      if (compound10 != null && !compound10.tags.isEmpty()) {
+         StringBuilder stringBuilder = new StringBuilder(string).append('[');
+         boolean flag = true;
 
-         for (Entry var6 : var2.tags.entrySet()) {
-            if (!var4) {
-               var3.append(',');
+         for (Entry entry6 : compound10.tags.entrySet()) {
+            if (!flag) {
+               stringBuilder.append(',');
             }
 
-            var3.append((String)var6.getKey()).append('=').append(((MultiFormatLoader.NbtTag)var6.getValue()).asString());
-            var4 = false;
+            stringBuilder.append((String)entry6.getKey()).append('=').append(((MultiFormatLoader.NbtTag)entry6.getValue()).asString());
+            flag = false;
          }
 
-         var3.append(']');
-         return var3.toString();
+         stringBuilder.append(']');
+         return stringBuilder.toString();
       } else {
-         return var1;
+         return string;
       }
    }
 
-   private static MultiFormatLoader.NbtTag readNbtFile(File var0) throws IOException {
-      FileInputStream var1 = new FileInputStream(var0);
-      BufferedInputStream var2 = new BufferedInputStream(var1);
-      var2.mark(4);
-      int var3 = var2.read();
-      int var4 = var2.read();
-      var2.reset();
-      if (var3 == 31 && var4 == 139) {
-         var2 = new BufferedInputStream(new GZIPInputStream(var2));
+   private static MultiFormatLoader.NbtTag readNbtFile(File file5) throws IOException {
+      FileInputStream fileInputStream2 = new FileInputStream(file5);
+      BufferedInputStream bufferedInputStream = new BufferedInputStream(fileInputStream2);
+      bufferedInputStream.mark(4);
+      int read2 = bufferedInputStream.read();
+      int read3 = bufferedInputStream.read();
+      bufferedInputStream.reset();
+      if (read2 == 31 && read3 == 139) {
+         bufferedInputStream = new BufferedInputStream(new GZIPInputStream(bufferedInputStream));
       }
 
-      DataInputStream var5 = new DataInputStream(var2);
+      DataInputStream dataInputStream3 = new DataInputStream(bufferedInputStream);
 
-      MultiFormatLoader.NbtTag var6;
+      MultiFormatLoader.NbtTag nbtTag14;
       try {
-         var6 = readNbtStream(var5);
+         nbtTag14 = readNbtStream(dataInputStream3);
       } finally {
-         var5.close();
+         dataInputStream3.close();
       }
 
-      return var6;
+      return nbtTag14;
    }
 
-   private static MultiFormatLoader.NbtTag readNbtStream(DataInputStream var0) throws IOException {
-      byte var1 = var0.readByte();
-      if (var1 == 0) {
+   private static MultiFormatLoader.NbtTag readNbtStream(DataInputStream dataInputStream4) throws IOException {
+      byte byteValue2 = dataInputStream4.readByte();
+      if (byteValue2 == 0) {
          return new MultiFormatLoader.NbtEnd();
       } else {
-         readNbtString(var0);
-         return readPayload(var1, var0);
+         readNbtString(dataInputStream4);
+         return readPayload(byteValue2, dataInputStream4);
       }
    }
 
-   private static String readNbtString(DataInputStream var0) throws IOException {
-      int var1 = var0.readUnsignedShort();
-      byte[] var2 = new byte[var1];
-      var0.readFully(var2);
-      return new String(var2, Charset.forName("UTF-8"));
+   private static String readNbtString(DataInputStream dataInputStream5) throws IOException {
+      int unsignedShort = dataInputStream5.readUnsignedShort();
+      byte[] byteArray6 = new byte[unsignedShort];
+      dataInputStream5.readFully(byteArray6);
+      return new String(byteArray6, Charset.forName("UTF-8"));
    }
 
    private static final int MAX_ARRAY = 16 * 1024 * 1024;
@@ -860,71 +860,71 @@ public class MultiFormatLoader {
       return n;
    }
 
-   private static MultiFormatLoader.NbtTag readPayload(byte var0, DataInputStream var1) throws IOException {
-      switch (var0) {
+   private static MultiFormatLoader.NbtTag readPayload(byte number75, DataInputStream dataInputStream6) throws IOException {
+      switch (number75) {
          case 0:
             return new MultiFormatLoader.NbtEnd();
          case 1:
-            return new MultiFormatLoader.NbtNumber(var1.readByte());
+            return new MultiFormatLoader.NbtNumber(dataInputStream6.readByte());
          case 2:
-            return new MultiFormatLoader.NbtNumber(var1.readShort());
+            return new MultiFormatLoader.NbtNumber(dataInputStream6.readShort());
          case 3:
-            return new MultiFormatLoader.NbtNumber(var1.readInt());
+            return new MultiFormatLoader.NbtNumber(dataInputStream6.readInt());
          case 4:
-            return new MultiFormatLoader.NbtNumber(var1.readLong());
+            return new MultiFormatLoader.NbtNumber(dataInputStream6.readLong());
          case 5:
-            return new MultiFormatLoader.NbtNumber(var1.readFloat());
+            return new MultiFormatLoader.NbtNumber(dataInputStream6.readFloat());
          case 6:
-            return new MultiFormatLoader.NbtNumber(var1.readDouble());
+            return new MultiFormatLoader.NbtNumber(dataInputStream6.readDouble());
          case 7:
-            int var9 = length(var1.readInt());
-            byte[] var13 = new byte[var9];
-            var1.readFully(var13);
-            return new MultiFormatLoader.NbtByteArray(var13);
+            int length3 = length(dataInputStream6.readInt());
+            byte[] byteArray7 = new byte[length3];
+            dataInputStream6.readFully(byteArray7);
+            return new MultiFormatLoader.NbtByteArray(byteArray7);
          case 8:
-            return new MultiFormatLoader.NbtString(readNbtString(var1));
+            return new MultiFormatLoader.NbtString(readNbtString(dataInputStream6));
          case 9:
-            byte var8 = var1.readByte();
-            int var12 = length(var1.readInt());
-            MultiFormatLoader.NbtList var16 = new MultiFormatLoader.NbtList();
+            byte byteValue3 = dataInputStream6.readByte();
+            int length4 = length(dataInputStream6.readInt());
+            MultiFormatLoader.NbtList nbtList = new MultiFormatLoader.NbtList();
 
-            for (int var5 = 0; var5 < var12; var5++) {
-               var16.items.add(readPayload(var8, var1));
+            for (int number76 = 0; number76 < length4; number76++) {
+               nbtList.items.add(readPayload(byteValue3, dataInputStream6));
             }
 
-            return var16;
+            return nbtList;
          case 10:
-            MultiFormatLoader.NbtCompound var7 = new MultiFormatLoader.NbtCompound();
+            MultiFormatLoader.NbtCompound nbtCompound19 = new MultiFormatLoader.NbtCompound();
 
             while (true) {
-               byte var11 = var1.readByte();
-               if (var11 == 0) {
-                  return var7;
+               byte byteValue4 = dataInputStream6.readByte();
+               if (byteValue4 == 0) {
+                  return nbtCompound19;
                }
 
-               String var15 = readNbtString(var1);
-               var7.tags.put(var15, readPayload(var11, var1));
+               String nbtString = readNbtString(dataInputStream6);
+               nbtCompound19.tags.put(nbtString, readPayload(byteValue4, dataInputStream6));
             }
          case 11:
-            int var6 = length(var1.readInt());
-            int[] var10 = new int[var6];
+            int length5 = length(dataInputStream6.readInt());
+            int[] intArray2 = new int[length5];
 
-            for (int var14 = 0; var14 < var6; var14++) {
-               var10[var14] = var1.readInt();
+            for (int number77 = 0; number77 < length5; number77++) {
+               intArray2[number77] = dataInputStream6.readInt();
             }
 
-            return new MultiFormatLoader.NbtIntArray(var10);
+            return new MultiFormatLoader.NbtIntArray(intArray2);
          case 12:
-            int var2 = length(var1.readInt());
-            long[] var3 = new long[var2];
+            int length6 = length(dataInputStream6.readInt());
+            long[] longArray3 = new long[length6];
 
-            for (int var4 = 0; var4 < var2; var4++) {
-               var3[var4] = var1.readLong();
+            for (int number78 = 0; number78 < length6; number78++) {
+               longArray3[number78] = dataInputStream6.readLong();
             }
 
-            return new MultiFormatLoader.NbtLongArray(var3);
+            return new MultiFormatLoader.NbtLongArray(longArray3);
          default:
-            throw new IOException("Невідомий NBT тег: " + var0);
+            throw new IOException("Невідомий NBT тег: " + number75);
       }
    }
 
@@ -932,17 +932,17 @@ public class MultiFormatLoader {
       public final ISchematic schematic;
       public final int approximatedCount;
 
-      public LoadResult(ISchematic var1, int var2) {
-         this.schematic = var1;
-         this.approximatedCount = var2;
+      public LoadResult(ISchematic iSchematic2, int number79) {
+         this.schematic = iSchematic2;
+         this.approximatedCount = number79;
       }
    }
 
    private static class NbtByteArray extends MultiFormatLoader.NbtTag {
       final byte[] val;
 
-      NbtByteArray(byte[] var1) {
-         this.val = var1;
+      NbtByteArray(byte[] numberArray) {
+         this.val = numberArray;
       }
    }
 
@@ -952,43 +952,43 @@ public class MultiFormatLoader {
       private NbtCompound() {
       }
 
-      boolean has(String var1) {
-         return this.tags.containsKey(var1);
+      boolean has(String string2) {
+         return this.tags.containsKey(string2);
       }
 
-      int getInt(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 != null ? var2.asInt() : 0;
+      int getInt(String string3) {
+         MultiFormatLoader.NbtTag get11 = this.tags.get(string3);
+         return get11 != null ? get11.asInt() : 0;
       }
 
-      String getString(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 != null ? var2.asString() : "";
+      String getString(String string4) {
+         MultiFormatLoader.NbtTag get12 = this.tags.get(string4);
+         return get12 != null ? get12.asString() : "";
       }
 
-      MultiFormatLoader.NbtCompound getCompound(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 instanceof MultiFormatLoader.NbtCompound ? (MultiFormatLoader.NbtCompound)var2 : null;
+      MultiFormatLoader.NbtCompound getCompound(String string5) {
+         MultiFormatLoader.NbtTag get13 = this.tags.get(string5);
+         return get13 instanceof MultiFormatLoader.NbtCompound ? (MultiFormatLoader.NbtCompound)get13 : null;
       }
 
-      MultiFormatLoader.NbtList getList(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 instanceof MultiFormatLoader.NbtList ? (MultiFormatLoader.NbtList)var2 : null;
+      MultiFormatLoader.NbtList getList(String string6) {
+         MultiFormatLoader.NbtTag get14 = this.tags.get(string6);
+         return get14 instanceof MultiFormatLoader.NbtList ? (MultiFormatLoader.NbtList)get14 : null;
       }
 
-      int[] getIntArray(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 instanceof MultiFormatLoader.NbtIntArray ? ((MultiFormatLoader.NbtIntArray)var2).val : null;
+      int[] getIntArray(String string7) {
+         MultiFormatLoader.NbtTag get15 = this.tags.get(string7);
+         return get15 instanceof MultiFormatLoader.NbtIntArray ? ((MultiFormatLoader.NbtIntArray)get15).val : null;
       }
 
-      byte[] getByteArray(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 instanceof MultiFormatLoader.NbtByteArray ? ((MultiFormatLoader.NbtByteArray)var2).val : null;
+      byte[] getByteArray(String string8) {
+         MultiFormatLoader.NbtTag get16 = this.tags.get(string8);
+         return get16 instanceof MultiFormatLoader.NbtByteArray ? ((MultiFormatLoader.NbtByteArray)get16).val : null;
       }
 
-      long[] getLongArray(String var1) {
-         MultiFormatLoader.NbtTag var2 = this.tags.get(var1);
-         return var2 instanceof MultiFormatLoader.NbtLongArray ? ((MultiFormatLoader.NbtLongArray)var2).val : null;
+      long[] getLongArray(String string9) {
+         MultiFormatLoader.NbtTag get17 = this.tags.get(string9);
+         return get17 instanceof MultiFormatLoader.NbtLongArray ? ((MultiFormatLoader.NbtLongArray)get17).val : null;
       }
    }
 
@@ -1000,8 +1000,8 @@ public class MultiFormatLoader {
    private static class NbtIntArray extends MultiFormatLoader.NbtTag {
       final int[] val;
 
-      NbtIntArray(int[] var1) {
-         this.val = var1;
+      NbtIntArray(int[] numberArray2) {
+         this.val = numberArray2;
       }
    }
 
@@ -1015,16 +1015,16 @@ public class MultiFormatLoader {
    private static class NbtLongArray extends MultiFormatLoader.NbtTag {
       final long[] val;
 
-      NbtLongArray(long[] var1) {
-         this.val = var1;
+      NbtLongArray(long[] numberArray3) {
+         this.val = numberArray3;
       }
    }
 
    private static class NbtNumber extends MultiFormatLoader.NbtTag {
       final Number val;
 
-      NbtNumber(Number var1) {
-         this.val = var1;
+      NbtNumber(Number number80) {
+         this.val = number80;
       }
 
       @Override
@@ -1041,8 +1041,8 @@ public class MultiFormatLoader {
    private static class NbtString extends MultiFormatLoader.NbtTag {
       final String val;
 
-      NbtString(String var1) {
-         this.val = var1;
+      NbtString(String string10) {
+         this.val = string10;
       }
 
       @Override
