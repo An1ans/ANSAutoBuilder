@@ -12,7 +12,7 @@ Minecraft 1.7.10 · GTNH 2.9–2.9.3 · байткод Java 8
 ./gradlew buildAnsJars
 ```
 
-У `dist/`: `ansautobuilder-client.jar`, `ansautobuilder-server.jar`, `ansautobuilder-1.1.5-beta-universal.jar`, серверний конфіг і токен у `server-config/`.
+У `dist/`: `ansautobuilder-client.jar`, `ansautobuilder-server.jar`, `ansautobuilder-1.2.0-beta-universal.jar`, серверний конфіг і токен у `server-config/`.
 
 `dist/keys/ans_license_private.pem` створюється один раз і далі не перезаписується. Збережіть його: з новим ключем раніше видані токени перестають діяти. Якщо ключ уже є, покладіть його туди перед першою збіркою.
 
