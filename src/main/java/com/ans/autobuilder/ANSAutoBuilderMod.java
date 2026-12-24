@@ -28,14 +28,14 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 @Mod(
    modid = "ansautobuilder",
    name = "ANS AutoBuilder Ultimate Edition BETA",
-   version = "1.2.0-beta",
+   version = "1.2.1-beta",
    // Only "after:*": naming a mod here moves it and its dependencies earlier in the pack, which breaks recipes.
    dependencies = "after:*"
 )
 public class ANSAutoBuilderMod {
    public static final String MODID = "ansautobuilder";
    public static final String NAME = "ANS AutoBuilder Ultimate Edition BETA";
-   public static final String VERSION = "1.2.0-beta";
+   public static final String VERSION = "1.2.1-beta";
    @SidedProxy(clientSide = "com.ans.autobuilder.client.ClientHooks", serverSide = "com.ans.autobuilder.SideHooks")
    public static SideHooks hooks;
    @Instance("ansautobuilder")
