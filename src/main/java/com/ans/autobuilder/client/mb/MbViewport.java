@@ -308,6 +308,10 @@ public final class MbViewport {
                   continue;
                }
                try {
+                  // casings lose faces in the mod renderers of some packs, so plain cubes are drawn here
+                  if (pass == 0 && c.block.isOpaqueCube() && !c.block.hasTileEntity(c.meta) && plainCube(access, c)) {
+                     continue;
+                  }
                   render.renderBlockByRenderType(c.block, c.x + ORIGIN, c.y + ORIGIN, c.z + ORIGIN);
                } catch (Exception e) {
                   // a broken third party renderer only loses its own block
@@ -320,6 +324,34 @@ public final class MbViewport {
          GL11.glPopMatrix();
          ForgeHooksClient.setRenderPass(-1);
       }
+   }
+
+   /** The six faces of a full cube with its item textures. False when the block has none to give. */
+   private static boolean plainCube(IBlockAccess access, MbModel.Cell c) {
+      net.minecraft.util.IIcon[] icons = new net.minecraft.util.IIcon[6];
+      for (int side = 0; side < 6; side++) {
+         icons[side] = c.block.getIcon(side, c.meta);
+         if (icons[side] == null) return false;
+      }
+      Tessellator t = Tessellator.instance;
+      int x = c.x + ORIGIN, y = c.y + ORIGIN, z = c.z + ORIGIN, rgb = c.block.getRenderColor(c.meta);
+      t.setBrightness(0xF000F0);
+      for (int side = 0; side < 6; side++) {
+         ForgeDirection d = ForgeDirection.VALID_DIRECTIONS[side];
+         if (access.getBlock(x + d.offsetX, y + d.offsetY, z + d.offsetZ).isOpaqueCube()) continue;
+         float shade = side == 0 ? 0.5F : side == 1 ? 1.0F : side < 4 ? 0.8F : 0.6F;
+         t.setColorOpaque_F((rgb >> 16 & 255) / 255F * shade, (rgb >> 8 & 255) / 255F * shade, (rgb & 255) / 255F * shade);
+         net.minecraft.util.IIcon icon = icons[side];
+         for (int i = 0; i < 4; i++) {
+            // corners of the face, as texture coordinates: left top, left bottom, right bottom, right top
+            int u = i < 2 ? 0 : 1, v = i == 1 || i == 2 ? 1 : 0;
+            double px = side == 4 ? 0 : side == 5 ? 1 : side == 2 ? 1 - u : u;
+            double py = side == 0 ? 0 : side == 1 ? 1 : 1 - v;
+            double pz = side == 2 ? 0 : side == 3 ? 1 : side == 4 ? u : side == 5 ? 1 - u : v;
+            t.addVertexWithUV(x + px, y + py, z + pz, icon.getInterpolatedU(u * 16), icon.getInterpolatedV(v * 16));
+         }
+      }
+      return true;
    }
 
    private void compileAsItems() {
