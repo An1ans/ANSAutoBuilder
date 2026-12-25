@@ -308,10 +308,9 @@ public final class MbViewport {
                   continue;
                }
                try {
-                  // casings lose faces in the mod renderers of some packs, so plain cubes are drawn here
-                  if (pass == 0 && c.block.isOpaqueCube() && !c.block.hasTileEntity(c.meta)
-                        && (c.block.getRenderType() == 0 || c.block.getClass().getName().startsWith("gregtech.common.blocks.BlockCasings")) && plainCube(access, c)) {
-                     continue;
+                  // casings and frames lose whole sides in the mod renderers of some packs, so these cubes are drawn here
+                  if (!c.block.hasTileEntity(c.meta) && (gtCube(c.block) || c.block.isOpaqueCube() && c.block.getRenderType() == 0)) {
+                     if (pass != 0 || plainCube(access, c)) continue;
                   }
                   render.renderBlockByRenderType(c.block, c.x + ORIGIN, c.y + ORIGIN, c.z + ORIGIN);
                } catch (Exception e) {
@@ -327,6 +326,24 @@ public final class MbViewport {
       }
    }
 
+   /** GregTech casings (GT++ ones extend them) and frame boxes, told apart by class so no new dependency is needed. */
+   private static boolean gtCube(Block block) {
+      for (Class<?> k = block.getClass(); k != null; k = k.getSuperclass()) {
+         if (k.getName().equals("gregtech.common.blocks.BlockFrameBox") || k.getName().startsWith("gregtech.common.blocks.BlockCasings")) return true;
+      }
+      return false;
+   }
+
+   /** A frame box icon is grey: the material colours it. */
+   private static int tint(MbModel.Cell c) {
+      if (c.block.getClass().getName().endsWith(".BlockFrameBox") && c.meta >= 0 && c.meta < gregtech.api.GregTechAPI.sGeneratedMaterials.length
+            && gregtech.api.GregTechAPI.sGeneratedMaterials[c.meta] != null) {
+         short[] rgba = gregtech.api.GregTechAPI.sGeneratedMaterials[c.meta].mRGBa;
+         return rgba[0] << 16 | rgba[1] << 8 | rgba[2];
+      }
+      return c.block.getRenderColor(c.meta);
+   }
+
    /** The six faces of a full cube with its item textures. False when the block has none to give. */
    private static boolean plainCube(IBlockAccess access, MbModel.Cell c) {
       net.minecraft.util.IIcon[] icons = new net.minecraft.util.IIcon[6];
@@ -335,7 +352,7 @@ public final class MbViewport {
          if (icons[side] == null) return false;
       }
       Tessellator t = Tessellator.instance;
-      int x = c.x + ORIGIN, y = c.y + ORIGIN, z = c.z + ORIGIN, rgb = c.block.getRenderColor(c.meta);
+      int x = c.x + ORIGIN, y = c.y + ORIGIN, z = c.z + ORIGIN, rgb = tint(c);
       t.setBrightness(0xF000F0);
       for (int side = 0; side < 6; side++) {
          ForgeDirection d = ForgeDirection.VALID_DIRECTIONS[side];
