@@ -273,7 +273,7 @@ public final class MbEngine {
          IMetaTileEntity mte = prototype(s.getItemDamage());
          String name = mte.getClass().getSimpleName();
          boolean fancy = name.contains("Auto") || name.contains("ME") || name.contains("Multi") || name.contains("CraftingInput") || name.contains("Debug") || name.contains("Drone");
-         if (name.contains("Debug") || name.contains("Creative")) continue;
+         if (name.contains("Debug") || name.contains("Creative") || name.contains("CraftingInput")) continue;
          int score = -Math.abs(hatchTier(s) - tier) * 10;
          if (category == Category.MAINTENANCE) {
             score = top ? (name.contains("Auto") ? 100 : 0) : (fancy ? 0 : 100);
@@ -301,8 +301,9 @@ public final class MbEngine {
       for (Map.Entry<Long, List<ItemStack>> slot : m.slots.entrySet()) {
          TreeSet<Category> kinds = new TreeSet<Category>();
          for (ItemStack s : slot.getValue()) kinds.add(category(s));
-         if (kinds.size() == 1 && kinds.first() == Category.MUFFLER) {
-            ItemStack h = choose(slot.getValue(), Category.MUFFLER, tier, top);
+         // Mufflers, and spots where only one kind of hatch may stand and no casing can, are not optional.
+         if (kinds.size() == 1 && (kinds.first() == Category.MUFFLER || !m.casings.containsKey(slot.getKey()))) {
+            ItemStack h = choose(slot.getValue(), kinds.first(), tier, top);
             if (h != null) {
                setModule(m, slot.getKey(), h);
                used.add(slot.getKey());
@@ -338,7 +339,61 @@ public final class MbEngine {
             notes.add("Не вистачило місця: " + category.title);
          }
       }
+      addMissing(m, used, tier);
       return notes;
+   }
+
+   /**
+    * Steam, rotor, beam, data hatches, a second input and the like: tries one more hatch of each kind and keeps those
+    * that satisfy the controller's own check.
+    */
+   private static void addMissing(MbModel m, java.util.Set<Long> used, int tier) {
+      List<String> errors = check(m);
+      for (int round = 0; round < 8 && !errors.isEmpty(); round++) {
+         Map<Class<?>, Long> slots = new java.util.LinkedHashMap<Class<?>, Long>();
+         Map<Class<?>, ItemStack> picks = new HashMap<Class<?>, ItemStack>();
+         for (Map.Entry<Long, List<ItemStack>> slot : m.slots.entrySet()) {
+            if (used.contains(slot.getKey())) continue;
+            for (ItemStack s : slot.getValue()) {
+               IMetaTileEntity mte = prototype(s.getItemDamage());
+               if (mte == null) continue;
+               Class<?> kind = mte.getClass();
+               // Never picked automatically: they are offered by StructureLib yet rejected by many controllers.
+               String simple = kind.getSimpleName();
+               if (simple.contains("CraftingInput") || simple.contains("ME") || simple.contains("Debug") || simple.contains("Creative")) continue;
+               ItemStack old = picks.get(kind);
+               boolean sameSlot = slot.getKey().equals(slots.get(kind));
+               if (old == null || sameSlot && distance(s, tier) < distance(old, tier)) {
+                  slots.put(kind, slot.getKey());
+                  picks.put(kind, s);
+               }
+            }
+         }
+         // A wrong voltage or glass is the player's choice to fix: another hatch must not be piled on for it.
+         String first = errors.get(0);
+         boolean absent = first.startsWith("Missing") || first.startsWith("Expect") || first.startsWith("Need") || first.startsWith("Require");
+         boolean progress = false;
+         for (Map.Entry<Class<?>, Long> e : slots.entrySet()) {
+            if (used.contains(e.getValue())) continue;
+            setModule(m, e.getValue(), picks.get(e.getKey()));
+            List<String> after = check(m);
+            if (after.size() < errors.size()
+                  || absent && after.size() == errors.size() && !after.contains(first) && !after.get(0).startsWith("Expected at")) {
+               errors = after;
+               used.add(e.getValue());
+               progress = true;
+               if (errors.isEmpty()) return;
+            } else {
+               setModule(m, e.getValue(), null);
+            }
+         }
+         if (!progress) return;
+      }
+   }
+
+   private static int distance(ItemStack hatch, int tier) {
+      IMetaTileEntity mte = prototype(hatch.getItemDamage());
+      return mte instanceof MTEHatch ? Math.abs(((MTEHatch)mte).mTier - tier) : 99;
    }
 
    private static boolean acceptsAnywhere(MbModel m, Category category) {
@@ -427,7 +482,9 @@ public final class MbEngine {
          List<StructureError> found = new ArrayList<StructureError>();
          machine.checkMachine(base, null, found);
          for (StructureError e : found) errors.add(e.getDisplayString());
-         if (machine.getDefaultHasMaintenanceChecks() && !MTEMultiBlockBase.disableMaintenance && machine.mMaintenanceHatches.isEmpty()) {
+         // Some machines claim maintenance yet have no place for the hatch.
+         if (machine.getDefaultHasMaintenanceChecks() && !MTEMultiBlockBase.disableMaintenance && machine.mMaintenanceHatches.isEmpty()
+               && acceptsAnywhere(m, Category.MAINTENANCE)) {
             errors.add("Немає Maintenance Hatch");
          }
          if (textures != null && errors.isEmpty()) {
@@ -500,7 +557,9 @@ public final class MbEngine {
                m.facing = Math.max(2, gt.getFrontFacing().ordinal());
             }
          }
-         m.put(new MbModel.Cell(p[0] - origin[0], p[1] - origin[1], p[2] - origin[2], block, w.getBlockMetadata(p[0], p[1], p[2]), mteId));
+         int meta = tile instanceof bartworks.system.material.TileEntityMetaGeneratedBlock
+               ? ((bartworks.system.material.TileEntityMetaGeneratedBlock)tile).mMetaData : w.getBlockMetadata(p[0], p[1], p[2]);
+         m.put(new MbModel.Cell(p[0] - origin[0], p[1] - origin[1], p[2] - origin[2], block, meta, mteId));
       }
       return m;
    }

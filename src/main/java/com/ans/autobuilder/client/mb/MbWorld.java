@@ -44,7 +44,15 @@ public final class MbWorld extends SchematicWorld {
       if (id <= 0) {
          return false;
       }
-      blocks.put(key, new int[] {id, meta & 15});
+      blocks.put(key, new int[] {id, meta & 0xFFFF});
+      // BartWorks keeps the real material of its casings in a tile entity, which a real chunk would create here.
+      if (block.getClass().getName().startsWith("bartworks.system.material") && block.hasTileEntity(meta & 0xFFFF)) {
+         TileEntity tile = block.createTileEntity(this, meta & 0xFFFF);
+         if (tile instanceof bartworks.system.material.TileEntityMetaGeneratedBlock) {
+            ((bartworks.system.material.TileEntityMetaGeneratedBlock)tile).mMetaData = (short)meta;
+            setTileEntity(x, y, z, tile);
+         }
+      }
       return true;
    }
 
@@ -59,7 +67,7 @@ public final class MbWorld extends SchematicWorld {
       if (cell == null) {
          return false;
       }
-      cell[1] = meta & 15;
+      cell[1] = meta & 0xFFFF;
       return true;
    }
 

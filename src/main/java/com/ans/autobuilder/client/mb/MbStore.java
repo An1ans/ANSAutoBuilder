@@ -250,7 +250,7 @@ public final class MbStore {
          } else if (mteId >= 0 && MbStats.metaTileEntity(mteId) == null) {
             missing.add(name + " #" + mteId);
          } else if ((data[i] | data[i + 1] | data[i + 2]) >= 0 && data[i] < 1024 && data[i + 1] < 256 && data[i + 2] < 1024) {
-            cells.add(new MbModel.Cell(data[i], data[i + 1], data[i + 2], block, data[i + 4] & 15, mteId));
+            cells.add(new MbModel.Cell(data[i], data[i + 1], data[i + 2], block, data[i + 4] & 0xFFFF, mteId));
          }
       }
       return cells;
