@@ -500,7 +500,7 @@ final class AiTab {
    void drag(int x, int y) {
       if (turning) {
          view.yaw += (x - lastX) * 0.65F;
-         view.pitch = Math.max(-89.0F, Math.min(89.0F, view.pitch + (y - lastY) * 0.65F));
+         view.pitch = Viewport3DRenderer.orbit(view.pitch + (y - lastY) * 0.65F);
       } else if (panning) {
          view.panX += x - lastX;
          view.panY += y - lastY;

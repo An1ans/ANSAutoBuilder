@@ -241,6 +241,7 @@ public class GuiAutoBuildConfirm extends GuiScreen {
                flag4 && this.allowOffline,
                buildBlockList);
          packet.seq = seq++;
+         com.ans.autobuilder.client.ClientHooks.builtFrom.put(text, ClientProxy.schematic);
          PacketHandler.INSTANCE.sendToServer(packet);
       }
 

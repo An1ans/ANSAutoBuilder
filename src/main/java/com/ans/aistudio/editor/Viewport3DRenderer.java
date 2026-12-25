@@ -38,6 +38,12 @@ public class Viewport3DRenderer {
    public Viewport3DRenderer.HandleType activeHandle = null;
    public Viewport3DRenderer.PickHit hoveredHit = null;
    public boolean hasPreviewBox = false;
+
+   /** Tilt while dragging: never under the model. */
+   public static float orbit(float pitch) {
+      return Math.max(0.0F, Math.min(89.0F, pitch));
+   }
+
    public int previewMinX;
    public int previewMinY;
    public int previewMinZ;

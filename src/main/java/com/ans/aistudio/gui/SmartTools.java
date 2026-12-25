@@ -378,7 +378,32 @@ final class SmartTools {
       float zoom = view.zoom, panX = view.panX, panY = view.panY;
       view.keep(g.doc, preview, shift[1], shift[2], v);
       view.hoveredHit = null;
+      // frame around everything the tool is about to change
+      boolean box = view.hasPreviewBox;
+      int[] was = {view.previewMinX, view.previewMinY, view.previewMinZ, view.previewMaxX, view.previewMaxY, view.previewMaxZ};
+      int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+      for (long cell : plan.cells.keySet()) {
+         int[] p = {Plan.x(cell) + shift[1], Plan.y(cell), Plan.z(cell) + shift[2]};
+         for (int i = 0; i < 3; i++) {
+            b[i] = Math.min(b[i], p[i]);
+            b[i + 3] = Math.max(b[i + 3], p[i]);
+         }
+      }
+      view.hasPreviewBox = true;
+      view.previewMinX = b[0];
+      view.previewMinY = b[1];
+      view.previewMinZ = b[2];
+      view.previewMaxX = b[3];
+      view.previewMaxY = b[4];
+      view.previewMaxZ = b[5];
       view.render(preview, v[0], v[1], v[2], v[3]);
+      view.hasPreviewBox = box;
+      view.previewMinX = was[0];
+      view.previewMinY = was[1];
+      view.previewMinZ = was[2];
+      view.previewMaxX = was[3];
+      view.previewMaxY = was[4];
+      view.previewMaxZ = was[5];
       if (byPoints(t)) for (int[] p : points) {
          float[] at = view.project(preview, p[0] + shift[1] + 0.5F, p[1] + 1, p[2] + shift[2] + 0.5F, v[0], v[1], v[2], v[3]);
          int x = (int)at[0], y = (int)at[1];

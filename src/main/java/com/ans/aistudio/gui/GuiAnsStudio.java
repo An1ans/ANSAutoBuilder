@@ -1101,7 +1101,7 @@ public class GuiAnsStudio extends GuiScreen {
       this.scene = Scenes.get().activeScene();
       this.doc = this.scene.document();
       this.viewport3D.yaw = this.scene.yaw;
-      this.viewport3D.pitch = this.scene.pitch;
+      this.viewport3D.pitch = Viewport3DRenderer.orbit(this.scene.pitch);
       this.viewport3D.zoom = this.scene.zoom;
       this.viewport3D.panX = this.scene.panX;
       this.viewport3D.panY = this.scene.panY;
@@ -1539,12 +1539,11 @@ public class GuiAnsStudio extends GuiScreen {
             if (this.viewport3D.hoveredHit == null && this.mode3D == 1) {
                this.viewport3D.hoveredHit = this.viewport3D.plane(this.doc, index, index2, view2, this.doc.activeLayer);
             }
-
-            this.smart.render(view2, index, index2);
-            if (!layout2.focused && this.inspector == 3) this.smart.drawPanel(index, index2);
          }
 
-         this.viewport3D.render(this.doc, view2[0], view2[1], view2[2], view2[3]);
+         // draws the scene itself, with the tool's preview and frame when there is one
+         this.smart.render(view2, index, index2);
+         if (!layout2.focused && this.inspector == 3) this.smart.drawPanel(index, index2);
       }
 
       this.sceneTabs.draw(view2[0], 53, view2[2] + 1, index, index2);
@@ -2531,7 +2530,7 @@ public class GuiAnsStudio extends GuiScreen {
             if (this.orbitPreview && this.activeTab == 5) {
                Viewport3DRenderer previewCamera2 = this.gtnhViewport;
                previewCamera2.yaw += index4 * 0.65F;
-               previewCamera2.pitch = Math.max(-89.0F, Math.min(89.0F, previewCamera2.pitch + index5 * 0.65F));
+               previewCamera2.pitch = Viewport3DRenderer.orbit(previewCamera2.pitch + index5 * 0.65F);
             }
 
             this.lastMouseX = index;
@@ -2599,7 +2598,7 @@ public class GuiAnsStudio extends GuiScreen {
                   }
                } else if (this.rotating3D) {
                   this.viewport3D.yaw += index4 * 0.65F;
-                  this.viewport3D.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport3D.pitch + index5 * 0.65F));
+                  this.viewport3D.pitch = Viewport3DRenderer.orbit(this.viewport3D.pitch + index5 * 0.65F);
                } else if (this.panning3D) {
                   this.viewport3D.panX += index4;
                   this.viewport3D.panY += index5;

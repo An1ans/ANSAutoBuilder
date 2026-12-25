@@ -549,7 +549,7 @@ public final class GuiAiWorkshop extends GuiScreen {
       if (dragging) {
          if (button == 0) {
             view.yaw += (mx - lastX) * 0.8F;
-            view.pitch = Math.max(-90, Math.min(90, view.pitch + (my - lastY) * 0.8F));
+            view.pitch = Viewport3DRenderer.orbit(view.pitch + (my - lastY) * 0.8F);
          } else {
             view.panX += mx - lastX;
             view.panY += my - lastY;

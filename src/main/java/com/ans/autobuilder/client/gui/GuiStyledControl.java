@@ -358,6 +358,18 @@ public class GuiStyledControl extends GuiScreenBase {
       this.btnRotZ.chosen(this.rotateAxis == 2);
    }
 
+   /** Removes the hologram with its panel and hint. */
+   public static void unload() {
+      if (ClientProxy.schematic != null) {
+         ModConfig.clearSchematicCoords(ClientProxy.schematic.name);
+      }
+
+      setActiveTransforms(null, "");
+      Schematica.proxy.unloadSchematic();
+      SchematicEditorState.clearScene();
+      MultiblockHighlighter.invalidate();
+   }
+
    protected void actionPerformed(GuiButton guiButton) {
       if (guiButton.enabled) {
          if (guiButton.id == 609) {
@@ -402,14 +414,7 @@ public class GuiStyledControl extends GuiScreenBase {
                      }
                      break;
                   case 2:
-                     if (schematicWorld != null) {
-                        ModConfig.clearSchematicCoords(schematicWorld.name);
-                     }
-
-                     setActiveTransforms(null, "");
-                     Schematica.proxy.unloadSchematic();
-                     SchematicEditorState.clearScene();
-                     MultiblockHighlighter.invalidate();
+                     unload();
                      this.mc.displayGuiScreen(this.parentScreen);
                      break;
                   case 3:
