@@ -231,6 +231,7 @@ public class GuiMultiblocks extends GuiScreen {
             report.clear();
             report.addAll(MbEngine.autoFill(base, hatchTier, topHatches));
             showModules = true;
+            raiseParts();
          }
       }));
       y += 16;
@@ -282,6 +283,35 @@ public class GuiMultiblocks extends GuiScreen {
          }
       });
       buildBottom = y + 14;
+   }
+
+   /**
+    * A machine that still does not form may want better glass, capacitors or a bigger shape: tries the channel values and
+    * sizes, and keeps the first that the controller accepts.
+    */
+   private void raiseParts() {
+      if (MbEngine.check(base).isEmpty()) return;
+      long deadline = System.currentTimeMillis() + 8000;
+      List<String> names = new ArrayList<String>(channelNames);
+      names.add(null); // the main tier
+      for (String name : names) {
+         for (int value = 2; value <= (name == null ? Math.min(maxTier, 8) : 12) && System.currentTimeMillis() < deadline; value++) {
+            Map<String, Integer> tried = new LinkedHashMap<String, Integer>(channels);
+            if (name != null) tried.put(name, value);
+            MbModel m = MbEngine.build(base.controllerId, name == null ? value : tier, tried).model;
+            if (m == null) continue;
+            m = MbLayout.rotate(m, MbEngine.turnsFromNorth(base.facing));
+            List<String> notes = MbEngine.autoFill(m, hatchTier, topHatches);
+            if (!MbEngine.check(m).isEmpty()) continue;
+            if (name == null) tier = value;
+            else channels.put(name, value);
+            base = m;
+            report.clear();
+            report.addAll(notes);
+            report.add(name == null ? "Підібрано тір " + value : "Підібрано " + name + " " + value);
+            return;
+         }
+      }
    }
 
    private Runnable step(final int d) {

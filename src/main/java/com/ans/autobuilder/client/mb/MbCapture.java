@@ -122,10 +122,103 @@ public final class MbCapture {
          result.world.setBlock(0, 0, 0, controllerBlock, 0, 2);
          result.world.setTileEntity(0, 0, 0, base);
          findSlots(result, trigger);
+         fillBareMachines(result, trigger);
       } catch (Throwable t) {
          result.error = t.getClass().getSimpleName() + " " + t.getMessage();
       }
       return result;
+   }
+
+   private static final String[] PROBES = {"MTEHatchInput", "MTEHatchOutput", "MTEHatchInputBus", "MTEHatchOutputBus",
+         "MTEHatchEnergy", "MTEHatchDynamo", "MTEHatchMaintenance", "MTEHatchMuffler", "MTEHatchDataAccess"};
+
+   private static boolean has(List<ItemStack> list, Class<?> kind) {
+      for (ItemStack s : list) {
+         if (GregTechAPI.METATILEENTITIES[s.getItemDamage()].getClass() == kind) return true;
+      }
+      return false;
+   }
+
+   /**
+    * Older hatch elements name no blocks. For those, stands a real hatch of each usual kind on the spot and lets the
+    * element itself say whether it takes it.
+    */
+   private static void probe(Result result, Visit v, List<ItemStack> accepted) {
+      MbWorld w = result.world;
+      long key = MbModel.key(v.x, v.y, v.z);
+      int[] block = w.blocks.get(key);
+      int[] saved = block == null ? null : block.clone();
+      net.minecraft.tileentity.TileEntity tile = w.tiles.get(key);
+      Block machines = (Block)Block.blockRegistry.getObject("gregtech:gt.blockmachines");
+      try {
+         w.setBlock(v.x, v.y, v.z, net.minecraft.init.Blocks.dirt, 0, 2);
+         // An element that takes dirt takes anything: not a hatch spot.
+         if (v.element.check(result.controller, w, v.x, v.y, v.z)) {
+            return;
+         }
+         for (String kind : PROBES) {
+            for (ItemStack hatch : allHatches()) {
+               IMetaTileEntity proto = GregTechAPI.METATILEENTITIES[hatch.getItemDamage()];
+               if (!proto.getClass().getSimpleName().equals(kind)) continue;
+               if (has(accepted, proto.getClass())) break;
+               BaseMetaTileEntity base = new BaseMetaTileEntity();
+               base.setWorldObj(w);
+               base.xCoord = v.x;
+               base.yCoord = v.y;
+               base.zCoord = v.z;
+               IMetaTileEntity mte = proto.newMetaEntity(base);
+               base.setMetaTileID((short)hatch.getItemDamage());
+               base.setMetaTileEntity(mte);
+               mte.setBaseMetaTileEntity(base);
+               w.setBlock(v.x, v.y, v.z, machines, 0, 2);
+               w.setTileEntity(v.x, v.y, v.z, base);
+               if (v.element.check(result.controller, w, v.x, v.y, v.z)) {
+                  for (ItemStack same : allHatches()) {
+                     if (GregTechAPI.METATILEENTITIES[same.getItemDamage()].getClass() == proto.getClass()) accepted.add(same);
+                  }
+               }
+               break;
+            }
+         }
+      } catch (Throwable t) {
+         // The element cannot be asked outside a real world: leave the spot without hatches.
+      } finally {
+         w.blocks.remove(key);
+         w.tiles.remove(key);
+         if (saved != null) w.blocks.put(key, saved);
+         if (tile != null) w.tiles.put(key, tile);
+      }
+   }
+
+   /** A part that is itself a GregTech machine (a chest inside the structure) comes without its tile: finds which one fits. */
+   private static void fillBareMachines(Result result, ItemStack trigger) {
+      Block machines = (Block)Block.blockRegistry.getObject("gregtech:gt.blockmachines");
+      AutoPlaceEnvironment env = AutoPlaceEnvironment.fromLegacy(null, null, (IChatComponent message) -> {
+      });
+      for (Visit v : result.visits.values()) {
+         if (result.world.getBlock(v.x, v.y, v.z) != machines || result.world.getTileEntity(v.x, v.y, v.z) != null) continue;
+         try {
+            IStructureElement.BlocksToPlace blocks = v.element.getBlocksToPlace(result.controller, result.world, v.x, v.y, v.z, trigger, env);
+            Predicate<ItemStack> allowed = blocks == null ? null : blocks.getPredicate();
+            for (int id = 1; allowed != null && id < GregTechAPI.METATILEENTITIES.length; id++) {
+               IMetaTileEntity proto = GregTechAPI.METATILEENTITIES[id];
+               if (proto == null || !allowed.test(new ItemStack(machines, 1, id))) continue;
+               BaseMetaTileEntity base = new BaseMetaTileEntity();
+               base.setWorldObj(result.world);
+               base.xCoord = v.x;
+               base.yCoord = v.y;
+               base.zCoord = v.z;
+               IMetaTileEntity mte = proto.newMetaEntity(base);
+               base.setMetaTileID((short)id);
+               base.setMetaTileEntity(mte);
+               mte.setBaseMetaTileEntity(base);
+               result.world.setTileEntity(v.x, v.y, v.z, base);
+               break;
+            }
+         } catch (Throwable t) {
+            // Shown as a plain machine block.
+         }
+      }
    }
 
    private static void findSlots(Result result, ItemStack trigger) {
@@ -154,6 +247,7 @@ public final class MbCapture {
             } catch (Throwable t) {
                result.error = "slot " + entry.getKey() + ": " + t.getClass().getSimpleName();
             }
+            probe(result, v, accepted);
             cache.put(v.element, accepted);
          }
          if (!accepted.isEmpty()) {

@@ -190,8 +190,28 @@ public final class MbEngine {
             m.casings.put(key, casing);
          }
       }
+      if (m.slots.isEmpty()) {
+         openWalls(m);
+      }
       out.model = m;
       return out;
+   }
+
+   /** A cleanroom takes its hatches anywhere in the shell: offered when the controller asks for hatches and names no spot. */
+   private static void openWalls(MbModel m) {
+      boolean asks = false;
+      for (String error : check(m)) asks |= error.startsWith("Needs") && error.contains("Hatch");
+      if (!asks) return;
+      List<ItemStack> plain = new ArrayList<ItemStack>();
+      for (ItemStack s : MbCapture.allHatches()) {
+         String kind = prototype(s.getItemDamage()).getClass().getSimpleName();
+         if (kind.equals("MTEHatchEnergy") || kind.equals("MTEHatchMaintenance")) plain.add(s);
+      }
+      for (Map.Entry<Long, MbModel.Cell> e : m.cells.entrySet()) {
+         if (e.getValue().mteId >= 0) continue;
+         m.slots.put(e.getKey(), plain);
+         m.casings.put(e.getKey(), e.getValue());
+      }
    }
 
    private static int coord(long key, int shift) {
@@ -292,7 +312,29 @@ public final class MbEngine {
    }
 
    /** Fills the slots with one of each module the machine normally needs; dedicated slots are all filled. */
+   private static final String[] TIERS = {"ULV", "LV", "MV", "HV", "EV", "IV", "LuV", "ZPM", "UV", "UHV", "UEV", "UIV", "UMV", "UXV", "MAX"};
+
+   /**
+    * Places the modules a machine needs and lets the controller's own check judge every one of them: StructureLib offers
+    * more hatches per spot than many controllers accept.
+    */
    public static List<String> autoFill(MbModel m, int tier, boolean top) {
+      List<String> notes = fill(m, tier, top);
+      // The controller may ask for a higher voltage than chosen.
+      int needed = tier;
+      java.util.regex.Pattern wanted = java.util.regex.Pattern.compile("required (\\w+)-tiered energy|Tier too low \\(minimum: (\\w+)\\)");
+      for (String error : check(m)) {
+         java.util.regex.Matcher found = wanted.matcher(error);
+         if (found.find()) needed = Math.max(needed, java.util.Arrays.asList(TIERS).indexOf(found.group(1) != null ? found.group(1) : found.group(2)));
+      }
+      if (needed > tier) {
+         notes = fill(m, needed, top);
+         notes.add("Контролер вимагає люки " + TIERS[needed]);
+      }
+      return notes;
+   }
+
+   private static List<String> fill(MbModel m, int tier, boolean top) {
       clearModules(m);
       List<String> notes = new ArrayList<String>();
       IMetaTileEntity mte = prototype(m.controllerId);
@@ -310,85 +352,160 @@ public final class MbEngine {
             }
          }
       }
+      List<String> errors = check(m);
       Category[] wanted = {Category.MAINTENANCE, Category.MUFFLER, Category.ENERGY, Category.DYNAMO, Category.INPUT_BUS,
             Category.INPUT_HATCH, Category.OUTPUT_BUS, Category.OUTPUT_HATCH};
       for (Category category : wanted) {
          if (category == Category.MAINTENANCE && machine != null && !machine.getDefaultHasMaintenanceChecks()) continue;
          boolean done = false;
          for (Long key : used) {
-            MbModel.Cell c = m.cells.get(key);
-            done |= category(new ItemStack(machines(), 1, c.mteId)) == category;
+            done |= category(stackOf(m.cells.get(key))) == category;
          }
          if (done) continue;
-         Long bestKey = null;
-         ItemStack bestHatch = null;
-         int fewest = Integer.MAX_VALUE;
+         List<Map.Entry<Long, List<ItemStack>>> spots = new ArrayList<Map.Entry<Long, List<ItemStack>>>();
          for (Map.Entry<Long, List<ItemStack>> slot : m.slots.entrySet()) {
-            if (used.contains(slot.getKey())) continue;
-            ItemStack h = choose(slot.getValue(), category, tier, top);
-            if (h != null && slot.getValue().size() < fewest) {
-               fewest = slot.getValue().size();
-               bestKey = slot.getKey();
-               bestHatch = h;
-            }
+            if (!used.contains(slot.getKey()) && choose(slot.getValue(), category, tier, top) != null) spots.add(slot);
          }
-         if (bestKey != null) {
-            setModule(m, bestKey, bestHatch);
-            used.add(bestKey);
-         } else if (acceptsAnywhere(m, category)) {
+         // The most specialised spot first, so universal ones stay free.
+         java.util.Collections.sort(spots, new java.util.Comparator<Map.Entry<Long, List<ItemStack>>>() {
+            public int compare(Map.Entry<Long, List<ItemStack>> a, Map.Entry<Long, List<ItemStack>> b) {
+               return a.getValue().size() - b.getValue().size();
+            }
+         });
+         boolean placed = false;
+         for (Map.Entry<Long, List<ItemStack>> slot : spread(spots, 12)) {
+            setModule(m, slot.getKey(), choose(slot.getValue(), category, tier, top));
+            List<String> after = check(m);
+            if (!broke(errors, after)) {
+               errors = after;
+               used.add(slot.getKey());
+               placed = true;
+               break;
+            }
+            setModule(m, slot.getKey(), null);
+         }
+         if (!placed && spots.isEmpty() && acceptsAnywhere(m, category)) {
             notes.add("Не вистачило місця: " + category.title);
          }
       }
-      addMissing(m, used, tier);
+      addMissing(m, used, errors, tier);
       return notes;
    }
 
-   /**
-    * Steam, rotor, beam, data hatches, a second input and the like: tries one more hatch of each kind and keeps those
-    * that satisfy the controller's own check.
-    */
-   private static void addMissing(MbModel m, java.util.Set<Long> used, int tier) {
-      List<String> errors = check(m);
-      for (int round = 0; round < 8 && !errors.isEmpty(); round++) {
-         Map<Class<?>, Long> slots = new java.util.LinkedHashMap<Class<?>, Long>();
-         Map<Class<?>, ItemStack> picks = new HashMap<Class<?>, ItemStack>();
-         for (Map.Entry<Long, List<ItemStack>> slot : m.slots.entrySet()) {
-            if (used.contains(slot.getKey())) continue;
-            for (ItemStack s : slot.getValue()) {
-               IMetaTileEntity mte = prototype(s.getItemDamage());
-               if (mte == null) continue;
-               Class<?> kind = mte.getClass();
-               // Never picked automatically: they are offered by StructureLib yet rejected by many controllers.
-               String simple = kind.getSimpleName();
-               if (simple.contains("CraftingInput") || simple.contains("ME") || simple.contains("Debug") || simple.contains("Creative")) continue;
-               ItemStack old = picks.get(kind);
-               boolean sameSlot = slot.getKey().equals(slots.get(kind));
-               if (old == null || sameSlot && distance(s, tier) < distance(old, tier)) {
-                  slots.put(kind, slot.getKey());
-                  picks.put(kind, s);
-               }
-            }
-         }
-         // A wrong voltage or glass is the player's choice to fix: another hatch must not be piled on for it.
-         String first = errors.get(0);
-         boolean absent = first.startsWith("Missing") || first.startsWith("Expect") || first.startsWith("Need") || first.startsWith("Require");
-         boolean progress = false;
-         for (Map.Entry<Class<?>, Long> e : slots.entrySet()) {
-            if (used.contains(e.getValue())) continue;
-            setModule(m, e.getValue(), picks.get(e.getKey()));
-            List<String> after = check(m);
-            if (after.size() < errors.size()
-                  || absent && after.size() == errors.size() && !after.contains(first) && !after.get(0).startsWith("Expected at")) {
-               errors = after;
-               used.add(e.getValue());
-               progress = true;
-               if (errors.isEmpty()) return;
-            } else {
-               setModule(m, e.getValue(), null);
-            }
-         }
-         if (!progress) return;
+   private static boolean structural(List<String> errors) {
+      for (String e : errors) {
+         if (e.startsWith("Expected at") || e.startsWith("Invalid block") || e.startsWith("Does not accept")) return true;
       }
+      return false;
+   }
+
+   private static boolean broke(List<String> before, List<String> after) {
+      return structural(after) && !structural(before);
+   }
+
+   /** At most {@code limit} entries, taken evenly across the list so that every layer gets a try. */
+   private static <T> List<T> spread(List<T> all, int limit) {
+      if (all.size() <= limit) return all;
+      List<T> some = new ArrayList<T>();
+      for (int i = 0; i < limit; i++) some.add(all.get(i * all.size() / limit));
+      return some;
+   }
+
+   /**
+    * Steam, rotor, beam, data hatches, a second input, one output per layer and the like: keeps adding (or swapping) a
+    * hatch while the controller's own check gets closer to passing.
+    */
+   private static void addMissing(MbModel m, java.util.Set<Long> used, List<String> errors, int tier) {
+      long deadline = System.currentTimeMillis() + 4000;
+      java.util.regex.Pattern exactly = java.util.regex.Pattern.compile("Needs exactly (\\d+) (.+?) Hatch");
+      for (int round = 0; round < 48 && !errors.isEmpty(); round++) {
+         boolean trimmed = false;
+         for (String error : errors) {
+            java.util.regex.Matcher exact = exactly.matcher(error);
+            trimmed |= exact.find() && removeSurplus(m, exact.group(2), Integer.parseInt(exact.group(1)));
+         }
+         if (trimmed) {
+            errors = check(m);
+            continue;
+         }
+         List<String> next = addOne(m, used, errors, tier, false, deadline);
+         // Only when no free spot helps may a placed hatch make way for another.
+         if (next == null) next = addOne(m, used, errors, tier, true, deadline);
+         if (next == null) return;
+         errors = next;
+      }
+   }
+
+   /** One more hatch that brings the check closer to passing: the errors left, or null when none does. */
+   private static List<String> addOne(MbModel m, java.util.Set<Long> used, List<String> errors, int tier, boolean swap, long deadline) {
+      String first = errors.get(0);
+      // A wrong voltage or glass is solved elsewhere: another hatch must not be piled on for it.
+      boolean absent = first.startsWith("Missing") || first.startsWith("Expect") || first.startsWith("Need") || first.startsWith("Require")
+            || first.contains("needs at least");
+      java.util.regex.Matcher exact = java.util.regex.Pattern.compile("Needs exactly (\\d+) (.+?) Hatch").matcher(first);
+      int needed = exact.find() ? Integer.parseInt(exact.group(1)) : 0;
+      Map<Class<?>, List<Long>> spots = new java.util.LinkedHashMap<Class<?>, List<Long>>();
+      Map<Class<?>, ItemStack> picks = new HashMap<Class<?>, ItemStack>();
+      for (Map.Entry<Long, List<ItemStack>> slot : m.slots.entrySet()) {
+         if (used.contains(slot.getKey()) != swap) continue;
+         for (ItemStack s : slot.getValue()) {
+            IMetaTileEntity mte = prototype(s.getItemDamage());
+            if (mte == null) continue;
+            Class<?> kind = mte.getClass();
+            // Never picked automatically: they are offered by StructureLib yet rejected by many controllers.
+            String simple = kind.getSimpleName();
+            if (simple.contains("CraftingInput") || simple.contains("ME") || simple.contains("Debug") || simple.contains("Creative")) continue;
+            List<Long> list = spots.get(kind);
+            if (list == null) spots.put(kind, list = new ArrayList<Long>());
+            if (!list.contains(slot.getKey())) list.add(slot.getKey());
+            ItemStack old = picks.get(kind);
+            if (old == null || distance(s, tier) < distance(old, tier)) picks.put(kind, s);
+         }
+      }
+      for (Map.Entry<Class<?>, List<Long>> e : spots.entrySet()) {
+         String kindName = picks.get(e.getKey()).getDisplayName();
+         for (Long key : spread(e.getValue(), 24)) {
+            if (System.currentTimeMillis() > deadline) return null;
+            ItemStack hatch = null;
+            for (ItemStack s : m.slots.get(key)) {
+               IMetaTileEntity mte = prototype(s.getItemDamage());
+               if (mte != null && mte.getClass() == e.getKey() && (hatch == null || distance(s, tier) < distance(hatch, tier))) hatch = s;
+            }
+            MbModel.Cell old = m.cells.get(key);
+            ItemStack previous = old != null && old.mteId >= 0 ? stackOf(old) : null;
+            setModule(m, key, hatch);
+            List<String> after = check(m);
+            boolean moved = after.size() == errors.size() && !after.contains(first);
+            boolean better = !broke(errors, after) && (after.size() < errors.size()
+                  || moved && (swap ? first.startsWith("Expect") : absent)
+                  || !swap && needed > 0 && after.size() == errors.size() && kindName.contains(exact.group(2)) && count(m, e.getKey()) <= needed);
+            if (better) {
+               used.add(key);
+               return after;
+            }
+            setModule(m, key, previous);
+         }
+      }
+      return null;
+   }
+
+   private static boolean removeSurplus(MbModel m, String name, int wanted) {
+      List<Long> found = new ArrayList<Long>();
+      for (Long key : m.slots.keySet()) {
+         MbModel.Cell c = m.cells.get(key);
+         if (c != null && c.mteId >= 0 && c.mteId != m.controllerId && stackOf(c).getDisplayName().contains(name)) found.add(key);
+      }
+      for (int i = wanted; i < found.size(); i++) setModule(m, found.get(i), null);
+      return found.size() > wanted;
+   }
+
+   private static int count(MbModel m, Class<?> kind) {
+      int n = 0;
+      for (Long key : m.slots.keySet()) {
+         MbModel.Cell c = m.cells.get(key);
+         if (c != null && c.mteId >= 0 && prototype(c.mteId).getClass() == kind) n++;
+      }
+      return n;
    }
 
    private static int distance(ItemStack hatch, int tier) {
