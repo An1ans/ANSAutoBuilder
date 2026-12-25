@@ -24,15 +24,19 @@ public class FormsTest {
       Bootstrap.func_151354_b();
       int made = 0;
       AdvancedGenerators.Params p = new AdvancedGenerators.Params();
-      // every bridge looks different from the others
-      java.util.Set<String> looks = new java.util.HashSet<String>();
-      p.choose(AdvancedGenerators.GenType.BRIDGE);
-      for (int v = 0; v < p.type.variants.length; v++) {
-         p.vary(v);
-         FormSketch s = AdvancedGenerators.sketch(p);
-         StringBuilder look = new StringBuilder();
-         for (int y = 0; y < s.h; y++) for (int z = 0; z < s.l; z++) for (int x = 0; x < s.w; x++) look.append(s.part(x, y, z).ordinal()).append(',').append(s.shape(x, y, z)).append(';');
-         if (!looks.add(s.w + "x" + s.h + "x" + s.l + look)) throw new AssertionError("same bridge twice: " + p.type.variants[v]);
+      // within a form, every variant looks different from the others
+      for (AdvancedGenerators.GenType type : AdvancedGenerators.GenType.values()) {
+         java.util.Map<String, String> looks = new java.util.HashMap<String, String>();
+         p.choose(type);
+         for (int v = 0; v < type.variants.length; v++) {
+            p.vary(v);
+            StudioDocument d = AdvancedGenerators.generate(p);
+            StringBuilder look = new StringBuilder(d.getWidth() + "x" + d.getHeight() + "x" + d.getLength());
+            for (int y = 0; y < d.getHeight(); y++) for (int z = 0; z < d.getLength(); z++) for (int x = 0; x < d.getWidth(); x++)
+               look.append(System.identityHashCode(d.getBlock(x, y, z).block)).append(':').append(d.getBlock(x, y, z).meta).append(';');
+            String twin = looks.put(look.toString(), type.variants[v]);
+            check(twin == null, type + ": " + type.variants[v] + " is the same as " + twin);
+         }
       }
       for (AdvancedGenerators.GenType type : AdvancedGenerators.GenType.values()) for (int v = 0; v < type.variants.length; v++) {
          p.choose(type);

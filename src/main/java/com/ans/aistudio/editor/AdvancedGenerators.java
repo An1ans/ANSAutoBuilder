@@ -44,6 +44,9 @@ public final class AdvancedGenerators {
       int l = type.uses('l') ? size(p.length, type == GenType.ARCH || type == GenType.ARCADE || type == GenType.WALL || type == GenType.FLAG || type == GenType.BRIDGE ? 3 : 5) : w;
       FormSketch s = new FormSketch(w, h, l);
       Random random = new Random(p.seed * 7919L + v * 31L);
+      // a look from the table grows from one of the built-in shapes
+      int added = v - type.shapes;
+      if (added >= 0) v = Styles.base(type.name(), added);
       switch (type) {
          case PRISM: FormShapes.prism(s, v, thick, p.hollow); break;
          case SPHERE: FormShapes.sphere(s, v, thick, p.hollow); break;
@@ -81,6 +84,7 @@ public final class AdvancedGenerators {
          case FLOOR: FormBuildings.floor(s, v); break;
          default: FormBuildings.flag(s, v);
       }
+      if (added >= 0) Styles.detail(s, type.name(), added);
       return s;
    }
 
@@ -161,6 +165,8 @@ public final class AdvancedGenerators {
       public final String group;
       public final String label;
       public final String[] variants;
+      /** How many of the variants have their own geometry; the rest come from the Styles table. */
+      final int shapes;
       public final int w, h, l;
       final boolean wild;
       private final String uses;
@@ -177,12 +183,16 @@ public final class AdvancedGenerators {
          this.l = l;
          this.uses = uses;
          this.wild = wild;
-         this.variants = variants;
+         String[] more = Styles.names(name());
+         this.shapes = variants.length;
+         this.variants = java.util.Arrays.copyOf(variants, variants.length + more.length);
+         System.arraycopy(more, 0, this.variants, shapes, more.length);
       }
 
       /** The size a variant looks best at. */
       int[] size(int variant) {
          if (this == BRIDGE) return Bridges.size(variant);
+         if (variant >= shapes) return Styles.size(name(), variant - shapes);
          if (this == SHIP && variant == 1) return new int[]{17, 5, 7};
          if (this == GEODESIC && variant == 2) return new int[]{27, 27, 27};
          if (this == TEMPLE && variant == 2) return new int[]{25, 8, 25};

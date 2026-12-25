@@ -573,7 +573,7 @@ final class FormsTab {
          y += row;
       }
       if (self < 0) {
-         font.drawString(font.trimStringToWidth("Блоки: " + params.palette.name(params.type), w), x, blocksTop - row - 9, UiTheme.TEXT_DIM);
+         font.drawString(font.trimStringToWidth("Блоки: " + params.palette.name(params.type, Math.floorMod(params.variant, params.type.variants.length)), w), x, blocksTop - row - 9, UiTheme.TEXT_DIM);
          if (mixes == null) mixes = params.palette.mixes(params.type, params.variant);
          blockScroll = Math.max(0, Math.min(blockScroll, parts.size() - shownRows()));
          for (int i = blockScroll; i < parts.size() && i - blockScroll < shownRows(); i++) {

@@ -58,7 +58,14 @@ public final class FormPalette {
       return type.wild ? WILD : BUILT;
    }
 
-   public String name(AdvancedGenerators.GenType type) {
+   /** The materials a look comes with; the player's choice of another theme replaces them. */
+   private static String ownLook(AdvancedGenerators.GenType type, int variant) {
+      if (type == AdvancedGenerators.GenType.BRIDGE) return Bridges.materials(variant);
+      return variant >= type.shapes ? Styles.materials(type.name(), variant - type.shapes) : "";
+   }
+
+   public String name(AdvancedGenerators.GenType type, int variant) {
+      if (Math.floorMod(theme, themes(type).length) == 0 && !ownLook(type, variant).isEmpty()) return "Рідні";
       return themes(type)[Math.floorMod(theme, themes(type).length)][0];
    }
 
@@ -80,14 +87,17 @@ public final class FormPalette {
       Map<Part, List<Share>> all = new EnumMap<>(Part.class);
       read(all, COMMON + BUILT[0][1]);
       String look = themes(type)[Math.floorMod(theme, themes(type).length)][1];
-      if (type == AdvancedGenerators.GenType.BRIDGE && !Bridges.materials(variant).isEmpty()) read(all, Bridges.materials(variant));
+      String mine = ownLook(type, variant);
+      // the conditions below are about shapes, so a table look counts as the shape it grew from
+      int shape = variant >= type.shapes ? Styles.base(type.name(), variant - type.shapes) : variant;
       if (type == AdvancedGenerators.GenType.TREE) read(all, TREES[variant]);
       if (type == AdvancedGenerators.GenType.MUSHROOM) read(all, "WALL=quartz_block:2*1,wool*3;" + CAPS[variant]);
       if (type == AdvancedGenerators.GenType.PLANET) read(all, "WALL=stone*5,double_stone_slab:8*3;TRIM=stained_hardened_clay:9*1,stone*1;ROCK=stained_hardened_clay:9*2,cobblestone*2,stone*2;WATER=lapis_block*3,stained_hardened_clay:11*2,wool:11*2;GRASS=stained_hardened_clay:13*2,wool:13*2,stained_hardened_clay:5*1;"
          + "CLOTH=stained_hardened_clay:1*2,sandstone*1;STRIPE=stained_hardened_clay:0*2,sandstone:2*1;LAVA=stained_hardened_clay:14*1,wool:14*1,redstone_block*1;LIGHT=glowstone*3,gold_block*1,wool:4*1");
-      if (type == AdvancedGenerators.GenType.ROCK && variant == 3) read(all, "GLASS=stained_glass:3*2,stained_glass:9*2,stained_glass:11*1");
-      if (type == AdvancedGenerators.GenType.MAZE && variant == 1) read(all, "FLOWER=leaves:4;SAND=gravel*3,sand*1");
+      if (type == AdvancedGenerators.GenType.ROCK && shape == 3) read(all, "GLASS=stained_glass:3*2,stained_glass:9*2,stained_glass:11*1");
+      if (type == AdvancedGenerators.GenType.MAZE && shape == 1) read(all, "FLOWER=leaves:4;SAND=gravel*3,sand*1");
       read(all, look);
+      if (Math.floorMod(theme, themes(type).length) == 0) read(all, mine);
       if (type == AdvancedGenerators.GenType.FLAG) read(all, FLAGS[variant]);
       all.putAll(own);
       return all;
