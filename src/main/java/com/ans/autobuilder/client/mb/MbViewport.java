@@ -309,7 +309,8 @@ public final class MbViewport {
                }
                try {
                   // casings lose faces in the mod renderers of some packs, so plain cubes are drawn here
-                  if (pass == 0 && c.block.isOpaqueCube() && !c.block.hasTileEntity(c.meta) && plainCube(access, c)) {
+                  if (pass == 0 && c.block.isOpaqueCube() && !c.block.hasTileEntity(c.meta)
+                        && (c.block.getRenderType() == 0 || c.block.getClass().getName().startsWith("gregtech.common.blocks.BlockCasings")) && plainCube(access, c)) {
                      continue;
                   }
                   render.renderBlockByRenderType(c.block, c.x + ORIGIN, c.y + ORIGIN, c.z + ORIGIN);
