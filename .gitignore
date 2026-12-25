@@ -22,3 +22,6 @@ libs/*.jar
 !libs/README_LIBS.txt
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
+
+# Graphify
+graphify-out/

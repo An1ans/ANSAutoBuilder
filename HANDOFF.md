@@ -45,6 +45,9 @@ Forge 1.7.10-10.13.4.1614 server + UniMixins, GTNHLib >= 0.12.12, CodeChickenCor
 `vercel-labs/skills` (find-skills), `cloudflare/security-audit-skill` (security-audit),
 `jahrome907/minecraft-agent-skills` (minecraft-modding; про 1.7.10 там нічого немає).
 
+Graphify (граф коду, в репозиторій не входить): `uv tool install graphifyy && graphify install`, потім `graphify update .`
+(лише локальний розбір коду, без AI-ключів). Результат у `graphify-out/`, питати: `graphify explain "ServerAutoBuilder"`.
+
 ## Плагіни
 Прив'язані до акаунта claude.ai, переносяться самі: `ponytail` (власник то вмикав, то вимикав його; хук вмикає `full` на старті),
 `asn3dmd-gtnh-models`. Для цього мода потрібен лише ponytail, і то за бажанням.
