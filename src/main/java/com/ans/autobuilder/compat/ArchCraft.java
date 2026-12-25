@@ -46,6 +46,19 @@ public final class ArchCraft {
       return names;
    }
 
+   /** Tile data of one shape made of a block, or null when the mod does not know it. */
+   public static NBTTagCompound make(String name, Block base, int meta, int turn) {
+      for (Object shape : shapeList()) if (((Enum<?>)shape).name().equals(name)) {
+         NBTTagCompound tag = new NBTTagCompound();
+         tag.setInteger("Shape", shapeId(shape));
+         tag.setString("BaseName", Block.blockRegistry.getNameForObject(base));
+         tag.setInteger("BaseData", meta);
+         tag.setByte("turn", (byte)turn);
+         return validate(tag);
+      }
+      return null;
+   }
+
    // ---- directions
 
    /** What {@code SchematicWorld.rotate} does with coordinates; axis 0 = x, 1 = y, 2 = z. */

@@ -82,15 +82,36 @@ public class GuiAnsStudio extends GuiScreen {
       validHand=false;
       if(wand(s)){brush=15;return true;}
       if(s==null)return false;
+      BlockEntry made=shaped.get(s);
+      if(made!=null){validHand=true;activeBlock=hotbarBlocks[activeHotbarSlot]=made;return true;}
       Block b=Block.getBlockFromItem(s.getItem());
       int meta=s.getItem().getMetadata(s.getItemDamage());
-      if(b==null||b==Blocks.air||meta<0||meta>15)return false;
+      if(b==null||b==Blocks.air||meta<0||meta>15||!com.ans.aistudio.core.BuildingBlocks.allowed(b,meta,s.getDisplayName()))return false;
       validHand=true;activeBlock=hotbarBlocks[activeHotbarSlot]=new BlockEntry(b,meta);
       return true;
    }
    private final ItemStack[] kit=new ItemStack[36],grid=new ItemStack[9],repair=new ItemStack[2];
    private final java.util.Map<String,ItemStack[]> storage=new java.util.HashMap<>();
    private ItemStack cursor;
+   /** ArchitectureCraft shapes cut at the sawbench, by the slot item that stands for them. */
+   private final java.util.Map<ItemStack,BlockEntry> shaped=new java.util.IdentityHashMap<>();
+   private void sawbench(){
+      ItemStack hand=kit[activeHotbarSlot];
+      if(hand==null||!material(hand)||activeBlock.tile!=null){noticeWalk("Візьми звичайний блок у руку");return;}
+      BlockEntry from=activeBlock;
+      java.util.List<GuiPickList.Row> rows=new java.util.ArrayList<>();
+      for(String name:com.ans.autobuilder.compat.ArchCraft.shapeNames())rows.add(new GuiPickList.Row(name,hand.getDisplayName(),()->{
+         net.minecraft.nbt.NBTTagCompound tag=com.ans.autobuilder.compat.ArchCraft.make(name,from.block,from.meta,Math.floorMod(Math.round(walker.yaw/90),4));
+         Block shape=Block.getBlockFromName("ArchitectureCraft:shape");
+         if(tag==null||shape==null)return;
+         ItemStack slot=hand.copy();slot.setStackDisplayName(name);
+         shaped.put(slot,new BlockEntry(shape,0,tag));
+         kit[activeHotbarSlot]=slot;material(slot);
+         inBag=false;mc.displayGuiScreen(GuiAnsStudio.this);if(walker!=null)startWalk();
+      },null));
+      Mouse.setGrabbed(false);inBag=true;
+      mc.displayGuiScreen(new GuiPickList(this,"Верстак ArchitectureCraft",rows));
+   }
    private boolean kitReady,validHand;
    private static ItemStack cloneItem(ItemStack a){return a==null?null:a.copy();}
    private void kitSlot(int i){
@@ -109,10 +130,16 @@ public class GuiAnsStudio extends GuiScreen {
       if(id.equals("minecraft:anvil"))openKit(1,id);
       else if(id.equals("minecraft:crafting_table"))openKit(0,id);
       else if(id.equals("minecraft:chest")||id.equals("minecraft:trapped_chest"))openKit(2,id+java.util.Arrays.toString(p));
+      else if(id.equals("ArchitectureCraft:sawbench"))sawbench();
       else noticeWalk(entry.getDisplayName()+" · "+java.util.Arrays.toString(p));
    }
 
-   private final class StudioBag extends net.minecraft.client.gui.inventory.GuiContainer {
+   private final class StudioBag extends GuiScreen {
+      final int xSize=176,ySize=166;
+      int guiLeft,guiTop;
+      final net.minecraft.inventory.Container dummy=new net.minecraft.inventory.Container(){
+         public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer p){return false;}
+      };
       final int mode;
       final ItemStack[] top;
       ItemStack output;
@@ -123,14 +150,9 @@ public class GuiAnsStudio extends GuiScreen {
       final int[] sx=new int[64],sy=new int[64];
       int count;
       StudioBag(int type,String key){
-         super(new net.minecraft.inventory.Container(){
-            public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer p){return true;}
-         });
          mode=type;
          if(type==2&&!storage.containsKey(key))storage.put(key,new ItemStack[27]);
          top=type==2?storage.get(key):type==1?repair:grid;
-         xSize=176;ySize=166;
-
          for(int i=0;i<36;i++){sx[i]=8+i%9*18;sy[i]=i<9?142:84+(i/9-1)*18;}
          for(int i=0;i<top.length;i++){
             sx[36+i]=mode==2?8+i%9*18:mode==1?19+i*42:62+i%3*18;
@@ -140,9 +162,7 @@ public class GuiAnsStudio extends GuiScreen {
          if(mode!=2){sx[count]=143;sy[count]=mode==1?42:36;count++;}
       }
       public void initGui(){
-         net.minecraft.entity.player.EntityPlayer player=mc.thePlayer;
-         net.minecraft.inventory.Container old=player.openContainer;
-         try{super.initGui();}finally{player.openContainer=old;}
+         guiLeft=(width-xSize)/2;guiTop=(height-ySize)/2;
          if(mode==1){
             rename=new net.minecraft.client.gui.GuiTextField(fontRendererObj,guiLeft+10,guiTop+18,156,15);
             rename.setMaxStringLength(35);
@@ -174,7 +194,7 @@ public class GuiAnsStudio extends GuiScreen {
                a.updateItemName(text.isEmpty()?repair[0].getDisplayName():text);
                a.updateRepairOutput();output=cloneItem(a.getSlot(2).getStack());
             }else{
-               net.minecraft.inventory.InventoryCrafting mat=new net.minecraft.inventory.InventoryCrafting(inventorySlots,3,3);
+               net.minecraft.inventory.InventoryCrafting mat=new net.minecraft.inventory.InventoryCrafting(dummy,3,3);
                for(int i=0;i<9;i++)mat.setInventorySlotContents(i,cloneItem(grid[i]));
                output=cloneItem(net.minecraft.item.crafting.CraftingManager.getInstance().findMatchingRecipe(mat,mc.theWorld));
             }
@@ -248,7 +268,6 @@ public class GuiAnsStudio extends GuiScreen {
          if(k>=2&&k<=10)activeHotbarSlot=k-2;
          if(k==211)cursor=null;
       }
-      protected void handleMouseClick(net.minecraft.inventory.Slot slot,int a,int b,int c){}
       public void handleMouseInput(){
          int x=Mouse.getEventX()*width/mc.displayWidth;
          int y=height-1-Mouse.getEventY()*height/mc.displayHeight;
@@ -285,7 +304,7 @@ public class GuiAnsStudio extends GuiScreen {
          }
          super.handleMouseInput();
       }
-      protected void drawGuiContainerBackgroundLayer(float f,int mx,int my){
+      private void drawBag(int mx,int my){
          int x=guiLeft,y=guiTop;
          DarkPurpleStyle.backdrop(this.width, this.height);
          walker.frozen=true;
@@ -346,7 +365,7 @@ public class GuiAnsStudio extends GuiScreen {
          GL11.glPopAttrib();
       }
       public void drawScreen(int mx,int my,float f){
-         super.drawScreen(mx,my,f);inventoryPanel(guiLeft,mx,my);drawRightCatalog(mx,my);
+         drawBag(mx,my);inventoryPanel(guiLeft,mx,my);drawRightCatalog(mx,my);
          int i=slot(mx,my);
          ItemStack rh=rightHit(mx,my);
          if(cursor!=null)drawItemIcon(cursor,mx-8,my-8);
@@ -618,6 +637,10 @@ public class GuiAnsStudio extends GuiScreen {
    private boolean walkKey(int key){
       if(key==29||key==157||key==17||key==30||key==31||key==32||key==57||key==42||key==54||key>=200&&key<=208)return true;
       if(key==1 || key==65) {finishStroke();return false;}
+      if(key==34&&!Keyboard.isRepeatEvent()){
+         finishStroke();Mouse.setGrabbed(false);walker=null;draft=null;overlay=0;activeTab=4;
+         cachedStats=StudioStats.compute(doc);rebuildControls();statusText="Додай форму, тоді знову «Зануритися»";return true;
+      }
       if(Keyboard.isRepeatEvent()) return true;
       finishStroke();
       if(key==56||key==184||key==18||key==15){
@@ -651,6 +674,11 @@ public class GuiAnsStudio extends GuiScreen {
    private void beginStroke(int button){
       finishStroke();
       if(brush==13){if(button==1)interact();return;}
+      if(button==1&&!GuiScreen.isShiftKeyDown()){
+         int[] at=aim(false);
+         String id=at==null?"":doc.getBlock(at[0],at[1],at[2]).registryName;
+         if(id.equals("minecraft:crafting_table")||id.equals("minecraft:anvil")||id.equals("minecraft:chest")||id.equals("ArchitectureCraft:sawbench")){interact();return;}
+      }
       if(!validHand && (button==1||brush==14) && brush!=15 && brush!=11 && brush!=22 && brush!=5 && brush!=12){
          noticeWalk("Вибери блок у швидкому слоті");return;
       }
@@ -727,10 +755,10 @@ public class GuiAnsStudio extends GuiScreen {
       if(stroke>=0){
          if(!Mouse.isButtonDown(stroke))finishStroke();
          else {
-            if(brush==1)plane=isCtrlKeyDown()?(Math.abs(Math.sin(Math.toRadians(walker.yaw)))>0.707?0:2):1;
+            if(brush==1)plane=isCtrlKeyDown()||walker.pitch<0?(Math.abs(Math.sin(Math.toRadians(walker.yaw)))>0.707?0:2):1;
             int[] next=brush==3||brush==4||brush==12||brush>=16?aim(stroke==1&&brush!=12&&brush!=22):projectDrag();
             if(next==null&&brush>=16)next=projectDrag();
-            if(brush==1&&next==null&&!isCtrlKeyDown()){
+            if(brush==1&&next==null&&!isCtrlKeyDown()&&walker.pitch>=0){
                next=aim(stroke==1);if(next!=null)next[1]=anchor[1];
             }
             if(next!=null && !java.util.Arrays.equals(next,lastCell)){
@@ -949,7 +977,7 @@ public class GuiAnsStudio extends GuiScreen {
          updateDrag();renderScene(scene());
          paintWalk();
          drawRect(0, this.height - 19, this.width, this.height, UiTheme.BG_HEADER);
-         this.label("E/Tab Інвентар · R Інструмент · F ×" + walker.speed + "   ·   Esc  Назад", 6, height-14,width-10,UiTheme.TEXT_MUTED);
+         this.label("E Інвентар · R Інструмент · G Форми · F ×" + walker.speed + " · Esc Редактор", 6, height-14,width-10,UiTheme.TEXT_MUTED);
       } else {
          if (this.overlay == 67) {
             this.label("Відновлення   /   ↑ ↓    " + (this.copies.length == 0 ? "Копій ще немає" : ""), 12, 12, this.width - 24, UiTheme.ACCENT_CYAN);

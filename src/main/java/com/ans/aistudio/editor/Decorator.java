@@ -16,7 +16,7 @@ import java.util.Set;
  */
 public final class Decorator {
    public static final String[] PARTS = {"Цоколь", "Кути", "Карниз", "Вікна", "Балки", "Ліхтарі", "Камінь", "Рослини"};
-   public static final String[] STYLES = {"Стиль: сам", "Камінь", "Дерево", "Піщаник", "Кварц", "Цегла", "Темний"};
+   public static final String[] STYLES = {"Авто", "Камінь", "Дерево", "Піщаник", "Кварц", "Цегла", "Темний"};
    /** Base, corner, trim (needs stairs and a slab), beam. */
    private static final String[][] SETS = {
       null, {"cobblestone", "stonebrick:3", "stonebrick", "stonebrick"}, {"cobblestone", "log:1", "planks:1", "log:1"},
