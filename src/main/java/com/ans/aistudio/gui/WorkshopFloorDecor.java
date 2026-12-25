@@ -221,7 +221,7 @@ final class WorkshopFloorDecor {
    static AiResult preview(StudioDocument studioDocument, WorkshopFloorDecor.Target target, int index, int index2, boolean flag, long time) {
       WorkshopFloorDecor.Floor find2 = find(studioDocument, target, flag);
       if (find2 == null) {
-         return new AiResult(null, "Автодекор підлоги", "Не знайшов відкритої підлоги. Виділи її блоки або вибери «Активний шар».", "");
+         return new AiResult(null, "Автодекор підлоги", "Не знайшов відкритої підлоги. Виділи її блоки в редакторі.", "");
       } else {
          Random random = new Random(time);
          int index3 = index > 0 && index < STYLES.length ? index : 1 + random.nextInt(STYLES.length - 1);
@@ -263,7 +263,7 @@ final class WorkshopFloorDecor {
 
          String text = "Автодекор підлоги";
          return index11 == 0
-            ? new AiResult(null, text, "Ця палітра вже на підлозі. Обери іншу або натисни «Випадковий варіант».", "")
+            ? new AiResult(null, text, "Ця палітра вже на підлозі.", "")
             : new AiResult(copy2, text, PATTERNS[index4] + " · " + STYLES[index3] + " · Y=" + find2.y + " · замінено " + index11 + " блоків.", "");
       }
    }

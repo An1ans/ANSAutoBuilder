@@ -54,7 +54,6 @@ public class GuiPublicSchematics extends GuiScreen {
    private DarkPurpleStyle.StyledButton btnCategory;
    private DarkPurpleStyle.StyledButton btnTake;
    private DarkPurpleStyle.StyledButton btnDelete;
-   private DarkPurpleStyle.StyledButton btnDetail;
    private String selectedId = null;
    private long lastPreviewRequest;
    private String hoveredId;
@@ -177,14 +176,12 @@ public class GuiPublicSchematics extends GuiScreen {
       this.listH = this.panelH - 122;
       this.visibleRows = Math.max(1, (this.listH - 6) / 20);
       int value = this.panelY + this.panelH - 32;
-      int value2 = (this.panelW - 44) / 4;
+      int value2 = (this.panelW - 40) / 3;
       this.btnTake = new DarkPurpleStyle.StyledButton(3, this.panelX + 16, value, value2, 22, "Завантажити", true);
-      this.btnDelete = new DarkPurpleStyle.StyledButton(4, this.panelX + 20 + 2 * value2, value, value2, 22, "Видалити", false);
-      this.btnDetail = new DarkPurpleStyle.StyledButton(6, this.panelX + 20 + value2, value, value2, 22, "Доступ / чат", false);
-      this.buttonList.add(this.btnDetail);
+      this.btnDelete = new DarkPurpleStyle.StyledButton(4, this.panelX + 20 + value2, value, value2, 22, "Видалити", false);
       this.buttonList.add(this.btnTake);
       this.buttonList.add(this.btnDelete);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(5, this.panelX + 24 + 3 * value2, value, value2, 22, "Назад", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(5, this.panelX + 24 + 2 * value2, value, value2, 22, "Назад", false));
       this.updateButtons();
    }
 
@@ -207,7 +204,6 @@ public class GuiPublicSchematics extends GuiScreen {
    private void updateButtons() {
       boolean size2 = this.selectedIndex >= 0 && this.selectedIndex < this.filtered.size();
       this.btnTake.enabled = size2;
-      this.btnDetail.enabled = size2;
       this.btnDelete.enabled = this.canDeleteSelected();
       this.btnDelete.displayString = this.confirmDelete ? "§cТочно?" : "Видалити";
    }
@@ -247,13 +243,8 @@ public class GuiPublicSchematics extends GuiScreen {
             this.parentScreen.refreshFiles();
             this.mc.displayGuiScreen(this.parentScreen);
             break;
-         case 6:
-            if (this.selectedIndex >= 0 && this.selectedIndex < this.filtered.size()) {
-               this.mc.displayGuiScreen(new GuiSharedProject(this, this.filtered.get(this.selectedIndex).id));
-            }
-            break;
          case 7:
-            PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(4, "", 0, ""));
+            PacketHandler.INSTANCE.sendToServer(new PacketPublicListRequest(true));
             this.statusMessage = "Квоти бібліотеки — у чаті";
       }
    }
@@ -418,7 +409,7 @@ public class GuiPublicSchematics extends GuiScreen {
          DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
          this.drawCenteredString(
             this.fontRendererObj,
-            "§lСпільна бібліотека / Версії" + (ClientPublicCache.isAdmin ? " §c[Адмін]" : ""),
+            "§lСхеми сервера" + (ClientPublicCache.isAdmin ? " §c[Адмін]" : ""),
             this.panelX + (this.panelW - 52) / 2,
             this.panelY + 10,
             DarkPurpleStyle.TEXT_PRIMARY

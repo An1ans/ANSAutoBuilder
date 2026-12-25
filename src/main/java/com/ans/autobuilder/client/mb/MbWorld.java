@@ -25,6 +25,19 @@ public final class MbWorld extends SchematicWorld {
       this.isRemote = false;
    }
 
+   /** Metadata of a placed block. GTNH 2.9.0 keeps it in a BartWorks tile; that class is gone in 2.9.1+. */
+   public static int meta(net.minecraft.world.World w, int x, int y, int z) {
+      TileEntity tile = w.getTileEntity(x, y, z);
+      if (tile != null && tile.getClass().getName().startsWith("bartworks.system.material")) {
+         try {
+            return tile.getClass().getField("mMetaData").getShort(tile);
+         } catch (ReflectiveOperationException other) {
+            // Plain metadata below.
+         }
+      }
+      return w.getBlockMetadata(x, y, z);
+   }
+
    private static boolean inside(int x, int y, int z) {
       return Math.abs(x) <= LIMIT && Math.abs(y) <= LIMIT && Math.abs(z) <= LIMIT;
    }
@@ -45,12 +58,16 @@ public final class MbWorld extends SchematicWorld {
          return false;
       }
       blocks.put(key, new int[] {id, meta & 0xFFFF});
-      // BartWorks keeps the real material of its casings in a tile entity, which a real chunk would create here.
+      // Older BartWorks keeps the real material of its casings in a tile entity, which a real chunk would create here.
       if (block.getClass().getName().startsWith("bartworks.system.material") && block.hasTileEntity(meta & 0xFFFF)) {
          TileEntity tile = block.createTileEntity(this, meta & 0xFFFF);
-         if (tile instanceof bartworks.system.material.TileEntityMetaGeneratedBlock) {
-            ((bartworks.system.material.TileEntityMetaGeneratedBlock)tile).mMetaData = (short)meta;
-            setTileEntity(x, y, z, tile);
+         if (tile != null) {
+            try {
+               tile.getClass().getField("mMetaData").setShort(tile, (short)meta);
+               setTileEntity(x, y, z, tile);
+            } catch (ReflectiveOperationException other) {
+               // Not a material casing.
+            }
          }
       }
       return true;

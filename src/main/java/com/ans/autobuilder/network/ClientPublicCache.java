@@ -1,6 +1,5 @@
 package com.ans.autobuilder.network;
 
-import com.ans.autobuilder.server.PublicSchematicManager;
 import java.io.ByteArrayOutputStream;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -75,14 +74,7 @@ public final class ClientPublicCache {
       public int revision = 1;
       public int visibility = 0;
       public int sizeBytes = 0;
-      public String[] members = new String[0];
-      public String[] editors = new String[0];
-      public String projectId = "";
-      public String previousId = "";
-      public String updatedBy = "";
       public boolean head;
-      public boolean canEdit;
-      public List<PublicSchematicManager.Comment> comments = Collections.emptyList();
 
       public PublicItem(String id, String name, String category, String authorName, String authorUuid, long publishedAt) {
          this.id = id;

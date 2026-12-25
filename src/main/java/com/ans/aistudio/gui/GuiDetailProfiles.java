@@ -1,7 +1,6 @@
 package com.ans.aistudio.gui;
 
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
-import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.core.StudioStats;
 import java.io.File;
@@ -78,7 +77,7 @@ public final class GuiDetailProfiles extends GuiScreen {
       return new File(Minecraft.getMinecraft().mcDataDir, "config/ans_ai_studio/ans_detail_profiles.properties").toPath();
    }
 
-   /** The chosen style, own instructions and saved notes, to be sent along with a request. */
+   /** The chosen style and own instructions, to be sent along with a request. */
    public static String wishes() {
       StringBuilder out = new StringBuilder();
       try {
@@ -88,7 +87,6 @@ public final class GuiDetailProfiles extends GuiScreen {
       } catch (RuntimeException | IOException exception) {
          // A request without a style is better than none.
       }
-      if (StudioConfig.aiMemoryEnabled) out.append(PromptProfileLibrary.clean(StudioConfig.aiMemoryText, 1500));
       return out.toString().trim();
    }
 

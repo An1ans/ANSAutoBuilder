@@ -27,7 +27,7 @@ public class PacketHubAction implements IMessage {
    public void fromBytes(ByteBuf buf) {
       action = buf.readByte();
       taskId = ByteBufUtils.readUTF8String(buf);
-      if (action < 0 || action > BuildHub.WITHDRAW || taskId.length() > 128 || buf.isReadable()) {
+      if (action < 0 || action > BuildHub.STOP_ALL || taskId.length() > 128 || buf.isReadable()) {
          throw new IllegalArgumentException("Invalid hub request");
       }
    }
@@ -43,7 +43,7 @@ public class PacketHubAction implements IMessage {
 
       public IMessage onMessage(final PacketHubAction packet, MessageContext context) {
          final EntityPlayerMP player = context.getServerHandler().playerEntity;
-         // One hub request per player per 200 ms: each answer prices whole projects.
+         // One hub request per player per 200 ms.
          long now = System.currentTimeMillis();
          // The screen refreshes itself once a second; that must not swallow a button press.
          Map<UUID, Long> limit = packet.action == BuildHub.REFRESH ? LAST_REFRESH : LAST;

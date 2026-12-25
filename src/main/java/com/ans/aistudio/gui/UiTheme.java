@@ -24,7 +24,7 @@ public final class UiTheme {
    public static int TEXT_PRIMARY = -854276;
    public static int TEXT_MUTED = -4733479;
    public static int TEXT_DIM = -7232065;
-   private static final int[][] paths = new int[151][];
+   private static final int[][] paths = new int[152][];
 
    public static void palette(int panel, int card, int hover, int accent, int text, int muted, int dim) {
       BG_PANEL = 0xFF000000 | panel;
@@ -76,6 +76,38 @@ public final class UiTheme {
       Gui.drawRect(index + index3 - 1, index2, index + index3, index2 + index4, index5);
    }
 
+   /** A small box beside the mouse. Draw it last: it switches depth off, so icons cannot cover it. */
+   public static void tip(int mx, int my, int screenW, int screenH, String... lines) {
+      FontRenderer font = AnsFont.get();
+      int w = 0;
+      for (String line : lines) w = Math.max(w, font.getStringWidth(line));
+      w = Math.min(w + 12, screenW - 8);
+      int h = 6 + 11 * lines.length, x = Math.max(4, Math.min(screenW - w - 4, mx + 10)), y = Math.max(4, Math.min(screenH - h - 4, my - 12));
+      GL11.glDisable(GL11.GL_DEPTH_TEST);
+      GL11.glDisable(GL11.GL_LIGHTING);
+      drawPanel(x, y, w, h, 0xFF000000 | BG_PANEL, ACCENT_CYAN);
+      for (int i = 0; i < lines.length; i++) {
+         font.drawString(font.trimStringToWidth(lines[i], w - 10), x + 6, y + 4 + 11 * i, i == 0 ? TEXT_PRIMARY : TEXT_DIM);
+      }
+   }
+
+   public static void star(float x, float y, float size, int color) {
+      GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT);
+      GL11.glDisable(GL11.GL_TEXTURE_2D);
+      GL11.glDisable(GL11.GL_DEPTH_TEST);
+      GL11.glDisable(GL11.GL_CULL_FACE);
+      GL11.glColor3ub((byte)(color >> 16), (byte)(color >> 8), (byte)color);
+      GL11.glBegin(GL11.GL_TRIANGLE_FAN);
+      float half = size / 2;
+      GL11.glVertex2f(x + half, y + half);
+      for (int i = 0; i <= 10; i++) {
+         double turn = Math.PI * i / 5, far = i % 2 == 0 ? half : half * 0.42;
+         GL11.glVertex2f((float)(x + half + Math.sin(turn) * far), (float)(y + half - Math.cos(turn) * far));
+      }
+      GL11.glEnd();
+      GL11.glPopAttrib();
+   }
+
    public static void icon(int index, int index2, int index3, int index4) {
       if (index == 1005 || index < paths.length) {
          int[] intArray = index == 1005 ? paths[132] : paths[index];
@@ -122,7 +154,7 @@ public final class UiTheme {
       paths[140] = new int[]{1, 3, 8, 3, 8, 10, 1, 10, 1, 3, -1, 8, 5, 11, 3, 11, 10, 8, 8};
       paths[142] = new int[]{1, 7, 1, 11, 5, 11, -1, 1, 11, 11, 1, 7, 1, -1, 11, 1, 11, 5};
       paths[143] = new int[]{1, 4, 11, 4, 8, 1, -1, 11, 8, 1, 8, 4, 11};
-      EditorSidebarTools.installIcons(paths);
+      SmartTools.installIcons(paths);
    }
 
    public static final class FlatButton extends GuiButton {

@@ -105,8 +105,9 @@ def sideJars = ['client', 'server', 'universal'].collect { side ->
         from(zipTree(tasks.named('reobfJar').flatMap { it.archiveFile })) {
             exclude 'META-INF/MANIFEST.MF'
             if (side == 'client') exclude 'assets/ansautobuilder/license.pub'
-            if (side == 'server') exclude 'ans_author_presets/**', 'assets/ans_ai_studio/licensed/**',
-                    'assets/ansautobuilder/textures/**', 'ans-library.zip'
+            if (side == 'server') exclude 'ans_author_presets/**', 'assets/ans_ai_studio/**',
+                    'assets/ansautobuilder/textures/**', 'ans-library.zip',
+                    'assets/ansautobuilder/fonts/**', 'com/ans/autobuilder/client/**', 'com/ans/aistudio/**'
         }
         if (side != 'universal') {
             from(resources.text.fromString(side)) { rename { "ans-${side}-only" } }

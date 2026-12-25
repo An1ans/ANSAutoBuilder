@@ -46,11 +46,16 @@ public final class IndustrialSites {
 
    public static String description(GtnhComplexBuilder.ComplexType complexType2) {
       int value111 = complexType2.ordinal() - 52;
-      return value111 >= 0 && value111 < 200 ? PURPOSE[value111 % 20] + " · " + CAMPUS[value111 / 20] : complexType2.desc;
+      return value111 >= ArchWorks.COUNT && value111 < 200 ? PURPOSE[value111 % 20] + " · " + CAMPUS[value111 / 20] : complexType2.desc;
    }
 
    public static GtnhComplexBuilder.ComplexResult build(int value111, String string38, int value112, boolean flag20) {
       int value113 = value111 - 52;
+      // Hand-written buildings have one size; the level and detail switches do not apply to them.
+      if (value113 >= 0 && value113 < ArchWorks.COUNT) {
+         StudioDocument doc = ArchWorks.build(value113, string38);
+         return new GtnhComplexBuilder.ComplexResult(doc, "Порожня будівля; машини GTNH встановлюються окремо.", com.ans.aistudio.core.StudioStats.compute(doc).solidBlocks);
+      }
       if (value113 >= 0 && value113 < 200) {
          IndustrialSites.Site site = new IndustrialSites.Site(string38, Math.max(1, Math.min(5, value112)), flag20);
          int value114 = value113 % 20;

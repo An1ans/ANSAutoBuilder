@@ -2,7 +2,9 @@ package com.ans.aistudio.proxy;
 
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.command.CommandStudio;
+import com.ans.aistudio.core.Scenes;
 import com.ans.aistudio.core.StudioDocument;
+import com.ans.aistudio.diagnostics.FrameProfiler;
 import com.ans.aistudio.editor.WorldOverlayRenderer;
 import com.ans.aistudio.gui.GuiAnsStudio;
 import cpw.mods.fml.client.registry.ClientRegistry;
@@ -12,6 +14,9 @@ import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.InputEvent.KeyInputEvent;
+import cpw.mods.fml.common.gameevent.TickEvent.ClientTickEvent;
+import cpw.mods.fml.common.gameevent.TickEvent.Phase;
+import cpw.mods.fml.common.gameevent.TickEvent.RenderTickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ChatComponentText;
@@ -24,20 +29,11 @@ public class ClientProxy extends CommonProxy {
    public static KeyBinding keyOpenReplace;
    public static KeyBinding keyToggleOverlay;
    public static KeyBinding keyQuickPush;
-   private static StudioDocument activeDocument;
+   private int ticks;
 
+   /** The scheme in the active tab of the editor. */
    public static StudioDocument getActiveDocument() {
-      if (activeDocument == null) {
-         activeDocument = new StudioDocument("Untitled", StudioConfig.defaultWidth, StudioConfig.defaultHeight, StudioConfig.defaultLength);
-      }
-
-      return activeDocument;
-   }
-
-   public static void setActiveDocument(StudioDocument studioDocument) {
-      if (studioDocument != null) {
-         activeDocument = studioDocument;
-      }
+      return Scenes.get().active();
    }
 
    @Override
@@ -51,11 +47,11 @@ public class ClientProxy extends CommonProxy {
       keyOpenStudio = new KeyBinding("key.ans_ai_studio.open", 24, "key.categories.ans_ai_studio");
       keyOpenAi = new KeyBinding("key.ans_ai_studio.open_ai", 23, "key.categories.ans_ai_studio");
       keyOpenReplace = new KeyBinding("key.ans_ai_studio.open_replace", 37, "key.categories.ans_ai_studio");
-      keyToggleOverlay = new KeyBinding("key.ans_ai_studio.toggle_overlay", 25, "key.categories.ans_ai_studio");
+      keyToggleOverlay = new KeyBinding("key.ans_ai_studio.toggle_overlay", 0, "key.categories.ans_ai_studio");
       ClientRegistry.registerKeyBinding(keyOpenStudio);
       ClientRegistry.registerKeyBinding(keyOpenAi);
       ClientRegistry.registerKeyBinding(keyOpenReplace);
-      keyQuickPush = new KeyBinding("key.ans_ai_studio.quick_push", 48, "key.categories.ans_ai_studio");
+      keyQuickPush = new KeyBinding("key.ans_ai_studio.quick_push", 0, "key.categories.ans_ai_studio");
       ClientRegistry.registerKeyBinding(keyToggleOverlay);
       ClientRegistry.registerKeyBinding(keyQuickPush);
       FMLCommonHandler.instance().bus().register(this);
@@ -66,6 +62,18 @@ public class ClientProxy extends CommonProxy {
    @Override
    public void postInit(FMLPostInitializationEvent fmlPostInitializationEvent) {
       super.postInit(fmlPostInitializationEvent);
+   }
+
+   @SubscribeEvent
+   public void onTick(ClientTickEvent event) {
+      if (event.phase == Phase.END && ++this.ticks % 200 == 0) {
+         Scenes.get().autosave();
+      }
+   }
+
+   @SubscribeEvent
+   public void onFrame(RenderTickEvent event) {
+      if (event.phase == Phase.END && Minecraft.getMinecraft().theWorld != null) FrameProfiler.frame(Minecraft.getMinecraft().currentScreen != null);
    }
 
    @SubscribeEvent

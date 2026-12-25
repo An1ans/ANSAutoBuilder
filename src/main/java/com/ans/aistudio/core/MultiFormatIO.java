@@ -2,11 +2,8 @@ package com.ans.aistudio.core;
 
 import com.ans.aistudio.AnsAiStudio;
 import com.github.lunatrius.schematica.Schematica;
-import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import net.minecraft.client.Minecraft;
@@ -122,61 +119,6 @@ public final class MultiFormatIO {
       } catch (Exception exception3) {
          AnsAiStudio.LOG.warn("Failed schematic download: " + exception3.getMessage());
          return null;
-      }
-   }
-
-   public static boolean exportMcFunction(StudioDocument studioDocument25, String string84) {
-      try {
-         File minecraft3 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
-         if (!minecraft3.exists()) {
-            minecraft3.mkdirs();
-         }
-
-         String name6 = string84 != null && !string84.trim().isEmpty() ? string84.trim() : studioDocument25.getName();
-         name6 = name6.replaceAll("[^a-zA-Z0-9._-]", "_");
-         if (!name6.endsWith(".mcfunction")) {
-            name6 = name6 + ".mcfunction";
-         }
-
-         File file8 = new File(minecraft3, name6);
-         BufferedWriter bufferedWriter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file8), StandardCharsets.UTF_8));
-
-         try {
-            bufferedWriter.write("# Exported by ANS AI Studio v3.1\n");
-
-            for (int index285 = 0; index285 < studioDocument25.getHeight(); index285++) {
-               for (int index286 = 0; index286 < studioDocument25.getWidth(); index286++) {
-                  for (int index287 = 0; index287 < studioDocument25.getLength(); index287++) {
-                     BlockEntry block10 = studioDocument25.getBlock(index286, index285, index287);
-                     if (block10 != null && !block10.isAir()) {
-                        String spec5 = block10.getSpec();
-                        int value206 = spec5.indexOf(58);
-                        int value207 = value206 >= 0 ? spec5.indexOf(58, value206 + 1) : -1;
-                        if (value207 >= 0) {
-                           spec5 = spec5.substring(0, value207);
-                        }
-
-                        bufferedWriter.write("setblock ~" + index286 + " ~" + index285 + " ~" + index287 + " " + spec5 + "\n");
-                     }
-                  }
-               }
-            }
-         } catch (Throwable throwable12) {
-            try {
-               bufferedWriter.close();
-            } catch (Throwable throwable13) {
-               throwable12.addSuppressed(throwable13);
-            }
-
-            throw throwable12;
-         }
-
-         bufferedWriter.close();
-         StudioPersistence.addRecent(name6);
-         return true;
-      } catch (Throwable throwable14) {
-         AnsAiStudio.LOG.error("Failed to export .mcfunction", throwable14);
-         return false;
       }
    }
 }

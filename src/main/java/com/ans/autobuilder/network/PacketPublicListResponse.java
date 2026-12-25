@@ -29,14 +29,7 @@ public class PacketPublicListResponse implements IMessage {
          publicItem.revision = publicEntry.revision;
          publicItem.visibility = publicEntry.visibility;
          publicItem.sizeBytes = publicEntry.sizeBytes;
-         publicItem.members = publicEntry.members;
-         publicItem.comments = publicEntry.comments;
-         publicItem.projectId = publicEntry.projectId;
-         publicItem.previousId = publicEntry.previousId;
-         publicItem.updatedBy = publicEntry.updatedBy;
-         publicItem.editors = publicEntry.editors;
          publicItem.head = publicEntry.head;
-         publicItem.canEdit = publicEntry.canEdit;
          this.items.add(publicItem);
       }
    }
@@ -66,51 +59,7 @@ public class PacketPublicListResponse implements IMessage {
                publicItem.revision = buf.readInt();
                publicItem.visibility = buf.readUnsignedByte();
                publicItem.sizeBytes = buf.readInt();
-               short unsignedByte = buf.readUnsignedByte();
-               if (unsignedByte > 16) {
-                  throw new IllegalArgumentException("Invalid member count");
-               }
-
-               publicItem.members = new String[unsignedByte];
-
-               for (int i = 0; i < unsignedByte; i++) {
-                  publicItem.members[i] = ByteBufUtils.readUTF8String(buf);
-               }
-
-               unsignedByte = buf.readUnsignedByte();
-               if (unsignedByte > 8) {
-                  throw new IllegalArgumentException("Invalid comment count");
-               }
-
-               publicItem.comments = new ArrayList<>(unsignedByte);
-
-               for (int i = 0; i < unsignedByte; i++) {
-                  publicItem.comments.add(new PublicSchematicManager.Comment(ByteBufUtils.readUTF8String(buf), ByteBufUtils.readUTF8String(buf), buf.readLong()));
-               }
-            }
-         }
-
-         if (buf.isReadable()) {
-            if (buf.readInt() != 1095652150) {
-               throw new IllegalArgumentException("Unknown collaborative extension");
-            }
-
-            for (ClientPublicCache.PublicItem publicItem : this.items) {
-               publicItem.projectId = ByteBufUtils.readUTF8String(buf);
-               publicItem.previousId = ByteBufUtils.readUTF8String(buf);
-               publicItem.updatedBy = ByteBufUtils.readUTF8String(buf);
                publicItem.head = buf.readBoolean();
-               publicItem.canEdit = buf.readBoolean();
-               short unsignedByte = buf.readUnsignedByte();
-               if (unsignedByte > 16) {
-                  throw new IllegalArgumentException("Invalid editors");
-               }
-
-               publicItem.editors = new String[unsignedByte];
-
-               for (int i = 0; i < unsignedByte; i++) {
-                  publicItem.editors[i] = ByteBufUtils.readUTF8String(buf);
-               }
             }
          }
       } else {
@@ -137,34 +86,7 @@ public class PacketPublicListResponse implements IMessage {
          buf.writeInt(publicItem.revision);
          buf.writeByte(publicItem.visibility);
          buf.writeInt(publicItem.sizeBytes);
-         buf.writeByte(publicItem.members.length);
-
-         for (String text : publicItem.members) {
-            ByteBufUtils.writeUTF8String(buf, text);
-         }
-
-         buf.writeByte(publicItem.comments.size());
-
-         for (PublicSchematicManager.Comment comment : publicItem.comments) {
-            ByteBufUtils.writeUTF8String(buf, comment.author);
-            ByteBufUtils.writeUTF8String(buf, comment.text);
-            buf.writeLong(comment.time);
-         }
-      }
-
-      buf.writeInt(1095652150);
-
-      for (ClientPublicCache.PublicItem publicItem : this.items) {
-         ByteBufUtils.writeUTF8String(buf, publicItem.projectId);
-         ByteBufUtils.writeUTF8String(buf, publicItem.previousId);
-         ByteBufUtils.writeUTF8String(buf, publicItem.updatedBy);
          buf.writeBoolean(publicItem.head);
-         buf.writeBoolean(publicItem.canEdit);
-         buf.writeByte(publicItem.editors.length);
-
-         for (String text : publicItem.editors) {
-            ByteBufUtils.writeUTF8String(buf, text);
-         }
       }
    }
 

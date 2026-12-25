@@ -213,7 +213,7 @@ public class SchematicEditorState {
       }
    }
 
-   public static void addSchematicFile(File file, int value, int value2, int value3) {
+   public static void addSchematicFile(File file) {
       if (file != null && file.exists()) {
          try {
             ISchematic iSchematic = null;
@@ -231,7 +231,8 @@ public class SchematicEditorState {
             if (iSchematic != null) {
                pushUndo();
                SchematicEditorState.SceneItem sceneItem = getSelected();
-               int[] intArray = computePlacementCoords(sceneItem, iSchematic.getWidth(), iSchematic.getHeight(), iSchematic.getLength(), value, value2, value3);
+               int[] at = com.ans.autobuilder.client.WorldPlacement.atPlayer(iSchematic.getWidth(), iSchematic.getLength());
+               int[] intArray = computePlacementCoords(sceneItem, iSchematic.getWidth(), iSchematic.getHeight(), iSchematic.getLength(), at[0], at[1], at[2]);
                SchematicEditorState.SceneItem sceneItem2 = fromISchematic(file.getName(), iSchematic, intArray[0], intArray[1], intArray[2]);
                sceneItems.add(sceneItem2);
                selectedIndex = sceneItems.size() - 1;

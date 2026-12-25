@@ -11,8 +11,6 @@ public class StudioConfig {
    public static boolean spinPreview = true;
    public static boolean chatWarnings = true;
    public static boolean aiIntroShown = false;
-   public static boolean aiMemoryEnabled = false;
-   public static String aiMemoryText = "";
    /** Lets the hybrid spend money through the paid services the player entered a key for. */
    public static volatile boolean hybridPaid = false;
    public static volatile int aiDailyRequests = 0;
@@ -62,8 +60,6 @@ public class StudioConfig {
                if (item.hasUrl()) config.get(text, urlName(item), "").set(item.url);
             }
             config.get(text, "aiIntroShown", aiIntroShown).set(aiIntroShown);
-            config.get(text, "aiMemoryEnabled", aiMemoryEnabled).set(aiMemoryEnabled);
-            config.get(text, "aiMemoryText", aiMemoryText).set(aiMemoryText);
             config.get(text, "spinPreview", spinPreview).set(spinPreview);
             config.get(text, "chatWarnings", chatWarnings).set(chatWarnings);
             config.get(text, "provider", aiProvider.name()).set(aiProvider.name());
@@ -82,8 +78,6 @@ public class StudioConfig {
                if (item.hasUrl()) item.url = config.getString(urlName(item), text, item.url, "Address or account of this service.").trim();
             }
             aiIntroShown = config.getBoolean("aiIntroShown", text, aiIntroShown, "The short explanation in the AI chat was shown.");
-            aiMemoryEnabled = config.getBoolean("aiMemoryEnabled", text, aiMemoryEnabled, "Explicitly include saved design preferences in AI requests.");
-            aiMemoryText = config.getString("aiMemoryText", text, aiMemoryText, "User-editable client-side design preferences.");
             spinPreview = config.getBoolean("spinPreview", text, spinPreview, "spinPreview");
             chatWarnings = config.getBoolean("chatWarnings", text, chatWarnings, "chatWarnings");
             defaultWidth = config.getInt("defaultWidth", text2, defaultWidth, 4, 128, "Default new schematic width (X).");

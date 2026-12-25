@@ -205,6 +205,9 @@ public class ModTileCompat {
 
    public static List<ItemStack> resolveItemStacks(Block block, int value, NBTTagCompound tag) {
       if (block != null && block != Blocks.air) {
+         if (ArchCraft.isShape(block)) {
+            return tag == null ? Collections.<ItemStack>emptyList() : ArchCraft.cost(block, tag);
+         }
          if (tag != null && isGregTechMachineBlock(block)) {
             Item item = Item.getItemFromBlock(block);
             if (item != null) {
@@ -569,6 +572,9 @@ public class ModTileCompat {
 
    public static NBTTagCompound validatedBuildTile(Block block, NBTTagCompound tag) {
       if (tag != null && block != null) {
+         if (ArchCraft.isShape(block)) {
+            return ArchCraft.validate(tag);
+         }
          NBTTagCompound tag2 = new NBTTagCompound();
          String name = block.getClass().getName();
          if (name.contains("BlockCableBus") && name.startsWith("appeng.")) {

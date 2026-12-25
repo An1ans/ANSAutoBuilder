@@ -20,6 +20,8 @@ public class GuiSettings extends GuiScreen {
    private static final int BTN_CLEAR_HL = 6;
    private static final int BTN_KEYBINDS = 7;
    private static final int BTN_DONE = 8;
+   private static final int BTN_CORNER = 9;
+   private static final String[] CORNERS = {"по центру", "правий кут", "лівий кут"};
    private final GuiScreen parentScreen;
    private int panelX;
    private int panelY;
@@ -38,6 +40,7 @@ public class GuiSettings extends GuiScreen {
    private DarkPurpleStyle.StyledButton btnExtra;
    private DarkPurpleStyle.StyledButton btnCorrect;
    private DarkPurpleStyle.StyledButton btnClearHl;
+   private DarkPurpleStyle.StyledButton btnCorner;
 
    public GuiSettings(GuiScreen guiScreen) {
       this.parentScreen = guiScreen;
@@ -68,13 +71,15 @@ public class GuiSettings extends GuiScreen {
       this.buttonList.add(this.btnExtra);
       this.buttonList.add(this.btnCorrect);
       this.buttonList.add(this.btnClearHl);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, value2, this.panelY + 186, this.panelW - 32, 20, "⌨ Гарячі клавіші...", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, value3, this.panelY + 186, value, 20, "Гарячі клавіші", false));
+      this.buttonList.add(this.btnCorner = new DarkPurpleStyle.StyledButton(BTN_CORNER, value2, this.panelY + 186, value, 20, "", false));
       this.buttonList.add(new DarkPurpleStyle.StyledButton(811, value2, this.panelY + this.panelH - 28, this.panelW - 140, 20, "Оформлення", false));
       this.buttonList.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 116, this.panelY + this.panelH - 28, 100, 20, "Готово", true));
       this.refreshLabels();
    }
 
    private void refreshLabels() {
+      this.btnCorner.displayString = "Схема: §e" + CORNERS[ModConfig.placementCorner];
       this.btnMissing.displayString = "Відсутні (черв.): " + (ModConfig.showMissingRed ? "§aТАК" : "§7НІ");
       this.btnWrong.displayString = "Непр. (жовт.): " + (ModConfig.showWrongYellow ? "§aТАК" : "§7НІ");
       this.btnExtra.displayString = "Зайві (син.): " + (ModConfig.showExtraBlue ? "§aТАК" : "§7НІ");
@@ -115,6 +120,11 @@ public class GuiSettings extends GuiScreen {
                break;
             case 7:
                this.mc.displayGuiScreen(new GuiKeybinds(this));
+               break;
+            case BTN_CORNER:
+               ModConfig.placementCorner = (ModConfig.placementCorner + 1) % CORNERS.length;
+               ModConfig.saveHologramSettings();
+               this.refreshLabels();
                break;
             case 8:
                this.mc.displayGuiScreen(this.parentScreen);
@@ -181,7 +191,7 @@ public class GuiSettings extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.6.0 BETA", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
+      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.7.0 BETA", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       String text = String.format("Прозорість голограми: §e%.0f%%", ModConfig.hologramAlpha * 100.0F);
       this.fontRendererObj.drawString(text, this.alphaSliderX, this.alphaSliderY - 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawSlider(this.alphaSliderX, this.alphaSliderY, this.sliderW, this.sliderH, (ModConfig.hologramAlpha - 0.1F) / 0.9F, DarkPurpleStyle.ACCENT_GLOW);
@@ -189,6 +199,10 @@ public class GuiSettings extends GuiScreen {
       this.fontRendererObj.drawString(text2, this.brightSliderX, this.brightSliderY - 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawSlider(this.brightSliderX, this.brightSliderY, this.sliderW, this.sliderH, (ModConfig.highlightBrightness - 0.1F) / 1.9F, UiTheme.ACCENT_AMBER);
       super.drawScreen(value, value2, amount);
+      if (this.btnCorner.func_146115_a()) {
+         String[] tips = {"Схема стає перед вами, ви навпроти середини.", "Ви біля правого кута, схема йде ліворуч.", "Ви біля лівого кута, схема йде праворуч."};
+         this.func_146283_a(java.util.Collections.singletonList(tips[ModConfig.placementCorner]), value, value2);
+      }
    }
 
    private void drawSlider(int value, int value2, int value3, int value4, float amount, int value5) {

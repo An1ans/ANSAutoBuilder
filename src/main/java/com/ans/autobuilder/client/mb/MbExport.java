@@ -101,7 +101,7 @@ public final class MbExport {
       return !SchematicEditorState.sceneItems.isEmpty() || SchematicEditorState.canUndo() || SchematicEditorState.canRedo();
    }
 
-   /** Makes the model the active hologram next to the player. */
+   /** Makes the model the active hologram in front of the player. */
    public static void showHologram(MbModel model) {
       int[] size = model.size();
       Schematic schematic = new Schematic(new ItemStack(Blocks.iron_block), size[0], size[1], size[2]);
@@ -112,7 +112,7 @@ public final class MbExport {
          }
       }
       SchematicWorld world = new SchematicWorld(schematic, model.name + ".schematic");
-      int[] at = nextToPlayer();
+      int[] at = com.ans.autobuilder.client.WorldPlacement.atPlayer(size[0], size[2]);
       world.position.set(at[0], at[1], at[2]);
       world.isRendering = true;
       SchematicEditorState.clearScene();
@@ -126,7 +126,7 @@ public final class MbExport {
    /** Adds the model as an object of the editor scene; the caller then opens GuiSchematicEditor. */
    public static void addToEditor(MbModel model) {
       int[] size = model.size();
-      int[] at = nextToPlayer();
+      int[] at = com.ans.autobuilder.client.WorldPlacement.atPlayer(size[0], size[2]);
       SchematicEditorState.SceneItem item =
             new SchematicEditorState.SceneItem(model.name, at[0], at[1], at[2], size[0], size[1], size[2]);
       for (MbModel.Cell c : model.cells.values()) {
@@ -138,12 +138,6 @@ public final class MbExport {
       SchematicEditorState.sceneItems.add(item);
       SchematicEditorState.selectedIndex = SchematicEditorState.sceneItems.size() - 1;
       SchematicEditorState.syncToActiveHologram();
-   }
-
-   private static int[] nextToPlayer() {
-      Minecraft mc = Minecraft.getMinecraft();
-      return new int[] {(int)Math.floor(mc.thePlayer.posX) + 1, (int)Math.floor(mc.thePlayer.posY),
-            (int)Math.floor(mc.thePlayer.posZ) + 1};
    }
 
    private static NBTTagCompound tileNbt(MbModel model, MbModel.Cell c) {

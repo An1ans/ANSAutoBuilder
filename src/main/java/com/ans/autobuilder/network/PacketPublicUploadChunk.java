@@ -18,7 +18,6 @@ public class PacketPublicUploadChunk implements IMessage {
    public byte[] data;
    public int visibility;
    public String members = "";
-   public String baseId = "";
 
    public PacketPublicUploadChunk() {
    }
@@ -27,12 +26,7 @@ public class PacketPublicUploadChunk implements IMessage {
       this(text, text2, flag, flag2, bytes, 0, "");
    }
 
-   public PacketPublicUploadChunk(String text, String text2, boolean flag, boolean flag2, byte[] bytes, int value, String text3) {
-      this(text, text2, flag, flag2, bytes, value, text3, "");
-   }
-
-   public PacketPublicUploadChunk(String fileName, String category, boolean isFirst, boolean isLast, byte[] data, int visibility, String members, String baseId) {
-      this.baseId = baseId;
+   public PacketPublicUploadChunk(String fileName, String category, boolean isFirst, boolean isLast, byte[] data, int visibility, String members) {
       this.visibility = visibility;
       this.members = members;
       this.fileName = fileName;
@@ -59,11 +53,7 @@ public class PacketPublicUploadChunk implements IMessage {
             this.members = ByteBufUtils.readUTF8String(buf);
          }
 
-         if (buf.isReadable()) {
-            this.baseId = ByteBufUtils.readUTF8String(buf);
-         }
-
-         if (this.fileName.length() > 100 || this.category.length() > 64 || this.members.length() > 700 || this.baseId.length() > 32) {
+         if (this.fileName.length() > 100 || this.category.length() > 64 || this.members.length() > 700) {
             throw new IllegalArgumentException("Invalid upload metadata");
          }
       } else {
@@ -83,7 +73,6 @@ public class PacketPublicUploadChunk implements IMessage {
 
       buf.writeInt(this.visibility);
       ByteBufUtils.writeUTF8String(buf, this.members == null ? "" : this.members);
-      ByteBufUtils.writeUTF8String(buf, this.baseId == null ? "" : this.baseId);
    }
 
    public static class Handler implements IMessageHandler<PacketPublicUploadChunk, IMessage> {
@@ -104,14 +93,14 @@ public class PacketPublicUploadChunk implements IMessage {
             return null;
          } else {
             String text = PublicSchematicManager.receiveUploadChunk(
-               player, packetPublicUploadChunk.fileName, packetPublicUploadChunk.category, packetPublicUploadChunk.isFirst, packetPublicUploadChunk.isLast, packetPublicUploadChunk.data, packetPublicUploadChunk.visibility, packetPublicUploadChunk.members, packetPublicUploadChunk.baseId
+               player, packetPublicUploadChunk.fileName, packetPublicUploadChunk.category, packetPublicUploadChunk.isFirst, packetPublicUploadChunk.isLast, packetPublicUploadChunk.data, packetPublicUploadChunk.visibility, packetPublicUploadChunk.members
             );
             if (text != null) {
                if (packetPublicUploadChunk.isFirst || packetPublicUploadChunk.isLast) {
                   player.addChatMessage(new ChatComponentText("§c[ANS AutoBuilder]§f " + text));
                }
             } else if (packetPublicUploadChunk.isLast) {
-               player.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Версію збережено у спільній бібліотеці."));
+               player.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Схему збережено в бібліотеці сервера."));
                PacketHandler.INSTANCE
                   .sendTo(new PacketPublicListResponse(PublicSchematicManager.isAdmin(player), PublicSchematicManager.listEntries(player)), player);
             }

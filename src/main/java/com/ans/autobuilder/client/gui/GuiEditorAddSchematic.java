@@ -127,10 +127,7 @@ public class GuiEditorAddSchematic extends GuiScreen {
          int value5 = this.scrollOffset + value4;
          if (value5 >= 0 && value5 < this.filtered.size()) {
             File file = this.filtered.get(value5);
-            int floor2 = (int)Math.floor(this.mc.thePlayer.posX) + 1;
-            int floor3 = (int)Math.floor(this.mc.thePlayer.posY);
-            int floor4 = (int)Math.floor(this.mc.thePlayer.posZ) + 1;
-            SchematicEditorState.addSchematicFile(file, floor2, floor3, floor4);
+            SchematicEditorState.addSchematicFile(file);
             SchematicEditorState.syncToActiveHologram();
             if (this.mc.thePlayer != null) {
                this.mc.thePlayer.addChatMessage(new ChatComponentText("§d[Редактор]§f Додано в сцену: §e" + file.getName()));

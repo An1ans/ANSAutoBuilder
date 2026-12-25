@@ -3,7 +3,6 @@ package com.ans.aistudio.gui;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.editor.Viewport3DRenderer;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
-import com.ans.autobuilder.client.gui.GuiLiveLibrary;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 
@@ -15,14 +14,11 @@ public final class GuiStudioExtras extends GuiScreen {
    private int y;
    private int w;
    private int h;
-   private static final int[] IDS = new int[]{1, 4, 6, 7, 12, 14, 15};
+   private static final int[] IDS = new int[]{1, 4, 7, 15};
    private static final String[] LABELS = new String[]{
       "Проєкти та версії",
-      "Помічник без AI",
-      "Імпорт OBJ / STL / висот",
+      "Помічник схем",
       "Діагностика та FPS",
-      "Тераформер",
-      "Спільне редагування",
       "Назад"
    };
 
@@ -54,7 +50,6 @@ public final class GuiStudioExtras extends GuiScreen {
 
    protected void actionPerformed(GuiButton guiButton) {
       if (guiButton.enabled) {
-         long revision2 = this.doc.revision();
          Object object;
          switch (guiButton.id) {
             case 1:
@@ -63,23 +58,10 @@ public final class GuiStudioExtras extends GuiScreen {
             default:
                return;
             case 4:
-               object = new GuiAiWorkshop(this.parent, this.doc, value -> {
-                  if (this.doc.revision() == revision2) {
-                     this.parent.previewResult(value);
-                  }
-               });
-               break;
-            case 6:
-               object = new GuiVoxelImport(this.parent, this.doc);
+               object = new GuiAiWorkshop(this.parent, this.doc);
                break;
             case 7:
                object = new GuiSafetyCenter(this, this.doc, this.view);
-               break;
-            case 12:
-               object = new GuiTerraformer(this.parent, this.doc);
-               break;
-            case 14:
-               object = new GuiLiveLibrary(this.parent, this.doc);
                break;
             case 15:
                object = this.parent;

@@ -2,7 +2,6 @@ package com.ans.autobuilder.network;
 
 import com.ans.autobuilder.builder.ServerAutoBuilder;
 import com.ans.autobuilder.server.PublicSchematicManager;
-import cpw.mods.fml.common.network.ByteBufUtils;
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
@@ -11,40 +10,25 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ChatComponentText;
 
 public class PacketPublicListRequest implements IMessage {
-   public int action = 0;
-   public int visibility = 0;
-   public String id = "";
-   public String text = "";
+   /** Asks for the player's library quota in chat instead of the list. */
+   public boolean quota;
 
    public PacketPublicListRequest() {
    }
 
-   public PacketPublicListRequest(int action, String id, int visibility, String text) {
-      this.action = action;
-      this.id = id;
-      this.visibility = visibility;
-      this.text = text;
+   public PacketPublicListRequest(boolean quota) {
+      this.quota = quota;
    }
 
    public void fromBytes(ByteBuf buf) {
+      this.quota = buf.readBoolean();
       if (buf.isReadable()) {
-         this.action = buf.readInt();
-         this.visibility = buf.readInt();
-         this.id = ByteBufUtils.readUTF8String(buf);
-         this.text = ByteBufUtils.readUTF8String(buf);
-         if (action < 1 || action > 4 || id.length() > 128 || text.length() > 2048 || buf.isReadable()
-             || (action == 2 && (visibility < 0 || visibility > 2)) || (action != 4 && id.trim().isEmpty()))
-            throw new IllegalArgumentException("Invalid library request");
+         throw new IllegalArgumentException("Invalid library request");
       }
    }
 
    public void toBytes(ByteBuf buf) {
-      if (this.action != 0) {
-         buf.writeInt(this.action);
-         buf.writeInt(this.visibility);
-         ByteBufUtils.writeUTF8String(buf, this.id);
-         ByteBufUtils.writeUTF8String(buf, this.text);
-      }
+      buf.writeBoolean(this.quota);
    }
 
    public static class Handler implements IMessageHandler<PacketPublicListRequest, IMessage> {
@@ -65,7 +49,7 @@ public class PacketPublicListRequest implements IMessage {
          }
          EntityPlayerMP player = messageContext.getServerHandler().playerEntity;
          if (player != null && packetPublicListRequest != null) {
-            if (packetPublicListRequest.action != 0) {
+            if (packetPublicListRequest.quota) {
                long now = System.currentTimeMillis();
                if (LAST_ACTION_MS.size() > 512) {
                   LAST_ACTION_MS.entrySet().removeIf(e -> now - e.getValue() > 60000L);
@@ -74,31 +58,11 @@ public class PacketPublicListRequest implements IMessage {
                if (prev != null && now - prev < 300L) {
                   return null;
                }
+               player.addChatMessage(new ChatComponentText("§d[ANS] " + PublicSchematicManager.diagnostics(player)));
+               return null;
             }
-            String text = null;
-            if (packetPublicListRequest.action == 0) {
-               if (!PublicSchematicManager.allowList(player)) {
-                  return null;
-               }
-            } else if (packetPublicListRequest.action == 1) {
-               text = PublicSchematicManager.comment(player, packetPublicListRequest.id, packetPublicListRequest.text);
-            } else if (packetPublicListRequest.action == 2) {
-               text = PublicSchematicManager.setAccess(player, packetPublicListRequest.id, packetPublicListRequest.visibility, packetPublicListRequest.text);
-            } else {
-               if (packetPublicListRequest.action != 3) {
-                  if (packetPublicListRequest.action == 4) {
-                     player.addChatMessage(new ChatComponentText("§d[ANS] " + PublicSchematicManager.diagnostics(player)));
-                     return null;
-                  }
-
-                  return null;
-               }
-
-               text = PublicSchematicManager.setEditors(player, packetPublicListRequest.id, packetPublicListRequest.text);
-            }
-
-            if (packetPublicListRequest.action != 0) {
-               player.addChatMessage(new ChatComponentText(text == null ? "§a[ANS] Зміни збережено." : "§c[ANS] " + text));
+            if (!PublicSchematicManager.allowList(player)) {
+               return null;
             }
 
             PacketHandler.INSTANCE.sendTo(new PacketPublicListResponse(PublicSchematicManager.isAdmin(player), PublicSchematicManager.listEntries(player)), player);

@@ -153,8 +153,6 @@ public class GuiPublishSchematic extends GuiScreen {
       if (this.visibility == 2) {
          this.fontRendererObj.drawString("Імена онлайн / UUID, через кому", this.listX, this.listY + this.listH + 25, DarkPurpleStyle.TEXT_MUTED);
          DarkPurpleStyle.field(this.members);
-      } else {
-         this.fontRendererObj.drawString("Для оновлення проєкту: Бібліотека → Нова версія", this.listX, this.listY + this.listH + 32, DarkPurpleStyle.TEXT_MUTED);
       }
 
       if (this.errorMsg != null) {

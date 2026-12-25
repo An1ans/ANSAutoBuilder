@@ -40,14 +40,10 @@ public class PacketHubState implements IMessage {
          write(buf, r.owner);
          write(buf, r.project);
          write(buf, r.note);
-         write(buf, r.need);
-         write(buf, r.donors);
          buf.writeByte(r.status);
          buf.writeInt(r.placed);
          buf.writeInt(r.total);
          buf.writeFloat(r.ms);
-         buf.writeBoolean(r.shared);
-         buf.writeBoolean(r.mine);
       }
    }
 
@@ -63,14 +59,10 @@ public class PacketHubState implements IMessage {
          r.owner = ByteBufUtils.readUTF8String(buf);
          r.project = ByteBufUtils.readUTF8String(buf);
          r.note = ByteBufUtils.readUTF8String(buf);
-         r.need = ByteBufUtils.readUTF8String(buf);
-         r.donors = ByteBufUtils.readUTF8String(buf);
          r.status = buf.readByte();
          r.placed = buf.readInt();
          r.total = buf.readInt();
          r.ms = buf.readFloat();
-         r.shared = buf.readBoolean();
-         r.mine = buf.readBoolean();
          rows.add(r);
       }
    }

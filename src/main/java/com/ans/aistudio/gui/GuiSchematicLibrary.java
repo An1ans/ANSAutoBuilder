@@ -4,7 +4,6 @@ import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.SchematicDownload;
 import com.ans.aistudio.core.SchematicImport;
 import com.ans.aistudio.core.StudioDocument;
-import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.github.lunatrius.schematica.Schematica;
 import java.awt.Desktop;
@@ -327,9 +326,7 @@ public final class GuiSchematicLibrary extends GuiScreen {
                   return;
                case 21:
                   if (this.preview != null) {
-                     StudioDocument activeDocument = ClientProxy.getActiveDocument();
-                     activeDocument.acceptGenerated(this.preview.document);
-                     this.mc.displayGuiScreen(new GuiAnsStudio(activeDocument, 0));
+                     GuiAnsStudio.open(this.preview.document);
                   }
 
                   return;

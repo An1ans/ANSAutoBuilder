@@ -192,7 +192,8 @@ public class Viewport3DRenderer {
                for (int index5 = 0; index5 < studioDocument.getWidth(); index2++) {
                   BlockEntry displayBlock2 = this.displayBlock(studioDocument, index5, index3, index4);
                   if (!displayBlock2.isAir()) {
-                     boolean transparent = displayBlock2.isTransparent();
+                     // stairs, fences and the like must also be drawn next to each other
+                     boolean transparent = displayBlock2.isTransparent() && (displayBlock2.block instanceof net.minecraft.block.BlockLeavesBase || !BlockModels.shaped(displayBlock2));
                      byte value = 0;
                      if (fast) {
                         if (this.isFaceVisible(studioDocument, index5, index3 + 1, index4, index, transparent)) {
@@ -237,7 +238,7 @@ public class Viewport3DRenderer {
                               this.faces = Arrays.copyOf(this.faces, this.surface.length);
                            }
 
-                           this.faces[this.surfaceCount] = (byte)(value | (transparent ? 64 : 0));
+                           this.faces[this.surfaceCount] = (byte)(value | (displayBlock2.isTransparent() ? 64 : 0));
                            this.cachedFaceCount = this.cachedFaceCount + Integer.bitCount(value);
                         }
 
@@ -285,6 +286,24 @@ public class Viewport3DRenderer {
          int floor3 = (int)Math.floor(cameraRay2[0][2] + amount * cameraRay2[1][2]);
          return studioDocument.inBounds(floor2, index3, floor3) ? new Viewport3DRenderer.PickHit(floor2, index3, floor3, 0, 0, 0, (float)(-amount)) : null;
       }
+   }
+
+   /** The cell of a horizontal plane under the mouse, also outside of the scene. */
+   public int[] ground(StudioDocument doc, int mouseX, int mouseY, int[] view, int y) {
+      double[][] ray = this.cameraRay(doc, mouseX, mouseY, view[0], view[1], view[2], view[3]);
+      if (Math.abs(ray[1][1]) < 0.05) return null;
+      double t = (y + 1 - ray[0][1]) / ray[1][1];
+      return new int[]{(int)Math.floor(ray[0][0] + t * ray[1][0]), y, (int)Math.floor(ray[0][2] + t * ray[1][2])};
+   }
+
+   /** Keeps the picture still when the scene is swapped for one that has grown by dx and dz towards the origin. */
+   public void keep(StudioDocument from, StudioDocument to, int dx, int dz, int[] view) {
+      float x = from.getWidth() * 0.5F, y = from.getHeight() * 0.5F, z = from.getLength() * 0.5F;
+      float[] before = this.project(from, x, y, z, view[0], view[1], view[2], view[3]);
+      this.zoom *= this.getBaseScale(from, view[2], view[3]) / this.getBaseScale(to, view[2], view[3]);
+      float[] after = this.project(to, x + dx, y, z + dz, view[0], view[1], view[2], view[3]);
+      this.panX += before[0] - after[0];
+      this.panY += before[1] - after[1];
    }
 
    public Viewport3DRenderer.PickHit pickVoxel(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6) {
@@ -417,7 +436,6 @@ public class Viewport3DRenderer {
          this.drawVoxelPass(studioDocument, studioDocument.getHeight() - 1, false);
          GL11.glEnable(3042);
          GL11.glBlendFunc(770, 771);
-         GL11.glDepthMask(false);
          this.drawVoxelPass(studioDocument, studioDocument.getHeight() - 1, true);
       } finally {
          GL11.glPopMatrix();
@@ -468,9 +486,7 @@ public class Viewport3DRenderer {
          this.drawVoxelPass(studioDocument, index9, false);
          GL11.glEnable(3042);
          GL11.glBlendFunc(770, 771);
-         GL11.glDepthMask(false);
          this.drawVoxelPass(studioDocument, index9, true);
-         GL11.glDepthMask(true);
          if (!this.cinematic) {
             this.drawWireBox(0.0F, 0.0F, 0.0F, studioDocument.getWidth(), studioDocument.getHeight(), studioDocument.getLength(), 0.22F, 0.74F, 0.97F, 0.5F, 1.1F);
             this.drawLayerOutline(0.0F, studioDocument.activeLayer, 0.0F, studioDocument.getWidth(), studioDocument.getLength(), 0.06F, 0.73F, 0.51F, 0.85F);
@@ -572,6 +588,7 @@ public class Viewport3DRenderer {
    private void drawVoxelPass(StudioDocument studioDocument, int index, boolean flag) {
       if (this.textured()) {
          GL11.glEnable(3553);
+         GL11.glEnable(3008);
          Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
       } else {
          GL11.glDisable(3553);
@@ -608,6 +625,8 @@ public class Viewport3DRenderer {
 
    private void drawFaces(StudioDocument studioDocument, int index, boolean flag) {
       Tessellator instance2 = Tessellator.instance;
+      int[] models = new int[96];
+      int modelCount = 0;
       instance2.startDrawingQuads();
 
       for (int index2 = 0; index2 < this.surfaceCount; index2++) {
@@ -620,7 +639,12 @@ public class Viewport3DRenderer {
             BlockEntry displayBlock2 = this.displayBlock(studioDocument, index4, index7, index6);
             if (!displayBlock2.isAir()) {
                boolean flag2 = fast ? flag : displayBlock2.isTransparent();
-               if (flag2 == flag) {
+               if (flag2 == flag && this.textured() && BlockModels.shaped(displayBlock2)) {
+                  if (modelCount == models.length) models = Arrays.copyOf(models, modelCount * 2);
+                  models[modelCount++] = index4;
+                  models[modelCount++] = index7;
+                  models[modelCount++] = index6;
+               } else if (flag2 == flag) {
                   int index8 = this.textured()
                      ? 16777215
                      : (this.viewMode == 1 ? GROUP_COLORS[StudioDocument.materialGroup(displayBlock2)] : (this.viewMode >= 2 ? 7849967 : displayBlock2.getColorRGB()));
@@ -783,6 +807,14 @@ public class Viewport3DRenderer {
       }
 
       instance2.draw();
+      if (modelCount > 0) {
+         new BlockModels() {
+            @Override
+            BlockEntry at(int x, int y, int z) {
+               return y > index ? BlockEntry.AIR : Viewport3DRenderer.this.displayBlock(studioDocument, x, y, z);
+            }
+         }.draw(models, modelCount);
+      }
    }
 
    private void addFace(
@@ -812,11 +844,14 @@ public class Viewport3DRenderer {
          IIcon iIcon = null;
 
          try {
-            iIcon = blockEntry.block.getIcon(index, blockEntry.meta);
+            BlockEntry look = blockEntry.look();
+            // shortcut: shapes are drawn as full cubes of their material, like stairs and slabs here
+            iIcon = look.block.getIcon(index, look.meta);
          } catch (Throwable throwable) {
          }
 
          if (iIcon != null) {
+            if (index == 1 && blockEntry.block == net.minecraft.init.Blocks.grass) tessellator.setColorOpaque_I(0x91BD59);
             tessellator.addVertexWithUV(scale, scale2, scale3, iIcon.getMinU(), iIcon.getMaxV());
             tessellator.addVertexWithUV(scale4, scale5, scale6, iIcon.getMaxU(), iIcon.getMaxV());
             tessellator.addVertexWithUV(scale7, scale8, scale9, iIcon.getMaxU(), iIcon.getMinV());

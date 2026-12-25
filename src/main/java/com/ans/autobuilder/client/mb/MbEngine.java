@@ -674,9 +674,7 @@ public final class MbEngine {
                m.facing = Math.max(2, gt.getFrontFacing().ordinal());
             }
          }
-         int meta = tile instanceof bartworks.system.material.TileEntityMetaGeneratedBlock
-               ? ((bartworks.system.material.TileEntityMetaGeneratedBlock)tile).mMetaData : w.getBlockMetadata(p[0], p[1], p[2]);
-         m.put(new MbModel.Cell(p[0] - origin[0], p[1] - origin[1], p[2] - origin[2], block, meta, mteId));
+         m.put(new MbModel.Cell(p[0] - origin[0], p[1] - origin[1], p[2] - origin[2], block, MbWorld.meta(w, p[0], p[1], p[2]), mteId));
       }
       return m;
    }

@@ -14,10 +14,12 @@ public class PacketTest {
    new PacketTaskAction(i,"project").toBytes(b);
    try {new PacketTaskAction().fromBytes(b);throw new AssertionError();} catch(IllegalArgumentException expected){}
   }
-  for(int i=0;i<=4;i++){
+  for(boolean quota:new boolean[]{false,true}){
    ByteBuf b=Unpooled.buffer();
-   new PacketPublicListRequest(i,"1234567890abcdef",2,"test").toBytes(b);
-   new PacketPublicListRequest().fromBytes(b);
+   new PacketPublicListRequest(quota).toBytes(b);
+   PacketPublicListRequest r=new PacketPublicListRequest();
+   r.fromBytes(b);
+   if(r.quota!=quota) throw new AssertionError();
   }
   System.out.println("packet tests OK");
  }

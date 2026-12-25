@@ -101,6 +101,8 @@ public final class OfflinePresetLibrary {
       StudioDocument studioDocument20 = CatalogExtensions.buildIfVariant(presetInfo2);
       if (studioDocument20 != null) {
          return studioDocument20;
+      } else if (presetInfo2.archetype.startsWith(ArchPresets.PREFIX)) {
+         return ArchPresets.build(presetInfo2);
       } else if (presetInfo2.archetype.startsWith("atlas")) {
          return AtlasBlueprints.build(Integer.parseInt(presetInfo2.archetype.substring(5)), presetInfo2.id);
       } else if (presetInfo2.archetype.startsWith("design")) {
@@ -619,6 +621,7 @@ public final class OfflinePresetLibrary {
 
       AtlasBlueprints.register(PRESETS);
       CatalogExtensions.register(PRESETS);
+      ArchPresets.register(PRESETS);
    }
 
    public static class PresetInfo {

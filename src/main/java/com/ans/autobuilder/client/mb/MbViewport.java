@@ -27,6 +27,12 @@ import org.lwjgl.opengl.GL11;
 /** Orbit view of an MbModel inside a GUI rectangle. Orthographic, so picking is a plain parallel ray. */
 @SideOnly(Side.CLIENT)
 public final class MbViewport {
+   /**
+    * Blocks are drawn this far from the origin. GregTech moves each face outwards by one floating point step, which at
+    * coordinate 0 gives a negative denormal instead of rounding away, and some renderers then lose the whole outer side.
+    */
+   private static final int ORIGIN = 16;
+
    private int x, y, w, h;
    private MbModel model;
    private IBlockAccess world;
@@ -206,7 +212,7 @@ public final class MbViewport {
          GL11.glEnable(GL11.GL_DEPTH_TEST);
          GL11.glDepthFunc(GL11.GL_LEQUAL);
          GL11.glDisable(GL11.GL_LIGHTING);
-         GL11.glEnable(GL11.GL_CULL_FACE);
+         GL11.glDisable(GL11.GL_CULL_FACE); // some packs draw outer faces wound backwards; depth test orders them
          GL11.glEnable(GL11.GL_TEXTURE_2D);
          GL11.glEnable(GL11.GL_ALPHA_TEST);
          GL11.glAlphaFunc(GL11.GL_GREATER, 0.1F);
@@ -291,6 +297,8 @@ public final class MbViewport {
       Sliced access = new Sliced(world, layer);
       RenderBlocks render = new RenderBlocks(access);
       Tessellator t = Tessellator.instance;
+      GL11.glPushMatrix();
+      GL11.glTranslatef(-ORIGIN, -ORIGIN, -ORIGIN);
       try {
          for (int pass = 0; pass < 2; pass++) {
             ForgeHooksClient.setRenderPass(pass);
@@ -300,7 +308,7 @@ public final class MbViewport {
                   continue;
                }
                try {
-                  render.renderBlockByRenderType(c.block, c.x, c.y, c.z);
+                  render.renderBlockByRenderType(c.block, c.x + ORIGIN, c.y + ORIGIN, c.z + ORIGIN);
                } catch (Exception e) {
                   // a broken third party renderer only loses its own block
                   render = new RenderBlocks(access);
@@ -309,6 +317,7 @@ public final class MbViewport {
             t.draw();
          }
       } finally {
+         GL11.glPopMatrix();
          ForgeHooksClient.setRenderPass(-1);
       }
    }
@@ -337,7 +346,7 @@ public final class MbViewport {
          return false;
       }
       for (ForgeDirection d : ForgeDirection.VALID_DIRECTIONS) {
-         if (!a.getBlock(c.x + d.offsetX, c.y + d.offsetY, c.z + d.offsetZ).isOpaqueCube()) {
+         if (!a.getBlock(c.x + d.offsetX + ORIGIN, c.y + d.offsetY + ORIGIN, c.z + d.offsetZ + ORIGIN).isOpaqueCube()) {
             return false;
          }
       }
@@ -428,7 +437,7 @@ public final class MbViewport {
       GL11.glEnd();
    }
 
-   /** Full brightness, and air outside the shown layer so the cut faces are drawn. */
+   /** The model moved to ORIGIN: full brightness, and air outside the shown layer so the cut faces are drawn. */
    @SideOnly(Side.CLIENT)
    private static final class Sliced implements IBlockAccess {
       private final IBlockAccess in;
@@ -440,19 +449,19 @@ public final class MbViewport {
       }
 
       private boolean hidden(int y) {
-         return layer >= 0 && y != layer;
+         return layer >= 0 && y - ORIGIN != layer;
       }
 
       public Block getBlock(int x, int y, int z) {
-         return hidden(y) ? Blocks.air : in.getBlock(x, y, z);
+         return hidden(y) ? Blocks.air : in.getBlock(x - ORIGIN, y - ORIGIN, z - ORIGIN);
       }
 
       public TileEntity getTileEntity(int x, int y, int z) {
-         return hidden(y) ? null : in.getTileEntity(x, y, z);
+         return hidden(y) ? null : in.getTileEntity(x - ORIGIN, y - ORIGIN, z - ORIGIN);
       }
 
       public int getBlockMetadata(int x, int y, int z) {
-         return hidden(y) ? 0 : in.getBlockMetadata(x, y, z);
+         return hidden(y) ? 0 : in.getBlockMetadata(x - ORIGIN, y - ORIGIN, z - ORIGIN);
       }
 
       public int getLightBrightnessForSkyBlocks(int x, int y, int z, int min) {

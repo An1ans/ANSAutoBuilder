@@ -123,9 +123,7 @@ public class GuiStyledMaterials extends GuiScreen {
                                  + ":"
                                  + blockMetadata
                                  + ":"
-                                 + Item.getIdFromItem(itemStack.getItem())
-                                 + ":"
-                                 + itemStack.getItemDamage();
+                                 + com.ans.autobuilder.compat.ArchCraft.itemKey(itemStack);
                               GuiStyledMaterials.MaterialRow materialRow = (GuiStyledMaterials.MaterialRow)map.get(text);
                               if (materialRow == null) {
                                  String text2;
@@ -135,7 +133,7 @@ public class GuiStyledMaterials extends GuiScreen {
                                     text2 = block2.getUnlocalizedName();
                                  }
 
-                                 String text3 = Item.getIdFromItem(itemStack.getItem()) + ":" + itemStack.getItemDamage();
+                                 String text3 = com.ans.autobuilder.compat.ArchCraft.itemKey(itemStack);
                                  map.put(text, new GuiStyledMaterials.MaterialRow(this.resolveModId(block2, itemStack), block2, blockMetadata, itemStack, text2, text3, 1));
                               } else {
                                  materialRow.count++;
@@ -343,7 +341,7 @@ public class GuiStyledMaterials extends GuiScreen {
                int value9 = this.listY + 4 + index * 26;
                int value10 = value9 + 3;
                if (value >= value7 && value <= value7 + value4 && value2 >= value10 && value2 <= value10 + value5) {
-                  this.mc.displayGuiScreen(new GuiBlockPicker(this, materialRow.block, materialRow.meta, materialRow.displayName));
+                  this.mc.displayGuiScreen(GuiRegistryBlockPicker.plain(this, "Замінити: " + materialRow.displayName, picked -> this.replaceBlock(materialRow, picked)));
                   return;
                }
 
@@ -359,6 +357,29 @@ public class GuiStyledMaterials extends GuiScreen {
             }
          }
       }
+   }
+
+   private void replaceBlock(GuiStyledMaterials.MaterialRow row, com.ans.aistudio.core.BlockEntry picked) {
+      SchematicWorld world = ClientProxy.schematic;
+      ISchematic schematic = SchematicaHelper.getUnderlyingSchematic(world);
+      if (world == null || schematic == null) return;
+      int count = 0;
+      for (int y = 0; y < schematic.getHeight(); y++) {
+         for (int x = 0; x < schematic.getWidth(); x++) {
+            for (int z = 0; z < schematic.getLength(); z++) {
+               if (schematic.getBlock(x, y, z) == row.block && schematic.getBlockMetadata(x, y, z) == row.meta) {
+                  schematic.setBlock(x, y, z, picked.block, picked.meta);
+                  count++;
+               }
+            }
+         }
+      }
+      RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(world);
+      SchematicPrinter.INSTANCE.refresh();
+      if (this.mc.thePlayer != null) {
+         this.mc.thePlayer.addChatMessage(new ChatComponentText("§a[ANS AutoBuilder]§f Замінено §e" + count + "§f блоків: §7" + row.displayName + "§f -> §a" + picked.getDisplayName()));
+      }
+      this.rebuildList();
    }
 
    public void handleMouseInput() {

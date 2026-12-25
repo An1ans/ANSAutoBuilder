@@ -70,7 +70,8 @@ public class GuiStyledControl extends GuiScreenBase {
    private boolean draggingCoords = false;
    private boolean pendingReinit = false;
    private boolean showWelcomeModal = false;
-   private static final ResourceLocation ANS_BANANA_BADGE = new ResourceLocation("ansautobuilder", "textures/gui/ans_banana_badge.png");
+   private static final ResourceLocation DEVELOPER_BADGE = new ResourceLocation("ansautobuilder", "textures/gui/developer.png");
+   private static final int BADGE = 48;
    private DarkPurpleStyle.StyledButton btnWelcomeOk;
    private int dragOffsetX;
    private int dragOffsetY;
@@ -165,7 +166,7 @@ public class GuiStyledControl extends GuiScreenBase {
       activeTransforms.add(text);
    }
 
-   private static String getActiveTransformsString(SchematicWorld schematicWorld) {
+   public static String getActiveTransformsString(SchematicWorld schematicWorld) {
       ensureTracked(schematicWorld);
       if (activeTransforms.isEmpty()) {
          return "";
@@ -287,18 +288,30 @@ public class GuiStyledControl extends GuiScreenBase {
       }
       this.buttonList.add(new DarkPurpleStyle.StyledButton(19, value2, value3 + (ModConfig.coordsCollapsed ? 266 : 244), 122, 18, "Готово", false));
 
-      int hubX = (168 + this.logicalW - 140) / 2 - 70;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(30, hubX, this.logicalH - 48, 140, 18, "Спільна стройка", false));
-      this.btnAdmin = new RedButton(31, hubX, this.logicalH - 26, 140, 20, "§lАдмін-панель");
+      int middle = (168 + this.logicalW - 140) / 2;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(32, middle - 98, this.logicalH - 26, 140, 18, snowLabel(), false).chosen(DarkPurpleStyle.winter));
+      this.btnAdmin = new RedButton(31, middle - 98, this.logicalH - 50, 140, 20, "§lАдмін-панель");
       this.btnAdmin.visible = PacketHubState.last.admin;
       this.buttonList.add(this.btnAdmin);
       PacketHandler.INSTANCE.sendToServer(new PacketHubAction(BuildHub.REFRESH, ""));
       this.refreshAxisLabels();
    }
 
+   /** A line at the very bottom, a size smaller than the rest. */
+   private void small(String text, int left) {
+      GL11.glPushMatrix();
+      GL11.glScalef(0.75F, 0.75F, 1.0F);
+      this.fontRendererObj.drawString(text, (int)(left / 0.75F), (int)((this.logicalH - 9) / 0.75F), DarkPurpleStyle.TEXT_MUTED);
+      GL11.glPopMatrix();
+   }
+
    private static int[] welcomeTile(int i, int panelX, int panelY, int panelW) {
       int w = (panelW - 24 - 3 * 4) / 4;
       return new int[]{panelX + 12 + i % 4 * (w + 4), panelY + 114 + i / 4 * 22, w, 18};
+   }
+
+   private static String snowLabel() {
+      return "Падаючий сніг: " + (DarkPurpleStyle.winter ? "увімк." : "вимк.");
    }
 
    private static String printerLabel() {
@@ -416,7 +429,7 @@ public class GuiStyledControl extends GuiScreenBase {
                      break;
                   case 5:
                      if (schematicWorld != null) {
-                        ClientProxy.moveSchematicToPlayer(schematicWorld);
+                        com.ans.autobuilder.client.WorldPlacement.moveToPlayer(schematicWorld);
                         this.numericX.setValue(schematicWorld.position.x);
                         this.numericY.setValue(schematicWorld.position.y);
                         this.numericZ.setValue(schematicWorld.position.z);
@@ -545,11 +558,14 @@ public class GuiStyledControl extends GuiScreenBase {
                   case 29:
                      com.ans.autobuilder.client.mb.GuiMultiblocks.open(this);
                      break;
-                  case 30:
-                     this.mc.displayGuiScreen(new GuiBuildHub(this, false));
+                  case 32:
+                     DarkPurpleStyle.winter = !DarkPurpleStyle.winter;
+                     DarkPurpleStyle.save();
+                     guiButton.displayString = snowLabel();
+                     ((DarkPurpleStyle.StyledButton)guiButton).chosen(DarkPurpleStyle.winter);
                      break;
                   case 31:
-                     this.mc.displayGuiScreen(new GuiBuildHub(this, true));
+                     this.mc.displayGuiScreen(new GuiBuildHub(this));
                }
             }
          }
@@ -697,30 +713,21 @@ public class GuiStyledControl extends GuiScreenBase {
       DarkPurpleStyle.section("Показ", value15 + 6, 26, 122);
       DarkPurpleStyle.section("Положення", value15 + 6, 108, 122);
       DarkPurpleStyle.section("Робота", value15 + 6, 190, 122);
-      String text6 = "ANS AutoBuilder 1.6.0 BETA  /  An1ans";
+      String text6 = "ANS AutoBuilder 1.7.0 BETA";
       String text7 = DarkPurpleStyle.frameMetrics();
       if (!text7.isEmpty()) {
-         text6 = text7 + "  /  " + text6;
+         text6 += "  /  " + text7;
       }
 
-      GL11.glPushMatrix();
-      float amount2 = 0.75F;
-      GL11.glScalef(amount2, amount2, 1.0F);
-      int stringWidth3 = this.fontRendererObj.getStringWidth(text6);
-      int value16 = (int)((this.logicalW - 22) / amount2) - stringWidth3;
-      int value17 = (int)((this.logicalH - 10) / amount2);
-      this.fontRendererObj.drawString(text6, value16, value17, DarkPurpleStyle.TEXT_MUTED);
-      GL11.glPopMatrix();
-      GL11.glPushMatrix();
+      this.small(text6, 10);
+      int badgeX = (168 + this.logicalW - 140) / 2 + 50, badgeY = this.logicalH - BADGE - 10;
       GL11.glEnable(GL11.GL_BLEND);
       GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-      GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.95F);
-      this.mc.getTextureManager().bindTexture(ANS_BANANA_BADGE);
-      Gui.func_146110_a(this.logicalW - 19, this.logicalH - 14, 0.0F, 0.0F, 12, 12, 12.0F, 12.0F);
+      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+      this.mc.getTextureManager().bindTexture(DEVELOPER_BADGE);
+      Gui.func_146110_a(badgeX, badgeY, 0.0F, 0.0F, BADGE, BADGE, BADGE, BADGE);
       GL11.glDisable(GL11.GL_BLEND);
-      GL11.glPopMatrix();
-
-      
+      this.small("Розробник An1ans", badgeX + BADGE / 2 - (int)(this.fontRendererObj.getStringWidth("Розробник An1ans") * 0.375F));
 
       super.drawScreen(value, value2, amount);
       if (this.showWelcomeModal) {
@@ -730,7 +737,7 @@ public class GuiStyledControl extends GuiScreenBase {
          int value18 = (this.logicalW - min2) / 2;
          int value19 = (this.logicalH - min3) / 2;
          DarkPurpleStyle.drawOrnatePanel(value18, value19, min2, min3);
-         this.drawCenteredString(this.fontRendererObj, "§lANS AutoBuilder 1.6.0 BETA", value18 + min2 / 2, value19 + 14, -1);
+         this.drawCenteredString(this.fontRendererObj, "§lANS AutoBuilder 1.7.0 BETA", value18 + min2 / 2, value19 + 14, -1);
          this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, DarkPurpleStyle.TEXT_PRIMARY);
          this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, DarkPurpleStyle.TEXT_PRIMARY);
          String text8 = "§9§nhttps://discord.gg/wgqgTbTrT";

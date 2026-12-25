@@ -47,6 +47,7 @@ public class ModConfig {
    public static boolean showMissingRed = true;
    public static boolean showWrongYellow = true;
    public static boolean showExtraBlue = true;
+   public static int placementCorner;
    public static boolean showCorrectGreen = false;
    public static boolean enableScheduler = true;
    public static int schedulerStartHour = 0;
@@ -57,11 +58,6 @@ public class ModConfig {
    public static boolean claimCheckBlockPlaceEvent = true;
    public static boolean claimBypassForOp = false;
    public static boolean requireServerUtilities = true;
-   public static boolean enableLiveCollaboration = true;
-   public static int liveMaxSessions = 16;
-   public static int liveMaxMembers = 8;
-   public static int liveMaxBlocks = 50000;
-   public static int liveEditsPerSecond = 20;
 
    public static void init(File file) {
       config = new Configuration(file);
@@ -98,10 +94,10 @@ public class ModConfig {
             "deluxePermissionNode",
             "permissions",
             "ansautobuilder.deluxe",
-            "Право (permission node) у Bukkit / LuckPerms / Vault, яке дає режим Deluxe (будівництво без обмеження відстані)."
+            "Право (permission node) у ServerUtilities / Bukkit / LuckPerms, яке дає режим Deluxe (будівництво без обмеження відстані)."
          );
          deluxeGroupName = config.getString(
-            "deluxeGroupName", "permissions", "deluxe", "Назва групи у LuckPerms (або право group.<назва>), яка вважається привілеєм Deluxe."
+            "deluxeGroupName", "permissions", "deluxe", "Назва рангу ServerUtilities (або групи LuckPerms), яка дає Deluxe: /ranks create deluxe, /ranks add <нік> deluxe."
          );
          opCountsAsDeluxe = config.getBoolean(
             "opCountsAsDeluxe", "permissions", false, "Чи вважати операторів сервера (OP) власниками привілею Deluxe (у одиночній грі гравець зазвичай OP)."
@@ -110,7 +106,7 @@ public class ModConfig {
             "deluxePlayers",
             "permissions",
             new String[0],
-            "Список нікнеймів гравців з привілеєм Deluxe для чистого Forge-сервера без плагінів (також керується командою /ansdeluxe)."
+            "Старий список ніків із Deluxe. Діє й далі, але краще видавати ранг у ServerUtilities."
          );
          config.addCustomCategoryComment(
             "blacklist",
@@ -191,6 +187,7 @@ public class ModConfig {
          showWrongYellow = config.getBoolean("showWrongYellow", "hologram", true, "Підсвічувати неправильні блоки (інший блок/мета) жовтим.");
          showExtraBlue = config.getBoolean("showExtraBlue", "hologram", true, "Підсвічувати зайві блоки у світі синім.");
          showCorrectGreen = config.getBoolean("showCorrectGreen", "hologram", false, "Підсвічувати правильні блоки зеленим (false = приховано).");
+         placementCorner = config.getInt("placementCorner", "hologram", 0, 0, 2, "Де з'являється схема перед гравцем: 0 = по центру, 1 = ви біля правого кута, 2 = ви біля лівого кута.");
          config.addCustomCategoryComment(
             "scheduler",
             "ПЛАНУВАЛЬНИК БУДІВНИЦТВА (ЛИШЕ ДЛЯ ПРИВІЛЕЮ DELUXE).\nДозволяє запускати будівництво вночі або у визначені години реального часу. Завдання чекають повернення авторизованого гравця."
@@ -211,21 +208,6 @@ public class ModConfig {
          schedulerForceNightOnly = config.getBoolean(
             "schedulerForceNightOnly", "scheduler", false, "Якщо true — усі плановані завдання будуються лише вночі (ігровий час >= 13000)."
          );
-         config.addCustomCategoryComment(
-            "collaboration", "СПІЛЬНЕ РЕДАГУВАННЯ СХЕМ. Сервер контролює доступ, кількість сесій, учасників і обсяг правок. Не змінює світ напряму."
-         );
-         enableLiveCollaboration = config.getBoolean("enableLiveCollaboration", "collaboration", true, "Дозволити Live Collaboration на цьому сервері.");
-         liveMaxSessions = config.getInt("liveMaxSessions", "collaboration", 16, 1, 64, "Максимум одночасних активних сесій на сервері.");
-         liveMaxMembers = config.getInt("liveMaxMembers", "collaboration", 8, 2, 32, "Максимум учасників однієї сесії включно з власником.");
-         liveMaxBlocks = config.getInt(
-            "liveMaxBlocks",
-            "collaboration",
-            50000,
-            1,
-            250000,
-            "Максимум вокселів об’єму однієї спільної схеми (включно з повітрям: ширина × висота × довжина)."
-         );
-         liveEditsPerSecond = config.getInt("liveEditsPerSecond", "collaboration", 20, 1, 100, "Максимум операцій редагування на одного учасника за секунду.");
          config.addCustomCategoryComment(
             "claims",
             "ЗАХИСТ ВІД БУДІВНИЦТВА НА ЧУЖИХ ПРИВАТАХ.\nВиконує базову перевірку Minecraft, Forge BlockEvent.PlaceEvent та спробу перевірки через ServerUtilities. Сторонні плагіни приватів потрібно перевірити перед використанням."
@@ -306,38 +288,6 @@ public class ModConfig {
 
    public static boolean isDimensionBlocked(int number3) {
       return enableDimensionLimits && BLACKLIST_DIM_SET.contains(number3);
-   }
-
-   public static boolean addDeluxePlayer(String string2) {
-      ArrayList<String> arrayList = new ArrayList<>(Arrays.asList(deluxePlayers));
-
-      for (String string3 : arrayList) {
-         if (string3.equalsIgnoreCase(string2)) {
-            return false;
-         }
-      }
-
-      arrayList.add(string2);
-      saveDeluxeList(arrayList);
-      return true;
-   }
-
-   public static boolean removeDeluxePlayer(String string4) {
-      ArrayList<String> arrayList2 = new ArrayList<>(Arrays.asList(deluxePlayers));
-      boolean flag = false;
-
-      for (int number4 = arrayList2.size() - 1; number4 >= 0; number4--) {
-         if (((String)arrayList2.get(number4)).equalsIgnoreCase(string4)) {
-            arrayList2.remove(number4);
-            flag = true;
-         }
-      }
-
-      if (flag) {
-         saveDeluxeList(arrayList2);
-      }
-
-      return flag;
    }
 
    private static String normalizeSchemKey(String string5) {
@@ -483,15 +433,7 @@ public class ModConfig {
          config.get("hologram", "showWrongYellow", true).set(showWrongYellow);
          config.get("hologram", "showExtraBlue", true).set(showExtraBlue);
          config.get("hologram", "showCorrectGreen", false).set(showCorrectGreen);
-         config.save();
-      }
-   }
-
-   private static void saveDeluxeList(List<String> list) {
-      deluxePlayers = list.toArray(new String[0]);
-      if (config != null) {
-         Property get3 = config.get("permissions", "deluxePlayers", new String[0]);
-         get3.set(deluxePlayers);
+         config.get("hologram", "placementCorner", 0).set(placementCorner);
          config.save();
       }
    }

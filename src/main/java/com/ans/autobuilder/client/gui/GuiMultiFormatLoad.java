@@ -413,13 +413,13 @@ public class GuiMultiFormatLoad extends GuiScreen {
             if (intArray != null) {
                schematicWorld.position.set(intArray[0], intArray[1], intArray[2]);
             } else {
-               ClientProxy.moveSchematicToPlayer(schematicWorld);
+               com.ans.autobuilder.client.WorldPlacement.moveToPlayer(schematicWorld);
             }
 
             
             } else {
             net.minecraft.client.entity.EntityClientPlayerMP player = this.mc.thePlayer;
-            int facing = Math.floorMod((int)Math.floor(player.rotationYaw / 90.0 + 0.5), 4);
+            int facing = com.ans.autobuilder.client.WorldPlacement.facing(player.rotationYaw);
             StringBuilder transforms = new StringBuilder();
             for (int turn = 0; turn < facing; turn++) {
                schematicWorld.rotate(ForgeDirection.UP);
@@ -427,15 +427,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
                transforms.append("RY");
             }
             GuiStyledControl.setActiveTransforms(schematicWorld, transforms.toString());
-            int w = schematicWorld.getWidth(), l = schematicWorld.getLength();
-            int x = (int)Math.round(player.posX - w * 0.5);
-            int z = (int)Math.round(player.posZ - l * 0.5);
-            int px = (int)Math.floor(player.posX), pz = (int)Math.floor(player.posZ);
-            if (facing == 0) z = pz + 1;
-            if (facing == 1) x = px - w;
-            if (facing == 2) z = pz - l;
-            if (facing == 3) x = px + 1;
-            schematicWorld.position.set(x, (int)Math.floor(player.boundingBox.minY), z);
+            com.ans.autobuilder.client.WorldPlacement.moveToPlayer(schematicWorld);
             }
             ModTileCompat.initClientSchematicWorld(schematicWorld);
             com.ans.autobuilder.network.ClientStatusCache.gizmoEnabled = true;

@@ -3,6 +3,8 @@ package com.ans.aistudio.core;
 import com.ans.aistudio.AnsAiStudio;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.editor.EditorTools;
+import com.ans.aistudio.editor.Plan;
+import com.ans.aistudio.editor.Turn;
 import com.github.lunatrius.schematica.Schematica;
 import com.github.lunatrius.schematica.api.ISchematic;
 import com.github.lunatrius.schematica.client.renderer.RendererSchematicGlobal;
@@ -22,7 +24,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.concurrent.ConcurrentHashMap;
@@ -344,12 +345,13 @@ public class StudioDocument {
       int value226 = this.length;
       int value227 = this.width;
       BlockEntry[] blockEntryArray = new BlockEntry[value226 * this.height * value227];
+      int[][] turn = com.ans.autobuilder.compat.ArchCraft.rotation(1);
 
       for (int index297 = 0; index297 < this.height; index297++) {
          for (int index298 = 0; index298 < this.length; index298++) {
             for (int index299 = 0; index299 < this.width; index299++) {
                int value228 = this.length - 1 - index298;
-               blockEntryArray[(index297 * value227 + index299) * value226 + value228] = this.getBlock(index299, index297, index298);
+               blockEntryArray[(index297 * value227 + index299) * value226 + value228] = Turn.block(this.getBlock(index299, index297, index298), Turn.CLOCKWISE);
             }
          }
       }
@@ -363,37 +365,24 @@ public class StudioDocument {
    }
 
    public void flipX() {
-      this.beginAction("Flip X");
-
-      for (int index297 = 0; index297 < this.height; index297++) {
-         for (int index298 = 0; index298 < this.length; index298++) {
-            for (int index299 = 0; index299 < this.width / 2; index299++) {
-               int value226 = this.width - 1 - index299;
-               BlockEntry block11 = this.getBlock(index299, index297, index298);
-               BlockEntry block12 = this.getBlock(value226, index297, index298);
-               this.setBlockWithHistory(index299, index297, index298, block12);
-               this.setBlockWithHistory(value226, index297, index298, block11);
-            }
-         }
-      }
-
-      this.commitAction();
+      this.flip(true);
    }
 
    public void flipZ() {
-      this.beginAction("Flip Z");
+      this.flip(false);
+   }
 
-      for (int index297 = 0; index297 < this.height; index297++) {
-         for (int index298 = 0; index298 < this.length / 2; index298++) {
-            int value226 = this.length - 1 - index298;
+   /** Mirrors the selection, or the whole scene when nothing is selected. */
+   private void flip(boolean alongX) {
+      int x0 = this.hasSelection ? this.selMinX : 0, x1 = this.hasSelection ? this.selMaxX : this.width - 1;
+      int y0 = this.hasSelection ? this.selMinY : 0, y1 = this.hasSelection ? this.selMaxY : this.height - 1;
+      int z0 = this.hasSelection ? this.selMinZ : 0, z1 = this.hasSelection ? this.selMaxZ : this.length - 1;
+      int op = alongX ? Turn.MIRROR_X : Turn.MIRROR_Z;
+      BlockEntry[] old = this.voxels.clone();
+      this.beginAction(alongX ? "Дзеркало X" : "Дзеркало Z");
 
-            for (int index299 = 0; index299 < this.width; index299++) {
-               BlockEntry block11 = this.getBlock(index299, index297, index298);
-               BlockEntry block12 = this.getBlock(index299, index297, value226);
-               this.setBlockWithHistory(index299, index297, index298, block12);
-               this.setBlockWithHistory(index299, index297, value226, block11);
-            }
-         }
+      for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) {
+         this.setBlockWithHistory(x, y, z, Turn.block(old[alongX ? this.index(x0 + x1 - x, y, z) : this.index(x, y, z0 + z1 - z)], op));
       }
 
       this.commitAction();
@@ -405,7 +394,7 @@ public class StudioDocument {
       for (int index297 = 1; index297 < this.height - 1; index297++) {
          for (int index298 = 1; index298 < this.length - 1; index298++) {
             for (int index299 = 1; index299 < this.width - 1; index299++) {
-               if (!this.getBlock(index299, index297, index298).isAir()
+               if ((!this.hasSelection || this.selected(index299, index297, index298)) && !this.getBlock(index299, index297, index298).isAir()
                   && !this.getBlock(index299 + 1, index297, index298).isAir()
                   && !this.getBlock(index299 - 1, index297, index298).isAir()
                   && !this.getBlock(index299, index297 + 1, index298).isAir()
@@ -510,17 +499,88 @@ public class StudioDocument {
 
    public void setBlockWithSymmetry(int value226, int value227, int value228, BlockEntry blockEntry57) {
       this.setEditableCell(value226, value227, value228, blockEntry57);
+      BlockEntry mirrored = this.symmetryX ? Turn.block(blockEntry57, Turn.MIRROR_X) : null;
       if (this.symmetryX) {
-         this.setEditableCell(this.width - 1 - value226, value227, value228, blockEntry57);
+         this.setEditableCell(this.width - 1 - value226, value227, value228, mirrored);
       }
 
       if (this.symmetryZ) {
-         this.setEditableCell(value226, value227, this.length - 1 - value228, blockEntry57);
+         this.setEditableCell(value226, value227, this.length - 1 - value228, Turn.block(blockEntry57, Turn.MIRROR_Z));
       }
 
       if (this.symmetryX && this.symmetryZ) {
-         this.setEditableCell(this.width - 1 - value226, value227, this.length - 1 - value228, blockEntry57);
+         this.setEditableCell(this.width - 1 - value226, value227, this.length - 1 - value228, Turn.block(mirrored, Turn.MIRROR_Z));
       }
+   }
+
+   /** A separate scene with the same blocks and settings, for a preview. */
+   public StudioDocument copy() {
+      StudioDocument copy = new StudioDocument(this.name, 1, 1, 1);
+      copy.restoreSnapshot(this.createSnapshot());
+      copy.ownFile = this.ownFile;
+      copy.dirty = this.dirty;
+      copy.activeLayer = this.activeLayer;
+      copy.symmetryX = this.symmetryX;
+      copy.symmetryZ = this.symmetryZ;
+      System.arraycopy(this.layerVisible, 0, copy.layerVisible, 0, 5);
+      System.arraycopy(this.layerLocked, 0, copy.layerLocked, 0, 5);
+      if (this.hasSelection) copy.setSelection(this.selMinX, this.selMinY, this.selMinZ, this.selMaxX, this.selMaxY, this.selMaxZ);
+      return copy;
+   }
+
+   /**
+    * Applies a plan as one step of history: with symmetry, respecting locked layers, growing the scene where needed.
+    * Returns {changed blocks, shift along x, shift along z}, or null when the scene cannot grow that much.
+    */
+   public int[] apply(String label, Plan plan) {
+      int x0 = 0, z0 = 0, x1 = this.width, y1 = this.height, z1 = this.length;
+      for (long key : plan.cells.keySet()) {
+         if (plan.cells.get(key).isAir()) continue;
+         x0 = Math.min(x0, Plan.x(key)); x1 = Math.max(x1, Plan.x(key) + 1);
+         z0 = Math.min(z0, Plan.z(key)); z1 = Math.max(z1, Plan.z(key) + 1);
+         y1 = Math.max(y1, Plan.y(key) + 1);
+      }
+      if (this.symmetryX) { int out = Math.max(-x0, x1 - this.width); x0 = -out; x1 = this.width + out; }
+      if (this.symmetryZ) { int out = Math.max(-z0, z1 - this.length); z0 = -out; z1 = this.length + out; }
+      int w = x1 - x0, l = z1 - z0;
+      if (w > MAX_AXIS || y1 > MAX_AXIS || l > MAX_AXIS || (long)w * y1 * l > MAX_VOXELS) return null;
+      boolean grow = w != this.width || y1 != this.height || l != this.length;
+      Snapshot before = grow ? this.createSnapshot() : null;
+      int[] sel = this.hasSelection ? new int[]{this.selMinX - x0, this.selMinY, this.selMinZ - z0, this.selMaxX - x0, this.selMaxY, this.selMaxZ - z0} : null;
+      this.beginAction(label);
+      if (grow) {
+         this.openAction = null;
+         BlockEntry[] next = new BlockEntry[w * y1 * l];
+         java.util.Arrays.fill(next, BlockEntry.AIR);
+         for (int y = 0; y < this.height; y++) for (int z = 0; z < this.length; z++)
+            System.arraycopy(this.voxels, this.index(0, y, z), next, (y * l + z - z0) * w - x0, this.width);
+         this.voxels = next;
+         this.width = w;
+         this.height = y1;
+         this.length = l;
+      }
+      int changed = 0;
+      for (int pass = 3; pass >= 0; pass--) {
+         boolean mx = (pass & 1) != 0, mz = (pass & 2) != 0;
+         if (mx && !this.symmetryX || mz && !this.symmetryZ) continue;
+         for (Map.Entry<Long, BlockEntry> cell : plan.cells.entrySet()) {
+            int x = Plan.x(cell.getKey()) - x0, y = Plan.y(cell.getKey()), z = Plan.z(cell.getKey()) - z0;
+            BlockEntry block = cell.getValue();
+            if (mx) { x = w - 1 - x; block = Turn.block(block, Turn.MIRROR_X); }
+            if (mz) { z = l - 1 - z; block = Turn.block(block, Turn.MIRROR_Z); }
+            if (!this.getBlock(x, y, z).equals(block)) {
+               this.setEditableCell(x, y, z, block);
+               if (this.getBlock(x, y, z).equals(block)) changed++;
+            }
+         }
+      }
+      if (grow) {
+         this.recordTransform(label, before);
+         this.revision++;
+         this.dirty = true;
+      } else this.commitAction();
+      if (sel != null) this.setSelection(sel[0], sel[1], sel[2], sel[3], sel[4], sel[5]);
+      return new int[]{changed, -x0, -z0};
    }
 
    private void setEditableCell(int value226, int value227, int value228, BlockEntry blockEntry57) {
@@ -924,33 +984,6 @@ public class StudioDocument {
       }
    }
 
-   public int stackSelectionX(int value226) {
-      if (!this.hasSelection) {
-         return 0;
-      } else {
-         int value227 = this.selMaxX - this.selMinX + 1;
-         int value228 = 0;
-         this.beginAction("Stack X");
-
-         for (int index297 = 1; index297 <= value226; index297++) {
-            for (int index298 = this.selMinY; index298 <= this.selMaxY; index298++) {
-               for (int index299 = this.selMinZ; index299 <= this.selMaxZ; index299++) {
-                  for (int index300 = this.selMinX; index300 <= this.selMaxX; index300++) {
-                     int value229 = index300 + index297 * value227;
-                     if (this.inBounds(value229, index298, index299)) {
-                        this.setBlockWithHistory(value229, index298, index299, this.getBlock(index300, index298, index299));
-                        value228++;
-                     }
-                  }
-               }
-            }
-         }
-
-         this.commitAction();
-         return value228;
-      }
-   }
-
    public int autoLight(int value226) {
       int value227 = Math.max(3, value226);
       int value228 = 0;
@@ -971,34 +1004,6 @@ public class StudioDocument {
 
       this.commitAction();
       return value228;
-   }
-
-   public int mixFillSelection(BlockEntry[] blockEntryArray) {
-      if (blockEntryArray != null && blockEntryArray.length != 0) {
-         int value226 = this.hasSelection ? this.selMinX : 0;
-         int value227 = this.hasSelection ? this.selMinY : this.activeLayer;
-         int value228 = this.hasSelection ? this.selMinZ : 0;
-         int value229 = this.hasSelection ? this.selMaxX : this.width - 1;
-         int value230 = this.hasSelection ? this.selMaxY : this.activeLayer;
-         int value231 = this.hasSelection ? this.selMaxZ : this.length - 1;
-         Random random3 = new Random();
-         int value232 = 0;
-         this.beginAction("Mix Fill");
-
-         for (int index297 = value227; index297 <= value230; index297++) {
-            for (int index298 = value228; index298 <= value231; index298++) {
-               for (int index299 = value226; index299 <= value229; index299++) {
-                  this.setBlockWithHistory(index299, index297, index298, blockEntryArray[random3.nextInt(blockEntryArray.length)]);
-                  value232++;
-               }
-            }
-         }
-
-         this.commitAction();
-         return value232;
-      } else {
-         return 0;
-      }
    }
 
    public boolean cropToContent() {
@@ -1078,6 +1083,7 @@ public class StudioDocument {
                BlockEntry block11 = this.getBlock(index299, index297, index298);
                if (!block11.isAir()) {
                   schematic2.setBlock(index299, index297, index298, block11.block, block11.meta);
+                  com.ans.autobuilder.client.editor.GtBlocks.attachTileEntity(schematic2, index299, index297, index298, block11.block, block11.meta, block11.tile);
                }
             }
          }
@@ -1093,11 +1099,13 @@ public class StudioDocument {
          schematicWorld.isRendering = true;
          ClientProxy.schematic = schematicWorld;
          if (entityPlayer != null) {
-            ClientProxy.moveSchematicToPlayer(schematicWorld);
+            com.ans.autobuilder.client.WorldPlacement.moveToPlayer(schematicWorld);
          }
 
          RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
          RendererSchematicGlobal.INSTANCE.refresh();
+         // A printer left switched on would otherwise tick without a schematic and crash the game.
+         com.github.lunatrius.schematica.client.printer.SchematicPrinter.INSTANCE.setSchematic(schematicWorld);
          return true;
       } catch (Throwable throwable25) {
          AnsAiStudio.LOG.error("Failed to push schematic to Schematica", throwable25);
@@ -1122,7 +1130,7 @@ public class StudioDocument {
                   for (int index299 = 0; index299 < width12; index299++) {
                      Block block11 = schematicWorld.getBlock(index299, index297, index298);
                      int blockMetadata = schematicWorld.getBlockMetadata(index299, index297, index298);
-                     blockEntryArray[(index297 * length11 + index298) * width12 + index299] = block11 != null && block11 != Blocks.air ? new BlockEntry(block11, blockMetadata) : BlockEntry.AIR;
+                     blockEntryArray[(index297 * length11 + index298) * width12 + index299] = BlockEntry.of(block11, blockMetadata, schematicWorld.getTileEntity(index299, index297, index298));
                   }
                }
             }
@@ -1229,9 +1237,7 @@ public class StudioDocument {
                      for (int index299 = 0; index299 < width12; index299++) {
                         Block block11 = iSchematic.getBlock(index299, index297, index298);
                         int blockMetadata = iSchematic.getBlockMetadata(index299, index297, index298);
-                        blockEntryArray[(index297 * length11 + index298) * width12 + index299] = block11 != null && block11 != Blocks.air
-                           ? new BlockEntry(block11, blockMetadata)
-                           : BlockEntry.AIR;
+                        blockEntryArray[(index297 * length11 + index298) * width12 + index299] = BlockEntry.of(block11, blockMetadata, iSchematic.getTileEntity(index299, index297, index298));
                      }
                   }
                }

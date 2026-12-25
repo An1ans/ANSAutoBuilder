@@ -7,7 +7,6 @@ import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.autobuilder.network.ClientStatusCache;
-import com.ans.autobuilder.network.PacketLiveState;
 import com.ans.autobuilder.network.PacketPublicDownloadChunk;
 import com.ans.autobuilder.network.PacketSyncBuildProgress;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -64,11 +63,6 @@ public class ClientHooks extends SideHooks {
          ClientStatusCache.completionNoticeText = packetSyncBuildProgress.completionText;
          ClientStatusCache.completionNoticeUntilMs = System.currentTimeMillis() + 5500L;
       }
-   }
-
-   @Override
-   public void onLiveState(PacketLiveState message) {
-      LiveClientState.receive(message);
    }
 
    @Override

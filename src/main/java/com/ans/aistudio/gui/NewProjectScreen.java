@@ -1,6 +1,7 @@
 package com.ans.aistudio.gui;
 
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import com.ans.aistudio.core.Scenes;
 import com.ans.aistudio.core.StudioDocument;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -10,12 +11,12 @@ import org.lwjgl.input.Keyboard;
 final class NewProjectScreen extends GuiScreen {
    private final GuiAnsStudio parent;
    private final GuiTextField[] inputs = new GuiTextField[4];
-   private final String[] defaults = new String[]{"Проєкт", "48", "16", "32"};
+   private final String[] defaults = new String[]{"Схема " + (Scenes.get().tabs().size() + 1), "48", "16", "32"};
    private final int[][] presets = new int[][]{{16, 16, 16}, {48, 16, 32}, {64, 32, 64}};
    private int left;
    private int top;
    private int selected;
-   private String message = "Попередню схему можна повернути через Ctrl+Z";
+   private String message = "Відкриється в новій вкладці, поточна лишиться";
 
    NewProjectScreen(GuiAnsStudio guiAnsStudio) {
       this.parent = guiAnsStudio;

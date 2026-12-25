@@ -456,11 +456,9 @@ final class GuiGtnhCatalog extends GuiScreen {
       if (this.selected != null) {
          if (index != 1 && !this.canWorld()) {
             this.status = "Ця дія доступна у відкритому світі.";
-         } else if ((index == 1 || index == 4) && this.armed != index) {
+         } else if (index == 4 && this.armed != index) {
             this.armed = index;
-            this.status = index == 1
-               ? "Ще один клік «Відкрити» замінить поточну схему. Можна скасувати через Undo."
-               : "Ще один клік «Автобудівник» передасть замовлення для цієї схеми.";
+            this.status = "Ще один клік «Автобудівник» передасть замовлення для цієї схеми.";
          } else {
             this.armed = 0;
 
@@ -612,7 +610,7 @@ final class GuiGtnhCatalog extends GuiScreen {
       this.text("×" + this.scale, index9 + 34, index8 + 5, 30, UiTheme.TEXT_PRIMARY);
       this.box("+", index9 + 67, index8, 23, 19, index, index2, false, this.scale < 4);
       this.box(this.expanded ? "Деталі: більше" : "Деталі: базові", index3 - 101, index8, 92, 19, index, index2, this.expanded, true);
-      String[] string = new String[]{this.armed == 1 ? "Підтвердити" : "Відкрити", "У Schematica", "Зберегти", this.armed == 4 ? "Підтвердити" : "Автобудівник"};
+      String[] string = new String[]{"Відкрити", "У Schematica", "Зберегти", this.armed == 4 ? "Підтвердити" : "Автобудівник"};
 
       for (int index6 = 1; index6 <= 4; index6++) {
          this.box(

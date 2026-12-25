@@ -3,6 +3,7 @@ package com.ans.autobuilder.builder;
 import appeng.api.config.SecurityPermissions;
 import appeng.api.networking.crafting.ICraftingJob;
 import appeng.api.networking.crafting.ICraftingLink;
+import com.ans.autobuilder.compat.ArchCraft;
 import com.ans.autobuilder.compat.AE2Helper;
 import com.ans.autobuilder.compat.ClaimProtectionHelper;
 import com.ans.autobuilder.compat.DeluxeHelper;
@@ -17,9 +18,8 @@ import com.ans.autobuilder.network.PacketSyncBuildProgress;
 import com.ans.autobuilder.network.PacketSyncMaterialsStatus;
 import com.ans.autobuilder.network.PacketSyncTasks;
 import com.ans.autobuilder.network.PacketTaskAction;
-import com.ans.autobuilder.server.LiveCollaboration;
 import com.ans.autobuilder.server.PublicSchematicManager;
-import com.ans.autobuilder.server.SharedStash;
+import com.ans.autobuilder.server.StashRefund;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent;
@@ -174,8 +174,8 @@ public class ServerAutoBuilder {
       STAGING_NEXT.clear();
       OVERFLOWED.clear();
       LAST_MATERIALS_MS.clear();
+      DeluxeHelper.reset();
       PublicSchematicManager.resetTransfers();
-      LiveCollaboration.reset();
       DAILY_QUOTA_USED.clear();
       currentQuotaDay = "";
       emergencyLocked = false;
@@ -191,7 +191,7 @@ public class ServerAutoBuilder {
 
             persistenceFile = new File(file2, "tasks.dat");
             loadTasksFromDisk();
-            BuildHub.load(file2);
+            StashRefund.load(file2);
          } catch (Throwable ex) {
          }
       }
@@ -199,9 +199,7 @@ public class ServerAutoBuilder {
 
    public static void onServerStopping() {
       serverStopping = true;
-      BuildHub.save();
       PublicSchematicManager.resetTransfers();
-      LiveCollaboration.reset();
       requests.clear();
       STAGING_BUFFERS.clear();
       saveTasksToDisk();
@@ -272,6 +270,7 @@ public class ServerAutoBuilder {
          }
 
          PacketHandler.INSTANCE.sendTo(new PacketSyncBoundKey(flag, value, isDeluxe, ModConfig.normalBuildRadius), player);
+         DeluxeHelper.sent(player, isDeluxe);
          syncTasksToPlayer(player);
          syncProgressToPlayer(player, buildJob, false, "");
       }
@@ -321,13 +320,6 @@ public class ServerAutoBuilder {
    }
 
    @SubscribeEvent
-   public void onWorldSave(net.minecraftforge.event.world.WorldEvent.Save event) {
-      if (!event.world.isRemote && event.world.provider.dimensionId == 0) {
-         BuildHub.save();
-      }
-   }
-
-   @SubscribeEvent
    public void onPlayerLogin(PlayerLoggedInEvent playerLoggedInEvent) {
       if (playerLoggedInEvent.player instanceof EntityPlayerMP) {
          EntityPlayerMP player = (EntityPlayerMP)playerLoggedInEvent.player;
@@ -348,8 +340,8 @@ public class ServerAutoBuilder {
       if (playerLoggedOutEvent.player != null) {
          UUID uuid = playerLoggedOutEvent.player.getUniqueID();
          STAGING_BUFFERS.remove(uuid);
+         DeluxeHelper.forget(uuid);
          PublicSchematicManager.forget(uuid);
-         LiveCollaboration.forget(uuid);
          dirty = true;
       }
    }
@@ -798,13 +790,9 @@ public class ServerAutoBuilder {
             String text = (String)list.get(i);
 
             try {
-               String[] texts = text.split(":");
-               int value4 = Integer.parseInt(texts[0]);
-               int value5 = texts.length > 1 ? Integer.parseInt(texts[1]) : 0;
-               Item item = Item.getItemById(value4);
-               if (item != null) {
-                  ItemStack stack = new ItemStack(item, 1, value5);
-                  int value6 = value4 << 16 ^ value5;
+               ItemStack stack = ArchCraft.fromItemKey(text);
+               if (stack != null) {
+                  int value6 = Item.getIdFromItem(stack.getItem()) << 16 ^ stack.getItemDamage();
                   if (AE2Helper.canAccess(flag2, value2, player, cachedMEHandle, SecurityPermissions.EXTRACT)) {
                      longs[i] = AE2Helper.getAvailableInME(flag2, value2, stack, value6, cachedMEHandle);
                   }
@@ -1039,13 +1027,15 @@ public class ServerAutoBuilder {
 
          abortOverflowedUploads();
          this.tickCounter++;
+         if (this.tickCounter % 20 == 0) {
+            DeluxeHelper.tick(MinecraftServer.getServer());
+         }
          if (this.tickCounter % 100 == 0) {
             this.expireIdleUploads();
          }
 
-         LiveCollaboration.tick();
-         if (this.tickCounter % 10 == 0) {
-            BuildHub.tick();
+         if (this.tickCounter % 100 == 0) {
+            StashRefund.tick();
          }
          for (ServerAutoBuilder.BuildJob job : ACTIVE_JOBS.values()) {
             job.loadNs = job.loadNs * 0.95 + job.tickNs * 0.05;
@@ -1416,6 +1406,10 @@ public class ServerAutoBuilder {
                } else {
                   boolean flag = player != null && player.capabilities.isCreativeMode;
                   NBTTagCompound tag = buildBlock.tileNbt == null ? null : ModTileCompat.validatedBuildTile(block, buildBlock.tileNbt);
+                  // A shape without its data is a broken block, in creative too.
+                  if (tag == null && ArchCraft.isShape(block)) {
+                     return 0;
+                  }
                   if (buildBlock.tileNbt != null && tag == null) {
                      long lastClaimNotifyMs = System.currentTimeMillis();
                      if (lastClaimNotifyMs - buildJob.lastClaimNotifyMs > 8000L) {
@@ -1441,8 +1435,6 @@ public class ServerAutoBuilder {
                      return 0;
                   } else {
                      ArrayList<ItemStack> list2 = new ArrayList<>(list.size());
-                     SharedStash stash = BuildHub.STASHES.get(buildJob.taskId);
-                     ArrayList<SharedStash.Entry> fromStash = new ArrayList<>();
                      if (!flag) {
                         long value = System.currentTimeMillis();
 
@@ -1464,12 +1456,6 @@ public class ServerAutoBuilder {
                         for (int i = 0; i < list.size(); i++) {
                            ItemStack stack2 = (ItemStack)list.get(i);
                            int itemDamage = Item.getIdFromItem(stack2.getItem()) << 16 ^ stack2.getItemDamage();
-                           SharedStash.Entry shared = stash == null ? null : stash.take(stack2);
-                           if (shared != null) {
-                              fromStash.add(shared);
-                              buildJob.unavailableMaterials.remove(itemDamage);
-                              continue;
-                           }
                            boolean flag2 = player != null && this.consumeFromInventory(player.inventory, stack2);
                            String text = null;
                            if (!flag2) {
@@ -1482,9 +1468,6 @@ public class ServerAutoBuilder {
                            }
 
                            if (!flag2) {
-                              for (SharedStash.Entry back : fromStash) {
-                                 stash.giveBack(back);
-                              }
                               for (int j = 0; j < list2.size(); j++) {
                                  ItemStack stack3 = ((ItemStack)list2.get(j)).copy();
                                  player.inventory.addItemStackToInventory(stack3);
@@ -1558,9 +1541,6 @@ public class ServerAutoBuilder {
                         return 1;
                      } else {
                         if (block3 == block2 && world.getBlockMetadata(buildBlock.x, buildBlock.y, buildBlock.z) == blockMetadata) {
-                           for (SharedStash.Entry back : fromStash) {
-                              stash.giveBack(back);
-                           }
                            for (ItemStack stack : list2) {
                               ItemStack stack2 = stack.copy();
                               player.inventory.addItemStackToInventory(stack2);
@@ -1630,8 +1610,6 @@ public class ServerAutoBuilder {
          for (ItemStack stack : list2) {
             int value = 0;
 
-            SharedStash stash = BuildHub.STASHES.get(buildJob.taskId);
-            value = stash == null ? 0 : stash.count(stack);
             for (ItemStack stack2 : player.inventory.mainInventory) {
                if (stack2 != null && sameItem(stack, stack2)) {
                   value += stack2.stackSize;
@@ -1836,7 +1814,6 @@ public class ServerAutoBuilder {
       tag.setBoolean("deluxe", buildJob.isDeluxe);
       tag.setBoolean("paused", buildJob.paused);
       tag.setBoolean("queued", flag);
-      tag.setBoolean("shared", buildJob.shared);
       tag.setInteger("schedMode", buildJob.scheduleMode);
       tag.setBoolean("allowOffline", buildJob.allowOffline);
       tag.setInteger("placedCount", buildJob.placedCount);
@@ -1952,7 +1929,6 @@ public class ServerAutoBuilder {
                   );
                   buildJob.paused = emergencyLocked || compoundTagAt.getBoolean("paused");
                   buildJob.scheduleMode = compoundTagAt.getInteger("schedMode");
-                  buildJob.shared = compoundTagAt.getBoolean("shared");
                   buildJob.allowOffline = compoundTagAt.getBoolean("allowOffline");
                   buildJob.placedCount = compoundTagAt.getInteger("placedCount");
                   buildJob.skippedCount = compoundTagAt.getInteger("skippedCount");
@@ -2035,11 +2011,8 @@ public class ServerAutoBuilder {
       public final Map<Long, Integer> remainingByType = new HashMap<>();
       public boolean isDeluxe;
       public boolean paused = false;
-      boolean shared = false;
       long tickNs;
       double loadNs;
-      List<ItemStack> need;
-      long needAtMs;
       public int scheduleMode = 0;
       public boolean allowOffline = false;
       public long lastClaimNotifyMs = 0L;

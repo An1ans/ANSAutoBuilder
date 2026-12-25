@@ -29,7 +29,7 @@ public class DarkPurpleStyle {
    /** Follows the server; the player's own colours; the New Year palette. The first ten are also what a server may pick. */
    public static final int SERVER = 10, CUSTOM = 11, NEW_YEAR = 12;
    /** Order in which themes are offered. */
-   public static final int[] ORDER = {SERVER, NEW_YEAR, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, CUSTOM};
+   public static final int[] ORDER = {NEW_YEAR, SERVER, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, CUSTOM};
    public static final String[] names = new String[]{
       "Сутінки", "Лагуна", "Льодовик", "Хвоя", "Бурштин", "Космос", "Титан", "Неон", "Гранат", "Аметист", "Як на сервері", "Власна", "Новорічна"
    };
@@ -56,6 +56,8 @@ public class DarkPurpleStyle {
    public static boolean telemetry = false;
    public static String profile = "Збалансований";
    private static File file;
+   /** Marks a file already written by a version with this look. */
+   private static final String LOOK = "ui20";
    private static long frameStart;
    private static int frames;
    private static int fps;
@@ -99,7 +101,7 @@ public class DarkPurpleStyle {
             customPanel = Integer.parseInt((String)list.get(4)) & 16777215;
             telemetry = Boolean.parseBoolean((String)list.get(5));
             profile = (String)list.get(6);
-            winter = list.contains("ui19") && Boolean.parseBoolean((String)list.get(17));
+            winter = list.contains(LOOK) && Boolean.parseBoolean((String)list.get(17));
             // The old default let the world show through the text.
             if (list.size() <= 17 && opacity == 105) opacity = 205;
             if (list.size() > 7) {
@@ -108,9 +110,9 @@ public class DarkPurpleStyle {
          }
 
          for(int i=0;i<levels.length && i+8<list.size();i++) levels[i]=Math.max(50,Math.min(140,Integer.parseInt((String)list.get(i+8))));
-         int old=Integer.parseInt((String)list.get(0)); old=list.size()>16?old:(old==9?11:old==0?10:old);
-         // Before 1.6 the server look was what everyone started with.
-         apply(!list.contains("ui19")&&old==SERVER?NEW_YEAR:old);
+         // The New Year look is shown once to everyone who updates; from then on the player's choice is kept.
+         if (list.contains(LOOK)) apply(Integer.parseInt((String)list.get(0)));
+         else select(NEW_YEAR);
       } catch (Exception exception) {
          apply(NEW_YEAR);
       }
@@ -132,7 +134,7 @@ public class DarkPurpleStyle {
             Files.write(
                file2.toPath(),
                Arrays.asList(
-                  "" + theme, "" + opacity, "" + scalePercent, "" + customAccent, "" + customPanel, "" + telemetry, profile, "" + Viewport3DRenderer.fast, ""+levels[0], ""+levels[1], ""+levels[2], ""+levels[3], ""+levels[4], ""+levels[5], ""+levels[6], ""+levels[7],"ui19",""+winter
+                  "" + theme, "" + opacity, "" + scalePercent, "" + customAccent, "" + customPanel, "" + telemetry, profile, "" + Viewport3DRenderer.fast, ""+levels[0], ""+levels[1], ""+levels[2], ""+levels[3], ""+levels[4], ""+levels[5], ""+levels[6], ""+levels[7],LOOK,""+winter
                )
             );
 

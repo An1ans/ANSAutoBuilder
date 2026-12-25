@@ -597,11 +597,30 @@ public class GuiMultiblocks extends GuiScreen {
       } : null);
    }
 
+   /** NEI page of this controller: the 3D structure tab (BlockRenderer6343) when the pack has it, else its crafting recipe or uses. */
    private void recipes() {
+      ItemStack stack = MbEngine.stackOf(controllerCell());
       try {
-         Class.forName("codechicken.nei.recipe.GuiUsageRecipe").getMethod("openRecipeGui", String.class, Object[].class)
-               .invoke(null, "item", new Object[] {MbEngine.stackOf(controllerCell())});
-      } catch (Exception e) {
+         boolean opened = false;
+         for (String gui : new String[] {"GuiCraftingRecipe", "GuiUsageRecipe"}) {
+            opened = opened || (Boolean)Class.forName("codechicken.nei.recipe." + gui).getMethod("openRecipeGui", String.class, Object[].class)
+                  .invoke(null, "item", new Object[] {stack});
+         }
+         if (!opened) {
+            status = "§eNEI не має рецептів для цього блока";
+            return;
+         }
+         Class<?> page = Class.forName("codechicken.nei.recipe.GuiRecipe");
+         List<?> handlers = (List<?>)page.getField("currenthandlers").get(mc.currentScreen);
+         for (int i = 0; i < handlers.size(); i++) {
+            if (handlers.get(i).getClass().getName().startsWith("blockrenderer6343.")) {
+               java.lang.reflect.Method show = page.getDeclaredMethod("setRecipePage", int.class);
+               show.setAccessible(true);
+               show.invoke(mc.currentScreen, i);
+               return;
+            }
+         }
+      } catch (ReflectiveOperationException | RuntimeException e) {
          status = "§cNEI не відкрив рецепти";
       }
    }

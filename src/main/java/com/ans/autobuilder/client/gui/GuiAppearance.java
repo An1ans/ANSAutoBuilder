@@ -70,11 +70,6 @@ public final class GuiAppearance extends GuiScreen {
          this.buttonList.add(new ThemeTile(DarkPurpleStyle.ORDER[i], this.x + 10 + i % COLUMNS * (tile + 4), this.y + 22 + i / COLUMNS * STEP, tile));
       }
 
-      DarkPurpleStyle.StyledButton winter = new DarkPurpleStyle.StyledButton(
-         48, this.x + 10 + tile + 4, this.y + 22 + 3 * STEP, 3 * tile + 8, TILE_H, state("Падаючий сніг", DarkPurpleStyle.winter), false
-      );
-      this.buttonList.add(winter.chosen(DarkPurpleStyle.winter));
-
       int value = (this.w - 26 - 86) / 2;
       this.accent = new GuiTextField(this.fontRendererObj, this.x + 11, this.y + 118, value - 2, 15);
       this.panel = new GuiTextField(this.fontRendererObj, this.x + 15 + value, this.y + 118, value - 2, 15);
@@ -96,8 +91,6 @@ public final class GuiAppearance extends GuiScreen {
       int value = guiButton.id;
       if (value >= 10 && value < 10 + DarkPurpleStyle.names.length) {
          DarkPurpleStyle.select(value - 10);
-      } else if (value == 48) {
-         DarkPurpleStyle.winter = !DarkPurpleStyle.winter;
       } else if (value == 40) {
          try {
             if (!this.accent.getText().matches("#?[0-9a-fA-F]{6}") || !this.panel.getText().matches("#?[0-9a-fA-F]{6}")) {
