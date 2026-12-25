@@ -64,7 +64,7 @@ public final class AdvancedGenerators {
          case TOWER: FormBuildings.tower(s, v); break;
          case TWIST: FormBuildings.twist(s, v); break;
          case WALL: FormBuildings.wall(s, v, p.seed); break;
-         case BRIDGE: FormBuildings.bridge(s, v); break;
+         case BRIDGE: Bridges.build(s, v); break;
          case STAIRS: FormBuildings.stairs(s, v); break;
          case SPIRAL: FormBuildings.spiral(s, v); break;
          case TUNNEL: FormBuildings.tunnel(s, v); break;
@@ -132,7 +132,7 @@ public final class AdvancedGenerators {
       TOWER("Вежі й стіни", "Вежа", 15, 34, 15, "whl", "Кругла замкова", "Квадратна замкова", "З гострим дахом", "Маяк", "Годинникова", "Пагода", "Вітряк"),
       TWIST("Вежі й стіни", "Кручений хмарочос", 21, 49, 21, "whl", "Квадратний", "Трикутний", "П'ятикутний", "Овальний"),
       WALL("Вежі й стіни", "Замкова стіна", 33, 13, 7, "whls", "Мур", "Брама з вежами", "Частокіл", "Огорожа"),
-      BRIDGE("Мости й сходи", "Міст", 41, 15, 7, "whl", "Кам'яний", "Дерев'яний", "Підвісний", "Японський", "Залізна ферма"),
+      BRIDGE("Мости й сходи", "Міст", 41, 15, 7, "whl", Bridges.names()),
       STAIRS("Мости й сходи", "Парадні сходи", 21, 10, 15, "whl", "Прямі", "Розгалужені", "Півкруглі", "На три боки"),
       SPIRAL("Мости й сходи", "Гвинтові сходи", 11, 21, 11, "whl", "Праворуч", "Ліворуч", "Подвійні", "У вежі"),
       TUNNEL("Мости й сходи", "Тунель", 11, 10, 31, "whl", "Круглий", "Арковий", "Шахта"),
@@ -182,6 +182,7 @@ public final class AdvancedGenerators {
 
       /** The size a variant looks best at. */
       int[] size(int variant) {
+         if (this == BRIDGE) return Bridges.size(variant);
          if (this == SHIP && variant == 1) return new int[]{17, 5, 7};
          if (this == GEODESIC && variant == 2) return new int[]{27, 27, 27};
          if (this == TEMPLE && variant == 2) return new int[]{25, 8, 25};

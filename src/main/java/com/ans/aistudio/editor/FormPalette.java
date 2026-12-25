@@ -80,6 +80,7 @@ public final class FormPalette {
       Map<Part, List<Share>> all = new EnumMap<>(Part.class);
       read(all, COMMON + BUILT[0][1]);
       String look = themes(type)[Math.floorMod(theme, themes(type).length)][1];
+      if (type == AdvancedGenerators.GenType.BRIDGE && !Bridges.materials(variant).isEmpty()) read(all, Bridges.materials(variant));
       if (type == AdvancedGenerators.GenType.TREE) read(all, TREES[variant]);
       if (type == AdvancedGenerators.GenType.MUSHROOM) read(all, "WALL=quartz_block:2*1,wool*3;" + CAPS[variant]);
       if (type == AdvancedGenerators.GenType.PLANET) read(all, "WALL=stone*5,double_stone_slab:8*3;TRIM=stained_hardened_clay:9*1,stone*1;ROCK=stained_hardened_clay:9*2,cobblestone*2,stone*2;WATER=lapis_block*3,stained_hardened_clay:11*2,wool:11*2;GRASS=stained_hardened_clay:13*2,wool:13*2,stained_hardened_clay:5*1;"

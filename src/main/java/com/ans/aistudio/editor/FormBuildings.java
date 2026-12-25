@@ -390,69 +390,6 @@ final class FormBuildings {
 
    // ---- bridges, stairs, tunnels
 
-   static void bridge(FormSketch s, int v) {
-      int w = s.w - 1, l = s.l - 1, deck = Math.max(1, s.h - 1 - (v == 2 ? (int)(s.h * 0.6) : v == 4 ? Math.max(3, s.h / 2) : 3));
-      double cx = w / 2.0;
-      for (int x = 0; x <= w; x++) {
-         double u = (x - cx) / Math.max(1, cx);
-         int y = v == 3 ? (int)Math.round((s.h - 3) * (1 - u * u)) : v == 0 ? deck - (int)Math.round(Math.min(3, deck / 3) * u * u) : deck;
-         double nextU = (x + 1 - cx) / Math.max(1, cx), lastU = (x - 1 - cx) / Math.max(1, cx);
-         int next = v == 3 ? (int)Math.round((s.h - 3) * (1 - nextU * nextU)) : y, last = v == 3 ? (int)Math.round((s.h - 3) * (1 - lastU * lastU)) : y;
-         for (int z = 0; z <= l; z++) {
-            boolean side = z == 0 || z == l;
-            if (v == 0) {
-               s.box(x, 0, z, x, y - 1, z, Part.WALL);
-               s.set(x, y, z, side ? Part.TRIM : Part.FLOOR);
-               if (side) s.set(x, y + 1, z, x % 8 == 0 ? Part.TRIM : Part.WALL);
-               if (side && x % 8 == 0) s.set(x, y + 2, z, Part.LIGHT);
-            } else if (v == 3) {
-               for (int d = Math.min(y, Math.max(0, Math.min(next, last))); d <= y; d++) s.set(x, d, z, side ? Part.BEAM : Part.FLOOR);
-               if (!side && x > 0 && x < w && next != last && (last < y || next < y)) s.set(x, y, z, Part.FLOOR, last < y ? EAST : WEST);
-               if (side) {
-                  s.set(x, y + 1, z, x % 5 == 0 || x == w ? Part.BEAM : Part.FENCE);
-                  if (x % 5 == 0 || x == w) s.set(x, y + 2, z, Part.LIGHT);
-               }
-            } else {
-               s.set(x, y, z, side ? Part.BEAM : Part.FLOOR);
-               if (side && v != 4) s.set(x, y + 1, z, Part.FENCE);
-            }
-         }
-      }
-      if (v == 0) {
-         int bays = Math.max(1, (int)Math.round(s.w / Math.max(6.0, deck * 1.9)));
-         for (int b = 0; b < bays; b++) cut(s, 0, b * s.w / bays + 2, (b + 1) * s.w / bays - 1 - (b == bays - 1 ? 1 : 0), 0, Math.max(1, deck - 2 - Math.min(3, deck / 3) * (bays > 1 && (b == 0 || b == bays - 1) ? 1 : 0)), 0, l);
-      } else if (v == 1) {
-         for (int x = 0; x <= w; x += Math.max(4, Math.min(8, w / 5))) {
-            for (int z : new int[]{0, l}) for (int y = 0; y <= deck + 2; y++) s.set(x, y, z, y == deck + 2 ? Part.LIGHT : Part.LOG);
-            if (deck > 2) s.line(x, 0, 0, x, deck - 1, l, 0, Part.BEAM);
-            if (deck > 2) s.line(x, deck - 1, 0, x, 0, l, 0, Part.BEAM);
-            for (int z = 0; z <= l; z++) s.set(x, deck - 1, z, Part.LOG, LOG_Z);
-         }
-      } else if (v == 2) {
-         int a = Math.max(1, w / 5), b = w - a, top = s.h - 1;
-         for (int x : new int[]{a, b}) {
-            for (int z : new int[]{0, l}) for (int y = 0; y <= top; y++) for (int d = 0; d <= (s.w > 24 ? 1 : 0); d++) s.set(x + (x == a ? d : -d), y, z, y % 6 == 5 ? Part.TRIM : Part.WALL);
-            for (int y : new int[]{top - 1, Math.min(top, deck + 5)}) s.box(x, y, 0, x, y, l, Part.TRIM);
-         }
-         for (int z : new int[]{0, l}) for (int x = 0; x <= w; x++) {
-            double t = x < a ? (double)x / a : x > b ? (double)(w - x) / (w - b) : Math.pow(2.0 * (x - a) / Math.max(1, b - a) - 1, 2);
-            int y = deck + 2 + (int)Math.round((top - 1 - deck - 2) * (x < a || x > b ? t * t * 0.4 + t * 0.6 : t));
-            s.set(x, y, z, Part.BEAM);
-            if (x % 3 == 0) for (int d = deck + 1; d < y; d++) s.add(x, d, z, Part.FENCE, 0);
-         }
-      } else if (v == 4) {
-         int high = s.h - 1 - deck, bay = Math.max(2, high);
-         for (int z : new int[]{0, l}) {
-            for (int x = 0; x <= w; x++) if (x >= Math.min(bay, w / 3) && x <= w - Math.min(bay, w / 3)) s.set(x, s.h - 1, z, Part.BEAM);
-            int count = Math.max(2, Math.round((float)w / bay)), n = count + count % 2;
-            for (int i = 0; i < n; i++) s.line((double)w * i / n, i % 2 == 0 ? deck : s.h - 1, z, (double)w * (i + 1) / n, i % 2 == 0 ? s.h - 1 : deck, z, 0, Part.BEAM);
-            for (int i = 1; i < n; i += 2) s.line((double)w * i / n, deck, z, (double)w * i / n, s.h - 1, z, 0, Part.BEAM);
-            for (int i = 1; i < n; i += 2) s.box((int)Math.round((double)w * i / n), s.h - 1, 0, (int)Math.round((double)w * i / n), s.h - 1, l, Part.BEAM);
-         }
-         for (int x : new int[]{Math.min(2, w), Math.max(0, w - 2)}) s.box(x, 0, 0, x, deck - 1, l, Part.WALL);
-      }
-   }
-
    static void stairs(FormSketch s, int v) {
       int w = s.w - 1, l = s.l - 1, top = s.h - 1;
       double cx = w / 2.0;
