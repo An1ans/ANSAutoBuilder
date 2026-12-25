@@ -12,7 +12,7 @@ Minecraft 1.7.10 · GTNH 2.9–2.9.3 · байткод Java 8
 ./gradlew build
 ```
 
-У `dist/` з'являються три JAR і `ANSAutoBuilder-<версія>-ready.zip` з папками `client/`, `server/`, `universal/`: скопіюйте `mods/` і `config/` з потрібної.
+У `dist/` з'являються три JAR (client, server, universal), а в `dist/server-config/config/` конфіг і токен для сервера.
 
 Кожна збірка створює новий ключ і токен. Токен підходить лише до JAR з тієї самої збірки, тому після оновлення замініть на сервері і JAR, і `config/ans_license.token`.
 

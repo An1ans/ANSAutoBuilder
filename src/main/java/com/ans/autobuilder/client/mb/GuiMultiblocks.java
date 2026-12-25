@@ -1,6 +1,5 @@
 package com.ans.autobuilder.client.mb;
 
-import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.autobuilder.client.gui.GuiSchematicEditor;
 import com.ans.autobuilder.format.MultiFormatSaver;
 import cpw.mods.fml.common.Loader;
@@ -66,6 +65,9 @@ public class GuiMultiblocks extends GuiScreen {
    private MovingObjectPosition aimed;
    private final Set<Long> bad = new HashSet<Long>();
    private boolean hologramArmed, formed;
+   /** Section headings of the build page: text and y. Hidden when the screen is too low for them. */
+   private final List<Object[]> sections = new ArrayList<Object[]>();
+   private int buildBottom;
 
    public static boolean available() {
       return Loader.isModLoaded("gregtech") && Loader.isModLoaded("structurelib");
@@ -104,8 +106,8 @@ public class GuiMultiblocks extends GuiScreen {
       dirty = true;
    }
 
-   private void button(int x, int y, int w, String text, boolean primary, boolean enabled, Runnable action) {
-      GuiButton b = new DarkPurpleStyle.StyledButton(actions.size(), x, y, w, 14, fit(text, w - 4), primary);
+   private void button(int x, int y, int w, String text, MbUi.Style style, boolean enabled, Runnable action) {
+      GuiButton b = new MbUi.Button(actions.size(), x, y, w, 14, fit(text, w - 4), style);
       b.enabled = enabled;
       buttonList.add(b);
       actions.add(action);
@@ -116,14 +118,14 @@ public class GuiMultiblocks extends GuiScreen {
       int n = textAndAction.length / 2;
       int w = (rw - 2 * (n - 1)) / n;
       for (int i = 0; i < n; i++) {
-         button(rx + i * (w + 2), y, w, (String)textAndAction[i * 2], false, textAndAction[i * 2 + 1] != null, (Runnable)textAndAction[i * 2 + 1]);
+         button(rx + i * (w + 2), y, w, (String)textAndAction[i * 2], MbUi.Style.NORMAL, textAndAction[i * 2 + 1] != null, (Runnable)textAndAction[i * 2 + 1]);
       }
    }
 
-   private void stepper(int y, String label, Runnable less, Runnable more) {
-      button(rx, y, 16, "-", false, true, less);
-      button(rx + 18, y, rw - 36, label, false, false, null);
-      button(rx + rw - 16, y, 16, "+", false, true, more);
+   private void stepper(int y, int x, int w, String label, Runnable less, Runnable more) {
+      button(x, y, 14, "-", MbUi.Style.NORMAL, true, less);
+      button(x + 15, y, w - 30, label, MbUi.Style.FIELD, false, null);
+      button(x + w - 14, y, 14, "+", MbUi.Style.NORMAL, true, more);
    }
 
    private void page(int p) {
@@ -136,18 +138,19 @@ public class GuiMultiblocks extends GuiScreen {
    private void rebuild() {
       buttonList.clear();
       actions.clear();
+      sections.clear();
       field = null;
       String[] tabs = {"Список", "Збірка", "Блоки", "Зберегти"};
       int w = (rw - 18 - 8) / 4;
       for (int i = 0; i < 4; i++) {
          final int p = i;
-         button(rx + i * (w + 2), 3, w, tabs[i], page == i, i == LIST || base != null, new Runnable() {
+         button(rx + i * (w + 2), 3, w, tabs[i], page == i ? MbUi.Style.TAB_ON : MbUi.Style.TAB, i == LIST || base != null, new Runnable() {
             public void run() {
                page(p);
             }
          });
       }
-      button(rx + rw - 16, 3, 16, "§cX", false, true, new Runnable() {
+      button(rx + rw - 16, 3, 16, "X", MbUi.Style.DANGER, true, new Runnable() {
          public void run() {
             mc.displayGuiScreen(parent);
          }
@@ -164,11 +167,12 @@ public class GuiMultiblocks extends GuiScreen {
    }
 
    private void listButtons() {
-      field = new GuiTextField(fontRendererObj, rx + 1, 20, rw - 2, 12);
+      field = new GuiTextField(fontRendererObj, rx + 4, 23, rw - 8, 10);
+      field.setEnableBackgroundDrawing(false);
       field.setMaxStringLength(48);
       field.setText(search);
       field.setFocused(true);
-      row(35, "Фільтр: " + FILTERS[filter], new Runnable() {
+      row(36, "Фільтр: " + FILTERS[filter], new Runnable() {
          public void run() {
             filter = (filter + 1) % FILTERS.length;
             page(LIST);
@@ -181,62 +185,48 @@ public class GuiMultiblocks extends GuiScreen {
       });
    }
 
+   private int section(String name, int y) {
+      if (height < 300) return y;
+      sections.add(new Object[] {name, y + 2});
+      return y + 12;
+   }
+
    private void buildButtons() {
-      int y = 20;
-      stepper(y, "Тір / розмір: " + tier + " з " + maxTier, step(-1), step(1));
-      y += 16;
+      final int half = (rw - 2) / 2, right = rx + rw - half;
+      int y = section("Форма", 21);
+      stepper(y, rx, half, "Тір " + tier + "/" + maxTier, step(-1), step(1));
       if (!channelNames.isEmpty()) {
          final String name = channelNames.get(channelIndex % channelNames.size());
          Integer value = channels.get(name);
-         button(rx, y, 16, "-", false, true, channel(name, -1));
-         button(rx + 18, y, rw - 54, name + ": " + (value == null ? "авто" : value), false, true, new Runnable() {
+         button(right, y, 14, "-", MbUi.Style.NORMAL, true, channel(name, -1));
+         // With several channels the middle button switches between them.
+         button(right + 15, y, half - 30, name + ": " + (value == null ? "авто" : value), MbUi.Style.FIELD, channelNames.size() > 1, new Runnable() {
             public void run() {
                channelIndex = (channelIndex + 1) % channelNames.size();
                rebuild();
             }
          });
-         button(rx + rw - 34, y, 16, "+", false, true, channel(name, 1));
-         button(rx + rw - 16, y, 16, ">", false, channelNames.size() > 1, new Runnable() {
-            public void run() {
-               channelIndex = (channelIndex + 1) % channelNames.size();
-               rebuild();
-            }
-         });
-         y += 16;
+         button(right + half - 14, y, 14, "+", MbUi.Style.NORMAL, true, channel(name, 1));
       }
-      row(y, "Поворот: " + FACING[base.facing], edit(new Runnable() {
+      y += 16;
+      int layer = viewport.getLayer();
+      stepper(y, rx, half, "Шар: " + (layer < 0 ? "усі" : String.valueOf(layer)), layer(-1), layer(1));
+      button(right, y, half, "Поворот: " + FACING[base.facing], MbUi.Style.NORMAL, true, edit(new Runnable() {
          public void run() {
             base = MbLayout.rotate(base, 1);
          }
-      }), showSlots ? "Слоти: видно" : "Слоти: сховані", new Runnable() {
-         public void run() {
-            showSlots = !showSlots;
-            refresh();
-         }
-      });
-      y += 16;
-      int layer = viewport.getLayer();
-      stepper(y, "Шар Y: " + (layer < 0 ? "усі" : String.valueOf(layer)), layer(-1), layer(1));
-      y += 16;
-      row(y, showModules ? "З модулями" : "Без модулів", new Runnable() {
-         public void run() {
-            showModules = !showModules;
-            refresh();
-         }
-      }, "Скинути модулі", edit(new Runnable() {
-         public void run() {
-            MbEngine.clearModules(base);
-         }
       }));
-      y += 16;
-      stepper(y, "Напруга люків: " + VOLTAGE[hatchTier], voltage(-1), voltage(1));
-      y += 16;
-      row(y, topHatches ? "Режим: Топ" : "Режим: Бюджет", new Runnable() {
+
+      y = section("Модулі", y + 17);
+      stepper(y, rx, half, "Люки: " + VOLTAGE[hatchTier], voltage(-1), voltage(1));
+      button(right, y, half, topHatches ? "Режим: Топ" : "Режим: Бюджет", MbUi.Style.NORMAL, true, new Runnable() {
          public void run() {
             topHatches = !topHatches;
             rebuild();
          }
-      }, "§aАвто-вставка", edit(new Runnable() {
+      });
+      y += 16;
+      button(rx, y, rw, "Авто-вставка модулів", MbUi.Style.PRIMARY, true, edit(new Runnable() {
          public void run() {
             report.clear();
             report.addAll(MbEngine.autoFill(base, hatchTier, topHatches));
@@ -244,11 +234,42 @@ public class GuiMultiblocks extends GuiScreen {
          }
       }));
       y += 16;
-      row(y, "Undo", undo.isEmpty() ? null : new Runnable() {
+      row(y, showModules ? "З модулями" : "Без модулів", new Runnable() {
+         public void run() {
+            showModules = !showModules;
+            refresh();
+         }
+      }, showSlots ? "Слоти видно" : "Слоти сховані", new Runnable() {
+         public void run() {
+            showSlots = !showSlots;
+            refresh();
+         }
+      }, "Скинути", edit(new Runnable() {
+         public void run() {
+            MbEngine.clearModules(base);
+         }
+      }));
+
+      y = section("Копії та перевірка", y + 17);
+      boolean counted = mode == LINE || mode == SHARED;
+      button(rx, y, half, "Копії: " + MODES[mode], MbUi.Style.NORMAL, true, new Runnable() {
+         public void run() {
+            mode = (mode + 1) % MODES.length;
+            refresh();
+         }
+      });
+      button(right, y, half, counted ? "Кількість: " + count : "Кількість: 1", MbUi.Style.NORMAL, counted, new Runnable() {
+         public void run() {
+            count = count >= 8 ? 2 : count + 1;
+            refresh();
+         }
+      });
+      y += 16;
+      row(y, "Скасувати", undo.isEmpty() ? null : new Runnable() {
          public void run() {
             history(undo, redo);
          }
-      }, "Redo", redo.isEmpty() ? null : new Runnable() {
+      }, "Повторити", redo.isEmpty() ? null : new Runnable() {
          public void run() {
             history(redo, undo);
          }
@@ -260,18 +281,7 @@ public class GuiMultiblocks extends GuiScreen {
             report.addAll(errors);
          }
       });
-      y += 16;
-      row(y, "Копії: " + MODES[mode], new Runnable() {
-         public void run() {
-            mode = (mode + 1) % MODES.length;
-            refresh();
-         }
-      }, mode == LINE || mode == SHARED ? "К-сть: " + count + " (+)" : "К-сть: -", mode == LINE || mode == SHARED ? new Runnable() {
-         public void run() {
-            count = count >= 8 ? 2 : count + 1;
-            refresh();
-         }
-      } : null);
+      buildBottom = y + 14;
    }
 
    private Runnable step(final int d) {
@@ -502,24 +512,25 @@ public class GuiMultiblocks extends GuiScreen {
    }
 
    private void saveButtons() {
-      field = new GuiTextField(fontRendererObj, rx + 1, 30, rw - 2, 12);
+      field = new GuiTextField(fontRendererObj, rx + 4, 33, rw - 8, 10);
+      field.setEnableBackgroundDrawing(false);
       field.setMaxStringLength(48);
       field.setText(fileName);
       field.setFocused(true);
-      int y = 46;
+      int y = 49;
       row(y, "Формат: " + format.label, new Runnable() {
          public void run() {
             format = MultiFormatSaver.Format.values()[(format.ordinal() + 1) % MultiFormatSaver.Format.values().length];
             rebuild();
          }
-      }, "§aУ схеми", new Runnable() {
+      }, "У схеми", new Runnable() {
          public void run() {
             File file = MbExport.export(view, fileName, format);
             status = file == null ? "§cНе вдалося зберегти" : "§aЗбережено: " + file.getName();
          }
       });
       y += 16;
-      row(y, "§aУ мультиблоки GT", new Runnable() {
+      row(y, "У мультиблоки GT", new Runnable() {
          public void run() {
             status = MbStore.save(fileName, view) ? "§aЗбережено в «Мої шаблони»" : "§cНе вдалося зберегти шаблон";
          }
@@ -609,7 +620,7 @@ public class GuiMultiblocks extends GuiScreen {
    }
 
    private int listTop() {
-      return page == LIST ? 52 : page == PICKER ? 37 : 20;
+      return page == LIST ? 53 : page == PICKER ? 37 : 20;
    }
 
    private int listRows() {
@@ -757,7 +768,9 @@ public class GuiMultiblocks extends GuiScreen {
    @Override
    public void drawScreen(int mouseX, int mouseY, float partial) {
       dropViewport();
-      Gui.drawRect(0, 0, width, height, 0xF0100C18);
+      Gui.drawRect(0, 0, width, height, MbUi.PANEL);
+      int half = width / 2 - 4;
+      MbUi.blueprint(3, 3, half, height - 6);
       if (base != null) {
          if (dirty) {
             dirty = false;
@@ -779,49 +792,42 @@ public class GuiMultiblocks extends GuiScreen {
          }
          if (dragging) viewport.mouseDragged(mouseX, mouseY);
          viewport.draw(mc, mouseX, mouseY);
-         fontRendererObj.drawStringWithShadow(fit(base.name, width / 2 - 10), 7, 6, -1);
-         if (formed) fontRendererObj.drawStringWithShadow("§a✔ Зібрано", 7, 16, -1);
-         fontRendererObj.drawStringWithShadow(fit("§7ЛКМ крутити · ПКМ рухати · колесо зум", width / 2 - 10), 7, height - 13, -1);
+         drawViewLabels();
       } else {
-         drawCenteredString(fontRendererObj, "§7Виберіть мультиблок зі списку", width / 4, height / 2, -1);
+         drawCenteredString(fontRendererObj, "Виберіть мультиблок праворуч", width / 4, height / 2 - 4, MbUi.TEXT);
       }
 
       List<Object> rows = pageRows();
       for (int i = 0; i < listRows() && scroll + i < rows.size(); i++) {
-         Object row = rows.get(scroll + i);
-         int y = listTop() + i * 18;
-         Gui.drawRect(rx, y, rx + rw, y + 17, mouseX >= rx && mouseY >= y && mouseY < y + 18 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
-         if (row instanceof MbEngine.Info) {
-            MbEngine.Info info = (MbEngine.Info)row;
-            icon(info.icon, rx + 1, y);
-            String badge = "§8[" + info.tag + "]" + (isLegacy(info) ? " §6LEGACY" : "");
-            fontRendererObj.drawString(fit(info.name, rw - 36), rx + 20, y + 1, -1);
-            fontRendererObj.drawString(badge, rx + 20, y + 9, -1);
-            fontRendererObj.drawString(MbStore.favorites().contains(info.id) ? "§e★" : "§8☆", rx + rw - 11, y + 5, -1);
-         } else if (row instanceof String) {
-            fontRendererObj.drawString(fit((String)row + " §8(ПКМ — видалити)", rw - 8), rx + 4, y + 5, -1);
-         } else if (row instanceof ItemStack) {
-            icon((ItemStack)row, rx + 1, y);
-            fontRendererObj.drawString(fit(((ItemStack)row).getDisplayName(), rw - 24), rx + 20, y + 5, -1);
-         } else {
-            MbLayout.Count count = (MbLayout.Count)row;
-            icon(count.stack, rx + 1, y);
-            fontRendererObj.drawString(fit("§e" + count.count + "x §f" + count.stack.getDisplayName(), rw - 24), rx + 20, y + 5, -1);
-         }
+         drawRow(rows.get(scroll + i), listTop() + i * 18, mouseX, mouseY);
+      }
+      if (rows.size() > listRows()) {
+         int track = listRows() * 18, bar = Math.max(8, track * listRows() / rows.size());
+         int at = listTop() + (track - bar) * scroll / (rows.size() - listRows());
+         Gui.drawRect(rx + rw - 2, at, rx + rw, at + bar, MbUi.MUTED);
+      }
+      if (field != null) {
+         int boxY = field.yPosition - 3;
+         Gui.drawRect(rx, boxY, rx + rw, boxY + 13, MbUi.RAISED);
+         Gui.drawRect(rx, boxY + 12, rx + rw, boxY + 13, MbUi.AMBER);
       }
       if (page == LIST) {
-         if (rows.isEmpty()) text("§7Нічого не знайдено", 56, -1);
-         text(status.isEmpty() ? "§8Знайдено: " + rows.size() + " · ПКМ — в обрані" : status, height - 27, -1);
+         if (rows.isEmpty()) text("Нічого не знайдено. Змініть пошук або фільтр.", 58, MbUi.MUTED);
+         text(status.isEmpty() ? "Знайдено: " + rows.size() + "   ПКМ додає в обрані" : status, height - 27, MbUi.MUTED);
       } else if (page == MATERIALS) {
-         text("§7Клавіша A — у закладки NEI", height - 27, -1);
-         if (!status.isEmpty()) text(status, height - 15, -1);
+         text("Наведіть на блок і натисніть A, щоб додати в закладки NEI", height - 27, MbUi.MUTED);
+         if (!status.isEmpty()) text(status, height - 15, MbUi.TEXT);
       } else if (page == SAVE) {
-         text("§7Назва файлу / шаблону:", 20, -1);
-         text(status, 114, -1);
+         text("Назва файлу або шаблону", 20, MbUi.MUTED);
+         text(status, 118, MbUi.TEXT);
       } else if (page == BUILD && view != null) {
+         for (Object[] s : sections) MbUi.section(fontRendererObj, (String)s[0], rx, (Integer)s[1], rw);
          drawCard();
       }
-      if (field != null) field.drawTextBox();
+      if (field != null) {
+         field.drawTextBox();
+         if (page == LIST && search.isEmpty()) fontRendererObj.drawString("Пошук за назвою", field.xPosition + 8, field.yPosition, MbUi.MUTED);
+      }
       super.drawScreen(mouseX, mouseY, partial);
 
       ItemStack stack = hovered(mouseX, mouseY);
@@ -844,13 +850,61 @@ public class GuiMultiblocks extends GuiScreen {
       }
    }
 
-   /** Size, counts, power and requirements under the build controls, then the last check result. */
-   private void drawCard() {
-      int y = 0;
-      for (Object o : buttonList) {
-         y = Math.max(y, ((GuiButton)o).yPosition + ((GuiButton)o).height);
+   /** Name, formed state, colour legend and mouse help over the blueprint. */
+   private void drawViewLabels() {
+      int max = width / 2 - 20;
+      float scale = fontRendererObj.getStringWidth(base.name) * 1.5F <= max ? 1.5F : 1;
+      MbUi.scaled(fontRendererObj, fit(base.name, max), 9, 9, scale, MbUi.TEXT);
+      int y = 11 + (int)(9 * scale);
+      if (formed) MbUi.chip(fontRendererObj, "✔ Зібрано", 9, y, MbUi.OK);
+      else if (!bad.isEmpty()) MbUi.chip(fontRendererObj, "Помилка в люках: " + bad.size(), 9, y, MbUi.BAD);
+      else MbUi.chip(fontRendererObj, "Не зібрано", 9, y, MbUi.MUTED);
+      if (showSlots && !view.slots.isEmpty()) {
+         int x = 9;
+         x += MbUi.chip(fontRendererObj, "вільний слот", x, height - 27, 0xFFFFD933) + 3;
+         x += MbUi.chip(fontRendererObj, "модуль", x, height - 27, MbUi.OK) + 3;
+         if (!bad.isEmpty()) MbUi.chip(fontRendererObj, "помилка", x, height - 27, MbUi.BAD);
       }
-      y += 3;
+      fontRendererObj.drawString(fit("ЛКМ крутити, ПКМ рухати, колесо зум", max), 9, height - 15, MbUi.MUTED);
+   }
+
+   private void drawRow(Object row, int y, int mouseX, int mouseY) {
+      boolean over = mouseX >= rx && mouseY >= y && mouseY < y + 18;
+      Gui.drawRect(rx, y, rx + rw, y + 17, over ? MbUi.HOVER : MbUi.RAISED);
+      if (over) Gui.drawRect(rx, y, rx + 2, y + 17, MbUi.AMBER);
+      if (row instanceof MbEngine.Info) {
+         MbEngine.Info info = (MbEngine.Info)row;
+         icon(info.icon, rx + 3, y);
+         fontRendererObj.drawString(fit(info.name, rw - 38), rx + 23, y + 1, MbUi.TEXT);
+         int used = MbUi.chip(fontRendererObj, info.tag, rx + 23, y + 8, tagColor(info.tag));
+         if (isLegacy(info)) MbUi.chip(fontRendererObj, "LEGACY", rx + 25 + used, y + 8, MbUi.AMBER);
+         boolean favorite = MbStore.favorites().contains(info.id);
+         fontRendererObj.drawString(favorite ? "★" : "☆", rx + rw - 12, y + 5, favorite ? MbUi.AMBER : MbUi.MUTED);
+      } else if (row instanceof String) {
+         fontRendererObj.drawString(fit((String)row, rw - 60), rx + 6, y + 5, MbUi.TEXT);
+         fontRendererObj.drawString("ПКМ видалить", rx + rw - 4 - fontRendererObj.getStringWidth("ПКМ видалить"), y + 5, MbUi.MUTED);
+      } else if (row instanceof ItemStack) {
+         icon((ItemStack)row, rx + 3, y);
+         fontRendererObj.drawString(fit(((ItemStack)row).getDisplayName(), rw - 26), rx + 23, y + 5, MbUi.TEXT);
+      } else {
+         MbLayout.Count count = (MbLayout.Count)row;
+         icon(count.stack, rx + 3, y);
+         String amount = "×" + count.count;
+         fontRendererObj.drawString(fit(count.stack.getDisplayName(), rw - 56), rx + 23, y + 5, MbUi.TEXT);
+         fontRendererObj.drawString(amount, rx + rw - 6 - fontRendererObj.getStringWidth(amount), y + 5, MbUi.AMBER);
+      }
+   }
+
+   private static int tagColor(String tag) {
+      if (tag.equals("GT5U")) return 0xFF7FB8E6;
+      if (tag.equals("GT++")) return 0xFFC79BF2;
+      if (tag.equals("TT")) return 0xFF6FE0D2;
+      if (tag.equals("BW")) return 0xFFA9D97A;
+      return 0xFFD9B48F;
+   }
+
+   /** Four figures under the controls, then warnings and the last check result. */
+   private void drawCard() {
       int[] size = view.size();
       int modules = 0;
       for (Long key : view.slots.keySet()) {
@@ -858,19 +912,25 @@ public class GuiMultiblocks extends GuiScreen {
          if (c != null && c.mteId >= 0) modules++;
       }
       MbStats.Power power = MbStats.power(view);
+      int y = buildBottom + 4;
+      if (y + 21 < height) {
+         int w = (rw - 6) / 4;
+         MbUi.tile(fontRendererObj, "Розмір", size[0] + "x" + size[1] + "x" + size[2], MbUi.TEXT, rx, y, w);
+         MbUi.tile(fontRendererObj, "Блоків", String.valueOf(view.cells.size()), MbUi.TEXT, rx + w + 2, y, w);
+         MbUi.tile(fontRendererObj, "Люки", modules + "/" + view.slots.size(), MbUi.OK, rx + 2 * (w + 2), y, w);
+         MbUi.tile(fontRendererObj, "EU/t", String.valueOf(power.euPerTick), MbUi.AMBER, rx + 3 * (w + 2), y, rw - 3 * (w + 2));
+         y += 24;
+      }
       List<String> lines = new ArrayList<String>();
       if (!status.isEmpty()) lines.add(status);
-      lines.add("§e" + size[0] + "x" + size[1] + "x" + size[2] + " §7(ШxВxД) · блоків §a" + view.cells.size());
-      lines.add("§7Слоти під люки: §f" + view.slots.size() + " §7· зайнято §f" + modules);
-      lines.add("§7Вхід: §b" + power.euPerTick + " EU/t §7(" + power.amperes + "A × " + power.voltage + " EU)");
-      lines.add("§7Maintenance: §f" + (MbEngine.needsMaintenance(view.controllerId) ? "потрібен" : "ні") + " §7· забруднення: §f"
-            + MbEngine.pollutionPerSecond(view.controllerId) + "/с");
       if (!bad.isEmpty()) lines.add("§cЧервоні люки: заборонені або зайві (" + bad.size() + ")");
       lines.addAll(report);
+      lines.add("§7Вхід " + power.amperes + " A × " + power.voltage + " EU. Maintenance: "
+            + (MbEngine.needsMaintenance(view.controllerId) ? "потрібен" : "ні") + ". Забруднення " + MbEngine.pollutionPerSecond(view.controllerId) + "/с.");
       for (String line : lines) {
          for (Object part : fontRendererObj.listFormattedStringToWidth(line, rw - 2)) {
             if (y > height - 10) return;
-            fontRendererObj.drawString((String)part, rx + 1, y, -1);
+            fontRendererObj.drawString((String)part, rx + 1, y, MbUi.TEXT);
             y += 9;
          }
       }

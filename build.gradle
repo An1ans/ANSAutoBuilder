@@ -118,20 +118,10 @@ def sideJars = ['client', 'server', 'universal'].collect { side ->
     }
 }
 
-// One folder per install type: copy its mods/ and config/ into the game or server folder.
-def readyZip = tasks.register('readyZip', Zip) {
-    destinationDirectory = file('dist')
-    archiveFileName = "ANSAutoBuilder-${project.version}-ready.zip"
-    ['client', 'server', 'universal'].eachWithIndex { side, i ->
-        from(sideJars[i].flatMap { it.archiveFile }) { into "${side}/mods" }
-        if (side != 'client') from('dist/server-config/config') { into "${side}/config" }
-    }
-}
-
 tasks.register('buildAnsJars') {
     group = 'build'
-    description = 'Builds the three JARs and the ready-to-copy zip into dist/'
-    dependsOn readyZip
+    description = 'Builds the client, server and universal JARs into dist/'
+    dependsOn sideJars
 }
 
 // Plain `gradlew build` must give the client, server and universal JARs too.
