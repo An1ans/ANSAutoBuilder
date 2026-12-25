@@ -392,6 +392,10 @@ public final class DslCompiler {
       String name = spec.trim();
       if (name.length() > 100) name = name.substring(0, 100);
       if (name.equalsIgnoreCase("air") || name.equalsIgnoreCase("minecraft:air")) return BlockEntry.AIR;
+      if (com.ans.autobuilder.compat.ArchCraft.isText(name)) {
+         BlockEntry shaped = BlockEntry.parse(name);
+         if (!shaped.isAir()) return shaped;
+      }
       BlockEntry found = BlockEntry.AIR;
       try {
          // Models write both "Stone_Bricks" and "stone bricks"; block names of mods can hold capitals, so try as is first.

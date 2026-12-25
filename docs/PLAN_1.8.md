@@ -23,4 +23,5 @@
 - [ ] Панель «Верстак» (ArchitectureCraft, Chisel), «Форми», «Гізмо», час і погода
 
 ## Фаза 5
-- [ ] AI знає про ArchitectureCraft і Chisel; перевірка всіх інструментів у грі
+- [x] AI знає про ArchitectureCraft і Chisel
+- [ ] Перевірка всіх інструментів у грі

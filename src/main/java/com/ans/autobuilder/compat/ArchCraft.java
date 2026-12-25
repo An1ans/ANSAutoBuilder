@@ -39,6 +39,13 @@ public final class ArchCraft {
       return Block.blockRegistry.containsKey(PREFIX);
    }
 
+   /** Shape names the text form accepts; empty without the mod. */
+   public static java.util.List<String> shapeNames() {
+      java.util.List<String> names = new java.util.ArrayList<>();
+      if (installed()) for (Object shape : shapeList()) names.add(((Enum<?>)shape).name());
+      return names;
+   }
+
    // ---- directions
 
    /** What {@code SchematicWorld.rotate} does with coordinates; axis 0 = x, 1 = y, 2 = z. */

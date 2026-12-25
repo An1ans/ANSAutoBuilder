@@ -60,8 +60,26 @@ final class SchemePrompt {
    private SchemePrompt() {
    }
 
+   /** What the installed decoration mods add; nothing is said about missing ones. */
+   private static String mods() {
+      StringBuilder out = new StringBuilder();
+      java.util.List<String> shapes = com.ans.autobuilder.compat.ArchCraft.shapeNames();
+      if (!shapes.isEmpty()) {
+         out.append("ArchitectureCraft shapes are available and welcome for roofs, trim, arches and columns. A block id is \"ac:SHAPE:material:number@facing\", facing n, s, w or e, with ^ for upside down, ")
+            .append("for example \"ac:").append(shapes.get(0)).append(":minecraft:planks:0@n\". Shapes: ").append(String.join(", ", shapes.subList(0, Math.min(40, shapes.size())))).append(".\n");
+      }
+      int chisel = 0;
+      for (Object key : net.minecraft.block.Block.blockRegistry.getKeys()) {
+         String id = String.valueOf(key);
+         if (!id.startsWith("chisel:") || !id.matches("chisel:(marble|limestone|andesite|diorite|granite|factoryblock|concrete|laboratory|technical|warningSign|basalt|cloud|fantasy|temple|futura)")) continue;
+         out.append(chisel++ == 0 ? "Chisel decoration blocks are available, data 0-15 picks the carving: " : ", ").append(id);
+      }
+      if (chisel > 0) out.append(".\n");
+      return out.toString();
+   }
+
    static String system(boolean edit) {
-      return edit ? LANGUAGE + EDIT : LANGUAGE + CRAFT + EXAMPLE;
+      return edit ? LANGUAGE + mods() + EDIT : LANGUAGE + mods() + CRAFT + EXAMPLE;
    }
 
    /** Size, materials with their extent, and two small maps instead of thousands of blocks. */
