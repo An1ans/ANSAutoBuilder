@@ -1,5 +1,7 @@
 package com.ans.autobuilder.client.mb;
 
+import com.ans.aistudio.gui.UiTheme;
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import net.minecraft.client.Minecraft;
@@ -8,13 +10,25 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import org.lwjgl.opengl.GL11;
 
-/** Look of the multiblock tab: a blueprint table for the model, graphite panel, amber for the one main action. */
+/** Look of the multiblock tab: a blueprint table for the model and a panel, in the colours of the theme. */
 @SideOnly(Side.CLIENT)
 final class MbUi {
-   static final int PAPER = 0xFF0F2538, GRID = 0xFF17344C, GRID_MAJOR = 0xFF21496A;
-   static final int PANEL = 0xFF181B20, RAISED = 0xFF252A32, HOVER = 0xFF323945, LINE = 0xFF363D48;
-   static final int AMBER = 0xFFF2A93B, OK = 0xFF5CD68A, BAD = 0xFFF0605D;
-   static final int TEXT = 0xFFE8ECF1, MUTED = 0xFF8A95A3, INK = 0xFF1A1206;
+   static int PAPER, GRID, GRID_MAJOR, PANEL, RAISED, HOVER, LINE, AMBER, OK, BAD, TEXT, MUTED;
+
+   static void sync() {
+      PANEL = UiTheme.BG_PANEL;
+      RAISED = UiTheme.BG_CARD;
+      HOVER = UiTheme.BORDER_PIP;
+      LINE = UiTheme.BORDER_SUBTLE;
+      PAPER = UiTheme.BG_BACKDROP;
+      GRID = DarkPurpleStyle.mix(PAPER, HOVER, 0.28F);
+      GRID_MAJOR = DarkPurpleStyle.mix(PAPER, HOVER, 0.7F);
+      AMBER = UiTheme.ACCENT_CYAN;
+      OK = UiTheme.ACCENT_GREEN;
+      BAD = UiTheme.ACCENT_RED;
+      TEXT = UiTheme.TEXT_PRIMARY;
+      MUTED = UiTheme.TEXT_MUTED;
+   }
 
    enum Style { NORMAL, PRIMARY, TAB, TAB_ON, FIELD, DANGER }
 
@@ -36,8 +50,12 @@ final class MbUi {
    }
 
    /** A small coloured label; returns its width. */
+   static int chipWidth(FontRenderer font, String text) {
+      return font.getStringWidth(text) + 6;
+   }
+
    static int chip(FontRenderer font, String text, int x, int y, int color) {
-      int w = font.getStringWidth(text) + 6;
+      int w = chipWidth(font, text);
       Gui.drawRect(x, y, x + w, y + 9, (color & 0xFFFFFF) | 0x30000000);
       font.drawString(text, x + 3, y + 1, color);
       return w;
@@ -77,20 +95,16 @@ final class MbUi {
          if (!visible) return;
          field_146123_n = mouseX >= xPosition && mouseY >= yPosition && mouseX < xPosition + width && mouseY < yPosition + height;
          boolean hover = field_146123_n && enabled;
-         int fill = style == Style.PRIMARY ? enabled ? hover ? 0xFFFFC066 : AMBER : RAISED
-               : style == Style.FIELD ? PANEL : hover ? HOVER : style == Style.TAB || style == Style.TAB_ON ? PANEL : RAISED;
-         Gui.drawRect(xPosition, yPosition, xPosition + width, yPosition + height, fill);
-         if (style == Style.FIELD) border(xPosition, yPosition, width, height, hover ? AMBER : LINE);
+         int color;
          if (style == Style.TAB || style == Style.TAB_ON) {
-            Gui.drawRect(xPosition, yPosition + height - (style == Style.TAB_ON ? 2 : 1), xPosition + width, yPosition + height,
-                  style == Style.TAB_ON ? AMBER : LINE);
+            boolean on = style == Style.TAB_ON;
+            Gui.drawRect(xPosition, yPosition + height - (on ? 2 : 1), xPosition + width, yPosition + height, on ? AMBER : LINE);
+            color = on || hover ? TEXT : enabled ? MUTED : UiTheme.TEXT_DIM;
+         } else {
+            color = DarkPurpleStyle.plate(xPosition, yPosition, width, height, style == Style.PRIMARY ? DarkPurpleStyle.PRIMARY
+                  : style == Style.DANGER ? DarkPurpleStyle.DANGER : DarkPurpleStyle.NORMAL, enabled, hover);
          }
-         int color = style == Style.PRIMARY && enabled ? INK
-               : style == Style.DANGER ? BAD
-               : style == Style.TAB ? enabled ? hover ? TEXT : MUTED : LINE
-               : style == Style.FIELD || enabled ? TEXT : 0xFF5A636F;
-         mc.fontRenderer.drawString(displayString, xPosition + (width - mc.fontRenderer.getStringWidth(displayString)) / 2,
-               yPosition + (height - 8) / 2, color);
+         DarkPurpleStyle.label(displayString, xPosition, yPosition, width, height, color);
       }
    }
 }

@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.ai.AiProvider;
 import net.minecraft.client.gui.GuiButton;
@@ -58,6 +59,7 @@ public final class GuiAiProviders extends GuiScreen {
    private void button(int index, int index2, int index3, int index4, int index5, String text, boolean flag) {
       UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, index5, text, UiTheme.ACCENT_CYAN);
       flatButton.active = flag;
+      if (index == 1) flatButton.kind = 3;
       this.buttonList.add(flatButton);
    }
 
@@ -344,19 +346,19 @@ public final class GuiAiProviders extends GuiScreen {
       this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.chosen.category, this.sw()), this.sx(), this.top + 42, UiTheme.TEXT_MUTED);
       if (this.model != null) {
          this.drawString(this.fontRendererObj, "Модель (API ID)", this.sx(), this.top + 54, UiTheme.TEXT_DIM);
-         this.model.drawTextBox();
+         DarkPurpleStyle.field(this.model);
       }
 
       if (this.key != null) {
          this.drawString(this.fontRendererObj, "API-ключ (тільки клієнт)", this.sx(), this.top + 86, UiTheme.TEXT_DIM);
          if (this.revealed) {
-            this.key.drawTextBox();
+            DarkPurpleStyle.field(this.key);
          }
       }
 
       if (this.extra != null) {
          this.drawString(this.fontRendererObj, this.chosen == AiProvider.CLOUDFLARE ? "Account ID" : "URL", this.sx(), this.top + 118, UiTheme.TEXT_DIM);
-         this.extra.drawTextBox();
+         DarkPurpleStyle.field(this.extra);
       }
 
       if (this.chosen == AiProvider.HYBRID_AUTO) {

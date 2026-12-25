@@ -667,24 +667,24 @@ public class GuiRegistryBlockPicker extends GuiScreen {
 
    private void renderPanel(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§l" + this.title, this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§l" + this.title, this.panelX + this.panelW / 2, this.panelY + 11, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          "§7Пошук по реальній базі блоків гри / NEI (знайдено: §f" + this.filtered.size() + "§7)",
          this.panelX + this.panelW / 2,
          this.panelY + 22,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
       if (this.tfSearch != null) {
-         this.tfSearch.drawTextBox();
+         DarkPurpleStyle.field(this.tfSearch);
       }
 
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.filtered.isEmpty()) {
          this.drawCenteredString(
-            this.fontRendererObj, "Немає сумісних блоків за цим запитом.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+            this.fontRendererObj, "Немає сумісних блоків за цим запитом.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED
          );
       } else {
          for (int index = 0; index < this.visibleRows; index++) {
@@ -697,7 +697,7 @@ public class GuiRegistryBlockPicker extends GuiScreen {
             int value4 = this.listY + 2 + index * 22;
             boolean flag = value >= this.listX && value <= this.listX + this.listW && value2 >= value4 && value2 < value4 + 22;
             if (flag) {
-               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 22 - 1, 2003711416);
+               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 22 - 1, DarkPurpleStyle.ROW);
             }
 
             RenderHelper.enableGUIStandardItemLighting();
@@ -709,13 +709,13 @@ public class GuiRegistryBlockPicker extends GuiScreen {
 
             RenderHelper.disableStandardItemLighting();
             GL11.glDisable(2896);
-            this.fontRendererObj.drawString(this.trim(pickResult.displayName, 56), this.listX + 28, value4 + 3, -1906448);
+            this.fontRendererObj.drawString(this.trim(pickResult.displayName, 56), this.listX + 28, value4 + 3, DarkPurpleStyle.TEXT_PRIMARY);
             String text = "§7[" + pickResult.modId + "]" + (pickResult.gtMid >= 0 ? " mID:" + pickResult.gtMid : " meta:" + pickResult.meta);
-            this.fontRendererObj.drawString(text, this.listX + 28, value4 + 13, -7035976);
+            this.fontRendererObj.drawString(text, this.listX + 28, value4 + 13, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 
-      this.fontRendererObj.drawString("§7Клікніть рядок, щоб вибрати блок.", this.panelX + 12, this.panelY + this.panelH - 24, -7035976);
+      this.fontRendererObj.drawString("§7Клікніть рядок, щоб вибрати блок.", this.panelX + 12, this.panelY + this.panelH - 24, DarkPurpleStyle.TEXT_MUTED);
       super.drawScreen(value, value2, amount);
    }
 

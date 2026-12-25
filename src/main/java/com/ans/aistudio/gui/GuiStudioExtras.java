@@ -53,7 +53,7 @@ public final class GuiStudioExtras extends GuiScreen {
          int index5 = this.x + 6 + index3 % 2 * (index2 + 7);
          int index6 = this.y + 32 + index3 / 2 * min2;
          String trimStringToWidth2 = this.fontRendererObj.trimStringToWidth(LABELS[index3], index2 - 8);
-         DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(index4, index5, index6, index2, min2 - 3, trimStringToWidth2, index4 == 15);
+         DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(index4, index5, index6, index2, min2 - 3, trimStringToWidth2, false);
          if (index4 == 4 && this.parent.aiRequestPending()) {
             styledButton.enabled = false;
          }
@@ -120,7 +120,7 @@ public final class GuiStudioExtras extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
       this.drawString(this.fontRendererObj, "ANS AI Studio · Додаткове", this.x + 7, this.y + 7, UiTheme.TEXT_PRIMARY);
       this.drawString(this.fontRendererObj, "Схеми та імпорт — у вкладці «Пресети».", this.x + 7, this.y + 19, UiTheme.TEXT_MUTED);

@@ -1,5 +1,6 @@
 package com.ans.autobuilder.client.gui;
 
+import com.ans.aistudio.gui.UiTheme;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.config.ModConfig;
 import com.github.lunatrius.schematica.client.renderer.RendererSchematicGlobal;
@@ -180,19 +181,19 @@ public class GuiSettings extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.4.3 BETA", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.5.0 BETA", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       String text = String.format("Прозорість голограми: §e%.0f%%", ModConfig.hologramAlpha * 100.0F);
-      this.fontRendererObj.drawString(text, this.alphaSliderX, this.alphaSliderY - 12, -1906448);
+      this.fontRendererObj.drawString(text, this.alphaSliderX, this.alphaSliderY - 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawSlider(this.alphaSliderX, this.alphaSliderY, this.sliderW, this.sliderH, (ModConfig.hologramAlpha - 0.1F) / 0.9F, DarkPurpleStyle.ACCENT_GLOW);
       String text2 = String.format("Яскравість підсвічування позицій: §e%.0f%%", ModConfig.highlightBrightness * 100.0F);
-      this.fontRendererObj.drawString(text2, this.brightSliderX, this.brightSliderY - 12, -1906448);
-      this.drawSlider(this.brightSliderX, this.brightSliderY, this.sliderW, this.sliderH, (ModConfig.highlightBrightness - 0.1F) / 1.9F, -1722293);
+      this.fontRendererObj.drawString(text2, this.brightSliderX, this.brightSliderY - 12, DarkPurpleStyle.TEXT_PRIMARY);
+      this.drawSlider(this.brightSliderX, this.brightSliderY, this.sliderW, this.sliderH, (ModConfig.highlightBrightness - 0.1F) / 1.9F, UiTheme.ACCENT_AMBER);
       super.drawScreen(value, value2, amount);
    }
 
    private void drawSlider(int value, int value2, int value3, int value4, float amount, int value5) {
       amount = Math.max(0.0F, Math.min(1.0F, amount));
-      Gui.drawRect(value, value2, value + value3, value2 + value4, -871231716);
+      Gui.drawRect(value, value2, value + value3, value2 + value4, DarkPurpleStyle.INSET);
       int value6 = (int)(value3 * amount);
       if (value6 > 0) {
          Gui.drawRect(value, value2, value + value6, value2 + value4, value5);

@@ -1,5 +1,7 @@
 package com.ans.autobuilder.client.mb;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import com.ans.autobuilder.client.gui.Winter;
 import com.ans.autobuilder.client.gui.GuiSchematicEditor;
 import com.ans.autobuilder.format.MultiFormatSaver;
 import cpw.mods.fml.common.Loader;
@@ -798,9 +800,11 @@ public class GuiMultiblocks extends GuiScreen {
    @Override
    public void drawScreen(int mouseX, int mouseY, float partial) {
       dropViewport();
+      MbUi.sync();
       Gui.drawRect(0, 0, width, height, MbUi.PANEL);
       int half = width / 2 - 4;
       MbUi.blueprint(3, 3, half, height - 6);
+      if (DarkPurpleStyle.winter) Winter.garland(3, 3, half);
       if (base != null) {
          if (dirty) {
             dirty = false;
@@ -855,6 +859,7 @@ public class GuiMultiblocks extends GuiScreen {
          drawCard();
       }
       if (field != null) {
+         field.setTextColor(MbUi.TEXT);
          field.drawTextBox();
          if (page == LIST && search.isEmpty()) fontRendererObj.drawString("Пошук за назвою", field.xPosition + 8, field.yPosition, MbUi.MUTED);
       }
@@ -905,9 +910,10 @@ public class GuiMultiblocks extends GuiScreen {
       if (row instanceof MbEngine.Info) {
          MbEngine.Info info = (MbEngine.Info)row;
          icon(info.icon, rx + 3, y);
-         fontRendererObj.drawString(fit(info.name, rw - 38), rx + 23, y + 1, MbUi.TEXT);
-         int used = MbUi.chip(fontRendererObj, info.tag, rx + 23, y + 8, tagColor(info.tag));
-         if (isLegacy(info)) MbUi.chip(fontRendererObj, "LEGACY", rx + 25 + used, y + 8, MbUi.AMBER);
+         int right = rx + rw - 17 - MbUi.chipWidth(fontRendererObj, info.tag);
+         MbUi.chip(fontRendererObj, info.tag, right, y + 4, tagColor(info.tag));
+         if (isLegacy(info)) MbUi.chip(fontRendererObj, "LEGACY", right -= MbUi.chipWidth(fontRendererObj, "LEGACY") + 2, y + 4, MbUi.AMBER);
+         fontRendererObj.drawString(fit(info.name, right - rx - 26), rx + 23, y + 5, MbUi.TEXT);
          boolean favorite = MbStore.favorites().contains(info.id);
          fontRendererObj.drawString(favorite ? "★" : "☆", rx + rw - 12, y + 5, favorite ? MbUi.AMBER : MbUi.MUTED);
       } else if (row instanceof String) {

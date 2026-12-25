@@ -29,6 +29,7 @@ import com.ans.aistudio.editor.Viewport3DRenderer;
 import com.ans.aistudio.editor.Walk;
 import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import com.ans.autobuilder.client.gui.Winter;
 import com.ans.autobuilder.client.gui.GuiAppearance;
 import com.github.lunatrius.schematica.Schematica;
 import cpw.mods.fml.common.registry.GameData;
@@ -294,7 +295,7 @@ public class GuiAnsStudio extends GuiScreen {
       }
       protected void drawGuiContainerBackgroundLayer(float f,int mx,int my){
          int x=guiLeft,y=guiTop;
-         drawRect(0,0,width,height,UiTheme.BG_BACKDROP|0xff000000);
+         DarkPurpleStyle.backdrop(this.width, this.height);
          walker.frozen=true;
          try{renderScene(doc);}finally{walker.frozen=false;}
          GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
@@ -308,10 +309,10 @@ public class GuiAnsStudio extends GuiScreen {
          }
          fontRendererObj.drawString(mode==1?"Ковадло":mode==2?"Скриня":"Крафт 3×3",x+(mode==0?62:8),y+6,0xff414141);
          if(mode!=2)fontRendererObj.drawString("->",x+122,y+(mode==1?46:40),0xff505050);
-         if(rename!=null)rename.drawTextBox();
+         if(rename!=null)DarkPurpleStyle.field(rename);
          for(int i=0;i<count;i++){
             int u=x+sx[i],v=y+sy[i];
-            drawRect(u-1,v-1,u+17,v+17,i==activeHotbarSlot?0xff8451ea:0xff414141);
+            drawRect(u-1,v-1,u+17,v+17,i==activeHotbarSlot?UiTheme.ACCENT_CYAN:0xff414141);
             drawRect(u,v,u+17,v+17,0xffffffff);
             drawRect(u,v,u+16,v+16,slot(mx,my)==i?0xffb2adc1:0xff868686);
             ItemStack it=get(i);
@@ -327,10 +328,10 @@ public class GuiAnsStudio extends GuiScreen {
          if(rp[2]<36)return;
          int rx=rp[0],ry=rp[1],rw=rp[2],rh=rp[3];
          GL11.glPushAttrib(1048575);GL11.glDisable(2929);GL11.glDisable(2896);
-         drawRect(rx,ry,rx+rw,ry+rh,0xfa171421);
-         drawRect(rx,ry,rx+1,ry+rh,0xff513974);
-         label("Блоки (@mod)",rx+5,ry+4,rw-8,0xfff4edf9);
-         if(bagSearch!=null)bagSearch.drawTextBox();
+         drawRect(rx,ry,rx+rw,ry+rh,DarkPurpleStyle.PANEL_BG);
+         drawRect(rx,ry,rx+1,ry+rh,UiTheme.BORDER_PIP);
+         label("Блоки (@mod)",rx+5,ry+4,rw-8,UiTheme.TEXT_PRIMARY);
+         if(bagSearch!=null)DarkPurpleStyle.field(bagSearch);
          int cols=rightCols(rw),rows=rightRows(rh),cap=cols*rows;
          int pages=Math.max(1,(filteredBlocks.size()+cap-1)/cap);
          if(bagPage>=pages)bagPage=pages-1;
@@ -339,8 +340,8 @@ public class GuiAnsStudio extends GuiScreen {
             int col=idx%cols,row=idx/cols;
             int u=rx+4+col*20,v=ry+34+row*20;
             boolean hov=mx>=u&&mx<u+18&&my>=v&&my<v+18;
-            drawRect(u,v,u+18,v+18,hov?0xff8451ea:0xff2a2538);
-            drawRect(u+1,v+1,u+17,v+17,hov?0xff4d4269:0xff1e1a29);
+            drawRect(u,v,u+18,v+18,hov?UiTheme.ACCENT_CYAN:UiTheme.BORDER_SUBTLE);
+            drawRect(u+1,v+1,u+17,v+17,hov?UiTheme.BORDER_PIP:UiTheme.BG_INPUT);
             ItemStack st=filteredBlocks.get(start+idx).toItemStack();
             if(st!=null)drawItemIcon(st,u+1,v+1);
          }
@@ -397,15 +398,14 @@ public class GuiAnsStudio extends GuiScreen {
    private int rowH(){return Math.max(11,Math.min(26,(height-130)/8));}
    private int third(int x,int w){return Math.min(2,Math.max(0,x-3)/Math.max(1,(w-6)/3));}
    private void sideKey(int x,int y,int w,int h,String title,boolean on){
-      DarkPurpleStyle.keycap(x,y,w,h,on?0xff6740ae:0xff2c2939,on);
-      drawCenteredString(fontRendererObj,fontRendererObj.trimStringToWidth(title,w-3),x+w/2,y+(h-8)/2,on?0xffffffff:0xffcecadd);
+      DarkPurpleStyle.label(title,x,y,w,h,DarkPurpleStyle.plate(x,y,w,h,on?DarkPurpleStyle.CHOSEN:DarkPurpleStyle.NORMAL,true,false));
    }
    private void inventoryPanel(int left,int mx,int my){
       int w=sideWidth(left),c=(w-6)/3,h=rowH(),bottom=height-26;
       GL11.glPushAttrib(1048575);GL11.glDisable(2929);GL11.glDisable(2896);
-      drawRect(0,0,w,bottom,0xfa171421);
-      drawRect(w-1,0,w,bottom,0xff513974);
-      label("ANS AI Studio",5,5,w-7,0xfff4edf9);
+      drawRect(0,0,w,bottom,DarkPurpleStyle.PANEL_BG);
+      drawRect(w-1,0,w,bottom,UiTheme.BORDER_PIP);
+      label("ANS AI Studio",5,5,w-7,UiTheme.TEXT_PRIMARY);
       sideKey(3,17,w/4-2,16,"<-",false);sideKey(w/4+2,17,w/4-2,16,"->",false);
       sideKey(w/2+1,17,w-w/2-4,16,(w<92?"×":"Політ ×")+walker.speed,false);
       String title=null,detail=null;
@@ -429,10 +429,10 @@ public class GuiAnsStudio extends GuiScreen {
          int tw=Math.min(170,width-w-16);
          java.util.List lines=detail==null?java.util.Collections.emptyList():fontRendererObj.listFormattedStringToWidth(detail,tw-12);
          int th=19+lines.size()*11,tx=w+4,ty=Math.max(3,Math.min(my-6,height-th-4));
-         drawRect(tx,ty,tx+tw,ty+th,0xfa191623);
-         drawRect(tx,ty,tx+2,ty+th,0xffb699ff);
-         label(title,tx+6,ty+5,tw-10,0xffdac8ff);
-         int yy=ty+17;for(Object line:lines){label(line.toString(),tx+6,yy,tw-10,0xffe4e1ed);yy+=11;}
+         drawRect(tx,ty,tx+tw,ty+th,DarkPurpleStyle.PANEL_BG);
+         drawRect(tx,ty,tx+2,ty+th,UiTheme.ACCENT_CYAN);
+         label(title,tx+6,ty+5,tw-10,UiTheme.ACCENT_CYAN);
+         int yy=ty+17;for(Object line:lines){label(line.toString(),tx+6,yy,tw-10,UiTheme.TEXT_PRIMARY);yy+=11;}
       }
       GL11.glPopAttrib();
    }
@@ -996,7 +996,7 @@ public class GuiAnsStudio extends GuiScreen {
    }
 
    private void modalDraw() {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       if (this.walker != null) {
          if (org.lwjgl.opengl.Display.isActive() && Mouse.isGrabbed()) {
             walker.yaw += Mouse.getDX() * 0.15f;
@@ -1004,7 +1004,7 @@ public class GuiAnsStudio extends GuiScreen {
          }
          updateDrag();renderScene(scene());
          paintWalk();
-         drawRect(0, this.height - 19, this.width, this.height, -837806048);
+         drawRect(0, this.height - 19, this.width, this.height, UiTheme.BG_HEADER);
          this.label("E/Tab Інвентар · R Інструмент · F ×" + walker.speed + "   ·   Esc  Назад", 6, height-14,width-10,UiTheme.TEXT_MUTED);
       } else {
          if (this.overlay == 67) {
@@ -1013,7 +1013,7 @@ public class GuiAnsStudio extends GuiScreen {
             for (int index = 0; index < this.copies.length; index++) {
                int index2 = 34 + 19 * index;
                if (this.restoreIndex == index) {
-                  drawRect(9, index2 - 4, this.width - 9, index2 + 12, -14596531);
+                  drawRect(9, index2 - 4, this.width - 9, index2 + 12, DarkPurpleStyle.SELECTED);
                }
 
                this.label(
@@ -1038,17 +1038,17 @@ public class GuiAnsStudio extends GuiScreen {
                   int index6 = 30 + index4 * unit2;
                   int index7 = this.modules.cells[index3][index4];
                   int index8 = unit2 / 2;
-                  drawRect(index5, index6, index5 + unit2 - 1, index6 + unit2 - 1, index3 == this.modules.x && index4 == this.modules.z ? -13605786 : -14536640);
+                  drawRect(index5, index6, index5 + unit2 - 1, index6 + unit2 - 1, index3 == this.modules.x && index4 == this.modules.z ? UiTheme.BORDER_PIP : UiTheme.BG_CARD);
                   if (Modules.port(index7, true)) {
-                     drawRect(index5, index6 + index8 - 2, index5 + unit2, index6 + index8 + 2, -11285829);
+                     drawRect(index5, index6 + index8 - 2, index5 + unit2, index6 + index8 + 2, UiTheme.ACCENT_CYAN);
                   }
 
                   if (Modules.port(index7, false)) {
-                     drawRect(index5 + index8 - 2, index6, index5 + index8 + 2, index6 + unit2, -11285829);
+                     drawRect(index5 + index8 - 2, index6, index5 + index8 + 2, index6 + unit2, UiTheme.ACCENT_CYAN);
                   }
 
                   if (index7 == 1 || index7 == 5) {
-                     drawRect(index5 + 3, index6 + 3, index5 + unit2 - 3, index6 + unit2 - 3, index7 == 1 ? -12223064 : -4885962);
+                     drawRect(index5 + 3, index6 + 3, index5 + unit2 - 3, index6 + unit2 - 3, index7 == 1 ? UiTheme.ACCENT_GREEN : UiTheme.ACCENT_AMBER);
                   }
 
                   if (index7 > 0) {
@@ -1412,7 +1412,7 @@ public class GuiAnsStudio extends GuiScreen {
       } else if (this.activeTab == 3) {
          int max2 = Math.max(12, (this.width - 490) / 2);
          int index6 = (this.width - 2 * max2 - 5) / 2;
-         this.addFlat(400, max2, 78, index6, 20, "AI-провайдери", true, UiTheme.ACCENT_CYAN);
+         this.addFlat(400, max2, 78, index6, 20, "AI-провайдери", false, UiTheme.ACCENT_CYAN);
          this.addFlat(
             407, max2 + index6 + 5, 78, index6, 20, "Обертання: " + (StudioConfig.spinPreview ? "ON" : "OFF"), StudioConfig.spinPreview, UiTheme.ACCENT_CYAN
          );
@@ -1593,7 +1593,7 @@ public class GuiAnsStudio extends GuiScreen {
       int[] view2 = layout2.view;
       drawRect(0, 27, this.width, 52, UiTheme.BG_PANEL);
       drawRect(0, 52, this.width, layout2.barY, UiTheme.BORDER_SUBTLE);
-      drawRect(view2[0], view2[1], layout2.panel, layout2.barY - 1, -15656410);
+      drawRect(view2[0], view2[1], layout2.panel, layout2.barY - 1, UiTheme.BG_BACKDROP);
       if (!layout2.focused) {
          drawRect(0, 53, layout2.left, layout2.barY - 1, UiTheme.BG_PANEL);
          drawRect(layout2.panel, 53, this.width, layout2.barY - 1, UiTheme.BG_PANEL);
@@ -1638,11 +1638,11 @@ public class GuiAnsStudio extends GuiScreen {
                   this.label(valueOf2, fieldX2 + fieldW2 - 2 - stringWidth, index5, stringWidth + 1, UiTheme.TEXT_PRIMARY);
                   drawRect(fieldX2 + 2, index5 + 11, fieldX2 + fieldW2 - 2, index5 + 13, UiTheme.BORDER_SUBTLE);
                   int max2 = Math.max(1, (fieldW2 - 4) * get2.count / Math.max(1, this.cachedStats.solidBlocks));
-                  drawRect(fieldX2 + 2, index5 + 11, fieldX2 + 2 + max2, index5 + 13, index4 == 0 ? UiTheme.ACCENT_CYAN : -10448467);
+                  drawRect(fieldX2 + 2, index5 + 11, fieldX2 + 2 + max2, index5 + 13, index4 == 0 ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_PIP);
                }
             }
          } else if (this.saveNameField != null) {
-            this.saveNameField.drawTextBox();
+            DarkPurpleStyle.field(this.saveNameField);
          }
       }
 
@@ -3372,8 +3372,9 @@ public class GuiAnsStudio extends GuiScreen {
       if (this.overlay != 0) {
          this.modalDraw();
       } else {
-         drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+         DarkPurpleStyle.backdrop(this.width, this.height);
          drawRect(0, 0, this.width, 27, UiTheme.BG_HEADER);
+         if (DarkPurpleStyle.winter) Winter.garland(0, 26, this.width);
          UiTheme.icon(0, 7, 7, UiTheme.ACCENT_CYAN);
          this.label("ANS AI Studio", 25, 10, 81, UiTheme.TEXT_PRIMARY);
          drawRect(0, this.height - 17, this.width, this.height, UiTheme.BG_HEADER);
@@ -3389,7 +3390,7 @@ public class GuiAnsStudio extends GuiScreen {
                      + (Math.abs(this.buildCurZ - this.buildStartZ) + 1)
                   : this.doc.getWidth() + "×" + this.doc.getHeight() + "×" + this.doc.getLength();
                int index3 = this.fontRendererObj.getStringWidth(text2) + 10;
-               UiTheme.drawPanel(index + 12, index2 - 14, index3, 14, -301000918, UiTheme.ACCENT_AMBER);
+               UiTheme.drawPanel(index + 12, index2 - 14, index3, 14, DarkPurpleStyle.PANEL_BG, UiTheme.ACCENT_AMBER);
                this.drawString(this.fontRendererObj, text2, index + 17, index2 - 11, UiTheme.ACCENT_AMBER);
             }
          } else if (this.activeTab == 1) {
@@ -3456,7 +3457,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index2 = this.layout.slotX + index * this.layout.slotW;
          int index3 = this.layout.slotW - 2;
          boolean flag = index == this.activeHotbarSlot;
-         drawRect(index2, barY2 + 2, index2 + index3, barY2 + 25, flag ? -14462378 : UiTheme.BG_CARD);
+         drawRect(index2, barY2 + 2, index2 + index3, barY2 + 25, flag ? DarkPurpleStyle.SELECTED : UiTheme.BG_CARD);
          if (flag) {
             drawRect(index2, barY2 + 24, index2 + index3, barY2 + 26, UiTheme.ACCENT_CYAN);
          }
@@ -3483,7 +3484,7 @@ public class GuiAnsStudio extends GuiScreen {
    }
 
    private void drawNeiPickerModal(int index, int index2) {
-      drawRect(0, 0, this.width, this.height, -872019697);
+      DarkPurpleStyle.dim(this.width, this.height);
       int[] pickerRect = this.getPickerRect();
       int index3 = pickerRect[0];
       int index4 = pickerRect[1];
@@ -3498,7 +3499,7 @@ public class GuiAnsStudio extends GuiScreen {
          UiTheme.ACCENT_AMBER
       );
       if (this.pickerSearchField != null) {
-         this.pickerSearchField.drawTextBox();
+         DarkPurpleStyle.field(this.pickerSearchField);
       }
 
       int index7 = index3 + index5 - 102;
@@ -3515,7 +3516,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index11 = index8 + index9 * 16;
          boolean equalsIgnoreCase2 = get2.equalsIgnoreCase(this.selectedModFilter);
          if (equalsIgnoreCase2) {
-            drawRect(index7, index11, index7 + 92, index11 + 15, -14798261);
+            drawRect(index7, index11, index7 + 92, index11 + 15, UiTheme.BG_CARD);
          }
 
          String trimStringToWidth2 = this.fontRendererObj.trimStringToWidth(get2, 88);
@@ -3535,7 +3536,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index15 = index17 + index13 * 32;
          BlockEntry get3 = this.filteredBlocks.get(index18 + index19);
          boolean flag = index >= index14 && index <= index14 + 28 && index2 >= index15 && index2 <= index15 + 28;
-         UiTheme.drawPanel(index14, index15, 28, 28, flag ? -14470583 : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
+         UiTheme.drawPanel(index14, index15, 28, 28, flag ? DarkPurpleStyle.SELECTED : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
          this.drawItemIcon(get3.toItemStack(), index14 + 6, index15 + 6);
          if (flag) {
             blockEntry = get3;
@@ -3554,7 +3555,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index20 = Math.max(this.fontRendererObj.getStringWidth(blockEntry.getDisplayName()), this.fontRendererObj.getStringWidth(blockEntry.getSpec())) + 12;
          int min2 = Math.min(this.width - index20 - 4, index + 10);
          int min3 = Math.min(this.height - 32, index2 - 12);
-         UiTheme.drawPanel(min2, min3, index20, 26, -183560406, UiTheme.ACCENT_CYAN);
+         UiTheme.drawPanel(min2, min3, index20, 26, DarkPurpleStyle.PANEL_BG, UiTheme.ACCENT_CYAN);
          this.drawString(this.fontRendererObj, blockEntry.getDisplayName(), min2 + 6, min3 + 4, UiTheme.TEXT_PRIMARY);
          this.drawString(this.fontRendererObj, blockEntry.getSpec(), min2 + 6, min3 + 15, UiTheme.TEXT_DIM);
       }
@@ -3622,7 +3623,7 @@ public class GuiAnsStudio extends GuiScreen {
                this.aiSide() - 20,
                UiTheme.ACCENT_CYAN
             );
-            this.aiNameField.drawTextBox();
+            DarkPurpleStyle.field(this.aiNameField);
          }
 
          drawRect(index, 61, index + index2, this.height - 76, UiTheme.BG_PANEL);
@@ -3648,7 +3649,7 @@ public class GuiAnsStudio extends GuiScreen {
             index3 = index5 - 9;
          }
 
-         this.promptField.drawTextBox();
+         DarkPurpleStyle.field(this.promptField);
          this.ansPatchDrawProgress();
       }
    }
@@ -3656,7 +3657,7 @@ public class GuiAnsStudio extends GuiScreen {
    private void drawPresetsTab(int index, int index2) {
       byte value2 = 16;
       if (this.presetSearchField != null) {
-         this.presetSearchField.drawTextBox();
+         DarkPurpleStyle.field(this.presetSearchField);
       }
 
       this.drawString(this.fontRendererObj, "" + this.filteredPresets.size(), value2 + 188, 43, UiTheme.TEXT_MUTED);
@@ -3671,7 +3672,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index7 = value2 + index5 * (cardWidth2 + 8);
          int index8 = 84 + index6 * (value3 + 6);
          boolean flag = index >= index7 && index <= index7 + cardWidth2 && index2 >= index8 && index2 <= index8 + value3;
-         UiTheme.drawPanel(index7, index8, cardWidth2, value3, flag ? -14536377 : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_AMBER : UiTheme.BORDER_SUBTLE);
+         UiTheme.drawPanel(index7, index8, cardWidth2, value3, flag ? DarkPurpleStyle.SELECTED : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_AMBER : UiTheme.BORDER_SUBTLE);
          this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(get2.name, cardWidth2 - 12), index7 + 6, index8 + 7, UiTheme.TEXT_PRIMARY);
          this.drawString(this.fontRendererObj, get2.category + "   /   " + PRESET_SCALES[this.presetScaleIdx], index7 + 6, index8 + 21, UiTheme.TEXT_DIM);
       }
@@ -3705,7 +3706,7 @@ public class GuiAnsStudio extends GuiScreen {
       UiTheme.drawPanel(index14, 84, index12, this.height - 150, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       StudioDocument studioDocument = this.hoveredPresetDoc != null ? this.hoveredPresetDoc : this.doc;
       int min3 = Math.min(110, Math.max(40, (this.height - 184) / 2));
-      UiTheme.drawPanel(index14 + 6, 90, index12 - 12, min3, -871560170, UiTheme.BORDER_SUBTLE);
+      UiTheme.drawPanel(index14 + 6, 90, index12 - 12, min3, DarkPurpleStyle.PANEL_BG, UiTheme.BORDER_SUBTLE);
       if (studioDocument != null) {
          if (StudioConfig.spinPreview) {
             this.presetPreviewViewport.yaw = (float)(System.currentTimeMillis() % 32000L) * 0.01125F;
@@ -3919,14 +3920,14 @@ public class GuiAnsStudio extends GuiScreen {
          this.label(IndustrialSites.description(this.gtnhType), modelRect2[0] + 6, 53, modelRect2[2] - 12, UiTheme.TEXT_DIM);
          this.label(this.gtnhResult.note, modelRect2[0] + 6, modelRect2[1] + modelRect2[3] - 26, modelRect2[2] - 12, UiTheme.ACCENT_AMBER);
       } else {
-         this.genTextField.drawTextBox();
+         DarkPurpleStyle.field(this.genTextField);
       }
    }
 
    private void drawSettingsTab() {
       int max2 = Math.max(12, (this.width - 490) / 2);
       UiTheme.drawPanel(max2 - 6, 35, this.width - 2 * max2 + 12, Math.min(this.height - 57, 204), UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.4.3 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
+      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.5.0 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
       this.label("Провайдер: " + StudioConfig.aiProvider.label, max2 + 3, 61, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
       this.label("F10 — інструменти сцени · F4 — чистий вигляд", max2 + 3, 182, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
    }

@@ -158,24 +158,24 @@ public class GuiEditorAddSchematic extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lДодати схему до сцени", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lДодати схему до сцени", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          "§7Усі формати (.schematic/.litematic/.schem/.nbt/.bp): (" + this.filtered.size() + ")",
          this.panelX + this.panelW / 2,
          this.panelY + 23,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
       if (this.tfSearch != null) {
-         this.tfSearch.drawTextBox();
+         DarkPurpleStyle.field(this.tfSearch);
       }
 
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.filtered.isEmpty()) {
          this.drawCenteredString(
-            this.fontRendererObj, "Схеми не знайдено у папці schematics/", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+            this.fontRendererObj, "Схеми не знайдено у папці schematics/", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED
          );
       } else {
          for (int index = 0; index < this.visibleRows; index++) {
@@ -188,13 +188,13 @@ public class GuiEditorAddSchematic extends GuiScreen {
             int value4 = this.listY + 2 + index * 22;
             boolean flag = value >= this.listX && value <= this.listX + this.listW && value2 >= value4 && value2 < value4 + 22;
             if (flag) {
-               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 22 - 1, 2003711416);
+               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 22 - 1, DarkPurpleStyle.ROW);
             }
 
-            this.fontRendererObj.drawString("§e+ §f" + file.getName(), this.listX + 8, value4 + 7, -1906448);
+            this.fontRendererObj.drawString("§e+ §f" + file.getName(), this.listX + 8, value4 + 7, DarkPurpleStyle.TEXT_PRIMARY);
             String text = String.format("§8%.1f KB", file.length() / 1024.0);
             int stringWidth = this.fontRendererObj.getStringWidth(text);
-            this.fontRendererObj.drawString(text, this.listX + this.listW - stringWidth - 8, value4 + 7, -7035976);
+            this.fontRendererObj.drawString(text, this.listX + this.listW - stringWidth - 8, value4 + 7, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 

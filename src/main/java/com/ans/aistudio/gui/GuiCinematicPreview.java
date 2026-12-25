@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.editor.CameraPath;
 import com.ans.aistudio.editor.Viewport3DRenderer;
@@ -54,14 +55,15 @@ public final class GuiCinematicPreview extends GuiScreen {
       };
 
       for (int index3 = 0; index3 < 6; index3++) {
-         this.add(10 + index3, 9 + index3 * index, this.height - 25, index - 2, string2[index3], index3 == 3);
+         this.add(10 + index3, 9 + index3 * index, this.height - 25, index - 2, string2[index3], index3 == 3 && this.loop);
       }
    }
 
    private void add(int index, int index2, int index3, int index4, String text, boolean flag) {
       UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 4), UiTheme.ACCENT_CYAN);
       if (flag) {
-         flatButton.kind = 3;
+         if (index == 0) flatButton.kind = 3;
+         else flatButton.active = true;
       }
 
       this.buttonList.add(flatButton);
@@ -186,7 +188,7 @@ public final class GuiCinematicPreview extends GuiScreen {
          this.sample();
       }
 
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       this.view.render(this.doc, 6, 28, this.width - 12, this.height - 86);
       drawRect(9, this.height - 53, this.width - 9, this.height - 43, UiTheme.BG_INPUT);
       drawRect(9, this.height - 53, 9 + (int)((this.width - 18) * this.t), this.height - 43, UiTheme.ACCENT_CYAN);

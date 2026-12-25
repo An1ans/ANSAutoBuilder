@@ -311,26 +311,26 @@ public final class GuiLiveLibrary extends GuiScreen {
    }
 
    public void drawScreen(int value, int value2, float amount) {
-      DarkPurpleStyle.drawOrnatePanel(this.x, 8, this.w, this.height - 16);
+      DarkPurpleStyle.drawOrnatePanel(this.x - 5, 5, this.w + 10, this.height - 7);
       this.text("ANS / Спільне редагування" + (this.publish ? " / Публікація" : ""), this.x + 4, 15, DarkPurpleStyle.ACCENT_GLOW);
       if (this.publish) {
-         this.text("Назва проєкту", this.x + 6, 32, -7035976);
-         this.name.drawTextBox();
+         this.text("Назва проєкту", this.x + 6, 32, DarkPurpleStyle.TEXT_MUTED);
+         DarkPurpleStyle.field(this.name);
          if (this.visibility == 2) {
-            this.text("Імена онлайн / UUID через кому", this.x + 6, 83, -7035976);
-            this.members.drawTextBox();
-            this.text("Права редактора призначаються в меню «Доступ».", this.x + 6, 114, -7035976);
+            this.text("Імена онлайн / UUID через кому", this.x + 6, 83, DarkPurpleStyle.TEXT_MUTED);
+            DarkPurpleStyle.field(this.members);
+            this.text("Права редактора призначаються в меню «Доступ».", this.x + 6, 114, DarkPurpleStyle.TEXT_MUTED);
          }
 
          if (this.visibility == 0) {
             this.text("Усі гравці бачитимуть цю схему.", this.x + 6, 92, -20855);
          }
 
-         this.text(this.status, this.x + 6, this.height - 42, -1906448);
+         this.text(this.status, this.x + 6, this.height - 42, DarkPurpleStyle.TEXT_PRIMARY);
       } else {
-         this.search.drawTextBox();
+         DarkPurpleStyle.field(this.search);
          if (this.search.getText().isEmpty() && !this.search.isFocused()) {
-            this.text("Пошук назви / автора", this.x + 8, 35, -7035976);
+            this.text("Пошук назви / автора", this.x + 8, 35, DarkPurpleStyle.TEXT_MUTED);
          }
 
          this.text(
@@ -343,9 +343,9 @@ public final class GuiLiveLibrary extends GuiScreen {
                + " | ✎ редактор / ◉ перегляд",
             this.x + 86,
             this.height - 51,
-            -7035976
+            DarkPurpleStyle.TEXT_MUTED
          );
-         this.text(this.status, this.x + 4, this.height - 36, -7035976);
+         this.text(this.status, this.x + 4, this.height - 36, DarkPurpleStyle.TEXT_MUTED);
       }
 
       super.drawScreen(value, value2, amount);

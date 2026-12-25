@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.editor.AutoDetailer;
@@ -45,7 +46,8 @@ public final class GuiSelectionTools extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_PANEL);
+      DarkPurpleStyle.backdrop(this.width, this.height);
+      DarkPurpleStyle.drawOrnatePanel(this.left() - 6, this.top() - 6, this.width - 2 * this.left() + 8, 172);
       this.drawCenteredString(this.fontRendererObj, "Інструменти ділянки та автодекор", this.width / 2, this.top() + 5, UiTheme.TEXT_PRIMARY);
       this.drawString(this.fontRendererObj, "4 інструменти · нові блоки тільки в порожніх клітинках", this.left(), this.top() + 22, UiTheme.TEXT_DIM);
       super.drawScreen(index, index2, scale);

@@ -171,7 +171,7 @@ public class GuiBuildHub extends GuiScreen {
 
    @Override
    public void drawScreen(int mouseX, int mouseY, float partial) {
-      drawDefaultBackground();
+      DarkPurpleStyle.dim(this.width, this.height);
       DarkPurpleStyle.drawOrnatePanel(px, py, pw, ph);
       PacketHubState state = PacketHubState.last;
       drawCenteredString(fontRendererObj, admin ? "§c§lАдмін панель" : "§d§lСпільна стройка", px + pw / 2, py + 7, -1);
@@ -215,7 +215,7 @@ public class GuiBuildHub extends GuiScreen {
          if (y + 8 > bottom) {
             break;
          }
-         fontRendererObj.drawString(fit(line, w), x, y, -1906448);
+         fontRendererObj.drawString(fit(line, w), x, y, DarkPurpleStyle.TEXT_PRIMARY);
       }
    }
 

@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.editor.Terraformer;
 import com.ans.aistudio.editor.Viewport3DRenderer;
@@ -65,7 +66,7 @@ public final class GuiTerraformer extends GuiScreen {
       this.previewWidth = this.width - this.panelWidth - 12;
       int index = 10 + this.pnel();
       int index2 = (this.panelWidth - 29) / 2;
-      this.add(1, index, 28, index2, this.sculpt ? "Редактор" : "Генератор", true);
+      this.add(1, index, 28, index2, this.sculpt ? "Редактор" : "Генератор", false);
       this.add(2, index + index2 + 3, 28, index2, "Вийти", false);
       this.add(3, index, 49, 18, "<", false);
       this.add(4, index + this.panelWidth - 37, 49, 18, ">", false);
@@ -100,7 +101,8 @@ public final class GuiTerraformer extends GuiScreen {
    private GuiButton add(int index, int index2, int index3, int index4, String text, boolean flag) {
       UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 5), UiTheme.ACCENT_CYAN);
       if (flag) {
-         flatButton.kind = 3;
+         if (index == 7 || index == 8) flatButton.kind = 3;
+         else flatButton.active = true;
       }
 
       this.buttonList.add(flatButton);
@@ -217,7 +219,7 @@ public final class GuiTerraformer extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       UiTheme.drawPanel(5, 5, this.previewWidth, this.height - 35, UiTheme.BG_INPUT, UiTheme.BORDER_SUBTLE);
       UiTheme.drawPanel(this.pnel() + 3, 5, this.panelWidth - 8, this.height - 10, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       this.drawString(this.fontRendererObj, "WORLD TERRAFORMER", 11, 11, UiTheme.TEXT_PRIMARY);
@@ -284,12 +286,12 @@ public final class GuiTerraformer extends GuiScreen {
          54,
          UiTheme.TEXT_PRIMARY
       );
-      this.drawString(this.fontRendererObj, this.sculpt ? "Розміри — з виділення" : "X / Y / Z", index3, 95, UiTheme.TEXT_DIM);
-      this.drawString(this.fontRendererObj, "Seed / сила", index3, 123, UiTheme.TEXT_DIM);
-      this.drawString(this.fontRendererObj, "Висота води / крок терас", index3, 151, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, this.sculpt ? "Розміри — з виділення" : "X / Y / Z", index3, 94, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, "Seed / сила", index3, 121, UiTheme.TEXT_DIM);
+      this.drawString(this.fontRendererObj, "Висота води / крок терас", index3, 149, UiTheme.TEXT_DIM);
 
       for (GuiTextField guiTextField : this.fields) {
-         guiTextField.drawTextBox();
+         DarkPurpleStyle.field(guiTextField);
       }
 
       super.drawScreen(index, index2, scale);

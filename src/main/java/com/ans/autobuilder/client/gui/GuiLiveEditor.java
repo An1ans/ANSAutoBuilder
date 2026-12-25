@@ -495,7 +495,7 @@ public final class GuiLiveEditor extends GuiScreen {
    }
 
    private void drawGrid(int value2, int value3) {
-      drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
+      drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, DarkPurpleStyle.INSET);
       if (this.state.ready) {
          GL11.glDisable(3553);
          Tessellator tessellator = Tessellator.instance;
@@ -540,7 +540,7 @@ public final class GuiLiveEditor extends GuiScreen {
                      + (this.exact(value11) ? this.block(value11).getSpec() : "Невідомий ID " + (value11 >>> 4)),
                   9,
                   this.height - 47,
-                  -1906448
+                  DarkPurpleStyle.TEXT_PRIMARY
                );
             }
          }
@@ -573,14 +573,14 @@ public final class GuiLiveEditor extends GuiScreen {
          12,
          DarkPurpleStyle.ACCENT_GLOW
       );
-      this.material.drawTextBox();
+      DarkPurpleStyle.field(this.material);
       if (this.threeD) {
-         drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, -15330530);
+         drawRect(this.gx, this.gy, this.gx + this.gw, this.gy + this.gh, DarkPurpleStyle.INSET);
          if (this.state.ready && this.preview != null) {
             this.viewport.render(this.preview, this.gx, this.gy, this.gw, this.gh);
          }
 
-         this.text("3D перегляд; перейдіть у 2D для редагування", 9, this.height - 47, -7035976);
+         this.text("3D перегляд; перейдіть у 2D для редагування", 9, this.height - 47, DarkPurpleStyle.TEXT_MUTED);
       } else {
          this.drawGrid(value2, value3);
       }
@@ -591,10 +591,10 @@ public final class GuiLiveEditor extends GuiScreen {
             : "",
          9,
          this.height - 36,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
-      this.text(this.state.status + " | " + this.inputStatus, 9, this.height - 24, -1906448);
-      this.text("Зміни в RAM до «Зберегти версію»; копія лише блоків, без NBT.", 9, this.height - 13, -7035976);
+      this.text(this.state.status + " | " + this.inputStatus, 9, this.height - 24, DarkPurpleStyle.TEXT_PRIMARY);
+      this.text("Зміни в RAM до «Зберегти версію»; копія лише блоків, без NBT.", 9, this.height - 13, DarkPurpleStyle.TEXT_MUTED);
       super.drawScreen(value2, value3, amount);
    }
 

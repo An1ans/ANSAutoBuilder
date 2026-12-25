@@ -90,14 +90,14 @@ public final class GuiRevisionUpload extends GuiScreen {
          this.fontRendererObj.trimStringToWidth(this.base.name, this.w - 100) + " • v" + this.base.revision,
          this.x + this.w / 2,
          this.y + 9,
-         -1906448
+         DarkPurpleStyle.TEXT_PRIMARY
       );
-      this.fontRendererObj.drawString("Обрати локальний файл ." + this.ext(this.base.name) + " (до 4 МБ)", this.x + 12, this.y + 25, -7035976);
-      this.search.drawTextBox();
+      this.fontRendererObj.drawString("Обрати локальний файл ." + this.ext(this.base.name) + " (до 4 МБ)", this.x + 12, this.y + 25, DarkPurpleStyle.TEXT_MUTED);
+      DarkPurpleStyle.field(this.search);
       int value3 = this.y + 65;
       drawRect(this.x + 12, value3, this.x + this.w - 12, value3 + this.rows * 15, DarkPurpleStyle.CARD_BG);
       if (this.files.isEmpty()) {
-         this.fontRendererObj.drawString("Сумісних файлів немає", this.x + 18, value3 + 4, -7035976);
+         this.fontRendererObj.drawString("Сумісних файлів немає", this.x + 18, value3 + 4, DarkPurpleStyle.TEXT_MUTED);
       }
 
       for (int index = 0; index < this.rows && index + this.scroll < this.files.size(); index++) {
@@ -107,7 +107,7 @@ public final class GuiRevisionUpload extends GuiScreen {
             drawRect(this.x + 13, value4, this.x + this.w - 13, value4 + 15, DarkPurpleStyle.BORDER_PURPLE);
          }
 
-         this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(file2.getName(), this.w - 80), this.x + 18, value4 + 3, -1906448);
+         this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(file2.getName(), this.w - 80), this.x + 18, value4 + 3, DarkPurpleStyle.TEXT_PRIMARY);
       }
 
       this.fontRendererObj
@@ -115,7 +115,7 @@ public final class GuiRevisionUpload extends GuiScreen {
             this.fontRendererObj.trimStringToWidth(this.status.isEmpty() ? "Конфлікт версій перевіряється сервером." : this.status, this.w - 24),
             this.x + 12,
             this.y + this.h - 42,
-            -7035976
+            DarkPurpleStyle.TEXT_MUTED
          );
       this.upload.enabled = this.selected != null && !this.sent;
       super.drawScreen(value, value2, amount);

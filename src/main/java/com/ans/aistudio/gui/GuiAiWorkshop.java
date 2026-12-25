@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.ai.AiResult;
 import com.ans.aistudio.ai.AiService;
@@ -88,6 +89,7 @@ public final class GuiAiWorkshop extends GuiScreen {
          index, this.x + index2, this.y + index3, index4, 17, this.fontRendererObj.trimStringToWidth(text, index4 - 8), UiTheme.ACCENT_CYAN
       );
       flatButton.active = flag;
+      if (index == 2 || index == 5 || index == 8) flatButton.kind = 3;
       flatButton.enabled = !this.busy || index == 0;
       this.buttonList.add(flatButton);
    }
@@ -175,8 +177,8 @@ public final class GuiAiWorkshop extends GuiScreen {
             return;
          }
 
-         this.button(3, 8, 66, index7, "Матеріали: " + WorkshopFloorDecor.STYLES[this.style] + " ▾", true);
-         this.button(9, 12 + index7, 66, index7, "Візерунок: " + WorkshopFloorDecor.PATTERNS[this.pattern] + " ▾", true);
+         this.button(3, 8, 66, index7, "Матеріали: " + WorkshopFloorDecor.STYLES[this.style] + " ▾", false);
+         this.button(9, 12 + index7, 66, index7, "Візерунок: " + WorkshopFloorDecor.PATTERNS[this.pattern] + " ▾", false);
          this.button(20, 8, 88, index7, this.activeOnly ? "Зона: активний шар" : "Зона: " + (this.target.selected ? "виділення" : "авто"), this.activeOnly);
          this.button(21, 12 + index7, 88, index7, "Випадковий варіант", false);
          this.button(2, 8, 111, this.w - 16, "Автодекор підлоги · перегляд", false);
@@ -372,7 +374,7 @@ public final class GuiAiWorkshop extends GuiScreen {
       }
 
       if (this.field != null) {
-         this.field.drawTextBox();
+         DarkPurpleStyle.field(this.field);
       }
 
       if (this.status != null && !this.status.isEmpty()) {

@@ -129,11 +129,12 @@ public class GuiDownloadsImport extends GuiScreen {
       this.listH = this.panelH - 102;
       this.visibleRows = Math.max(4, (this.listH - 6) / 20);
       int value = this.panelY + this.panelH - 32;
-      this.btnAddSelected = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value, 172, 22, "Додати обрану до списку", true);
-      this.btnAddAll = new DarkPurpleStyle.StyledButton(2, this.panelX + 194, value, 198, 22, "Завантажити всі в список", false);
+      int fit = this.panelW - 32;
+      this.btnAddSelected = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value, 172 * fit / 528, 22, "Додати обрану до списку", true);
+      this.btnAddAll = new DarkPurpleStyle.StyledButton(2, this.panelX + 16 + 178 * fit / 528, value, 198 * fit / 528, 22, "Завантажити всі в список", false);
       this.buttonList.add(this.btnAddSelected);
       this.buttonList.add(this.btnAddAll);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(3, this.panelX + this.panelW - 140, value, 124, 22, "Назад", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(3, this.panelX + this.panelW - 16 - 124 * fit / 528, value, 124 * fit / 528, 22, "Назад", false));
       this.updateButtons();
    }
 
@@ -244,26 +245,26 @@ public class GuiDownloadsImport extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lПошук схем у папці Завантаження (Downloads)", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lПошук схем у папці Завантаження (Downloads)", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          "§7Знайдено файлів: " + this.found.size() + "  |  Копіюються у minecraft/schematics/",
          this.panelX + this.panelW / 2,
          this.panelY + 25,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
       String text2 = this.sortMode == GuiDownloadsImport.SortMode.NAME ? (this.sortAsc ? " §d▲" : " §d▼") : "";
       String text3 = this.sortMode == GuiDownloadsImport.SortMode.DATE ? (this.sortAsc ? " §d▲" : " §d▼") : "";
-      this.fontRendererObj.drawString("§7Тип", this.listX + 8, this.listY - 12, -7035976);
-      this.fontRendererObj.drawString("§7Назва схеми" + text2, this.listX + 92, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString("§7Тип", this.listX + 8, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("§7Назва схеми" + text2, this.listX + 92, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
       String text4 = "§7Дата" + text3;
-      this.fontRendererObj.drawString(text4, this.listX + this.listW - this.fontRendererObj.getStringWidth(text4) - 8, this.listY - 12, -7035976);
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.fontRendererObj.drawString(text4, this.listX + this.listW - this.fontRendererObj.getStringWidth(text4) - 8, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.found.isEmpty()) {
          this.drawCenteredString(
-            this.fontRendererObj, "Нових схем у папці Завантаження не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+            this.fontRendererObj, "Нових схем у папці Завантаження не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED
          );
       } else {
          for (int index = 0; index < this.visibleRows; index++) {
@@ -276,21 +277,21 @@ public class GuiDownloadsImport extends GuiScreen {
             int value4 = this.listY + 4 + index * 20;
             boolean flag = value >= this.listX && value <= this.listX + this.listW && value2 >= value4 - 1 && value2 <= value4 + 20 - 3;
             if (value3 == this.selectedIndex) {
-               Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, -1435686695);
+               Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, DarkPurpleStyle.SELECTED);
             } else if (flag) {
-               Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, 1144730455);
+               Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, DarkPurpleStyle.ROW);
             }
 
-            this.fontRendererObj.drawString(foundEntry.badge, this.listX + 6, value4 + 4, -1906448);
+            this.fontRendererObj.drawString(foundEntry.badge, this.listX + 6, value4 + 4, DarkPurpleStyle.TEXT_PRIMARY);
             String text5 = foundEntry.alreadyExists ? " §a(вже в списку)" : "";
-            this.fontRendererObj.drawString(foundEntry.nameColor + foundEntry.name + text5, this.listX + 92, value4 + 4, -1906448);
+            this.fontRendererObj.drawString(foundEntry.nameColor + foundEntry.name + text5, this.listX + 92, value4 + 4, DarkPurpleStyle.TEXT_PRIMARY);
             int stringWidth = this.fontRendererObj.getStringWidth(foundEntry.dateStr);
-            this.fontRendererObj.drawString("§7" + foundEntry.dateStr, this.listX + this.listW - stringWidth - 8, value4 + 4, -7035976);
+            this.fontRendererObj.drawString("§7" + foundEntry.dateStr, this.listX + this.listW - stringWidth - 8, value4 + 4, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 
       if (this.statusMsg != null) {
-         this.drawCenteredString(this.fontRendererObj, this.statusMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
+         this.drawCenteredString(this.fontRendererObj, this.statusMsg, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, DarkPurpleStyle.TEXT_PRIMARY);
       }
 
       super.drawScreen(value, value2, amount);

@@ -1,5 +1,6 @@
 package com.ans.autobuilder.client.gui;
 
+import com.ans.aistudio.gui.UiTheme;
 import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.client.KeybindHandler;
 import cpw.mods.fml.relauncher.Side;
@@ -52,7 +53,7 @@ public class GuiKeybinds extends GuiScreen {
       this.listX = this.panelX + 16;
       this.listY = this.panelY + 58;
       this.listW = this.panelW - 32;
-      this.listH = this.panelH - 96;
+      this.listH = this.panelH - 102;
       this.visibleRows = Math.max(3, (this.listH - 4) / 24);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + 16, this.panelY + this.panelH - 30, 150, 20, "Скинути всі", false));
       this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 136, this.panelY + this.panelH - 30, 120, 20, "Назад", true));
@@ -239,23 +240,23 @@ public class GuiKeybinds extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lГарячі клавіші ANS AutoBuilder", this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lГарячі клавіші ANS AutoBuilder", this.panelX + this.panelW / 2, this.panelY + 11, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          this.waitingForKey != null ? "§eНатисніть нову клавішу (ESC — очистити)..." : "§7Пошук, перепризначення та перевірка конфліктів клавіш",
          this.panelX + this.panelW / 2,
          this.panelY + 22,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
       if (this.tfSearch != null) {
-         this.tfSearch.drawTextBox();
+         DarkPurpleStyle.field(this.tfSearch);
       }
 
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.filtered.isEmpty()) {
-         this.drawCenteredString(this.fontRendererObj, "Нічого не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
+         this.drawCenteredString(this.fontRendererObj, "Нічого не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED);
       } else {
          byte value3 = 54;
          byte value4 = 92;
@@ -272,7 +273,7 @@ public class GuiKeybinds extends GuiScreen {
             int value8 = this.listY + 2 + index * 24;
             String text = this.findConflict(keyBinding);
             String text2 = this.fontRendererObj.trimStringToWidth(this.titleFor(keyBinding), Math.max(20, value6 - this.listX - 14));
-            this.fontRendererObj.drawString(text2, this.listX + 8, value8 + 4, -1906448);
+            this.fontRendererObj.drawString(text2, this.listX + 8, value8 + (text == null ? 8 : 3), DarkPurpleStyle.TEXT_PRIMARY);
             if (text != null) {
                this.fontRendererObj
                   .drawString(
@@ -284,14 +285,14 @@ public class GuiKeybinds extends GuiScreen {
             byte value10 = 18;
             boolean flag = this.waitingForKey == keyBinding;
             boolean flag2 = value >= value6 && value <= value6 + value4 && value2 >= value9 && value2 <= value9 + value10;
-            int value11 = flag ? -866440318 : (flag2 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
-            int value12 = flag ? -1726149 : (text != null ? -43674 : DarkPurpleStyle.BORDER_PURPLE);
+            int value11 = flag ? DarkPurpleStyle.SELECTED : (flag2 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
+            int value12 = flag ? UiTheme.ACCENT_AMBER : (text != null ? -43674 : DarkPurpleStyle.BORDER_PURPLE);
             this.drawBorderedRect(value6, value9, value4, value10, value11, value12);
             String text3 = flag ? "§e> ? <" : (text != null ? "§c" : "§f") + this.getKeyName(keyBinding.getKeyCode());
             this.drawCenteredString(this.fontRendererObj, text3, value6 + value4 / 2, value9 + 5, 16777215);
             boolean flag3 = value >= value5 && value <= value5 + value3 && value2 >= value9 && value2 <= value9 + value10;
-            this.drawBorderedRect(value5, value9, value3, value10, flag3 ? -868537766 : -1725883856, DarkPurpleStyle.BORDER_MUTED);
-            this.drawCenteredString(this.fontRendererObj, "Скинути", value5 + value3 / 2, value9 + 5, -7035976);
+            this.drawBorderedRect(value5, value9, value3, value10, flag3 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG, DarkPurpleStyle.BORDER_MUTED);
+            this.drawCenteredString(this.fontRendererObj, "Скинути", value5 + value3 / 2, value9 + 5, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 
@@ -300,7 +301,7 @@ public class GuiKeybinds extends GuiScreen {
          "§7За замовчуванням: §eAlt + H §7— панель/підсвітка позицій  |  §eCtrl + ЛКМ §7— швидка заміна блока",
          this.panelX + this.panelW / 2,
          this.panelY + this.panelH - 42,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
       super.drawScreen(value, value2, amount);
    }

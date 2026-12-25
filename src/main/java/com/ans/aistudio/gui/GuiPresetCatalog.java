@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.ai.OfflinePresetLibrary;
 import com.ans.aistudio.core.SchematicImport;
 import com.ans.aistudio.core.StudioDocument;
@@ -509,6 +510,11 @@ public final class GuiPresetCatalog extends GuiScreen {
    }
 
    private void box(String text2, int index, int index2, int index3, int index4, int index5, int index6, boolean flag, boolean flag2) {
+      if (index4 <= 22) {
+         DarkPurpleStyle.label(text2, index, index2, index3, index4, DarkPurpleStyle.plate(index, index2, index3, index4, flag ? DarkPurpleStyle.CHOSEN : DarkPurpleStyle.NORMAL, flag2, inside(index5, index6, index, index2, index3, index4)));
+         return;
+      }
+
       int index7 = flag ? UiTheme.BG_CARD : UiTheme.BG_PANEL;
       if (!flag && flag2 && inside(index5, index6, index, index2, index3, index4)) {
          index7 = UiTheme.BG_CARD;
@@ -546,7 +552,7 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.text("КАТАЛОГ ПРЕСЕТІВ", 9, 33, index3 - 18, UiTheme.TEXT_PRIMARY);
       boolean flag = "Відкрита ліцензія".equals(this.categories[this.category]) || AuthorPresets.authorOnly(this.categories[this.category]);
       this.box("Схеми з інтернету", index3 - 151, 28, 142, 17, index, index2, flag, true);
-      this.search.drawTextBox();
+      DarkPurpleStyle.field(this.search);
       if (this.query.isEmpty() && !this.search.isFocused()) {
          this.text("Назва або автор…", 13, 54, index3 - 177, UiTheme.TEXT_MUTED);
       }

@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.StudioDocument;
 import cpw.mods.fml.common.registry.GameData;
@@ -81,7 +82,7 @@ public final class GuiSmartPalette extends GuiScreen {
       this.add(7, this.width - 76, this.height - 61, 66, "Готово", true);
       this.add(8, 10, this.height - 25, index - 2, "★", false);
       this.add(9, 10 + index, this.height - 25, index - 2, "Джерело", false);
-      this.add(10, 10 + index * 2, this.height - 25, index - 2, "Замінити", true);
+      this.add(10, 10 + index * 2, this.height - 25, index - 2, "Замінити", false);
       this.add(11, 10 + index * 3, this.height - 25, index - 2, "Заповнити", false);
       this.filter();
    }
@@ -89,7 +90,8 @@ public final class GuiSmartPalette extends GuiScreen {
    private void add(int index, int index2, int index3, int index4, String text, boolean flag) {
       UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 18, this.fontRendererObj.trimStringToWidth(text, index4 - 6), UiTheme.ACCENT_CYAN);
       if (flag) {
-         flatButton.kind = 3;
+         if (index >= 7) flatButton.kind = 3;
+         else flatButton.active = true;
       }
 
       this.buttonList.add(flatButton);
@@ -346,8 +348,8 @@ public final class GuiSmartPalette extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
-      this.search.drawTextBox();
+      DarkPurpleStyle.backdrop(this.width, this.height);
+      DarkPurpleStyle.field(this.search);
       GuiSmartPalette.Row row = null;
 
       for (int index3 = 0; index3 < this.capacity() && this.page * this.capacity() + index3 < this.rows.size(); index3++) {

@@ -1,6 +1,7 @@
 package com.ans.aistudio.gui;
 
 import net.minecraft.client.Minecraft;
+import com.ans.autobuilder.client.gui.AnsFont;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -25,21 +26,21 @@ public final class UiTheme {
    public static int TEXT_DIM = -7232065;
    private static final int[][] paths = new int[151][];
 
-   public static void palette(int index, int index2, int index3, int index4) {
-      BG_PANEL = 0xFF000000 | index;
-      BG_CARD = 0xFF000000 | index2;
-      BG_BACKDROP = DarkPurpleStyle.tone(darken(index,0.82F),4);
-      BG_HEADER = DarkPurpleStyle.tone(darken(index,0.96F),5);
-      BG_INPUT = DarkPurpleStyle.tone(darken(index,0.76F),6);
-      TEXT_PRIMARY=DarkPurpleStyle.tone(0xffd4d7dd,7);
-      TEXT_MUTED=DarkPurpleStyle.tone(0xffaeb6c2,7);
-      TEXT_DIM=DarkPurpleStyle.tone(0xff939dac,7);
-      ACCENT_RED=DarkPurpleStyle.tone(0xffd98c90,3);
-      ACCENT_GREEN=DarkPurpleStyle.tone(0xff89bba8,3);
-      ACCENT_AMBER=DarkPurpleStyle.tone(0xffcdb080,3);
-      BORDER_SUBTLE = darken(index3, 0.64F);
-      BORDER_PIP = 0xFF000000 | index3;
-      BORDER_ACCENT = ACCENT_CYAN = 0xFF000000 | index4;
+   public static void palette(int panel, int card, int hover, int accent, int text, int muted, int dim) {
+      BG_PANEL = 0xFF000000 | panel;
+      BG_CARD = 0xFF000000 | card;
+      BG_BACKDROP = DarkPurpleStyle.tone(darken(panel, 0.66F), 4);
+      BG_HEADER = DarkPurpleStyle.tone(darken(panel, 0.9F), 5);
+      BG_INPUT = DarkPurpleStyle.tone(darken(panel, 0.6F), 6);
+      TEXT_PRIMARY = text;
+      TEXT_MUTED = muted;
+      TEXT_DIM = dim;
+      ACCENT_RED = 0xFFF2757C;
+      ACCENT_GREEN = 0xFF7FD6A0;
+      ACCENT_AMBER = 0xFFF2C46B;
+      BORDER_SUBTLE = mix(BG_CARD, hover, 0.6F);
+      BORDER_PIP = 0xFF000000 | hover;
+      BORDER_ACCENT = ACCENT_CYAN = 0xFF000000 | accent;
    }
 
    private static int darken(int index, float scale) {
@@ -60,8 +61,12 @@ public final class UiTheme {
    }
 
    public static void drawPanel(int index, int index2, int index3, int index4, int index5, int index6) {
-      Gui.drawRect(index, index2, index + index3, index2 + index4, index5);
-      if(DarkPurpleStyle.amethyst() && index3>=90 && index4>=55)DarkPurpleStyle.frame(index,index2,index3,index4); else drawBorder(index, index2, index3, index4, index6);
+      if (index3 >= 24 && index4 >= 20) {
+         DarkPurpleStyle.drawOrnatePanel(index, index2, index3, index4, index5, index6);
+      } else {
+         Gui.drawRect(index, index2, index + index3, index2 + index4, index5);
+         drawBorder(index, index2, index3, index4, index6);
+      }
    }
 
    public static void drawBorder(int index, int index2, int index3, int index4, int index5) {
@@ -151,43 +156,14 @@ public final class UiTheme {
             int xPosition2 = this.xPosition;
             int yPosition2 = this.yPosition;
             this.field_146123_n = index >= xPosition2 && index2 >= yPosition2 && index < xPosition2 + this.width && index2 < yPosition2 + this.height;
-            boolean flag = this.kind == 3;
             boolean flag2 = this.kind == 1;
             boolean flag3 = this.kind == 2;
-            int index3 = !this.enabled
-               ? UiTheme.TEXT_DIM
-               : (
-                  flag
-                     ? UiTheme.BG_INPUT
-                     : (
-                        this.kind == 4
-                           ? UiTheme.ACCENT_RED
-                           : (this.active ? this.accentColor : (this.field_146123_n ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED))
-                     )
-               );
-            int index4 = flag
-               ? (this.field_146123_n ? UiTheme.mix(UiTheme.ACCENT_CYAN, -1, 0.22F) : UiTheme.ACCENT_CYAN)
-               : (
-                  this.field_146123_n
-                     ? UiTheme.mix(UiTheme.BG_CARD, UiTheme.ACCENT_CYAN, 0.22F)
-                     : (this.active ? UiTheme.mix(UiTheme.BG_PANEL, UiTheme.ACCENT_CYAN, 0.24F) : (this.kind == 4 ? -13031372 : UiTheme.BG_CARD))
-               );
-            if(DarkPurpleStyle.amethyst()){
-               boolean on=enabled&&(flag||active);
-               DarkPurpleStyle.keycap(xPosition2,yPosition2,width,height,index4,on);
-               if(on)index3=UiTheme.TEXT_PRIMARY;
-            } else if (this.active || this.field_146123_n || !flag2 && !flag3) {
-               Gui.drawRect(xPosition2 + 1, yPosition2, xPosition2 + this.width - 1, yPosition2 + this.height, index4);
-               Gui.drawRect(xPosition2, yPosition2 + 1, xPosition2 + this.width, yPosition2 + this.height - 1, index4);
-            }
-
-            if (this.active && flag2) {
-               Gui.drawRect(xPosition2 + 3, yPosition2 + this.height - 2, xPosition2 + this.width - 3, yPosition2 + this.height, UiTheme.ACCENT_CYAN);
-            }
-
-            if (this.active && flag3) {
-               Gui.drawRect(xPosition2, yPosition2 + 2, xPosition2 + 2, yPosition2 + this.height - 2, UiTheme.ACCENT_CYAN);
-            }
+            int style = this.kind == 3 ? DarkPurpleStyle.PRIMARY
+               : this.active && this.enabled ? DarkPurpleStyle.CHOSEN
+               : this.kind == 4 ? DarkPurpleStyle.DANGER
+               : flag2 || flag3 ? DarkPurpleStyle.QUIET : DarkPurpleStyle.NORMAL;
+            int index3 = DarkPurpleStyle.plate(xPosition2, yPosition2, this.width, this.height, style, this.enabled, this.field_146123_n);
+            if (this.active && flag3) index3 = UiTheme.ACCENT_CYAN;
 
             boolean flag4 = flag3 || this.displayString.isEmpty();
             if (flag4) {
@@ -197,7 +173,7 @@ public final class UiTheme {
             }
 
             if (!this.displayString.isEmpty()) {
-               FontRenderer fontRenderer2 = minecraft2.fontRenderer;
+               FontRenderer fontRenderer2 = AnsFont.get();
                int max2 = Math.max(1, this.width - (flag3 ? 26 : 5));
                String trimStringToWidth2 = fontRenderer2.trimStringToWidth(this.displayString, max2);
                fontRenderer2.drawString(

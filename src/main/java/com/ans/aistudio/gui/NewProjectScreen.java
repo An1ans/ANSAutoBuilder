@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.core.StudioDocument;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -122,7 +123,7 @@ final class NewProjectScreen extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       UiTheme.drawPanel(this.left, this.top, 286, 192, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       UiTheme.icon(0, this.left + 14, this.top + 10, UiTheme.ACCENT_CYAN);
       this.drawString(this.fontRendererObj, "НОВА СХЕМА", this.left + 34, this.top + 12, UiTheme.TEXT_PRIMARY);
@@ -135,7 +136,7 @@ final class NewProjectScreen extends GuiScreen {
       }
 
       for (GuiTextField guiTextField : this.inputs) {
-         guiTextField.drawTextBox();
+         DarkPurpleStyle.field(guiTextField);
       }
 
       this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.message, 258), this.left + 14, this.top + 134, UiTheme.ACCENT_AMBER);

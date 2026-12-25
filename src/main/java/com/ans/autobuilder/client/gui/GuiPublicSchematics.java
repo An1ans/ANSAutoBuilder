@@ -421,25 +421,25 @@ public class GuiPublicSchematics extends GuiScreen {
             "§lСпільна бібліотека / Версії" + (ClientPublicCache.isAdmin ? " §c[Адмін]" : ""),
             this.panelX + (this.panelW - 52) / 2,
             this.panelY + 10,
-            -1906448
+            DarkPurpleStyle.TEXT_PRIMARY
          );
-         this.drawCenteredString(this.fontRendererObj, "§7Пошук за назвою або ніком автора:", this.panelX + 126, this.panelY + 25, -7035976);
-         this.tfSearch.drawTextBox();
+         this.drawCenteredString(this.fontRendererObj, "§7Пошук за назвою або ніком автора:", this.panelX + 126, this.panelY + 25, DarkPurpleStyle.TEXT_MUTED);
+         DarkPurpleStyle.field(this.tfSearch);
          String text2 = this.sortMode == GuiPublicSchematics.SortMode.NAME ? (this.sortAsc ? " §d▲" : " §d▼") : "";
          String text3 = this.sortMode == GuiPublicSchematics.SortMode.AUTHOR ? (this.sortAsc ? " §d▲" : " §d▼") : "";
          String text4 = this.sortMode == GuiPublicSchematics.SortMode.DATE ? (this.sortAsc ? " §d▲" : " §d▼") : "";
-         this.fontRendererObj.drawString("§7Назва схеми" + text2, this.listX + 8, this.listY - 12, -7035976);
-         this.fontRendererObj.drawString("§7Доступ", this.listX + this.listW * 4 / 10, this.listY - 12, -7035976);
-         this.fontRendererObj.drawString("§7Автор" + text3, this.listX + this.listW * 6 / 10, this.listY - 12, -7035976);
+         this.fontRendererObj.drawString("§7Назва схеми" + text2, this.listX + 8, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+         this.fontRendererObj.drawString("§7Доступ", this.listX + this.listW * 4 / 10, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+         this.fontRendererObj.drawString("§7Автор" + text3, this.listX + this.listW * 6 / 10, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
          String text5 = "§7Дата" + text4;
-         this.fontRendererObj.drawString(text5, this.listX + this.listW - this.fontRendererObj.getStringWidth(text5) - 8, this.listY - 12, -7035976);
-         Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+         this.fontRendererObj.drawString(text5, this.listX + this.listW - this.fontRendererObj.getStringWidth(text5) - 8, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+         Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
          Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
          Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
          ClientPublicCache.PublicItem publicItem = null;
          if (this.filtered.isEmpty()) {
             this.drawCenteredString(
-               this.fontRendererObj, "Публічних схем за цим фільтром не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+               this.fontRendererObj, "Публічних схем за цим фільтром не знайдено", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED
             );
          } else {
             for (int index = 0; index < this.visibleRows; index++) {
@@ -460,27 +460,27 @@ public class GuiPublicSchematics extends GuiScreen {
                }
 
                if (value3 == this.selectedIndex) {
-                  Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, -1435686695);
+                  Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, DarkPurpleStyle.SELECTED);
                } else if (flag) {
-                  Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, 1144730455);
+                  Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 20 - 3, DarkPurpleStyle.ROW);
                }
 
                String text6 = " v" + publicItem2.revision + (publicItem2.head ? "*" : "");
                String text7 = this.fontRendererObj.trimStringToWidth(publicItem2.name, Math.max(8, this.listW * 4 / 10 - 14 - this.fontRendererObj.getStringWidth(text6)))
                   + text6;
-               this.fontRendererObj.drawString(this.formatColor(publicItem2.name) + text7, this.listX + 8, value4 + 4, -1906448);
+               this.fontRendererObj.drawString(this.formatColor(publicItem2.name) + text7, this.listX + 8, value4 + 4, DarkPurpleStyle.TEXT_PRIMARY);
                String text8 = this.fontRendererObj.trimStringToWidth(PublicSchematicManager.visibilityName(publicItem2.visibility), Math.max(5, this.listW / 5 - 6));
-               this.fontRendererObj.drawString("§7" + text8, this.listX + this.listW * 4 / 10, value4 + 4, -7035976);
+               this.fontRendererObj.drawString("§7" + text8, this.listX + this.listW * 4 / 10, value4 + 4, DarkPurpleStyle.TEXT_MUTED);
                this.fontRendererObj
                   .drawString(
                      "§d" + this.fontRendererObj.trimStringToWidth(publicItem2.authorName, Math.max(8, this.listW / 5 - 8)),
                      this.listX + this.listW * 6 / 10,
                      value4 + 4,
-                     -1906448
+                     DarkPurpleStyle.TEXT_PRIMARY
                   );
                String text9 = new SimpleDateFormat(this.listW < 480 ? "dd.MM.yy" : "dd.MM.yy HH:mm").format(new Date(publicItem2.publishedAt));
                int stringWidth = this.fontRendererObj.getStringWidth(text9);
-               this.fontRendererObj.drawString("§7" + text9, this.listX + this.listW - stringWidth - 8, value4 + 4, -7035976);
+               this.fontRendererObj.drawString("§7" + text9, this.listX + this.listW - stringWidth - 8, value4 + 4, DarkPurpleStyle.TEXT_MUTED);
             }
          }
 
@@ -489,7 +489,7 @@ public class GuiPublicSchematics extends GuiScreen {
          }
 
          if (this.statusMessage != null) {
-            this.drawCenteredString(this.fontRendererObj, this.statusMessage, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, -1906448);
+            this.drawCenteredString(this.fontRendererObj, this.statusMessage, this.panelX + this.panelW / 2, this.panelY + this.panelH - 44, DarkPurpleStyle.TEXT_PRIMARY);
          }
 
          super.drawScreen(value, value2, amount);
@@ -499,18 +499,18 @@ public class GuiPublicSchematics extends GuiScreen {
             int value7 = this.btnCategory.width;
             byte value8 = 15;
             int size2 = this.filterCategories.size() * value8 + 6;
-            DarkPurpleStyle.drawOrnatePanel(value5, value6, value7, size2, -183234526, DarkPurpleStyle.BORDER_PURPLE);
+            DarkPurpleStyle.drawOrnatePanel(value5, value6, value7, size2, DarkPurpleStyle.PANEL_BG, DarkPurpleStyle.BORDER_PURPLE);
 
             for (int index2 = 0; index2 < this.filterCategories.size(); index2++) {
                int value9 = value6 + 3 + index2 * value8;
                boolean flag2 = value >= value5 + 2 && value <= value5 + value7 - 2 && value2 >= value9 && value2 < value9 + value8;
                if (index2 == this.categoryFilterIndex) {
-                  Gui.drawRect(value5 + 3, value9, value5 + value7 - 3, value9 + value8, -1435686695);
+                  Gui.drawRect(value5 + 3, value9, value5 + value7 - 3, value9 + value8, DarkPurpleStyle.SELECTED);
                } else if (flag2) {
-                  Gui.drawRect(value5 + 3, value9, value5 + value7 - 3, value9 + value8, 1715155799);
+                  Gui.drawRect(value5 + 3, value9, value5 + value7 - 3, value9 + value8, DarkPurpleStyle.ROW);
                }
 
-               this.fontRendererObj.drawString(this.filterCategories.get(index2), value5 + 8, value9 + 3, -1906448);
+               this.fontRendererObj.drawString(this.filterCategories.get(index2), value5 + 8, value9 + 3, DarkPurpleStyle.TEXT_PRIMARY);
             }
          }
 

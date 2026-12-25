@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.ai.AiQuota;
 import com.ans.aistudio.ai.AiService;
@@ -43,6 +44,7 @@ public final class GuiAiQuota extends GuiScreen {
    private void btn(int index, int index2, int index3, int index4, String text, boolean flag) {
       UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, 17, text, UiTheme.ACCENT_CYAN);
       flatButton.active = flag;
+      if (text.equals("Зберегти бюджет")) flatButton.kind = 3;
       this.buttonList.add(flatButton);
    }
 
@@ -121,8 +123,8 @@ public final class GuiAiQuota extends GuiScreen {
       this.drawString(this.fontRendererObj, "Денні ліміти (UTC), 0 = без обмежень", this.x + 8, this.y + 65, UiTheme.TEXT_MUTED);
       this.drawString(this.fontRendererObj, "Запити", this.x + 8, this.y + 79, UiTheme.TEXT_DIM);
       this.drawString(this.fontRendererObj, "Оцінка вхідних одиниць", this.x + 14 + (this.w - 22) / 2, this.y + 79, UiTheme.TEXT_DIM);
-      this.requests.drawTextBox();
-      this.units.drawTextBox();
+      DarkPurpleStyle.field(this.requests);
+      DarkPurpleStyle.field(this.units);
       if (!this.notice.isEmpty()) {
          this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.notice, this.w - 16), this.x + 8, this.y + 130, UiTheme.ACCENT_AMBER);
       }

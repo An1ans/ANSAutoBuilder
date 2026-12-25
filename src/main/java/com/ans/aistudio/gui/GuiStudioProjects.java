@@ -540,34 +540,34 @@ public final class GuiStudioProjects extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      DarkPurpleStyle.drawOrnatePanel(this.x, 7, this.w, this.height - 14);
+      DarkPurpleStyle.drawOrnatePanel(this.x - 6, 6, this.w + 12, this.height - 9);
       String text2 = "ANS AI Studio / Проєкти" + (this.project != null && this.mode != 0 ? " / " + this.project.name : "");
       this.line(text2, this.x + 4, 14, this.w - 8, DarkPurpleStyle.ACCENT_GLOW);
       if (this.mode == 0 && this.search != null) {
-         this.search.drawTextBox();
+         DarkPurpleStyle.field(this.search);
          if (!this.search.isFocused() && this.search.getText().isEmpty()) {
-            this.line("Пошук: назва, папка, теги", this.x + 8, 36, this.w - 110, -7035976);
+            this.line("Пошук: назва, папка, теги", this.x + 8, 36, this.w - 110, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 
       if (this.mode == 1 && this.fields != null) {
          for (int index3 = 0; index3 < this.fields.length; index3++) {
-            this.line(FIELD_NAMES[index3], this.x + 4, this.body - 15 + index3 * this.fieldStep + 5, this.w / 3 - 4, -7035976);
-            this.fields[index3].drawTextBox();
+            this.line(FIELD_NAMES[index3], this.x + 4, this.body - 15 + index3 * this.fieldStep + 5, this.w / 3 - 4, DarkPurpleStyle.TEXT_MUTED);
+            DarkPurpleStyle.field(this.fields[index3]);
          }
       }
 
       if ((this.mode == 3 || this.mode == 4) && this.info != null) {
          if (this.mode == 3) {
-            this.line("Матеріал / кількість / умовні стаки 64", this.x + 4, 32, this.w - 8, -7035976);
+            this.line("Матеріал / кількість / умовні стаки 64", this.x + 4, 32, this.w - 8, DarkPurpleStyle.TEXT_MUTED);
          } else {
-            this.line("Залежності за registry ID (не версії модів)", this.x + 4, 32, this.w - 8, -7035976);
+            this.line("Залежності за registry ID (не версії модів)", this.x + 4, 32, this.w - 8, DarkPurpleStyle.TEXT_MUTED);
          }
 
          List inspectorRows2 = this.inspectorRows();
 
          for (int index4 = 0; index4 < this.rowCount && this.page * this.rowCount + index4 < inspectorRows2.size(); index4++) {
-            this.line((String)inspectorRows2.get(this.page * this.rowCount + index4), this.x + 5, this.body + index4 * 19 + 3, this.w - 10, -1906448);
+            this.line((String)inspectorRows2.get(this.page * this.rowCount + index4), this.x + 5, this.body + index4 * 19 + 3, this.w - 10, DarkPurpleStyle.TEXT_PRIMARY);
          }
       }
 
@@ -578,7 +578,7 @@ public final class GuiStudioProjects extends GuiScreen {
             this.x + 84,
             this.height - 59,
             this.w - 88,
-            -7035976
+            DarkPurpleStyle.TEXT_MUTED
          );
       }
 
@@ -595,7 +595,7 @@ public final class GuiStudioProjects extends GuiScreen {
             this.project.budget > 0 && this.info.solid > this.project.budget ? -21880 : DarkPurpleStyle.ACCENT_GLOW
          );
       } else {
-         this.line(this.status, this.x + 5, this.height - 42, this.w - 10, -7035976);
+         this.line(this.status, this.x + 5, this.height - 42, this.w - 10, DarkPurpleStyle.TEXT_MUTED);
       }
 
       super.drawScreen(index, index2, scale);

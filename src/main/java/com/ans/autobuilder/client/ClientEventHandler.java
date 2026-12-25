@@ -1,5 +1,8 @@
 package com.ans.autobuilder.client;
 
+import com.ans.aistudio.gui.UiTheme;
+import com.ans.autobuilder.client.gui.AnsFont;
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.autobuilder.client.editor.EditorRenderer;
 import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
@@ -188,6 +191,25 @@ public class ClientEventHandler {
       }
    }
 
+   private static boolean ours(net.minecraft.client.gui.GuiScreen screen) {
+      return screen != null && screen.getClass().getName().startsWith("com.ans.");
+   }
+
+   @SubscribeEvent
+   public void onScreenInit(net.minecraftforge.client.event.GuiScreenEvent.InitGuiEvent.Pre event) {
+      if (ours(event.gui)) AnsFont.install(event.gui);
+   }
+
+   @SubscribeEvent
+   public void onScreenDraw(net.minecraftforge.client.event.GuiScreenEvent.DrawScreenEvent.Pre event) {
+      if (DarkPurpleStyle.winter && ours(event.gui)) com.ans.autobuilder.client.gui.Winter.snow(event.gui.width, event.gui.height, false);
+   }
+
+   @SubscribeEvent
+   public void onScreenDrawn(net.minecraftforge.client.event.GuiScreenEvent.DrawScreenEvent.Post event) {
+      if (DarkPurpleStyle.winter && ours(event.gui)) com.ans.autobuilder.client.gui.Winter.snow(event.gui.width, event.gui.height, true);
+   }
+
    @SubscribeEvent
    public void onRenderOverlay(Post post) {
       if (post.type == ElementType.ALL) {
@@ -201,14 +223,14 @@ public class ClientEventHandler {
                boolean keyDown = Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
                String text = keyDown ? "§a[Ctrl]§f Клік §eЛКМ§f по блоку схеми — заміна" : "§7Ctrl + ЛКМ по блоку — швидка заміна";
                float amount = 0.85F;
-               int stringWidth = minecraft2.fontRenderer.getStringWidth(text) + 10;
+               int stringWidth = AnsFont.get().getStringWidth(text) + 10;
                int value = (int)((scaledWidth / amount - stringWidth) / 2.0F);
                int value2 = (int)((scaledHeight - 56) / amount);
                GL11.glPushMatrix();
                GL11.glScalef(amount, amount, 1.0F);
-               Gui.drawRect(value, value2, value + stringWidth, value2 + 13, keyDown ? -870434268 : -1441394396);
-               Gui.drawRect(value, value2, value + stringWidth, value2 + 1, keyDown ? -13318311 : -9554504);
-               minecraft2.fontRenderer.drawStringWithShadow(text, value + 5, value2 + 3, 16777215);
+               Gui.drawRect(value, value2, value + stringWidth, value2 + 13, DarkPurpleStyle.PANEL_BG);
+               Gui.drawRect(value, value2, value + stringWidth, value2 + 1, keyDown ? UiTheme.ACCENT_GREEN : DarkPurpleStyle.ACCENT_GLOW);
+               AnsFont.get().drawStringWithShadow(text, value + 5, value2 + 3, 16777215);
                GL11.glPopMatrix();
             }
 
@@ -220,15 +242,15 @@ public class ClientEventHandler {
                      + SchematicEditorState.getFacingLabel(SchematicEditorState.editFacing)
                      + " §7| Колесо/ПКМ: поворот | Клік повз: застосувати"
                   : "§d[Заміна блока]§f Наведіть на блок у схемі і натисніть §eЛКМ§f (NEI) | Клік повз: вихід";
-               int stringWidth2 = minecraft2.fontRenderer.getStringWidth(text2) + 12;
-               Gui.drawRect(6, 6, 6 + stringWidth2, 20, -1156181724);
-               minecraft2.fontRenderer.drawStringWithShadow(text2, 12, 9, 16777215);
+               int stringWidth2 = AnsFont.get().getStringWidth(text2) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth2, 20, DarkPurpleStyle.PANEL_BG);
+               AnsFont.get().drawStringWithShadow(text2, 12, 9, 16777215);
             } else if (ClientStatusCache.saveGizmoTarget != 0 && minecraft2.currentScreen == null) {
                String text3 = ClientStatusCache.saveGizmoTarget == 1 ? "§cТочка A" : (ClientStatusCache.saveGizmoTarget == 2 ? "§9Точка B" : "§dОбласть A-B");
                String text4 = "§d[Гізмо точок]§f " + text3 + " §7| Затисни ЛКМ: тягнути | Колесо: ±1";
-               int stringWidth3 = minecraft2.fontRenderer.getStringWidth(text4) + 12;
-               Gui.drawRect(6, 6, 6 + stringWidth3, 20, -1156181724);
-               minecraft2.fontRenderer.drawStringWithShadow(text4, 12, 9, 16777215);
+               int stringWidth3 = AnsFont.get().getStringWidth(text4) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth3, 20, DarkPurpleStyle.PANEL_BG);
+               AnsFont.get().drawStringWithShadow(text4, 12, 9, 16777215);
             } else if (SchematicEditorState.editorMode
                && SchematicEditorState.getSelected() != null
                && ClientStatusCache.gizmoEnabled
@@ -236,16 +258,16 @@ public class ClientEventHandler {
                String text5 = SchematicEditorState.arrayStepGizmo
                   ? "§d[Гізмо масиву]§f Тягніть осі для кроку повторення | Колесо: ±1"
                   : "§d[Гізмо редактора]§f Тягніть лише виділену схему: §e" + SchematicEditorState.getSelected().name;
-               int stringWidth4 = minecraft2.fontRenderer.getStringWidth(text5) + 12;
-               Gui.drawRect(6, 6, 6 + stringWidth4, 20, -1156181724);
-               minecraft2.fontRenderer.drawStringWithShadow(text5, 12, 9, 16777215);
+               int stringWidth4 = AnsFont.get().getStringWidth(text5) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth4, 20, DarkPurpleStyle.PANEL_BG);
+               AnsFont.get().drawStringWithShadow(text5, 12, 9, 16777215);
             } else if (ClientStatusCache.gizmoEnabled && ClientProxy.schematic != null && minecraft2.currentScreen == null) {
                int hoveredAxis = GizmoHandler.getHoveredAxis();
                String text6 = hoveredAxis == 7 ? "§eЦентр (вільно)" : (hoveredAxis == 1 ? "§cX" : (hoveredAxis == 2 ? "§aY" : (hoveredAxis == 3 ? "§9Z" : "§7—")));
                String text7 = "§d[Гізмо]§f " + text6 + " §7| Затисни ЛКМ: тягнути | ПКМ: поворот | Колесо: ±1";
-               int stringWidth5 = minecraft2.fontRenderer.getStringWidth(text7) + 12;
-               Gui.drawRect(6, 6, 6 + stringWidth5, 20, -1156181724);
-               minecraft2.fontRenderer.drawStringWithShadow(text7, 12, 9, 16777215);
+               int stringWidth5 = AnsFont.get().getStringWidth(text7) + 12;
+               Gui.drawRect(6, 6, 6 + stringWidth5, 20, DarkPurpleStyle.PANEL_BG);
+               AnsFont.get().drawStringWithShadow(text7, 12, 9, 16777215);
             }
 
             if (ClientStatusCache.buildActive && ClientStatusCache.buildTotal > 0) {
@@ -268,25 +290,25 @@ public class ClientEventHandler {
 
                GL11.glPushMatrix();
                GL11.glScalef(amount2, amount2, 1.0F);
-               Gui.drawRect(value5, value6, value5 + value3, value6 + value4, -1726869732);
-               Gui.drawRect(value5, value6, value5 + value3, value6 + 1, -1433510682);
-               Gui.drawRect(value5, value6 + value4 - 1, value5 + value3, value6 + value4, -2008404358);
+               Gui.drawRect(value5, value6, value5 + value3, value6 + value4, DarkPurpleStyle.INSET);
+               Gui.drawRect(value5, value6, value5 + value3, value6 + 1, DarkPurpleStyle.ACCENT_GLOW);
+               Gui.drawRect(value5, value6 + value4 - 1, value5 + value3, value6 + value4, DarkPurpleStyle.BORDER_MUTED);
                String text9 = "§f" + trimText(ClientStatusCache.buildProjectName, 14) + " §7" + value7 + "/" + value8 + " " + text8;
-               minecraft2.fontRenderer.drawStringWithShadow(text9, value5 + 6, value6 + 3, 16777215);
+               AnsFont.get().drawStringWithShadow(text9, value5 + 6, value6 + 3, 16777215);
                int value9 = value5 + 6;
                int value10 = value6 + 14;
                int value11 = value3 - 12;
                byte value12 = 4;
-               Gui.drawRect(value9, value10, value9 + value11, value10 + value12, -1156773356);
+               Gui.drawRect(value9, value10, value9 + value11, value10 + value12, DarkPurpleStyle.INSET);
                int value13 = (int)(value11 * min2);
                if (value13 > 0) {
-                  int value14 = ClientStatusCache.buildPaused ? -1722293 : -862105891;
+                  int value14 = ClientStatusCache.buildPaused ? UiTheme.ACCENT_AMBER : DarkPurpleStyle.ACCENT_GLOW;
                   Gui.drawRect(value9, value10, value9 + value13, value10 + value12, value14);
                }
 
                String text10 = String.format("%.0f%%", min2 * 100.0F);
-               int stringWidth6 = minecraft2.fontRenderer.getStringWidth(text10);
-               minecraft2.fontRenderer.drawStringWithShadow(text10, value5 + value3 - stringWidth6 - 6, value6 + 3, -2043649);
+               int stringWidth6 = AnsFont.get().getStringWidth(text10);
+               AnsFont.get().drawStringWithShadow(text10, value5 + value3 - stringWidth6 - 6, value6 + 3, DarkPurpleStyle.TEXT_PRIMARY);
                GL11.glPopMatrix();
             }
 
@@ -294,14 +316,14 @@ public class ClientEventHandler {
             if (currentTimeMillis2 < ClientStatusCache.completionNoticeUntilMs && !ClientStatusCache.completionNoticeText.isEmpty()) {
                float amount3 = 0.78F;
                String text11 = "§a✔ " + ClientStatusCache.completionNoticeText;
-               int max2 = Math.max(150, minecraft2.fontRenderer.getStringWidth(text11) + 16);
+               int max2 = Math.max(150, AnsFont.get().getStringWidth(text11) + 16);
                int value15 = (int)((scaledWidth / amount3 - max2) / 2.0F);
                int value16 = ClientStatusCache.buildActive ? 32 : 10;
                GL11.glPushMatrix();
                GL11.glScalef(amount3, amount3, 1.0F);
-               Gui.drawRect(value15, value16, value15 + max2, value16 + 16, -1156181724);
-               Gui.drawRect(value15, value16, value15 + max2, value16 + 1, -13318311);
-               minecraft2.fontRenderer.drawStringWithShadow(text11, value15 + (max2 - minecraft2.fontRenderer.getStringWidth(text11)) / 2, value16 + 4, 16777215);
+               Gui.drawRect(value15, value16, value15 + max2, value16 + 16, DarkPurpleStyle.PANEL_BG);
+               Gui.drawRect(value15, value16, value15 + max2, value16 + 1, UiTheme.ACCENT_GREEN);
+               AnsFont.get().drawStringWithShadow(text11, value15 + (max2 - AnsFont.get().getStringWidth(text11)) / 2, value16 + 4, 16777215);
                GL11.glPopMatrix();
             }
          }

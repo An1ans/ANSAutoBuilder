@@ -1,5 +1,6 @@
 package com.ans.autobuilder.client.gui;
 
+import com.ans.aistudio.gui.UiTheme;
 import com.ans.autobuilder.ANSAutoBuilderMod;
 import com.ans.autobuilder.builder.BuildHub;
 import com.ans.autobuilder.network.PacketHubAction;
@@ -61,6 +62,7 @@ public class GuiStyledControl extends GuiScreenBase {
    private boolean cachedIconLinked = false;
    private List<String> cachedModeTooltip;
    private int cachedTooltipRadius = -1;
+   private static final int LEFT = 14, CARD_Y = 196, MODE_Y = 275, BUY_Y = 290;
    private static final int COORDS_W = 138;
    private static final int COORDS_H = 118;
    private int coordsPanelX;
@@ -195,33 +197,32 @@ public class GuiStyledControl extends GuiScreenBase {
       this.buttonList.clear();
       SchematicWorld schematicWorld = ClientProxy.schematic;
       boolean flag = schematicWorld != null;
-      byte value = 12;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(609, 12, 254, 150, 18, "AI Studio   BETA", true));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(14, value, 42, 150, 20, "Матеріали", false));
-      this.btnPrinter = new DarkPurpleStyle.StyledButton(
-         15, value, 80, 150, 20, "Принтер: " + (SchematicPrinter.INSTANCE.isPrinting() ? "УВІМК." : "ВИМК."), false
-      );
-      this.buttonList.add(this.btnPrinter);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(16, value + 26, 116, 124, 22, "Вставити з руки", false));
-      this.btnToggleKey = new DarkPurpleStyle.StyledButton(20, value, 166, 150, 16, this.showMeKey ? "Сховати ключ" : "Показати ключ", false);
-      this.buttonList.add(this.btnToggleKey);
-      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(17, value, 186, 150, 22, "Почати будівництво", true);
+      int value = LEFT;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(28, value + 128, 24, 22, 16, "⚙", false));
+      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(17, value, 48, 150, 22, "Почати будівництво", true);
       styledButton.enabled = flag;
       this.buttonList.add(styledButton);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(28, value + 128, 22, 22, 16, "⚙", false));
-      this.btnWelcomeOk = new DarkPurpleStyle.StyledButton(98, this.logicalW / 2 - 70, this.logicalH / 2 + 44, 140, 22, "§lПрийняти", true);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(21, value, 213, 52, 16, "Схеми", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(29, value + 56, 213, 94, 16, "Мультиблоки GT", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(22, value, 233, 73, 16, "Створити", false));
-      DarkPurpleStyle.StyledButton styledButton2 = new DarkPurpleStyle.StyledButton(27, value + 77, 233, 73, 16, "Редактор", false);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(14, value, 90, 73, 18, "Матеріали", false));
+      this.btnPrinter = new DarkPurpleStyle.StyledButton(15, value + 77, 90, 73, 18, printerLabel(), false);
+      this.btnPrinter.chosen(SchematicPrinter.INSTANCE.isPrinting());
+      this.buttonList.add(this.btnPrinter);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(21, value, 112, 73, 18, "Схеми", false));
+      DarkPurpleStyle.StyledButton styledButton2 = new DarkPurpleStyle.StyledButton(27, value + 77, 112, 73, 18, "Редактор", false);
       styledButton2.enabled = flag;
       this.buttonList.add(styledButton2);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(22, value, 134, 73, 18, "Створити", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(29, value + 77, 134, 73, 18, "Мультиблоки GT", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(609, value, 156, 150, 20, "AI Studio   бета", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(16, value + 28, CARD_Y, 122, 22, "Вставити з руки", false));
+      this.btnToggleKey = new DarkPurpleStyle.StyledButton(20, value, 250, 150, 16, this.showMeKey ? "Сховати ключ" : "Показати ключ", false);
+      this.buttonList.add(this.btnToggleKey);
+      this.btnWelcomeOk = new DarkPurpleStyle.StyledButton(98, this.logicalW / 2 - 70, this.logicalH / 2 + 44, 140, 22, "Прийняти", true);
       this.coordsPanelX = ModConfig.coordsPanelX >= 0 ? ModConfig.coordsPanelX : (this.logicalW - 138) / 2;
       this.coordsPanelY = ModConfig.coordsPanelY >= 0 ? ModConfig.coordsPanelY : 16;
       this.clampCoordsPanel();
-      this.numericX = new GuiNumericField(this.fontRendererObj, 9001, this.coordsPanelX + 28, this.coordsPanelY + 24, 92, 18);
-      this.numericY = new GuiNumericField(this.fontRendererObj, 9002, this.coordsPanelX + 28, this.coordsPanelY + 46, 92, 18);
-      this.numericZ = new GuiNumericField(this.fontRendererObj, 9003, this.coordsPanelX + 28, this.coordsPanelY + 68, 92, 18);
+      this.numericX = new AnsNumericField(this.fontRendererObj, 9001, this.coordsPanelX + 28, this.coordsPanelY + 24, 92, 18);
+      this.numericY = new AnsNumericField(this.fontRendererObj, 9002, this.coordsPanelX + 28, this.coordsPanelY + 46, 92, 18);
+      this.numericZ = new AnsNumericField(this.fontRendererObj, 9003, this.coordsPanelX + 28, this.coordsPanelY + 68, 92, 18);
       this.setMinMax(this.numericX);
       this.setMinMax(this.numericY);
       this.setMinMax(this.numericZ);
@@ -243,11 +244,10 @@ public class GuiStyledControl extends GuiScreenBase {
       }
 
       int value2 = this.logicalW - 134;
-      byte value3 = 20;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, value2, value3, 122, 18, "Вивантажити", false));
-      this.btnLayerMode = new DarkPurpleStyle.StyledButton(3, value2, value3 + 22, 122, 18, flag && schematicWorld.isRenderingLayer ? "ШАР" : "УСІ", false);
+      byte value3 = 24;
+      this.btnLayerMode = new DarkPurpleStyle.StyledButton(3, value2, value3 + 14, 122, 18, layerLabel(flag && schematicWorld.isRenderingLayer), false);
       this.buttonList.add(this.btnLayerMode);
-      this.nfLayer = new GuiNumericField(this.fontRendererObj, 9004, value2, value3 + 44, 122, 18);
+      this.nfLayer = new AnsNumericField(this.fontRendererObj, 9004, value2, value3 + 36, 122, 18);
       this.nfLayer.setMinimum(0);
       this.nfLayer.setMaximum(flag ? Math.max(0, schematicWorld.getHeight() - 1) : 255);
       if (flag) {
@@ -256,45 +256,61 @@ public class GuiStyledControl extends GuiScreenBase {
 
       this.nfLayer.setEnabled(flag && schematicWorld.isRenderingLayer);
       this.buttonList.add(this.nfLayer);
-      this.btnHide = new DarkPurpleStyle.StyledButton(4, value2, value3 + 86, 122, 18, flag && schematicWorld.isRendering ? "Приховати" : "Показати", false);
+      this.btnHide = new DarkPurpleStyle.StyledButton(4, value2, value3 + 58, 122, 18, flag && schematicWorld.isRendering ? "Приховати" : "Показати", false);
       this.buttonList.add(this.btnHide);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(5, value2, value3 + 108, 122, 18, "Пересунути сюди", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(6, value2 + 54, value3 + 132, 68, 18, "Віддзерк.", false));
-      this.btnFlipX = new DarkPurpleStyle.StyledButton(7, value2, value3 + 132, 17, 18, "X", false);
-      this.btnFlipY = new DarkPurpleStyle.StyledButton(8, value2 + 18, value3 + 132, 17, 18, "Y", false);
-      this.btnFlipZ = new DarkPurpleStyle.StyledButton(9, value2 + 36, value3 + 132, 17, 18, "Z", false);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(5, value2, value3 + 96, 122, 18, "Пересунути сюди", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(6, value2 + 54, value3 + 118, 68, 18, "Дзеркало", false));
+      this.btnFlipX = new DarkPurpleStyle.StyledButton(7, value2, value3 + 118, 17, 18, "X", false);
+      this.btnFlipY = new DarkPurpleStyle.StyledButton(8, value2 + 18, value3 + 118, 17, 18, "Y", false);
+      this.btnFlipZ = new DarkPurpleStyle.StyledButton(9, value2 + 36, value3 + 118, 17, 18, "Z", false);
       this.buttonList.add(this.btnFlipX);
       this.buttonList.add(this.btnFlipY);
       this.buttonList.add(this.btnFlipZ);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(10, value2 + 54, value3 + 154, 68, 18, "Повернути", false));
-      this.btnRotX = new DarkPurpleStyle.StyledButton(11, value2, value3 + 154, 17, 18, "X", false);
-      this.btnRotY = new DarkPurpleStyle.StyledButton(12, value2 + 18, value3 + 154, 17, 18, "Y", false);
-      this.btnRotZ = new DarkPurpleStyle.StyledButton(13, value2 + 36, value3 + 154, 17, 18, "Z", false);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(10, value2 + 54, value3 + 140, 68, 18, "Повернути", false));
+      this.btnRotX = new DarkPurpleStyle.StyledButton(11, value2, value3 + 140, 17, 18, "X", false);
+      this.btnRotY = new DarkPurpleStyle.StyledButton(12, value2 + 18, value3 + 140, 17, 18, "Y", false);
+      this.btnRotZ = new DarkPurpleStyle.StyledButton(13, value2 + 36, value3 + 140, 17, 18, "Z", false);
       this.buttonList.add(this.btnRotX);
       this.buttonList.add(this.btnRotY);
       this.buttonList.add(this.btnRotZ);
       this.btnGizmo = new DarkPurpleStyle.StyledButton(
-         23, value2, value3 + 178, 122, 18, "Гізмо: " + (ClientStatusCache.gizmoEnabled ? "§aУВІМК." : "ВИМК."), false
-      );
+         23, value2, value3 + 200, 122, 18, this.gizmoLabel(), false
+      ).chosen(ClientStatusCache.gizmoEnabled);
       this.buttonList.add(this.btnGizmo);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, value2, value3 + 200, 122, 18, "Проєкти / Завдання", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, value2, value3 + 178, 122, 18, "Проєкти й завдання", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, value2, value3 + 222, 122, 18, "Вивантажити схему", false));
       if (ModConfig.coordsCollapsed) {
-         DarkPurpleStyle.StyledButton styledButton4 = new DarkPurpleStyle.StyledButton(25, value2, value3 + 222, 100, 18, "Зберегти коорд.", false);
+         DarkPurpleStyle.StyledButton styledButton4 = new DarkPurpleStyle.StyledButton(25, value2, value3 + 244, 100, 18, "Зберегти координати", false);
          styledButton4.enabled = flag;
          this.buttonList.add(styledButton4);
-         this.buttonList.add(new DarkPurpleStyle.StyledButton(26, value2 + 102, value3 + 222, 20, 18, "▲", false));
-         this.buttonList.add(new DarkPurpleStyle.StyledButton(19, value2, value3 + 244, 122, 18, "Готово", false));
-      } else {
-         this.buttonList.add(new DarkPurpleStyle.StyledButton(19, value2, value3 + 222, 122, 18, "Готово", false));
+         this.buttonList.add(new DarkPurpleStyle.StyledButton(26, value2 + 102, value3 + 244, 20, 18, "▲", false));
       }
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(19, value2, value3 + (ModConfig.coordsCollapsed ? 266 : 244), 122, 18, "Готово", false));
 
       int hubX = (168 + this.logicalW - 140) / 2 - 70;
       this.buttonList.add(new DarkPurpleStyle.StyledButton(30, hubX, this.logicalH - 48, 140, 18, "Спільна стройка", false));
-      this.btnAdmin = new RedButton(31, hubX, this.logicalH - 26, 140, 20, "§lАДМІН ПАНЕЛЬ");
+      this.btnAdmin = new RedButton(31, hubX, this.logicalH - 26, 140, 20, "§lАдмін-панель");
       this.btnAdmin.visible = PacketHubState.last.admin;
       this.buttonList.add(this.btnAdmin);
       PacketHandler.INSTANCE.sendToServer(new PacketHubAction(BuildHub.REFRESH, ""));
       this.refreshAxisLabels();
+   }
+
+   private static int[] welcomeTile(int i, int panelX, int panelY, int panelW) {
+      int w = (panelW - 24 - 3 * 4) / 4;
+      return new int[]{panelX + 12 + i % 4 * (w + 4), panelY + 114 + i / 4 * 22, w, 18};
+   }
+
+   private static String printerLabel() {
+      return "Принтер: " + (SchematicPrinter.INSTANCE.isPrinting() ? "увімк." : "вимк.");
+   }
+
+   private static String layerLabel(boolean one) {
+      return one ? "Видно: один шар" : "Видно: усі шари";
+   }
+
+   private String gizmoLabel() {
+      return "Гізмо: " + (ClientStatusCache.gizmoEnabled ? "увімк." : "вимк.");
    }
 
    private void clampCoordsPanel() {
@@ -321,12 +337,12 @@ public class GuiStyledControl extends GuiScreenBase {
    }
 
    private void refreshAxisLabels() {
-      this.btnFlipX.displayString = this.flipAxis == 0 ? "§aX" : "X";
-      this.btnFlipY.displayString = this.flipAxis == 1 ? "§aY" : "Y";
-      this.btnFlipZ.displayString = this.flipAxis == 2 ? "§aZ" : "Z";
-      this.btnRotX.displayString = this.rotateAxis == 0 ? "§aX" : "X";
-      this.btnRotY.displayString = this.rotateAxis == 1 ? "§aY" : "Y";
-      this.btnRotZ.displayString = this.rotateAxis == 2 ? "§aZ" : "Z";
+      this.btnFlipX.chosen(this.flipAxis == 0);
+      this.btnFlipY.chosen(this.flipAxis == 1);
+      this.btnFlipZ.chosen(this.flipAxis == 2);
+      this.btnRotX.chosen(this.rotateAxis == 0);
+      this.btnRotY.chosen(this.rotateAxis == 1);
+      this.btnRotZ.chosen(this.rotateAxis == 2);
    }
 
    protected void actionPerformed(GuiButton guiButton) {
@@ -386,7 +402,7 @@ public class GuiStyledControl extends GuiScreenBase {
                   case 3:
                      if (schematicWorld != null) {
                         schematicWorld.isRenderingLayer = !schematicWorld.isRenderingLayer;
-                        this.btnLayerMode.displayString = schematicWorld.isRenderingLayer ? "ШАР" : "УСІ";
+                        this.btnLayerMode.displayString = layerLabel(schematicWorld.isRenderingLayer);
                         this.nfLayer.setEnabled(schematicWorld.isRenderingLayer);
                         RendererSchematicGlobal.INSTANCE.refresh();
                         SchematicPrinter.INSTANCE.refresh();
@@ -463,7 +479,8 @@ public class GuiStyledControl extends GuiScreenBase {
                      break;
                   case 15:
                      SchematicPrinter.INSTANCE.togglePrinting();
-                     this.btnPrinter.displayString = "Принтер: " + (SchematicPrinter.INSTANCE.isPrinting() ? "УВІМК." : "ВИМК.");
+                     this.btnPrinter.displayString = printerLabel();
+                     this.btnPrinter.chosen(SchematicPrinter.INSTANCE.isPrinting());
                      break;
                   case 16:
                      PacketHandler.INSTANCE.sendToServer(new PacketBindCard());
@@ -490,7 +507,8 @@ public class GuiStyledControl extends GuiScreenBase {
                      break;
                   case 23:
                      ClientStatusCache.gizmoEnabled = !ClientStatusCache.gizmoEnabled;
-                     this.btnGizmo.displayString = "Гізмо: " + (ClientStatusCache.gizmoEnabled ? "§aУВІМК." : "ВИМК.");
+                     this.btnGizmo.displayString = this.gizmoLabel();
+                     this.btnGizmo.chosen(ClientStatusCache.gizmoEnabled);
                      if (ClientStatusCache.gizmoEnabled && this.mc.thePlayer != null) {
                         this.mc
                            .thePlayer
@@ -584,17 +602,14 @@ public class GuiStyledControl extends GuiScreenBase {
    }
 
    private void renderPanel(int value, int value2, float amount) {
-      DarkPurpleStyle.drawTranslucentOrnatePanel(6, 18, 162, 291);
-      this.fontRendererObj.drawString("Матеріали", 12, 28, -1906448);
-      this.fontRendererObj.drawString("Принтер", 12, 66, -1906448);
-      this.fontRendererObj.drawString("МЄ Карта", 12, 104, -1906448);
-      byte value3 = 12;
-      byte value4 = 116;
-      Gui.drawRect(value3, value4, value3 + 22, value4 + 22, -1726869732);
-      Gui.drawRect(value3, value4, value3 + 22, value4 + 1, DarkPurpleStyle.BORDER_PURPLE);
-      Gui.drawRect(value3, value4 + 21, value3 + 22, value4 + 22, DarkPurpleStyle.BORDER_PURPLE);
-      Gui.drawRect(value3, value4, value3 + 1, value4 + 22, DarkPurpleStyle.BORDER_PURPLE);
-      Gui.drawRect(value3 + 21, value4, value3 + 22, value4 + 22, DarkPurpleStyle.BORDER_PURPLE);
+      DarkPurpleStyle.drawTranslucentOrnatePanel(6, 14, 166, 295);
+      this.fontRendererObj.drawString("§lANS AutoBuilder", LEFT, 28, DarkPurpleStyle.TEXT_PRIMARY);
+      DarkPurpleStyle.section("Схема", LEFT, 78, 150);
+      DarkPurpleStyle.section("МЕ-карта", LEFT, 184, 150);
+      int value3 = LEFT;
+      int value4 = CARD_Y;
+      UiTheme.drawBorder(value3, value4, 22, 22, DarkPurpleStyle.BORDER_PURPLE);
+      Gui.drawRect(value3 + 1, value4 + 1, value3 + 21, value4 + 21, DarkPurpleStyle.INSET);
       long resolveActiveSecurityKey2 = resolveActiveSecurityKey(this.mc.thePlayer);
       boolean activeKey = ClientStatusCache.hasSyncedKey || resolveActiveSecurityKey2 != 0L || hasActiveKey(this.mc.thePlayer);
       if (this.cachedIconStack == null || this.cachedIconKey != resolveActiveSecurityKey2 || this.cachedIconLinked != activeKey) {
@@ -618,7 +633,7 @@ public class GuiStyledControl extends GuiScreenBase {
       RenderHelper.disableStandardItemLighting();
       GL11.glDisable(2896);
       String text = activeKey ? "§aПрив'язано" : "§cНе прив'язано";
-      this.fontRendererObj.drawString(text, 12, 142, -7035976);
+      this.fontRendererObj.drawString(text, LEFT, 224, DarkPurpleStyle.TEXT_MUTED);
       String text2;
       if (!activeKey) {
          text2 = "Ключ: —";
@@ -628,47 +643,47 @@ public class GuiStyledControl extends GuiScreenBase {
          text2 = "Ключ: §7••••••••";
       }
 
-      this.fontRendererObj.drawString(text2, 12, 154, -7035976);
+      this.fontRendererObj.drawString(text2, LEFT, 236, DarkPurpleStyle.TEXT_MUTED);
       String text3 = ClientStatusCache.hasDeluxeStatus ? "Режим: §dDeluxe будування" : "Режим: §eЗвичайний (" + ClientStatusCache.normalBuildRadius + " бл.)";
-      this.fontRendererObj.drawString(text3, 12, 279, -1906448);
+      this.fontRendererObj.drawString(text3, LEFT, MODE_Y, DarkPurpleStyle.TEXT_PRIMARY);
       boolean flag = false;
       int value5;
-      short value6;
+      int value6;
       if (!ClientStatusCache.hasDeluxeStatus) {
          String text4 = "Купити Deluxe будування";
-         byte value7 = 12;
-         short value8 = 292;
+         int value7 = LEFT;
+         int value8 = BUY_Y;
          int stringWidth = this.fontRendererObj.getStringWidth(text4);
          boolean flag2 = value >= value7 && value <= value7 + stringWidth && value2 >= value8 - 1 && value2 <= value8 + 10;
-         int value9 = flag2 ? -10929 : -4487428;
+         int value9 = flag2 ? UiTheme.ACCENT_AMBER : DarkPurpleStyle.TEXT_MUTED;
          this.fontRendererObj.drawString("§n" + text4, value7, value8, value9);
          value5 = value7 + stringWidth + 6;
          value6 = value8;
       } else {
          value5 = 154;
-         value6 = 279;
+         value6 = MODE_Y;
       }
 
       String text5 = "§l?";
       int stringWidth2 = this.fontRendererObj.getStringWidth(text5);
       flag = value >= value5 - 2 && value <= value5 + stringWidth2 + 2 && value2 >= value6 - 2 && value2 <= value6 + 10;
-      this.fontRendererObj.drawString(text5, value5, value6, flag ? -10929 : -6456600);
+      this.fontRendererObj.drawString(text5, value5, value6, flag ? UiTheme.ACCENT_AMBER : DarkPurpleStyle.ACCENT_GLOW);
       if (!ModConfig.coordsCollapsed) {
          DarkPurpleStyle.drawTranslucentOrnatePanel(this.coordsPanelX, this.coordsPanelY, 138, 118);
-         this.drawCenteredString(this.fontRendererObj, "Пересунути схему", this.coordsPanelX + 69 - 10, this.coordsPanelY + 8, -1906448);
-         this.fontRendererObj.drawString("X:", this.coordsPanelX + 12, this.coordsPanelY + 28, -7035976);
-         this.fontRendererObj.drawString("Y:", this.coordsPanelX + 12, this.coordsPanelY + 50, -7035976);
-         this.fontRendererObj.drawString("Z:", this.coordsPanelX + 12, this.coordsPanelY + 72, -7035976);
+         this.drawCenteredString(this.fontRendererObj, "Пересунути схему", this.coordsPanelX + 69 - 10, this.coordsPanelY + 8, DarkPurpleStyle.TEXT_PRIMARY);
+         this.fontRendererObj.drawString("X:", this.coordsPanelX + 12, this.coordsPanelY + 28, DarkPurpleStyle.TEXT_MUTED);
+         this.fontRendererObj.drawString("Y:", this.coordsPanelX + 12, this.coordsPanelY + 50, DarkPurpleStyle.TEXT_MUTED);
+         this.fontRendererObj.drawString("Z:", this.coordsPanelX + 12, this.coordsPanelY + 72, DarkPurpleStyle.TEXT_MUTED);
          int value10 = this.coordsPanelX + 138 - 26;
          int value11 = this.coordsPanelY + 4;
          boolean flag3 = value >= value10 && value <= value10 + 10 && value2 >= value11 && value2 <= value11 + 10;
-         Gui.drawRect(value10, value11, value10 + 10, value11 + 10, flag3 ? -1437982086 : 1713446192);
-         Gui.drawRect(value10 + 2, value11 + 4, value10 + 8, value11 + 6, flag3 ? -1726149 : -1906448);
+         Gui.drawRect(value10, value11, value10 + 10, value11 + 10, flag3 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
+         Gui.drawRect(value10 + 2, value11 + 4, value10 + 8, value11 + 6, flag3 ? UiTheme.ACCENT_AMBER : DarkPurpleStyle.TEXT_PRIMARY);
          int value12 = this.coordsPanelX + 138 - 14;
          int value13 = this.coordsPanelY + 4;
          boolean flag4 = this.draggingCoords || value >= value12 - 2 && value <= value12 + 12 && value2 >= value13 - 2 && value2 <= value13 + 12;
-         int value14 = flag4 ? -1726149 : DarkPurpleStyle.ACCENT_GLOW;
-         Gui.drawRect(value12, value13, value12 + 10, value13 + 10, flag4 ? -1438962845 : 1713446192);
+         int value14 = flag4 ? UiTheme.ACCENT_AMBER : DarkPurpleStyle.ACCENT_GLOW;
+         Gui.drawRect(value12, value13, value12 + 10, value13 + 10, flag4 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG);
 
          for (byte index = 2; index <= 6; index += 4) {
             for (byte index2 = 2; index2 <= 6; index2 += 4) {
@@ -678,9 +693,11 @@ public class GuiStyledControl extends GuiScreenBase {
       }
 
       int value15 = this.logicalW - 140;
-      DarkPurpleStyle.drawTranslucentOrnatePanel(value15, 14, 134, ModConfig.coordsCollapsed ? 276 : 254);
-      this.drawCenteredString(this.fontRendererObj, "Операції", value15 + 67, 92, -7035976);
-      String text6 = "ANS AutoBuilder 1.4.3 BETA  /  An1ans";
+      DarkPurpleStyle.drawTranslucentOrnatePanel(value15, 14, 134, ModConfig.coordsCollapsed ? 302 : 280);
+      DarkPurpleStyle.section("Показ", value15 + 6, 26, 122);
+      DarkPurpleStyle.section("Положення", value15 + 6, 108, 122);
+      DarkPurpleStyle.section("Робота", value15 + 6, 190, 122);
+      String text6 = "ANS AutoBuilder 1.5.0 BETA  /  An1ans";
       String text7 = DarkPurpleStyle.frameMetrics();
       if (!text7.isEmpty()) {
          text6 = text7 + "  /  " + text6;
@@ -692,7 +709,7 @@ public class GuiStyledControl extends GuiScreenBase {
       int stringWidth3 = this.fontRendererObj.getStringWidth(text6);
       int value16 = (int)((this.logicalW - 22) / amount2) - stringWidth3;
       int value17 = (int)((this.logicalH - 10) / amount2);
-      this.fontRendererObj.drawString(text6, value16, value17, -859982383);
+      this.fontRendererObj.drawString(text6, value16, value17, DarkPurpleStyle.TEXT_MUTED);
       GL11.glPopMatrix();
       GL11.glPushMatrix();
       GL11.glEnable(GL11.GL_BLEND);
@@ -707,38 +724,27 @@ public class GuiStyledControl extends GuiScreenBase {
 
       super.drawScreen(value, value2, amount);
       if (this.showWelcomeModal) {
-         Gui.drawRect(0, 0, this.logicalW, this.logicalH, -871692270);
+         DarkPurpleStyle.dim(this.logicalW + 1, this.logicalH + 1);
          int min2 = Math.min(this.logicalW - 24, 412);
          int min3 = Math.min(this.logicalH - 12, 224);
          int value18 = (this.logicalW - min2) / 2;
          int value19 = (this.logicalH - min3) / 2;
          DarkPurpleStyle.drawOrnatePanel(value18, value19, min2, min3);
-         Gui.drawRect(value18 + 2, value19 + 2, value18 + min2 - 2, value19 + 4, -6467875);
-         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.4.3 BETA", value18 + min2 / 2, value19 + 14, -1);
-         this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, -1315856);
-         this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, -1315856);
+         this.drawCenteredString(this.fontRendererObj, "§lANS AutoBuilder 1.5.0 BETA", value18 + min2 / 2, value19 + 14, -1);
+         this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, DarkPurpleStyle.TEXT_PRIMARY);
+         this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, DarkPurpleStyle.TEXT_PRIMARY);
          String text8 = "§9§nhttps://discord.gg/wgqgTbTrT";
          int stringWidth4 = this.fontRendererObj.getStringWidth("https://discord.gg/wgqgTbTrT");
          int value20 = value18 + (min2 - stringWidth4) / 2;
          int value21 = value19 + 66;
          boolean flag5 = value >= value20 - 4 && value <= value20 + stringWidth4 + 4 && value2 >= value21 - 2 && value2 <= value21 + 11;
-         this.drawCenteredString(this.fontRendererObj, flag5 ? "§b§nhttps://discord.gg/wgqgTbTrT" : text8, value18 + min2 / 2, value21, flag5 ? -10040065 : -11167233);
-         this.drawCenteredString(this.fontRendererObj, "§7(натисніть на посилання, щоб відкрити Discord)", value18 + min2 / 2, value19 + 80, -7035976);
-         this.drawCenteredString(this.fontRendererObj, "§dОберіть тему оформлення:", value18 + min2 / 2, value19 + 100, -1906448);
-         int tCols = 5;
-         int tGap = 4;
-         int tW = (min2 - 24 - tGap * (tCols - 1)) / tCols;
-         int tH = 18;
-         int tCount = Math.min(10, DarkPurpleStyle.names.length);
-         for (int ti = 0; ti < tCount; ti++) {
-            int tx = value18 + 12 + (ti % tCols) * (tW + tGap);
-            int ty = value19 + 114 + (ti / tCols) * (tH + 4);
-            boolean tSel = DarkPurpleStyle.theme == ti;
-            boolean tHov = value >= tx && value < tx + tW && value2 >= ty && value2 < ty + tH;
-            Gui.drawRect(tx, ty, tx + tW, ty + tH, tSel ? DarkPurpleStyle.ACCENT_GLOW : (tHov ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG));
-            Gui.drawRect(tx + 1, ty + 1, tx + tW - 1, ty + tH - 1, tSel ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.PANEL_BG);
-            String tName = this.fontRendererObj.trimStringToWidth(DarkPurpleStyle.names[ti], tW - 6);
-            this.drawCenteredString(this.fontRendererObj, tName, tx + tW / 2, ty + 5, tSel ? -1 : -1906448);
+         this.drawCenteredString(this.fontRendererObj, flag5 ? "§b§nhttps://discord.gg/wgqgTbTrT" : text8, value18 + min2 / 2, value21, DarkPurpleStyle.INFO);
+         this.drawCenteredString(this.fontRendererObj, "§7(натисніть на посилання, щоб відкрити Discord)", value18 + min2 / 2, value19 + 80, DarkPurpleStyle.TEXT_MUTED);
+         this.drawCenteredString(this.fontRendererObj, "Тема оформлення", value18 + min2 / 2, value19 + 100, DarkPurpleStyle.TEXT_PRIMARY);
+         for (int ti = 0; ti < 12; ti++) {
+            int[] tile = welcomeTile(ti, value18, value19, min2);
+            boolean over = value >= tile[0] && value < tile[0] + tile[2] && value2 >= tile[1] && value2 < tile[1] + tile[3];
+            GuiAppearance.drawTheme(DarkPurpleStyle.ORDER[ti], tile[0], tile[1], tile[2], tile[3], over);
          }
          if (this.btnWelcomeOk != null) {
             this.btnWelcomeOk.xPosition = value18 + min2 / 2 - 70;
@@ -782,17 +788,10 @@ public class GuiStyledControl extends GuiScreenBase {
                return;
             }
 
-            int tCols = 5;
-            int tGap = 4;
-            int tW = (min2 - 24 - tGap * (tCols - 1)) / tCols;
-            int tH = 18;
-            int tCount = Math.min(10, DarkPurpleStyle.names.length);
-            for (int ti = 0; ti < tCount; ti++) {
-               int tx = value4 + 12 + (ti % tCols) * (tW + tGap);
-               int ty = value5 + 114 + (ti / tCols) * (tH + 4);
-               if (value >= tx && value < tx + tW && value2 >= ty && value2 < ty + tH) {
-                  DarkPurpleStyle.select(ti);
-                  DarkPurpleStyle.save();
+            for (int ti = 0; ti < 12; ti++) {
+               int[] tile = welcomeTile(ti, value4, value5, min2);
+               if (value >= tile[0] && value < tile[0] + tile[2] && value2 >= tile[1] && value2 < tile[1] + tile[3]) {
+                  DarkPurpleStyle.select(DarkPurpleStyle.ORDER[ti]);
                   return;
                }
             }
@@ -828,8 +827,8 @@ public class GuiStyledControl extends GuiScreenBase {
          super.mouseClicked(value, value2, value3);
          if (value3 == 0 && !ClientStatusCache.hasDeluxeStatus) {
             String text = "Купити Deluxe будування";
-            byte value12 = 12;
-            short value13 = 292;
+            int value12 = LEFT;
+            int value13 = BUY_Y;
             int stringWidth2 = this.fontRendererObj.getStringWidth(text);
             if (value >= value12 && value <= value12 + stringWidth2 && value2 >= value13 - 1 && value2 <= value13 + 10) {
                this.openDonateUrl();

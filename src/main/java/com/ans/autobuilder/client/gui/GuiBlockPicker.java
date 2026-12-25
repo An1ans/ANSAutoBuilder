@@ -242,12 +242,12 @@ public class GuiBlockPicker extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lВибір блоку для заміни: §e" + this.targetName, this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lВибір блоку для заміни: §e" + this.targetName, this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
-         this.fontRendererObj, "§7Пошук за назвою або ID (напр. diamond, алмаз, stone):", this.panelX + this.panelW / 2, this.panelY + 26, -7035976
+         this.fontRendererObj, "§7Пошук за назвою або ID (напр. diamond, алмаз, stone):", this.panelX + this.panelW / 2, this.panelY + 26, DarkPurpleStyle.TEXT_MUTED
       );
-      this.tfSearch.drawTextBox();
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      DarkPurpleStyle.field(this.tfSearch);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
 
@@ -260,7 +260,7 @@ public class GuiBlockPicker extends GuiScreen {
          GuiBlockPicker.BlockOption blockOption = this.filteredBlocks.get(value3);
          int value4 = this.listY + 4 + index * 22;
          if (value3 == this.selectedIndex) {
-            Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 22 - 3, -1435686695);
+            Gui.drawRect(this.listX + 2, value4 - 1, this.listX + this.listW - 2, value4 + 22 - 3, DarkPurpleStyle.SELECTED);
          }
 
          RenderHelper.enableGUIStandardItemLighting();
@@ -272,9 +272,9 @@ public class GuiBlockPicker extends GuiScreen {
 
          RenderHelper.disableStandardItemLighting();
          GL11.glDisable(2896);
-         this.fontRendererObj.drawString(blockOption.displayName, this.listX + 28, value4 + 5, -1906448);
+         this.fontRendererObj.drawString(blockOption.displayName, this.listX + 28, value4 + 5, DarkPurpleStyle.TEXT_PRIMARY);
          int stringWidth = this.fontRendererObj.getStringWidth(blockOption.regName);
-         this.fontRendererObj.drawString("§7" + blockOption.regName, this.listX + this.listW - stringWidth - 8, value4 + 5, -7035976);
+         this.fontRendererObj.drawString("§7" + blockOption.regName, this.listX + this.listW - stringWidth - 8, value4 + 5, DarkPurpleStyle.TEXT_MUTED);
       }
 
       super.drawScreen(value, value2, amount);

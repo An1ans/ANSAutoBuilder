@@ -398,19 +398,19 @@ public class GuiStyledMaterials extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lМатеріали схеми (за модами) та заміна блоків", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lМатеріали схеми (за модами) та заміна блоків", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          "§7Показано наявність в інвентарі, МЄ-мережі та можливість автокрафту AE2",
          this.panelX + this.panelW / 2,
          this.panelY + 26,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.rows.isEmpty()) {
-         this.drawCenteredString(this.fontRendererObj, "Схема не завантажена або порожня", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
+         this.drawCenteredString(this.fontRendererObj, "Схема не завантажена або порожня", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED);
       } else {
          byte value3 = 64;
          byte value4 = 18;
@@ -426,14 +426,14 @@ public class GuiStyledMaterials extends GuiScreen {
             GuiStyledMaterials.MaterialRow materialRow = this.rows.get(value7);
             int value8 = this.listY + 4 + index * 26;
             if (materialRow.isHeader) {
-               Gui.drawRect(this.listX + 2, value8 + 2, this.listX + this.listW - 2, value8 + 26 - 3, 2000035420);
+               Gui.drawRect(this.listX + 2, value8 + 2, this.listX + this.listW - 2, value8 + 26 - 3, DarkPurpleStyle.ROW);
                this.fontRendererObj.drawString("§d§l[" + materialRow.modId + "]", this.listX + 8, value8 + 8, DarkPurpleStyle.ACCENT_GLOW);
             } else {
                boolean idFromBlock = materialRow.block != null
                   && SchematicEditorState.highlightBlockId == Block.getIdFromBlock(materialRow.block)
                   && SchematicEditorState.highlightMeta == materialRow.meta;
                if (idFromBlock) {
-                  Gui.drawRect(this.listX + 2, value8, this.listX + this.listW - 2, value8 + 26 - 1, 1427683544);
+                  Gui.drawRect(this.listX + 2, value8, this.listX + this.listW - 2, value8 + 26 - 1, DarkPurpleStyle.SELECTED & 0x80FFFFFF);
                }
 
                if (materialRow.stack != null) {
@@ -448,7 +448,7 @@ public class GuiStyledMaterials extends GuiScreen {
                   GL11.glDisable(2896);
                }
 
-               this.fontRendererObj.drawString(materialRow.displayName, this.listX + 28, value8 + 2, -1906448);
+               this.fontRendererObj.drawString(materialRow.displayName, this.listX + 28, value8 + 2, DarkPurpleStyle.TEXT_PRIMARY);
                int countInInventory2 = this.countInInventory(materialRow.stack);
                ClientStatusCache.MaterialMEStatus materialMEStatus = ClientStatusCache.MATERIAL_STATUS.get(materialRow.statusKey);
                long value9 = materialMEStatus != null ? materialMEStatus.inME : 0L;
@@ -462,7 +462,7 @@ public class GuiStyledMaterials extends GuiScreen {
                   + " §7| МЕ: §b"
                   + value9
                   + (flag ? " §7| §aМожна скрафтити" : "");
-               this.fontRendererObj.drawString(text, this.listX + 28, value8 + 13, -7035976);
+               this.fontRendererObj.drawString(text, this.listX + 28, value8 + 13, DarkPurpleStyle.TEXT_MUTED);
                int value10 = value8 + 3;
                boolean flag3 = value >= value6 && value <= value6 + value3 && value2 >= value10 && value2 <= value10 + value4;
                int value11 = flag3 ? DarkPurpleStyle.CARD_HOVER : DarkPurpleStyle.CARD_BG;
@@ -472,7 +472,7 @@ public class GuiStyledMaterials extends GuiScreen {
                Gui.drawRect(value6, value10 + value4 - 1, value6 + value3, value10 + value4, value12);
                Gui.drawRect(value6, value10, value6 + 1, value10 + value4, value12);
                Gui.drawRect(value6 + value3 - 1, value10, value6 + value3, value10 + value4, value12);
-               this.drawCenteredString(this.fontRendererObj, "Замінити", value6 + value3 / 2, value10 + 5, -1906448);
+               this.drawCenteredString(this.fontRendererObj, "Замінити", value6 + value3 / 2, value10 + 5, DarkPurpleStyle.TEXT_PRIMARY);
                boolean flag4 = value >= value5 && value <= value5 + value3 && value2 >= value10 && value2 <= value10 + value4;
                int value13 = flag4 ? -865395409 : -1439034078;
                int value14 = flag4 ? -43674 : -8771525;
@@ -486,8 +486,8 @@ public class GuiStyledMaterials extends GuiScreen {
          }
       }
 
-      this.fontRendererObj.drawString("Перейменувати / зберегти як (.schematic):", this.panelX + 16, this.panelY + this.panelH - 70, -7035976);
-      this.tfSchematicName.drawTextBox();
+      this.fontRendererObj.drawString("Перейменувати / зберегти як (.schematic):", this.panelX + 16, this.panelY + this.panelH - 70, DarkPurpleStyle.TEXT_MUTED);
+      DarkPurpleStyle.field(this.tfSchematicName);
       super.drawScreen(value, value2, amount);
    }
 

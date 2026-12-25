@@ -46,7 +46,7 @@ public final class GuiSafetyCenter extends GuiScreen {
       this.add(5, this.x + 6, this.y + 166, index, "Безпечний перегляд", false);
       this.add(6, this.x + 12 + index, this.y + 166, index, "Резервна копія", false);
       this.add(7, this.x + 6, this.y + 185, index, this.confirm ? "Підтвердити СТОП" : "Стоп мого будівництва", false);
-      this.add(0, this.x + 12 + index, this.y + 185, index, "Назад", true);
+      this.add(0, this.x + 12 + index, this.y + 185, index, "Назад", false);
       if (this.audit == null) {
          this.audit = StudioSafety.inspect(this.doc);
       }
@@ -143,7 +143,7 @@ public final class GuiSafetyCenter extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, 211);
       this.line("ANS · Safety & Performance", 8, UiTheme.TEXT_PRIMARY);
       this.line("Обсяг: " + this.audit.volume + " · блоків " + this.audit.solid + " · типів " + this.audit.variants, 24, UiTheme.TEXT_MUTED);

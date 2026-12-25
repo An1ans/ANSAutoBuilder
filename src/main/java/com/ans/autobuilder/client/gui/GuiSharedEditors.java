@@ -53,13 +53,13 @@ public final class GuiSharedEditors extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
-      this.drawCenteredString(this.fontRendererObj, "Командні редактори • v" + this.entry.revision, this.x + this.w / 2, this.y + 10, -1906448);
-      this.fontRendererObj.drawString("Імена онлайн або UUID, через кому", this.x + 12, this.y + 27, -7035976);
-      this.fontRendererObj.drawString("Лише наявні учасники команди", this.x + 12, this.y + 39, -7035976);
-      this.names.drawTextBox();
+      this.drawCenteredString(this.fontRendererObj, "Командні редактори • v" + this.entry.revision, this.x + this.w / 2, this.y + 10, DarkPurpleStyle.TEXT_PRIMARY);
+      this.fontRendererObj.drawString("Імена онлайн або UUID, через кому", this.x + 12, this.y + 27, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Лише наявні учасники команди", this.x + 12, this.y + 39, DarkPurpleStyle.TEXT_MUTED);
+      DarkPurpleStyle.field(this.names);
       this.fontRendererObj
-         .drawString(this.fontRendererObj.trimStringToWidth("Порожній список = ніхто. Редактори не змінюють ACL.", this.w - 24), this.x + 12, this.y + 79, -7035976);
-      this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(this.status, this.w - 24), this.x + 12, this.y + 94, -1906448);
+         .drawString(this.fontRendererObj.trimStringToWidth("Порожній список = ніхто. Редактори не змінюють ACL.", this.w - 24), this.x + 12, this.y + 79, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(this.status, this.w - 24), this.x + 12, this.y + 94, DarkPurpleStyle.TEXT_PRIMARY);
       super.drawScreen(value, value2, amount);
    }
 

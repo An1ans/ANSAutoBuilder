@@ -152,14 +152,14 @@ public final class GuiVoxelImport extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, 166);
       this.drawString(this.fontRendererObj, "Локальна вокселізація", this.x + 8, this.y + 8, UiTheme.TEXT_PRIMARY);
       this.drawString(this.fontRendererObj, "Файл (до 16 МіБ)", this.x + 8, this.y + 29, UiTheme.TEXT_MUTED);
       this.drawString(this.fontRendererObj, "Блок / registry id", this.x + 8, this.y + 67, UiTheme.TEXT_MUTED);
       this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.message, this.w - 16), this.x + 8, this.y + 128, UiTheme.TEXT_MUTED);
-      this.path.drawTextBox();
-      this.material.drawTextBox();
+      DarkPurpleStyle.field(this.path);
+      DarkPurpleStyle.field(this.material);
       super.drawScreen(index, index2, scale);
    }
 

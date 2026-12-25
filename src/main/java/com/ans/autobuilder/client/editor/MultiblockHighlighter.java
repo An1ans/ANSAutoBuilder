@@ -1,5 +1,7 @@
 package com.ans.autobuilder.client.editor;
 
+import com.ans.autobuilder.client.gui.AnsFont;
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.autobuilder.config.ModConfig;
 import com.github.lunatrius.schematica.client.world.SchematicWorld;
 import com.github.lunatrius.schematica.proxy.ClientProxy;
@@ -431,7 +433,7 @@ public class MultiblockHighlighter {
                   rebuildIfNeeded(schematicWorld);
                   if (hasMultiblockContent && !totalCounts.isEmpty()) {
                      refreshPlacement(schematicWorld, minecraft2.theWorld, minecraft2.thePlayer.ticksExisted);
-                     FontRenderer fontRenderer2 = minecraft2.fontRenderer;
+                     FontRenderer fontRenderer2 = AnsFont.get();
                      HUD_ROWS.clear();
                      List list = HUD_ROWS;
                      MultiblockHighlighter.Role[] roleArray = MultiblockHighlighter.Role.values();
@@ -452,15 +454,15 @@ public class MultiblockHighlighter {
                         GL11.glScalef(amount, amount, 1.0F);
                         if (collapsed) {
                            byte value7 = 16;
-                           Gui.drawRect(value3, value4, value3 + 108, value4 + value7, -1474948828);
-                           Gui.drawRect(value3, value4, value3 + 108, value4 + 1, -7447322);
+                           Gui.drawRect(value3, value4, value3 + 108, value4 + value7, DarkPurpleStyle.PANEL_BG);
+                           Gui.drawRect(value3, value4, value3 + 108, value4 + 1, DarkPurpleStyle.ACCENT_GLOW);
                            fontRenderer2.drawStringWithShadow("§dПозиції §7(Alt+H [+])", value3 + 5, value4 + 4, -1);
                            GL11.glPopMatrix();
                         } else {
                            int min2 = Math.min(list.size(), Math.max(4, (int)((value2 - 48) / amount - value4) / value6));
                            int value8 = 17 + min2 * value6 + 4;
-                           Gui.drawRect(value3, value4, value3 + value5, value4 + value8, -1474948828);
-                           Gui.drawRect(value3, value4, value3 + value5, value4 + 1, -7447322);
+                           Gui.drawRect(value3, value4, value3 + value5, value4 + value8, DarkPurpleStyle.PANEL_BG);
+                           Gui.drawRect(value3, value4, value3 + value5, value4 + 1, DarkPurpleStyle.ACCENT_GLOW);
                            Gui.drawRect(value3, value4 + value8 - 1, value3 + value5, value4 + value8, -11915654);
                            fontRenderer2.drawStringWithShadow("§dПозиції §7(Alt+H)", value3 + 5, value4 + 4, -1);
                            int value9 = value4 + 16;

@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.ai.AiProvider;
 import java.io.File;
@@ -119,7 +120,7 @@ public final class GuiDetailProfiles extends GuiScreen {
    }
 
    private void button(int index, int index2, int index3, int index4, String text2) {
-      this.buttonList.add(new com.ans.autobuilder.client.gui.DarkPurpleStyle.StyledButton(index,index2,index3,index4,17,text2.replace("§d",""),index==selected || text2.startsWith("•") || index==42));
+      this.buttonList.add(new com.ans.autobuilder.client.gui.DarkPurpleStyle.StyledButton(index,index2,index3,index4,17,text2.replaceAll("^(§d|• )",""),index==42).chosen(!text2.isEmpty() && (text2.startsWith("§d") || text2.startsWith("• "))));
    }
 
    public void initGui() {
@@ -359,15 +360,15 @@ public final class GuiDetailProfiles extends GuiScreen {
       int left2 = this.left();
       int top2 = this.top();
       int width2 = this.width();
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
-      UiTheme.drawPanel(left2-5,top2-3,width2+10,221,UiTheme.BG_PANEL,UiTheme.BORDER_SUBTLE);
+      DarkPurpleStyle.backdrop(this.width, this.height);
+      UiTheme.drawPanel(left2-5,top2-3,width2+10,226,UiTheme.BG_PANEL,UiTheme.BORDER_SUBTLE);
       if(!custom && selected>=0) fontRendererObj.drawSplitString(PROFILES[selected][1],left2+3,top2+162,width2-6,UiTheme.TEXT_MUTED);
       this.drawCenteredString(this.fontRendererObj, "Стиль запитів AI", this.width / 2, top2 + 4, UiTheme.ACCENT_CYAN);
       if (this.custom) {
          this.drawString(this.fontRendererObj, "Назва", left2, top2 + 89, UiTheme.TEXT_PRIMARY);
          this.drawString(this.fontRendererObj, "Інструкції до 240 символів", left2, top2 + 117, UiTheme.TEXT_PRIMARY);
-         this.name.drawTextBox();
-         this.text.drawTextBox();
+         DarkPurpleStyle.field(this.name);
+         DarkPurpleStyle.field(this.text);
       }
 
       String text2 = this.status.isEmpty() ? "Активний власний: " + (this.library.active.isEmpty() ? "немає" : this.library.active) : this.status;

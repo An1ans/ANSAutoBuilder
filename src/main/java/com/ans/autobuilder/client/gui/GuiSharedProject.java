@@ -143,10 +143,10 @@ public final class GuiSharedProject extends GuiScreen {
       this.live.enabled = publicItem != null && publicItem.head;
       DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, this.h);
       if (publicItem == null) {
-         this.drawCenteredString(this.fontRendererObj, "Схема більше недоступна", this.x + this.w / 2, this.y + 12, -1906448);
+         this.drawCenteredString(this.fontRendererObj, "Схема більше недоступна", this.x + this.w / 2, this.y + 12, DarkPurpleStyle.TEXT_PRIMARY);
       } else {
          this.drawCenteredString(
-            this.fontRendererObj, this.fontRendererObj.trimStringToWidth(publicItem.name, this.w - 100) + " • v" + publicItem.revision, this.x + this.w / 2, this.y + 9, -1906448
+            this.fontRendererObj, this.fontRendererObj.trimStringToWidth(publicItem.name, this.w - 100) + " • v" + publicItem.revision, this.x + this.w / 2, this.y + 9, DarkPurpleStyle.TEXT_PRIMARY
          );
          this.drawCenteredString(
             this.fontRendererObj,
@@ -164,15 +164,15 @@ public final class GuiSharedProject extends GuiScreen {
                ),
             this.x + this.w / 2,
             this.y + 23,
-            -7035976
+            DarkPurpleStyle.TEXT_MUTED
          );
          if (owner2 && this.vis == 2) {
-            this.fontRendererObj.drawString("Імена онлайн або UUID через кому", this.x + 12, this.y + 62, -7035976);
-            this.members.drawTextBox();
+            this.fontRendererObj.drawString("Імена онлайн або UUID через кому", this.x + 12, this.y + 62, DarkPurpleStyle.TEXT_MUTED);
+            DarkPurpleStyle.field(this.members);
          } else {
             this.fontRendererObj
                .drawString(
-                  owner2 ? "Права змінюються лише для цієї версії" : "Лише автор або адміністратор може змінювати доступ", this.x + 12, this.y + 70, -7035976
+                  owner2 ? "Права змінюються лише для цієї версії" : "Лише автор або адміністратор може змінювати доступ", this.x + 12, this.y + 70, DarkPurpleStyle.TEXT_MUTED
                );
          }
 
@@ -193,11 +193,11 @@ public final class GuiSharedProject extends GuiScreen {
          this.scroll = Math.min(this.scroll, Math.max(0, arrayList.size() - max2));
 
          for (int index = 0; index < max2 && index + this.scroll < arrayList.size(); index++) {
-            this.fontRendererObj.drawString((String)arrayList.get(index + this.scroll), this.x + 16, value3 + 4 + index * 11, -1906448);
+            this.fontRendererObj.drawString((String)arrayList.get(index + this.scroll), this.x + 16, value3 + 4 + index * 11, DarkPurpleStyle.TEXT_PRIMARY);
          }
 
-         this.fontRendererObj.drawString(this.status.isEmpty() ? "Коментар (до 160 символів)" : this.status, this.x + 12, this.y + this.h - 61, -7035976);
-         this.comment.drawTextBox();
+         this.fontRendererObj.drawString(this.status.isEmpty() ? "Коментар (до 160 символів)" : this.status, this.x + 12, this.y + this.h - 61, DarkPurpleStyle.TEXT_MUTED);
+         DarkPurpleStyle.field(this.comment);
       }
 
       super.drawScreen(value, value2, amount);
