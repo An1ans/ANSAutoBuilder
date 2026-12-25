@@ -804,7 +804,7 @@ public class GuiMultiblocks extends GuiScreen {
       Gui.drawRect(0, 0, width, height, MbUi.PANEL);
       int half = width / 2 - 4;
       MbUi.blueprint(3, 3, half, height - 6);
-      if (DarkPurpleStyle.winter) Winter.garland(3, 3, half);
+      if (DarkPurpleStyle.festive()) Winter.garland(3, 3, half);
       if (base != null) {
          if (dirty) {
             dirty = false;

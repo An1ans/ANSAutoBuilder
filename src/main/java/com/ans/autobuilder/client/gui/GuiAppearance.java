@@ -71,7 +71,7 @@ public final class GuiAppearance extends GuiScreen {
       }
 
       DarkPurpleStyle.StyledButton winter = new DarkPurpleStyle.StyledButton(
-         48, this.x + 10 + tile + 4, this.y + 22 + 3 * STEP, 3 * tile + 8, TILE_H, state("Новорічне оздоблення, сніг і гірлянди", DarkPurpleStyle.winter), false
+         48, this.x + 10 + tile + 4, this.y + 22 + 3 * STEP, 3 * tile + 8, TILE_H, state("Падаючий сніг", DarkPurpleStyle.winter), false
       );
       this.buttonList.add(winter.chosen(DarkPurpleStyle.winter));
 

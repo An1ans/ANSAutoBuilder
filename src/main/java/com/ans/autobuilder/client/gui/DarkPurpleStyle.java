@@ -59,8 +59,9 @@ public class DarkPurpleStyle {
    private static long frameStart;
    private static int frames;
    private static int fps;
-   /** New Year dressing over whatever theme is chosen. */
-   public static boolean winter = true;
+   /** Falling snow. The New Year theme brings garlands and drifts by itself. */
+   public static boolean winter = false;
+   public static boolean festive() { return winter || theme == NEW_YEAR; }
    public static int TEXT_PRIMARY, TEXT_MUTED, INFO, ORANGE;
    /** Sunken area, row under the mouse, chosen row, text on an accent fill. */
    public static int INSET, ROW, SELECTED, INK;
@@ -98,7 +99,7 @@ public class DarkPurpleStyle {
             customPanel = Integer.parseInt((String)list.get(4)) & 16777215;
             telemetry = Boolean.parseBoolean((String)list.get(5));
             profile = (String)list.get(6);
-            winter = list.size() <= 17 || Boolean.parseBoolean((String)list.get(17));
+            winter = list.contains("ui19") && Boolean.parseBoolean((String)list.get(17));
             // The old default let the world show through the text.
             if (list.size() <= 17 && opacity == 105) opacity = 205;
             if (list.size() > 7) {
@@ -107,9 +108,11 @@ public class DarkPurpleStyle {
          }
 
          for(int i=0;i<levels.length && i+8<list.size();i++) levels[i]=Math.max(50,Math.min(140,Integer.parseInt((String)list.get(i+8))));
-         int old=Integer.parseInt((String)list.get(0)); apply(list.size()>16?old:(old==9?11:old==0?10:old));
+         int old=Integer.parseInt((String)list.get(0)); old=list.size()>16?old:(old==9?11:old==0?10:old);
+         // Before 1.6 the server look was what everyone started with.
+         apply(!list.contains("ui19")&&old==SERVER?NEW_YEAR:old);
       } catch (Exception exception) {
-         apply(10);
+         apply(NEW_YEAR);
       }
    }
 
@@ -118,7 +121,6 @@ public class DarkPurpleStyle {
    }
 
    public static void select(int value) {
-      if (value == NEW_YEAR) winter = true;
       apply(value);
       save();
    }
@@ -130,7 +132,7 @@ public class DarkPurpleStyle {
             Files.write(
                file2.toPath(),
                Arrays.asList(
-                  "" + theme, "" + opacity, "" + scalePercent, "" + customAccent, "" + customPanel, "" + telemetry, profile, "" + Viewport3DRenderer.fast, ""+levels[0], ""+levels[1], ""+levels[2], ""+levels[3], ""+levels[4], ""+levels[5], ""+levels[6], ""+levels[7],"ui18",""+winter
+                  "" + theme, "" + opacity, "" + scalePercent, "" + customAccent, "" + customPanel, "" + telemetry, profile, "" + Viewport3DRenderer.fast, ""+levels[0], ""+levels[1], ""+levels[2], ""+levels[3], ""+levels[4], ""+levels[5], ""+levels[6], ""+levels[7],"ui19",""+winter
                )
             );
 
@@ -295,7 +297,7 @@ public class DarkPurpleStyle {
       if (large) {
          int accent = ACCENT_GLOW & 0xFFFFFF;
          box(x + cut, y, Math.min(44, w / 3), 1, ACCENT_GLOW);
-         if (!winter) for (int i = 6; i < w - 2 * cut; i += 6) {
+         if (!festive()) for (int i = 6; i < w - 2 * cut; i += 6) {
             box(x + cut + i, y + 1, 0.5F, i % 30 == 0 ? 3 : 1.5F, accent | (i % 30 == 0 ? 0xB0000000 : 0x60000000));
          }
          if (resolved == 9) {
@@ -303,7 +305,7 @@ public class DarkPurpleStyle {
          }
       }
       end();
-      if (large && winter) {
+      if (large && festive()) {
          Winter.garland(x + cut + 2, y, w - 2 * cut - 4);
          Winter.drift(x + cut - 1, y, w - 2 * cut + 2, 4);
       }
@@ -349,7 +351,7 @@ public class DarkPurpleStyle {
       if (kind == CHOSEN) box(x, y + 1, 2, h - 2, ACCENT_GLOW);
       else if (hover && kind != PRIMARY) box(x + 1, y + h - 1, w - 2, 1, kind == DANGER ? UiTheme.ACCENT_RED : ACCENT_GLOW);
       end();
-      if (kind == PRIMARY && winter && w >= 60 && h >= 16) Winter.drift(x + 1, y, w - 2, 2);
+      if (kind == PRIMARY && festive() && w >= 60 && h >= 16) Winter.drift(x + 1, y, w - 2, 2);
       return kind == PRIMARY ? INK : kind == DANGER ? mix(UiTheme.ACCENT_RED, 0xFFFFFF, 0.3F) : TEXT_PRIMARY;
    }
 
@@ -372,7 +374,7 @@ public class DarkPurpleStyle {
       if (from < x + w) gradient(from, y + 4, x + w, y + 4.5F, BORDER_MUTED, BORDER_MUTED);
    }
 
-   private static void well(int x, int y, int w, int h, boolean focused) {
+   public static void well(int x, int y, int w, int h, boolean focused) {
       int line = focused ? ACCENT_GLOW : BORDER_MUTED;
       begin();
       box(x, y, w, h, UiTheme.BG_INPUT);

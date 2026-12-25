@@ -215,25 +215,6 @@ public final class AiWorkshop {
       }
    }
 
-   public static enum Role {
-      ARCHITECT("Архітектор", "Improve architecture, walkable access, proportions, and structural details."),
-      INTERIOR("Інтер’єр", "Add believable interior furniture, rooms and circulation; don't obstruct existing doorway or passages."),
-      FACADE("Фасад", "Refine facade openings, rhythm, trim, windows and silhouette while preserving existing footprint."),
-      LANDSCAPE("Ландшафт", "Improve landscape within existing dimensions without covering buildings or entries."),
-      REPAIR(
-         "Ремонт", "Identify and repair only clearly unintended gaps or unsupported architectural elements; retain doors, windows and all deliberate openings."
-      ),
-      DECOR("Декор", "Add tasteful variation, trims and lighting, preserving material function and access.");
-
-      public final String label;
-      public final String brief;
-
-      private Role(String nullxx, String nullxxx) {
-         this.label = nullxx;
-         this.brief = nullxxx;
-      }
-   }
-
    public static enum Style {
       MEDIEVAL("Середньовічний", "minecraft:stonebrick", "minecraft:planks:1", "minecraft:log:1"),
       INDUSTRIAL("Індустріальний", "minecraft:brick_block", "minecraft:iron_block", "minecraft:stonebrick"),

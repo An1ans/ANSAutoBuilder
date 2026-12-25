@@ -4,6 +4,8 @@ import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.StudioDocument;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.Tessellator;
@@ -55,6 +57,9 @@ public class Viewport3DRenderer {
    private int cachedFaceCount;
    private WeakReference<StudioDocument> cachedDoc = new WeakReference<>(null);
    public boolean grid;
+   private static final Queue<Integer> DEAD_LISTS = new ConcurrentLinkedQueue<>();
+   private int lists;
+   private final long[] listKeys = {-1, -1};
 
    private boolean textured() {
       return this.useRealTextures && this.viewMode == 0;
@@ -80,13 +85,23 @@ public class Viewport3DRenderer {
    }
 
    private float getBaseScale(StudioDocument studioDocument, int index, int index2) {
-      int max2 = Math.max(studioDocument.getWidth(), Math.max(studioDocument.getHeight(), studioDocument.getLength()));
-      return Math.min(index, index2) * 0.62F / Math.max(1, max2) * this.zoom;
+      double tilt = Math.toRadians(this.pitch);
+      double across = Math.max(1.0, Math.hypot(studioDocument.getWidth(), studioDocument.getLength()));
+      double up = studioDocument.getHeight() * Math.cos(tilt) + across * Math.abs(Math.sin(tilt));
+      return (float)Math.min(index * 0.92 / across, index2 * 0.88 / up) * this.zoom;
+   }
+
+   /** Turns the camera back to the default corner with the whole build in view. */
+   public void fit() {
+      this.yaw = 38.0F;
+      this.pitch = 28.0F;
+      this.zoom = 1.0F;
+      this.panX = this.panY = 0.0F;
    }
 
    public float[] project(StudioDocument studioDocument, float scale, float scale2, float scale3, int index, int index2, int index3, int index4) {
       float scale4 = index + index3 * 0.5F + this.panX;
-      float scale5 = index2 + index4 * 0.52F + this.panY;
+      float scale5 = index2 + index4 * 0.5F + this.panY;
       float baseScale = this.getBaseScale(studioDocument, index3, index4);
       float scale6 = scale - studioDocument.getWidth() * 0.5F;
       float scale7 = scale2 - studioDocument.getHeight() * 0.5F;
@@ -245,7 +260,7 @@ public class Viewport3DRenderer {
    private double[][] cameraRay(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6) {
       double baseScale = this.getBaseScale(studioDocument, index5, index6);
       double amount = (index - index3 - index5 * 0.5 - this.panX) / baseScale;
-      double amount2 = (index4 + index6 * 0.52 + this.panY - index2) / baseScale;
+      double amount2 = (index4 + index6 * 0.5 + this.panY - index2) / baseScale;
       double sin2 = Math.sin(Math.toRadians(this.yaw));
       double cos2 = Math.cos(Math.toRadians(this.yaw));
       double sin3 = Math.sin(Math.toRadians(this.pitch));
@@ -417,6 +432,7 @@ public class Viewport3DRenderer {
    public void render(StudioDocument studioDocument, int index, int index2, int index3, int index4) {
       if (studioDocument != null && index3 > 10 && index4 > 10) {
          long nanoTime2 = System.nanoTime();
+         for (Integer dead; (dead = DEAD_LISTS.poll()) != null; ) GL11.glDeleteLists(dead, 2);
          Minecraft minecraft2 = Minecraft.getMinecraft();
          ScaledResolution scaledResolution = new ScaledResolution(minecraft2, minecraft2.displayWidth, minecraft2.displayHeight);
          int scaleFactor = scaledResolution.getScaleFactor();
@@ -429,7 +445,7 @@ public class Viewport3DRenderer {
          GL11.glEnable(3089);
          GL11.glScissor(Math.max(0, index5), Math.max(0, index6), Math.max(0, index7), Math.max(0, index8));
          float scale = index + index3 * 0.5F + this.panX;
-         float scale2 = index2 + index4 * 0.52F + this.panY;
+         float scale2 = index2 + index4 * 0.5F + this.panY;
          float baseScale = this.getBaseScale(studioDocument, index3, index4);
          GL11.glTranslatef(scale, scale2, 400.0F);
          GL11.glScalef(baseScale, -baseScale, baseScale);
@@ -565,9 +581,34 @@ public class Viewport3DRenderer {
          GL11.glPolygonMode(1032, 6913);
       }
 
+      this.updateSurface(studioDocument, index);
+      int pass = flag ? 1 : 0;
+      long key = this.cacheBuildCount * 8 + Math.min(this.viewMode, 3) * 2 + (this.textured() ? 1 : 0);
+      if (this.lists == 0) this.lists = GL11.glGenLists(2);
+      if (this.listKeys[pass] != key) {
+         this.listKeys[pass] = key;
+         GL11.glNewList(this.lists + pass, GL11.GL_COMPILE);
+         this.drawFaces(studioDocument, index, flag);
+         GL11.glEndList();
+      }
+
+      GL11.glCallList(this.lists + pass);
+      if (this.viewMode == 3) {
+         GL11.glPolygonMode(1032, 6914);
+      }
+
+      GL11.glDisable(3553);
+   }
+
+   /** Lists can only be deleted on the render thread, so the collector just queues them. */
+   @Override
+   protected void finalize() {
+      if (this.lists != 0) DEAD_LISTS.add(this.lists);
+   }
+
+   private void drawFaces(StudioDocument studioDocument, int index, boolean flag) {
       Tessellator instance2 = Tessellator.instance;
       instance2.startDrawingQuads();
-      this.updateSurface(studioDocument, index);
 
       for (int index2 = 0; index2 < this.surfaceCount; index2++) {
          if (!fast || (this.faces[index2] & 64) != 0 == flag) {
@@ -742,11 +783,6 @@ public class Viewport3DRenderer {
       }
 
       instance2.draw();
-      if (this.viewMode == 3) {
-         GL11.glPolygonMode(1032, 6914);
-      }
-
-      GL11.glDisable(3553);
    }
 
    private void addFace(

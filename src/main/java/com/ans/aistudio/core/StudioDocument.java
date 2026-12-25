@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -199,6 +201,7 @@ public class StudioDocument {
       this.recordTransform("AI", this.createSnapshot());
       this.restoreSnapshot(studioDocument29.createSnapshot());
       this.name = studioDocument29.getName();
+      this.ownFile = studioDocument29.ownFile;
    }
 
    private void swapSnapshot(StudioDocument.EditAction editAction) {
@@ -998,33 +1001,6 @@ public class StudioDocument {
       }
    }
 
-   public String describeForAi() {
-      StudioStats studioStats3 = StudioStats.compute(this);
-      StringBuilder stringBuilder7 = new StringBuilder();
-      stringBuilder7.append("Current schematic: ")
-         .append(this.name)
-         .append(" size ")
-         .append(this.width)
-         .append("x")
-         .append(this.height)
-         .append("x")
-         .append(this.length)
-         .append(", solid blocks: ")
-         .append(studioStats3.solidBlocks)
-         .append(". Top materials: ");
-      int value226 = Math.min(5, studioStats3.materials.size());
-
-      for (int index297 = 0; index297 < value226; index297++) {
-         if (index297 > 0) {
-            stringBuilder7.append(", ");
-         }
-
-         stringBuilder7.append(studioStats3.materials.get(index297).entry.getSpec()).append("(").append(studioStats3.materials.get(index297).count).append(")");
-      }
-
-      return stringBuilder7.toString();
-   }
-
    public boolean cropToContent() {
       int value226 = this.width;
       int value227 = this.height;
@@ -1171,23 +1147,38 @@ public class StudioDocument {
       }
    }
 
+   /** The file this build was last loaded from or saved to; only that one may be overwritten. */
+   private File ownFile;
+
+   public static File schematicFolder() {
+      File folder = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
+      folder.mkdirs();
+      return folder;
+   }
+
+   /** "House" becomes "House v2" when another file already has that name. */
+   static File freeFile(File folder, String name, File own) {
+      File file = new File(folder, name + ".schematic");
+      if (!file.exists() || file.equals(own)) return file;
+      Matcher version = Pattern.compile("^(.*) v(\\d{1,4})$").matcher(name);
+      String base = version.matches() ? version.group(1) : name;
+      int number = version.matches() ? Integer.parseInt(version.group(2)) + 1 : 2;
+      do file = new File(folder, base + " v" + number++ + ".schematic");
+      while (file.exists() && !file.equals(own));
+      return file;
+   }
+
    public boolean saveToSchematicFile(String string94) {
       try {
-         File minecraft4 = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
-         if (!minecraft4.exists()) {
-            minecraft4.mkdirs();
-         }
+         File minecraft4 = schematicFolder();
 
          String string95 = string94.trim().replaceAll("[^\\p{L}\\p{N}._ -]", "_");
          if (string95.isEmpty()) {
             string95 = "ANS";
          }
 
-         if (!string95.endsWith(".schematic")) {
-            string95 = string95 + ".schematic";
-         }
-
-         File file18 = new File(minecraft4, string95);
+         File file18 = freeFile(minecraft4, string95.replaceFirst("(?i)\\.schematic$", ""), this.ownFile);
+         string95 = file18.getName();
          File file19 = File.createTempFile("ans-", ".schematic", minecraft4);
 
          boolean flag36;
@@ -1202,6 +1193,8 @@ public class StudioDocument {
                Files.move(file19.toPath(), file18.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
 
+            this.ownFile = file18;
+            this.setName(string95.replace(".schematic", ""));
             this.dirty = false;
             StudioPersistence.addRecent(string95);
             flag36 = true;
@@ -1244,6 +1237,7 @@ public class StudioDocument {
                }
 
                this.name = file18.getName().replace(".schematic", "");
+               this.ownFile = file18.getName().endsWith(".schematic") ? file18 : null;
                this.width = width12;
                this.height = height10;
                this.length = length11;

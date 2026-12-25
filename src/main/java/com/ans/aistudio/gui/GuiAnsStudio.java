@@ -1,9 +1,8 @@
 package com.ans.aistudio.gui;
 
 import com.ans.aistudio.StudioConfig;
-import com.ans.aistudio.ai.AiProvider;
 import com.ans.aistudio.ai.AiResult;
-import com.ans.aistudio.ai.AiService;
+import com.ans.aistudio.ai.AiSession;
 import com.ans.aistudio.ai.GtnhComplexBuilder;
 import com.ans.aistudio.ai.IndustrialSites;
 import com.ans.aistudio.ai.MultiblockLibrary;
@@ -33,7 +32,6 @@ import com.ans.autobuilder.client.gui.Winter;
 import com.ans.autobuilder.client.gui.GuiAppearance;
 import com.github.lunatrius.schematica.Schematica;
 import cpw.mods.fml.common.registry.GameData;
-import java.awt.Desktop;
 import java.io.File;
 import java.net.URI;
 import java.nio.file.Path;
@@ -72,8 +70,6 @@ public class GuiAnsStudio extends GuiScreen {
    private static final int MODE3D_BUILD = 1;
    private static final int MODE3D_STRETCH = 2;
    private static final int MODE3D_PICK_REPLACE = 3;
-   private static final List<GuiAnsStudio.ChatEntry> CHAT_LOG = new ArrayList<>();
-   private static final List<String> PROMPT_HISTORY = new ArrayList<>();
    private final Modules modules = new Modules();
    private Walk walker;
    
@@ -622,15 +618,6 @@ public class GuiAnsStudio extends GuiScreen {
       return doc.inBounds(point[0],point[1],point[2])?point:null;
    }
    private final String[] brushes={"Пензель","Лінія","Стіна","Каркас","Куб","Гумка","Прямок.","Рамка","Коло","Кільце","Заливка","Піпетка","Виділення","Камера","Заміна","Посох","Сходи","Арка","Циліндр","Купол","Решітка","Тунель","Розмір"};
-   private void rejectPreview(){
-      pending=null;
-      sourceDoc=null;
-      manualPreview=false;
-      activeTab=1;
-      statusText="Відхилено · схему залишено без змін";
-      rebuildControls();
-      if(promptField!=null && lastPromptSent!=null) promptField.setText(lastPromptSent);
-   }
    private boolean walkKey(int key){
       if(key==29||key==157||key==17||key==30||key==31||key==32||key==57||key==42||key==54||key>=200&&key<=208)return true;
       if(key==1 || key==65) {finishStroke();return false;}
@@ -827,37 +814,21 @@ public class GuiAnsStudio extends GuiScreen {
    private int modScroll = 0;
    private int pickerPage = 0;
    private final List<BlockEntry> filteredBlocks = new ArrayList<>();
-   private GuiTextField promptField;
-   private GuiTextField aiNameField;
-   private int promptHistoryCursor = -1;
-   private int chatScroll = 0;
    private final LayerCanvas canvas = new LayerCanvas();
    private boolean flat;
-   private final Viewport3DRenderer preview = new Viewport3DRenderer();
-   private AiResult pending;
-   private StudioDocument sourceDoc;
-   private long sourceRevision;
-   private boolean aiBusy = false;
-   private boolean aiEditMode = false;
-   private String lastPromptSent = "";
    private int activePaletteIdx = 0;
    private PrimitiveGenerator.PrimitiveType activePrimitive = PrimitiveGenerator.PrimitiveType.ARCH;
    private int primRadius = 6;
    private int primHeight = 10;
    private int primThickness = 1;
    private MultiblockLibrary.ModuleType activeModule = MultiblockLibrary.ModuleType.EBF;
-   private boolean multiPassAi = true;
    private int presetCatIndex = 0;
    private int presetPage = 0;
    private GuiTextField presetSearchField;
    private List<OfflinePresetLibrary.PresetInfo> filteredPresets = new ArrayList<>();
    private GuiTextField saveNameField;
-   private GuiTextField ollamaUrlField;
-   private GuiTextField ollamaModelField;
-   private GuiTextField geminiKeyField;
-   private GuiTextField groqKeyField;
-   private GuiTextField openRouterKeyField;
-   private String statusText = "F6 Модулі   F7 Прогулянка   F8 Кеш   F9 Копії   /   Tab 2D–3D";
+   private static final String EDITOR_KEYS = "F6 Модулі   F7 Прогулянка   F8 Кеш   F9 Копії   /   Tab 2D–3D";
+   private String statusText = EDITOR_KEYS;
    private StudioStats cachedStats = null;
    private final AdvancedGenerators.Params genParams = new AdvancedGenerators.Params();
    private StudioDocument genPreviewDoc = null;
@@ -872,7 +843,6 @@ public class GuiAnsStudio extends GuiScreen {
    private StudioDocument hoveredPresetDoc = null;
    private final Viewport3DRenderer presetPreviewViewport = new Viewport3DRenderer();
    private int genBlockIdx = 0;
-   private boolean showApiKeys = false;
    private int genReplaceIdx = 0;
    private int presetScaleIdx = 0;
    private static final String[] PRESET_SCALES = new String[]{"×1", "×1.5", "×2"};
@@ -901,9 +871,9 @@ public class GuiAnsStudio extends GuiScreen {
    private StudioDocument statsSource;
    private boolean orbitPreview;
    private boolean manualPreview;
+   private boolean aiBusy = AiSession.busy();
    private int factoryPage;
    private int shapePage;
-   private long ansPatchClearUntil;
 
    private Path folder() {
       return this.mc.mcDataDir.toPath().resolve("config/ans_ai_studio/recovery");
@@ -1066,65 +1036,37 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private boolean cloud() {
-      return StudioConfig.aiProvider == AiProvider.CLOUDFLARE;
-   }
-
-   private boolean lm() {
-      return StudioConfig.aiProvider == AiProvider.LM;
-   }
-
-   private boolean cpp() {
-      return StudioConfig.aiProvider == AiProvider.CPP;
-   }
-
-   private void warnLocal(String text2) {
-      if (StudioConfig.chatWarnings && this.mc.thePlayer != null) {
-         this.mc.thePlayer.addChatMessage(new ChatComponentText("[ANS AI Studio] " + text2));
-      }
-   }
-
-   private boolean custom() {
-      return StudioConfig.aiProvider == AiProvider.CUSTOM;
-   }
-
    private void saveSettings() {
       StudioConfig.sync(true);
    }
 
-   private void startRequest() {
-      this.aiBusy = true;
-      this.sourceDoc = this.doc;
-      this.sourceRevision = this.doc.revision();
+   private final AiTab ai = new AiTab(this);
+
+   StudioDocument document() {
+      return this.doc;
    }
 
-   public boolean aiRequestPending() {
-      return this.aiBusy || this.pending != null;
+   void say(String text) {
+      this.statusText = text;
    }
 
-   public void previewResult(AiResult aiResult) {
-      if (aiResult != null && aiResult.document != null && !this.aiRequestPending()) {
-         this.activeTab = 1;
-         this.startRequest();
-         this.aiBusy = false;
-         this.offer(aiResult);
-         if (this.mc.currentScreen == this) {
-            this.rebuildControls();
-         }
-      }
+   /** Shows a build made by the offline tools in the AI tab, next to what it was. */
+   public void previewResult(AiResult result) {
+      AiSession.accept(result, this.doc, "", true, null);
+      this.activeTab = 1;
+      this.rebuildControls();
    }
 
-   private void offer(AiResult aiResult) {
-      this.pending = aiResult;
-      this.manualPreview = false;
-      this.preview.zoom = 1.0F;
-      this.preview.pitch = 28.0F;
-      this.statusText = "Перегляд у вкладці AI · " + aiResult.source;
-      if (aiResult.message.contains(" → ")) {
-         this.warnLocal(aiResult.message.split(" → ")[0]);
-      }
-
-      CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "[" + aiResult.source + "] " + aiResult.message, UiTheme.ACCENT_GREEN));
+   /** Puts a build from the AI tab into the editor; undo brings the old one back. */
+   void edit(StudioDocument build) {
+      this.doc.acceptGenerated(build);
+      this.cachedStats = StudioStats.compute(this.doc);
+      this.activeTab = 0;
+      this.flat = false;
+      this.setView(132);
+      boolean shown = !StudioConfig.autoPushToSchematica || this.doc.pushToSchematica(this.mc.thePlayer);
+      this.statusText = shown ? "Схема в редакторі. Стару поверне Ctrl+Z" : "Схема в редакторі, але Schematica її не прийняла";
+      this.rebuildControls();
    }
 
    public GuiAnsStudio(StudioDocument studioDocument) {
@@ -1137,21 +1079,6 @@ public class GuiAnsStudio extends GuiScreen {
       this.initHotbar();
       this.activeBlock = this.hotbarBlocks[0];
       this.cachedStats = StudioStats.compute(this.doc);
-      if (CHAT_LOG.isEmpty()) {
-         List<StudioPersistence.SavedChatLine> chat = StudioPersistence.loadChat();
-         if (!chat.isEmpty()) {
-            for (StudioPersistence.SavedChatLine savedChatLine : chat) {
-               CHAT_LOG.add(new GuiAnsStudio.ChatEntry(savedChatLine.isUser, savedChatLine.text, savedChatLine.color));
-               if (savedChatLine.isUser && savedChatLine.text.startsWith("Ти: ")) {
-                  PROMPT_HISTORY.add(savedChatLine.text.substring(4));
-               }
-            }
-         } else {
-            CHAT_LOG.add(
-               new GuiAnsStudio.ChatEntry(false, "Опиши будівлю та розміри X × Y × Z. Для роботи без мережі обери Offline Presets.", UiTheme.ACCENT_CYAN)
-            );
-         }
-      }
    }
 
    private void initHotbar() {
@@ -1279,6 +1206,8 @@ public class GuiAnsStudio extends GuiScreen {
    public void onGuiClosed() {
       if(inBag)return;
       if (walker != null) { finishStroke(); Mouse.setGrabbed(false); walker = null; overlay = 0; }
+      this.ai.tick();
+      AiSession.keepTyped();
       EditorSidebarTools.cancel(this.doc);
       GuiPresetCatalog.close(this);
       if (this.doc != null && this.doc.dirty) {
@@ -1303,8 +1232,8 @@ public class GuiAnsStudio extends GuiScreen {
 
       for (StudioLayout.Control control2 : StudioLayout.header(this.width)) {
          UiTheme.FlatButton flatButton = new UiTheme.FlatButton(control2, this.activeTab == control2.id - 1);
-         if (control2.id == 2 && (this.pending != null || this.aiBusy)) {
-            flatButton.displayString = this.aiBusy ? "AI ..." : "AI +";
+         if (control2.id == 2 && AiSession.busy()) {
+            flatButton.displayString = "AI…";
          }
 
          this.buttonList.add(flatButton);
@@ -1345,7 +1274,7 @@ public class GuiAnsStudio extends GuiScreen {
             this.addFlat(603, pickerRect[0] + 82, pickerRect[1] + pickerRect[3] - 26, 66, 18, "Всі моди", "ALL".equals(this.selectedModFilter), UiTheme.ACCENT_AMBER);
          }
       } else if (this.activeTab == 1) {
-         this.aiControls();
+         this.ai.build(this.buttonList);
       } else if (this.activeTab == 2) {
          byte value2 = 16;
          String text2 = this.presetSearchField == null ? "" : this.presetSearchField.getText();
@@ -1411,29 +1340,23 @@ public class GuiAnsStudio extends GuiScreen {
          this.modelControls(true);
       } else if (this.activeTab == 3) {
          int max2 = Math.max(12, (this.width - 490) / 2);
-         int index6 = (this.width - 2 * max2 - 5) / 2;
-         this.addFlat(400, max2, 78, index6, 20, "AI-провайдери", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(
-            407, max2 + index6 + 5, 78, index6, 20, "Обертання: " + (StudioConfig.spinPreview ? "ON" : "OFF"), StudioConfig.spinPreview, UiTheme.ACCENT_CYAN
-         );
-         this.addFlat(
-            401,
-            max2,
-            103,
-            index6,
-            20,
-            "Авто-пуш: " + (StudioConfig.autoPushToSchematica ? "ON" : "OFF"),
-            StudioConfig.autoPushToSchematica,
-            UiTheme.ACCENT_GREEN
-         );
-         this.addFlat(
-            408, max2 + index6 + 5, 103, index6, 20, "Чат гри: " + (StudioConfig.chatWarnings ? "ON" : "OFF"), StudioConfig.chatWarnings, UiTheme.ACCENT_CYAN
-         );
-         this.addFlat(1304, max2, 128, index6, 20, "Теми й продуктивність", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(403, max2 + index6 + 5, 128, index6, 20, "Клавіші", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(8892,max2+index6+5,153,index6,20,"Яскравість і кольори",false,UiTheme.ACCENT_CYAN);
-         this.addFlat(402, max2, 153, index6, 20, "Зберегти", true, UiTheme.ACCENT_CYAN);
+         int index6 = (this.width - 2 * max2 - 5) / 2, right = max2 + index6 + 5;
+         this.addFlat(401, max2, 60, index6, 20, "Голограма одразу: " + (StudioConfig.autoPushToSchematica ? "так" : "ні"), StudioConfig.autoPushToSchematica, UiTheme.ACCENT_CYAN);
+         this.hint("Показувати у світі голограму схеми, щойно вона потрапила в редактор");
+         this.addFlat(407, right, 60, index6, 20, "Обертати прев’ю: " + (StudioConfig.spinPreview ? "так" : "ні"), StudioConfig.spinPreview, UiTheme.ACCENT_CYAN);
+         this.hint("Схема в прев’ю повільно крутиться, поки не візьмеш її мишкою");
+         this.addFlat(408, max2, 85, index6, 20, "Писати в чат гри: " + (StudioConfig.chatWarnings ? "так" : "ні"), StudioConfig.chatWarnings, UiTheme.ACCENT_CYAN);
+         this.hint("Повідомити в чаті гри, коли AI закінчив, а меню закрите");
+         this.addFlat(400, right, 85, index6, 20, "AI-провайдери", false, UiTheme.ACCENT_CYAN);
+         this.hint("Вибір моделі, ключі, ліміти");
+         this.addFlat(1304, max2, 110, index6, 20, "Теми й продуктивність", false, UiTheme.ACCENT_CYAN);
+         this.addFlat(8892, right, 110, index6, 20, "Яскравість і кольори", false, UiTheme.ACCENT_CYAN);
+         this.addFlat(403, max2, 135, 2 * index6 + 5, 20, "Клавіші", false, UiTheme.ACCENT_CYAN);
       }
+   }
+
+   private void hint(String text) {
+      ((UiTheme.FlatButton)this.buttonList.get(this.buttonList.size() - 1)).hint = text;
    }
 
    private void addFlat(int index, int index2, int index3, int index4, int index5, String text2, boolean flag, int index6) {
@@ -1699,13 +1622,13 @@ public class GuiAnsStudio extends GuiScreen {
       this.drawHotbar();
    }
 
-   protected void actionPerformed(GuiButton guiButton) { if(guiButton.id==219 && pending!=null){rejectPreview();return;} if(guiButton.id==8892){saveSettings();mc.displayGuiScreen(new LightPanel(this));return;} if (guiButton.id == 8891) { notifyWalkDisabled(); return; }
+   protected void actionPerformed(GuiButton guiButton) { if(activeTab==1 && overlay==0 && guiButton.enabled && ai.action(guiButton.id)){if(mc.currentScreen==this)rebuildControls();return;} if(guiButton.id==8892){saveSettings();mc.displayGuiScreen(new LightPanel(this));return;} if (guiButton.id == 8891) { notifyWalkDisabled(); return; }
       if (!this.ansShapeButton(guiButton)) {
          EditorSidebarTools.otherButton(this.doc, guiButton);
          if (!GuiPresetCatalog.intercept(this, guiButton)) {
             if (guiButton.id == 720 && guiButton.enabled && this.activeTab == 0) {
                this.ansOpenSelectionTools();
-            } else if (!this.ansPatchHandleClear(guiButton)) {
+            } else {
                int id2 = guiButton.id;
                if (guiButton.enabled) {
                   if (id2 == 1300) {
@@ -1756,7 +1679,7 @@ public class GuiAnsStudio extends GuiScreen {
                                  this.saveSettings();
                               }
 
-                              if (id2 != 218 && id2 != 219) {
+                              {
                                  if (id2 == 726) {
                                     if (this.flat) {
                                        this.canvas.release(this.doc);
@@ -2082,14 +2005,6 @@ public class GuiAnsStudio extends GuiScreen {
                                                 int mixFillSelection2 = this.doc.mixFillSelection(blockEntry);
                                                 this.cachedStats = StudioStats.compute(this.doc);
                                                 this.statusText = "Мікс-заливка (слоти 1-3): " + mixFillSelection2 + " блоків.";
-                                             } else if (id2 == 207) {
-                                                this.aiEditMode = !this.aiEditMode;
-                                                this.statusText = this.aiEditMode
-                                                   ? "AI Edit ON — AI допрацьовуватиме поточну схему"
-                                                   : "AI Edit OFF — генерація з нуля";
-                                                this.rebuildControls();
-                                             } else if (id2 == 208 && !this.aiBusy && !this.lastPromptSent.isEmpty()) {
-                                                this.runAiGeneration(this.lastPromptSent + " (alternative variation)");
                                              } else if (id2 == 392) {
                                                 if (this.cachedStats == null) {
                                                    this.cachedStats = StudioStats.compute(this.doc);
@@ -2186,8 +2101,6 @@ public class GuiAnsStudio extends GuiScreen {
                                              } else if (id2 == 721) {
                                                 String orderAndBuild2 = AutoBuilderBridge.orderAndBuild(this.doc);
                                                 this.statusText = orderAndBuild2;
-                                                CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "[AE2/AutoBuilder] " + orderAndBuild2, UiTheme.ACCENT_AMBER));
-                                                this.persistChat();
                                              } else if (id2 == 722) {
                                                 this.openSchematicFileChooser();
                                              } else if (id2 == 723) {
@@ -2209,14 +2122,6 @@ public class GuiAnsStudio extends GuiScreen {
                                                    + this.doc.getActiveLayerName()
                                                    + "' блокування: "
                                                    + (this.doc.layerLocked[activeStudioLayer3] ? "ON" : "OFF");
-                                                this.rebuildControls();
-                                             } else if (id2 == 216 && !this.aiBusy && this.pending == null) {
-                                                this.openImageToSchematicChooser();
-                                             } else if (id2 == 217 && !this.aiBusy) {
-                                                this.runUrlSchematicImport();
-                                             } else if (id2 == 215) {
-                                                this.multiPassAi = !this.multiPassAi;
-                                                this.statusText = "Запит із деталізацією: " + (this.multiPassAi ? "ON" : "OFF");
                                                 this.rebuildControls();
                                              } else if (id2 == 394) {
                                                 String text2 = "Палітра " + (StudioPersistence.loadPalettes().size() + 1);
@@ -2263,20 +2168,10 @@ public class GuiAnsStudio extends GuiScreen {
                                                 this.statusText = "Масштаб пресетів: " + PRESET_SCALES[this.presetScaleIdx];
                                                 this.rebuildControls();
                                              } else if (id2 == 396) {
+                                                this.ai.open(this.doc, "З пресетів");
                                                 this.activeTab = 1;
-                                                this.aiEditMode = true;
                                                 this.rebuildControls();
-                                                if (this.pending == null && this.promptField != null) {
-                                                   this.promptField
-                                                      .setText("Зроби цю будівлю у стилі темного кіберпанку з обсидіаном, склом та підсвіткою");
-                                                }
-
-                                                this.statusText = "Опиши бажаний стиль для поточного пресета і натисни Enter!";
-                                             } else if (id2 == 200 && !this.aiBusy) {
-                                                this.runAiGeneration(this.promptField.getText());
-                                             } else if (id2 == 405) {
-                                                this.cycleGeminiModel();
-                                                this.rebuildControls();
+                                                this.statusText = "Напиши, як змінити цю будівлю, і натисни Enter";
                                              } else if (id2 >= 350 && id2 < 350 + LocalPresets.categories().length) {
                                                 this.presetCatIndex = id2 - 350;
                                                 this.presetPage = 0;
@@ -2287,29 +2182,14 @@ public class GuiAnsStudio extends GuiScreen {
                                              } else if (id2 == 391) {
                                                 int max2 = Math.max(0, (this.filteredPresets.size() - 1) / this.presetCount());
                                                 this.presetPage = Math.min(max2, this.presetPage + 1);
-                                             } else if (id2 != 400 && (id2 != 202 || this.aiBusy)) {
+                                             } else if (id2 != 400) {
                                                 if (id2 == 401) {
                                                    StudioConfig.autoPushToSchematica = !StudioConfig.autoPushToSchematica;
                                                    StudioConfig.sync(true);
                                                    this.rebuildControls();
-                                                } else if (id2 == 402) {
-                                                   this.statusText = "Налаштування збережено у config/ans_ai_studio.cfg";
                                                 } else if (id2 != 407 && id2 != 408) {
-                                                   if (id2 == 406) {
-                                                      this.showApiKeys = !this.showApiKeys;
-                                                      this.rebuildControls();
-                                                   } else if (id2 == 403) {
+                                                   if (id2 == 403) {
                                                       this.mc.displayGuiScreen(new GuiControls(this, this.mc.gameSettings));
-                                                   } else if (id2 == 404) {
-                                                      this.openBrowser("https://aistudio.google.com/app/apikey");
-                                                      CHAT_LOG.add(
-                                                         new GuiAnsStudio.ChatEntry(
-                                                            false,
-                                                            "Браузер відкрито! Скопіюй ключ Gemini, встав у Налаштування -> Gemini API Key і натисни Зберегти.",
-                                                            UiTheme.ACCENT_AMBER
-                                                         )
-                                                      );
-                                                      this.statusText = "Відкрито Google AI Studio у браузері для отримання безкоштовного ключа.";
                                                    }
                                                 } else {
                                                    if (id2 == 407) {
@@ -2325,9 +2205,7 @@ public class GuiAnsStudio extends GuiScreen {
                                                 this.mc.displayGuiScreen(new GuiAiProviders(this));
                                              }
                                           } else {
-                                             if (this.activeTab == 1 && this.aiNameField != null) {
-                                                this.doc.setName(this.aiNameField.getText());
-                                             } else if (this.activeTab == 0 && this.saveNameField != null) {
+                                             if (this.activeTab == 0 && this.saveNameField != null) {
                                                 this.doc.setName(this.saveNameField.getText());
                                              }
 
@@ -2335,9 +2213,7 @@ public class GuiAnsStudio extends GuiScreen {
                                              this.statusText = saveToSchematicFile2 ? "Збережено: " + this.doc.getName() + ".schematic" : "Помилка збереження .schematic";
                                           }
                                        } else {
-                                          if (this.activeTab == 1 && this.aiNameField != null) {
-                                             this.doc.setName(this.aiNameField.getText());
-                                          } else if (this.activeTab == 0 && this.saveNameField != null) {
+                                          if (this.activeTab == 0 && this.saveNameField != null) {
                                              this.doc.setName(this.saveNameField.getText());
                                           }
 
@@ -2347,28 +2223,6 @@ public class GuiAnsStudio extends GuiScreen {
                                        }
                                     }
                                  }
-                              } else if (this.pending != null) {
-                                 if (id2 == 218) {
-                                    if (this.doc != this.sourceDoc || this.doc != ClientProxy.getActiveDocument() || this.doc.revision() != this.sourceRevision
-                                       )
-                                     {
-                                       this.statusText = "Документ змінився. Відхили результат і повтори запит.";
-                                       return;
-                                    }
-
-                                    this.doc.acceptGenerated(this.pending.document);
-                                    this.cachedStats = StudioStats.compute(this.doc);
-                                    boolean flag = !StudioConfig.autoPushToSchematica || this.doc.pushToSchematica(this.mc.thePlayer);
-                                    this.activeTab = 0;
-                                    this.flat = false;
-                                    this.statusText = flag ? "Застосовано. Ctrl+Z для скасування." : "Застосовано у студії. Помилка передачі до Schematica.";
-                                 } else {
-                                    this.statusText = "Результат відхилено";
-                                 }
-
-                                 this.pending = null;
-                                 this.sourceDoc = null;
-                                 this.rebuildControls();
                               }
                            }
                         } else {
@@ -2385,92 +2239,8 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private void cycleGeminiModel() {
-      String[] textArray = StudioConfig.GEMINI_MODELS;
-      int index = 0;
-
-      for (int index2 = 0; index2 < textArray.length; index2++) {
-         if (textArray[index2].equalsIgnoreCase(StudioConfig.geminiModel)) {
-            index = index2;
-            break;
-         }
-      }
-
-      StudioConfig.geminiModel = textArray[(index + 1) % textArray.length];
-      StudioConfig.sync(true);
-      this.statusText = "Обрано модель Gemini: " + StudioConfig.geminiModel;
-   }
-
-   private void persistChat() {
-      ArrayList arrayList = new ArrayList(CHAT_LOG.size());
-
-      for (GuiAnsStudio.ChatEntry chatEntry : CHAT_LOG) {
-         arrayList.add(new StudioPersistence.SavedChatLine(chatEntry.isUser, chatEntry.text, chatEntry.color));
-      }
-
-      StudioPersistence.saveChat(arrayList);
-   }
-
-   private void openBrowser(String text2) {
-      try {
-         if (Desktop.isDesktopSupported()) {
-            Desktop.getDesktop().browse(new URI(text2));
-         }
-      } catch (Throwable throwable) {
-         this.statusText = "Не вдалося відкрити браузер: " + text2;
-      }
-   }
-
-   private void runAiGeneration(String var1) {
-      if (this.pending == null && !this.aiBusy && var1 != null && !var1.trim().isEmpty()) {
-         String trim2 = var1.trim();
-         PROMPT_HISTORY.add(trim2);
-         this.promptHistoryCursor = PROMPT_HISTORY.size();
-         this.lastPromptSent = trim2;
-         this.startRequest();
-         CHAT_LOG.add(new GuiAnsStudio.ChatEntry(true, "Ти: " + trim2, UiTheme.TEXT_PRIMARY));
-         this.persistChat();
-         this.promptField.setText("");
-         this.chatScroll = 0;
-         this.aiBusy = true;
-         this.statusText = "AI генерує схему...";
-         this.rebuildControls();
-         AiService.Callback callback = new AiService.Callback() {
-            @Override
-            public void onComplete(final AiResult var1) {
-               GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                  @Override
-                  public void run() {
-                     GuiAnsStudio.this.aiBusy = false;
-                     if (var1.document != null) {
-                        GuiAnsStudio.this.offer(var1);
-                     } else {
-                        GuiAnsStudio.this.warnLocal(var1.message);
-                        GuiAnsStudio.CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "Помилка: " + var1.message, UiTheme.ACCENT_RED));
-                        GuiAnsStudio.this.statusText = "Помилка AI: " + var1.message;
-                     }
-
-                     GuiAnsStudio.this.persistChat();
-                     if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                        GuiAnsStudio.this.rebuildControls();
-                     }
-                  }
-               });
-            }
-         };
-         if (this.aiEditMode) {
-            AiService.generateEditAsync(this.doc, GuiDetailProfiles.decorate(trim2), callback);
-         } else if (this.multiPassAi) {
-            AiService.generateMultiPassAsync(GuiDetailProfiles.decorate(trim2), callback);
-         } else {
-            AiService.generateAsync(GuiDetailProfiles.decorate(trim2), callback);
-         }
-      }
-   }
-
    protected void keyTyped(char ch, int index) {
       if(overlay==0 && walker!=null && replacePickerOpen && index==15){replacePickerOpen=false;rebuildControls();startWalk();return;}
-      if (activeTab==1 && pending!=null && index==1) { rejectPreview(); return; }
       if (walker!=null && overlay==65 && walkKey(index)) return;
       if (!GuiPresetCatalog.key(this, ch, index)) {
          if (this.overlay != 0) {
@@ -2511,68 +2281,12 @@ public class GuiAnsStudio extends GuiScreen {
                this.refreshFilteredPresets();
             } else {
                if (this.activeTab == 1) {
-                  if (this.pending != null) {
+                  if (this.ai.key(ch, index)) {
+                     this.rebuildControls();
+                  } else {
                      super.keyTyped(ch, index);
-                     return;
                   }
-
-                  if (this.aiNameField != null && this.aiNameField.isFocused()) {
-                     this.aiNameField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.promptField != null && this.promptField.isFocused()) {
-                     if (index == 28 && !this.aiBusy) {
-                        this.runAiGeneration(this.promptField.getText());
-                        return;
-                     }
-
-                     if (index == 200 && !PROMPT_HISTORY.isEmpty()) {
-                        if (this.promptHistoryCursor < 0) {
-                           this.promptHistoryCursor = PROMPT_HISTORY.size();
-                        }
-
-                        this.promptHistoryCursor = Math.max(0, this.promptHistoryCursor - 1);
-                        this.promptField.setText(PROMPT_HISTORY.get(this.promptHistoryCursor));
-                        return;
-                     }
-
-                     if (index == 208 && !PROMPT_HISTORY.isEmpty()) {
-                        this.promptHistoryCursor = Math.min(PROMPT_HISTORY.size(), this.promptHistoryCursor + 1);
-                        this.promptField.setText(this.promptHistoryCursor < PROMPT_HISTORY.size() ? PROMPT_HISTORY.get(this.promptHistoryCursor) : "");
-                        return;
-                     }
-
-                     this.promptField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-               }
-
-               if (this.activeTab == 3) {
-                  if (this.ollamaUrlField != null && this.ollamaUrlField.isFocused()) {
-                     this.ollamaUrlField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.ollamaModelField != null && this.ollamaModelField.isFocused()) {
-                     this.ollamaModelField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.geminiKeyField != null && this.geminiKeyField.isFocused()) {
-                     this.geminiKeyField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.groqKeyField != null && this.groqKeyField.isFocused()) {
-                     this.groqKeyField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.openRouterKeyField != null && this.openRouterKeyField.isFocused()) {
-                     this.openRouterKeyField.textboxKeyTyped(ch, index);
-                     return;
-                  }
+                  return;
                }
 
                if (this.activeTab == 4 || this.activeTab == 5) {
@@ -2796,15 +2510,6 @@ public class GuiAnsStudio extends GuiScreen {
          else if (index3==0 || index3==1) beginStroke(index3);
          return;
       }
-      if (activeTab==1 && pending!=null && index3==0) {
-         for(Object object : buttonList) {
-            GuiButton button=(GuiButton)object;
-            if ((button.id==219 || button.id==218) && button.mousePressed(mc,index,index2)) {
-               if(button.id==219) rejectPreview(); else actionPerformed(button);
-               return;
-            }
-         }
-      }
       if (overlay == 0 && activeTab == 0 && !replacePickerOpen && index3 == 0) {
          for (Object control : buttonList) {
             GuiButton button = (GuiButton)control;
@@ -2906,14 +2611,8 @@ public class GuiAnsStudio extends GuiScreen {
                      this.genTextField.mouseClicked(index, index2, index3);
                   }
 
-                  if (this.activeTab == 1 && this.pending == null) {
-                     if (this.promptField != null) {
-                        this.promptField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.aiNameField != null) {
-                        this.aiNameField.mouseClicked(index, index2, index3);
-                     }
+                  if (this.activeTab == 1) {
+                     this.ai.click(index, index2, index3);
                   }
 
                   if (this.activeTab == 2) {
@@ -2965,32 +2664,10 @@ public class GuiAnsStudio extends GuiScreen {
                      }
                   }
 
-                  if (this.activeTab == 3) {
-                     if (this.ollamaUrlField != null) {
-                        this.ollamaUrlField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.ollamaModelField != null) {
-                        this.ollamaModelField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.geminiKeyField != null) {
-                        this.geminiKeyField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.groqKeyField != null) {
-                        this.groqKeyField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.openRouterKeyField != null) {
-                        this.openRouterKeyField.mouseClicked(index, index2, index3);
-                     }
-                  }
-
                   this.lastMouseX = index;
                   this.lastMouseY = index2;
                   if (this.previewCamera() != null) {
-                     int[] intArray = this.activeTab == 1 ? new int[]{10, 54, this.width - 20, this.height - 106} : this.modelRect();
+                     int[] intArray = this.modelRect();
                      if (index >= intArray[0] && index < intArray[0] + intArray[2] && index2 >= intArray[1] && index2 < intArray[1] + intArray[3]) {
                         this.manualPreview = true;
                         this.orbitPreview = true;
@@ -3151,6 +2828,10 @@ public class GuiAnsStudio extends GuiScreen {
             super.mouseClickMove(index, index2, index3, time);
             int index4 = index - this.lastMouseX;
             int index5 = index2 - this.lastMouseY;
+            if (this.activeTab == 1) {
+               this.ai.drag(index, index2);
+            }
+
             if (this.orbitPreview && this.previewCamera() != null) {
                Viewport3DRenderer previewCamera2 = this.previewCamera();
                previewCamera2.yaw += index4 * 0.65F;
@@ -3328,7 +3009,9 @@ public class GuiAnsStudio extends GuiScreen {
                } else if (this.activeTab == 2) {
                   this.shortcut(eventDWheel > 0 ? 390 : 391);
                } else if (this.activeTab == 1) {
-                  this.chatScroll = Math.max(0, Math.min(Math.max(0, CHAT_LOG.size() - 1), this.chatScroll + (eventDWheel > 0 ? 1 : -1)));
+                  this.ai.wheel(
+                     Mouse.getEventX() * this.width / this.mc.displayWidth, this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1, eventDWheel > 0
+                  );
                } else if (this.activeTab == 0) {
                   if (this.flat) {
                      this.canvas.zoom(eventDWheel);
@@ -3343,6 +3026,11 @@ public class GuiAnsStudio extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
+      if (this.overlay == 0 && this.activeTab == 1 && this.ai.stale() || this.aiBusy != AiSession.busy()) {
+         this.aiBusy = AiSession.busy();
+         this.rebuildControls();
+      }
+
       if (!GuiPresetCatalog.draw(this, index, index2, scale)) {
          long begin2 = FrameProfiler.begin();
 
@@ -3374,7 +3062,7 @@ public class GuiAnsStudio extends GuiScreen {
       } else {
          DarkPurpleStyle.backdrop(this.width, this.height);
          drawRect(0, 0, this.width, 27, UiTheme.BG_HEADER);
-         if (DarkPurpleStyle.winter) Winter.garland(0, 26, this.width);
+         if (DarkPurpleStyle.festive()) Winter.garland(0, 26, this.width);
          UiTheme.icon(0, 7, 7, UiTheme.ACCENT_CYAN);
          this.label("ANS AI Studio", 25, 10, 81, UiTheme.TEXT_PRIMARY);
          drawRect(0, this.height - 17, this.width, this.height, UiTheme.BG_HEADER);
@@ -3394,7 +3082,7 @@ public class GuiAnsStudio extends GuiScreen {
                this.drawString(this.fontRendererObj, text2, index + 17, index2 - 11, UiTheme.ACCENT_AMBER);
             }
          } else if (this.activeTab == 1) {
-            this.drawAiChatTab();
+            this.ai.draw();
          } else if (this.activeTab == 2) {
             this.drawPresetsTab(index, index2);
          } else if (this.activeTab == 4) {
@@ -3410,7 +3098,7 @@ public class GuiAnsStudio extends GuiScreen {
          }
 
          super.drawScreen(index, index2, scale);
-         String statusText2 = this.statusText;
+         String statusText2 = this.activeTab == 1 && this.statusText == EDITOR_KEYS ? "Enter  надіслати    Shift+Enter  новий рядок    Ctrl+V  фото або текст    Ctrl+Z / Ctrl+Y  варіанти" : this.statusText;
 
          for (Object object2 : this.buttonList) {
             if (object2 instanceof UiTheme.FlatButton && ((UiTheme.FlatButton)object2).over()) {
@@ -3561,99 +3249,6 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private int aiSide() {
-      return this.width < 490 ? 0 : Math.min(224, this.width / 3);
-   }
-
-   private void aiControls() {
-      if (this.pending != null) {
-         this.addFlat(218, this.width / 2 - 110, this.height - 43, 106, 20, "Застосувати", true, UiTheme.ACCENT_GREEN);
-         this.addFlat(219, this.width / 2 + 4, this.height - 43, 106, 20, "Відхилити", false, UiTheme.ACCENT_RED);
-      } else {
-         int index = this.aiSide() + 10;
-         int index2 = this.width - index - 10;
-         int index3 = (index2 - 6) / 3;
-         this.addFlat(202, index, 36, index3, 19, StudioConfig.aiProvider.label, true, UiTheme.ACCENT_CYAN);
-         this.addFlat(207, index + index3 + 3, 36, index3, 19, this.aiEditMode ? "Редагування" : "Нова схема", this.aiEditMode, UiTheme.ACCENT_AMBER);
-         this.addFlat(215, index + 2 * index3 + 6, 36, index3, 19, "Стиль запиту", this.multiPassAi, UiTheme.ACCENT_GREEN);
-         String text2 = this.promptField == null ? "" : this.promptField.getText();
-         this.promptField = new GuiTextField(this.fontRendererObj, index + 1, this.height - 68, index2 - 83, 21);
-         this.promptField.setMaxStringLength(800);
-         this.promptField.setText(text2);
-         this.promptField.setFocused(true);
-         this.addFlat(200, index + index2 - 77, this.height - 69, 77, 23, this.aiBusy ? "Генерація" : "Надіслати", true, UiTheme.ACCENT_CYAN);
-         this.addFlat(216, index, this.height - 40, index3, 17, "Фото AI", false, UiTheme.ACCENT_AMBER);
-         this.addFlat(208, index + index3 + 3, this.height - 40, index3, 17, "Ще варіант", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(4, index + 2 * index3 + 6, this.height - 40, index3, 17, "Модель", false, UiTheme.ACCENT_CYAN);
-         this.aiNameField = null;
-         if (this.aiSide() > 0) {
-            this.aiNameField = new GuiTextField(this.fontRendererObj, 10, this.height - 68, this.aiSide() - 20, 19);
-            this.aiNameField.setMaxStringLength(64);
-            this.aiNameField.setText(this.doc.getName());
-            this.addFlat(205, 9, this.height - 41, this.aiSide() / 2 - 11, 18, "В Schem", false, UiTheme.ACCENT_CYAN);
-            this.addFlat(206, this.aiSide() / 2 + 2, this.height - 41, this.aiSide() / 2 - 11, 18, "Зберегти", false, UiTheme.ACCENT_CYAN);
-         }
-
-         this.ansPatchAddClear();
-      }
-   }
-
-   private void drawAiChatTab() {
-      if (this.pending != null) {
-         this.preview.showAxes = false;
-         if (!this.manualPreview && StudioConfig.spinPreview) {
-            this.preview.yaw = (float)(System.currentTimeMillis() % 32000L) * 0.01125F;
-         }
-
-         this.preview.render(this.pending.document, 10, 54, this.width - 20, this.height - 106);
-         this.label(this.pending.source + "   /   " + this.pending.message, 14, 37, this.width - 28, UiTheme.ACCENT_CYAN);
-      } else {
-         int index = this.aiSide() + 10;
-         int index2 = this.width - index - 10;
-         if (this.aiSide() > 0) {
-            drawRect(0, 28, this.aiSide(), this.height - 17, UiTheme.BG_PANEL);
-            this.label("ПОТОЧНА СХЕМА", 10, 42, this.aiSide() - 20, UiTheme.TEXT_DIM);
-            this.preview.showAxes = false;
-            this.preview.yaw = 38.0F;
-            this.preview.render(this.doc, 6, 59, this.aiSide() - 12, this.height - 150);
-            this.label(
-               this.doc.getWidth() + " × " + this.doc.getHeight() + " × " + this.doc.getLength(),
-               10,
-               this.height - 84,
-               this.aiSide() - 20,
-               UiTheme.ACCENT_CYAN
-            );
-            DarkPurpleStyle.field(this.aiNameField);
-         }
-
-         drawRect(index, 61, index + index2, this.height - 76, UiTheme.BG_PANEL);
-         this.label("Без API: /local box", index + 10, 64, index2 - 100, UiTheme.TEXT_DIM);
-         int max2 = Math.max(0, CHAT_LOG.size() - this.chatScroll);
-         int index3 = this.height - 82;
-
-         for (int index4 = max2 - 1; index4 >= 0 && index3 > 86; index4--) {
-            GuiAnsStudio.ChatEntry get2 = CHAT_LOG.get(index4);
-            List listFormattedStringToWidth2 = this.fontRendererObj.listFormattedStringToWidth(get2.text, index2 - 28);
-            int min2 = Math.min(listFormattedStringToWidth2.size(), (index3 - 78) / 11);
-            if (min2 < 1) {
-               break;
-            }
-
-            int index5 = index3 - 11 * min2;
-            drawRect(index + 7, index5, index + 9, index3, get2.isUser ? UiTheme.ACCENT_CYAN : get2.color);
-
-            for (int index6 = 0; index6 < min2; index6++) {
-               this.label(String.valueOf(listFormattedStringToWidth2.get(index6)), index + 15, index5 + 1 + index6 * 11, index2 - 25, get2.isUser ? UiTheme.TEXT_PRIMARY : get2.color);
-            }
-
-            index3 = index5 - 9;
-         }
-
-         DarkPurpleStyle.field(this.promptField);
-         this.ansPatchDrawProgress();
-      }
-   }
-
    private void drawPresetsTab(int index, int index2) {
       byte value2 = 16;
       if (this.presetSearchField != null) {
@@ -3777,9 +3372,7 @@ public class GuiAnsStudio extends GuiScreen {
    }
 
    private Viewport3DRenderer previewCamera() {
-      if (this.activeTab == 1 && this.pending != null) {
-         return this.preview;
-      } else if (this.activeTab == 5) {
+      if (this.activeTab == 5) {
          return this.gtnhViewport;
       } else {
          return this.activeTab == 4 ? this.genViewport : null;
@@ -3926,10 +3519,9 @@ public class GuiAnsStudio extends GuiScreen {
 
    private void drawSettingsTab() {
       int max2 = Math.max(12, (this.width - 490) / 2);
-      UiTheme.drawPanel(max2 - 6, 35, this.width - 2 * max2 + 12, Math.min(this.height - 57, 204), UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.5.0 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
-      this.label("Провайдер: " + StudioConfig.aiProvider.label, max2 + 3, 61, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
-      this.label("F10 — інструменти сцени · F4 — чистий вигляд", max2 + 3, 182, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
+      UiTheme.drawPanel(max2 - 6, 35, this.width - 2 * max2 + 12, 146, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
+      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.6.0 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
+      this.label("F10  інструменти сцени    F4  чистий вигляд", max2 + 3, 164, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
    }
 
    private void openSchematicFileChooser() {
@@ -3992,171 +3584,6 @@ public class GuiAnsStudio extends GuiScreen {
             "ANS-Import-Chooser"
          )
          .start();
-   }
-
-   private void openImageToSchematicChooser() {
-      this.startRequest();
-      final String var1 = this.promptField != null ? this.promptField.getText().trim() : "";
-      this.statusText = "Обери скріншот або концепт-арт (.png/.jpg) для AI Vision...";
-      new Thread(
-            new Runnable() {
-               @Override
-               public void run() {
-                  try {
-                     JFrame var1x = new JFrame();
-                     var1x.setAlwaysOnTop(true);
-                     var1x.setLocationRelativeTo(null);
-                     JFileChooser jFileChooser = new JFileChooser();
-                     jFileChooser.setDialogTitle("Фото в схематику — 1–4 зображення");
-                     jFileChooser.setMultiSelectionEnabled(true);
-                     jFileChooser.setFileFilter(new FileNameExtensionFilter("Images (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg"));
-                     int showOpenDialog2 = jFileChooser.showOpenDialog(var1x);
-                     var1x.dispose();
-                     if (showOpenDialog2 != 0) {
-                        GuiAnsStudio.this.mc.func_152344_a(() -> {
-                           GuiAnsStudio.this.aiBusy = false;
-                           GuiAnsStudio.this.statusText = "Вибір скасовано";
-                           if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                              GuiAnsStudio.this.rebuildControls();
-                           }
-                        });
-                        return;
-                     }
-
-                     final File[] var4 = jFileChooser.getSelectedFiles();
-                     GuiAnsStudio.this.mc
-                        .func_152344_a(
-                           new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.CHAT_LOG
-                                    .add(
-                                       new GuiAnsStudio.ChatEntry(
-                                          true, "Ти [Фото]: " + var4.length + " фото" + (var1.isEmpty() ? "" : " | " + var1), UiTheme.TEXT_PRIMARY
-                                       )
-                                    );
-                                 GuiAnsStudio.this.persistChat();
-                                 GuiAnsStudio.this.statusText = "AI Vision аналізує " + var4.length + " фото" + "...";
-                                 if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                                    GuiAnsStudio.this.rebuildControls();
-                                 }
-                              }
-                           }
-                        );
-                     AiService.generateFromImagesAsync(var4, var1, new AiService.Callback() {
-                        @Override
-                        public void onComplete(final AiResult var1x) {
-                           GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.this.aiBusy = false;
-                                 if (var1x.document != null) {
-                                    GuiAnsStudio.this.offer(var1x);
-                                 } else {
-                                    GuiAnsStudio.this.warnLocal(var1x.message);
-                                    GuiAnsStudio.CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "Помилка Vision: " + var1x.message, UiTheme.ACCENT_RED));
-                                    GuiAnsStudio.this.statusText = "Помилка Vision: " + var1x.message;
-                                 }
-
-                                 GuiAnsStudio.this.persistChat();
-                                 if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                                    GuiAnsStudio.this.rebuildControls();
-                                 }
-                              }
-                           });
-                        }
-                     });
-                  } catch (Throwable throwable) {
-                     GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                        @Override
-                        public void run() {
-                           GuiAnsStudio.this.aiBusy = false;
-                           GuiAnsStudio.this.statusText = "Помилка вибору зображення.";
-                           if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                              GuiAnsStudio.this.rebuildControls();
-                           }
-                        }
-                     });
-                  }
-               }
-            },
-            "ANS-Vision-Chooser"
-         )
-         .start();
-   }
-
-   private void runUrlSchematicImport() {
-      final String var1 = this.promptField != null ? this.promptField.getText().trim() : "";
-      if (!var1.startsWith("http://") && !var1.startsWith("https://")) {
-         this.statusText = "Встав пряме посилання (https://...) на .schematic/.schem у поле чату!";
-         CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, this.statusText, UiTheme.ACCENT_AMBER));
-         this.persistChat();
-      } else {
-         this.aiBusy = true;
-         CHAT_LOG.add(new GuiAnsStudio.ChatEntry(true, "Ти [URL]: імпорт схеми", UiTheme.TEXT_PRIMARY));
-         this.statusText = "Завантажую схему з URL...";
-         this.rebuildControls();
-         new Thread(
-               new Runnable() {
-                  @Override
-                  public void run() {
-                     final StudioDocument var1x = MultiFormatIO.importFromUrl(var1);
-                     GuiAnsStudio.this.mc
-                        .func_152344_a(
-                           new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.this.aiBusy = false;
-                                 if (var1x != null) {
-                                    GuiAnsStudio.this.doc.acceptGenerated(var1x);
-                                    GuiAnsStudio.this.cachedStats = StudioStats.compute(GuiAnsStudio.this.doc);
-                                    if (GuiAnsStudio.this.aiNameField != null) {
-                                       GuiAnsStudio.this.aiNameField.setText(GuiAnsStudio.this.doc.getName());
-                                    }
-
-                                    if (GuiAnsStudio.this.promptField != null) {
-                                       GuiAnsStudio.this.promptField.setText("");
-                                    }
-
-                                    GuiAnsStudio.CHAT_LOG
-                                       .add(
-                                          new GuiAnsStudio.ChatEntry(
-                                             false,
-                                             "[URL] Імпортовано "
-                                                + GuiAnsStudio.this.doc.getName()
-                                                + " ["
-                                                + GuiAnsStudio.this.doc.getWidth()
-                                                + "x"
-                                                + GuiAnsStudio.this.doc.getHeight()
-                                                + "x"
-                                                + GuiAnsStudio.this.doc.getLength()
-                                                + "]",
-                                             UiTheme.ACCENT_GREEN
-                                          )
-                                       );
-                                    GuiAnsStudio.this.statusText = "Імпортовано з URL: " + GuiAnsStudio.this.doc.getName();
-                                    if (StudioConfig.autoPushToSchematica) {
-                                       GuiAnsStudio.this.doc.pushToSchematica(GuiAnsStudio.this.mc.thePlayer);
-                                    }
-                                 } else {
-                                    GuiAnsStudio.CHAT_LOG
-                                       .add(new GuiAnsStudio.ChatEntry(false, "[URL] Не вдалося завантажити або розпізнати файл.", UiTheme.ACCENT_RED));
-                                    GuiAnsStudio.this.statusText = "Помилка URL імпорту.";
-                                 }
-
-                                 GuiAnsStudio.this.persistChat();
-                                 if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                                    GuiAnsStudio.this.rebuildControls();
-                                 }
-                              }
-                           }
-                        );
-                  }
-               },
-               "ANS-URL-Import"
-            )
-            .start();
-      }
    }
 
    private void handleBloxelizerAction(final int var1) {
@@ -4267,84 +3694,6 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private void ansPatchAddClear() {
-      int index = this.aiSide() + 10;
-      int index2 = this.width - 10;
-      if (index2 - index >= 180 && this.height >= 170) {
-         this.addFlat(
-            2353, index2 - 88, 61, 88, 17, this.ansPatchClearUntil > System.currentTimeMillis() ? "Підтвердити" : "Очистити чат", false, UiTheme.ACCENT_RED
-         );
-      }
-   }
-
-   private void ansPatchDrawProgress() {
-      if (this.ansPatchClearUntil != 0L && System.currentTimeMillis() >= this.ansPatchClearUntil) {
-         this.ansPatchClearUntil = 0L;
-
-         for (Object object2 : this.buttonList) {
-            if (object2 instanceof GuiButton && ((GuiButton)object2).id == 2353) {
-               ((GuiButton)object2).displayString = "Очистити чат";
-            }
-         }
-      }
-
-      if (this.aiBusy && this.height >= 170) {
-         int index5 = this.aiSide() + 10;
-         int index6 = this.width - 10;
-         int index = index6 - index5;
-         if (index >= 40) {
-            int max2 = Math.max(14, index / 4);
-            int index2 = index - max2;
-            int index3 = (int)(System.currentTimeMillis() % 1800L);
-            int index4 = index2 * (index3 <= 900 ? index3 : 1800 - index3) / 900;
-            drawRect(index5, 56, index6, 60, UiTheme.BG_CARD);
-            drawRect(index5 + index4, 56, index5 + index4 + max2, 60, UiTheme.ACCENT_CYAN);
-         }
-      }
-   }
-
-   private boolean ansPatchHandleClear(GuiButton guiButton) {
-      if (guiButton.id == 215 && this.activeTab == 1 && guiButton.enabled) {
-         if (!this.aiRequestPending()) {
-            this.mc.displayGuiScreen(new GuiDetailProfiles(this, this.multiPassAi));
-         }
-
-         return true;
-      } else if (guiButton.id != 2353 || this.activeTab != 1) {
-         this.ansPatchClearUntil = 0L;
-         return false;
-      } else if (!guiButton.enabled || this.aiRequestPending()) {
-         return true;
-      } else if (CHAT_LOG.isEmpty()) {
-         this.ansPatchClearUntil = 0L;
-         this.statusText = "Історія чату вже порожня.";
-         return true;
-      } else {
-         long currentTimeMillis2 = System.currentTimeMillis();
-         if (currentTimeMillis2 >= this.ansPatchClearUntil) {
-            this.ansPatchClearUntil = currentTimeMillis2 + 5000L;
-            this.statusText = "Щоб стерти історію AI-чату, підтвердь протягом 5 секунд.";
-            this.rebuildControls();
-            return true;
-         } else {
-            this.ansPatchClearUntil = 0L;
-            CHAT_LOG.clear();
-            PROMPT_HISTORY.clear();
-            this.promptHistoryCursor = 0;
-            this.chatScroll = 0;
-            this.lastPromptSent = "";
-            this.persistChat();
-            this.statusText = "Історію AI-чату очищено.";
-            this.rebuildControls();
-            return true;
-         }
-      }
-   }
-
-   public void ansPatchApplyDetail(boolean flag) {
-      this.multiPassAi = flag;
-   }
-
    private void ansOpenSelectionTools() {
       this.mc.displayGuiScreen(new GuiSelectionTools(this, this.doc, this.activeBlock));
    }
@@ -4374,6 +3723,7 @@ public class GuiAnsStudio extends GuiScreen {
    public void updateScreen() {
       super.updateScreen();
       GuiPresetCatalog.tick(this);
+      if (this.activeTab == 1) this.ai.tick();
       if (inDanger()) { inBag = false; finishStroke(); mc.displayGuiScreen(null); }
    }
 
@@ -4432,17 +3782,4 @@ public class GuiAnsStudio extends GuiScreen {
 
       return text2;
    }
-
-   private static class ChatEntry {
-      final boolean isUser;
-      final String text;
-      final int color;
-
-      ChatEntry(boolean flag, String text2, int index) {
-         this.isUser = flag;
-         this.text = text2;
-         this.color = index;
-      }
-   }
 }
-

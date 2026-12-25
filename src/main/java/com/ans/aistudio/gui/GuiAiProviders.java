@@ -1,437 +1,386 @@
 package com.ans.aistudio.gui;
 
-import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.ai.AiProvider;
+import com.ans.aistudio.ai.AiQuota;
+import com.ans.aistudio.ai.AiService;
+import com.ans.aistudio.ai.ModelStatus;
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import java.awt.Desktop;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.gui.FontRenderer;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
+/** Where the player picks who builds: the hybrid, one service with one model, or a program on this computer. */
 public final class GuiAiProviders extends GuiScreen {
+   private static final int ROW = 14;
    private final GuiScreen parent;
+   private final List<Object> rows = new ArrayList<>();
    private AiProvider chosen = StudioConfig.aiProvider;
-   private final AiProvider[] order = new AiProvider[]{
-      AiProvider.HYBRID_AUTO,
-      AiProvider.OFFLINE_ONLY,
-      AiProvider.OLLAMA,
-      AiProvider.LM,
-      AiProvider.CPP,
-      AiProvider.OR_FREE,
-      AiProvider.GEMINI,
-      AiProvider.GROQ,
-      AiProvider.CLOUDFLARE,
-      AiProvider.SAMBA,
-      AiProvider.CEREBRAS,
-      AiProvider.OPENROUTER,
-      AiProvider.OPENAI,
-      AiProvider.CLAUDE,
-      AiProvider.DEEPSEEK,
-      AiProvider.MISTRAL,
-      AiProvider.CUSTOM
-   };
-   private int left;
-   private int top;
-   private int panelW;
-   private int panelH;
-   private int page;
-   private int perPage;
-   private GuiTextField model;
-   private GuiTextField key;
-   private GuiTextField extra;
-   private boolean revealed = false;
+   private GuiTextField key, url, requests, tokens;
+   private int side, x, w, bottom, scroll;
+   private boolean checking;
+   private String status = "";
 
-   public GuiAiProviders(GuiScreen guiScreen) {
-      this.parent = guiScreen;
+   public GuiAiProviders(GuiScreen parent) {
+      this.parent = parent;
+      AiProvider.Kind kind = null;
+      for (AiProvider provider : AiProvider.values()) {
+         if (provider.kind != kind && provider.kind != AiProvider.Kind.AUTO) rows.add(provider.kind);
+         kind = provider.kind;
+         rows.add(provider);
+      }
    }
 
+   static int color(int badge) {
+      return badge == ModelStatus.OK ? UiTheme.ACCENT_GREEN : badge == ModelStatus.LIMIT ? UiTheme.ACCENT_AMBER : badge == ModelStatus.DOWN || badge == ModelStatus.BAD_KEY ? UiTheme.ACCENT_RED : UiTheme.TEXT_DIM;
+   }
+
+   private GuiTextField field(int fx, int fy, int fw, int limit, String text) {
+      GuiTextField field = new GuiTextField(fontRendererObj, fx + 1, fy, fw - 2, 16);
+      field.setMaxStringLength(limit);
+      field.setText(text);
+      return field;
+   }
+
+   private UiTheme.FlatButton button(int id, int bx, int by, int bw, String text, String hint, int kind) {
+      UiTheme.FlatButton button = new UiTheme.FlatButton(id, bx, by, bw, 17, text, UiTheme.ACCENT_CYAN);
+      button.hint = hint;
+      button.kind = kind;
+      buttonList.add(button);
+      return button;
+   }
+
+   @Override
    public void initGui() {
       Keyboard.enableRepeatEvents(true);
-      this.left = Math.max(4, (this.width - 520) / 2);
-      this.top = Math.max(3, (this.height - 280) / 2);
-      this.panelW = this.width - 2 * this.left;
-      this.panelH = this.height - 2 * this.top;
-      this.perPage = Math.max(1, Math.min(15, (this.panelH - 68) / 20));
-      this.page = Math.min(this.page, (this.order.length - 1) / this.perPage);
-      this.rebuild();
+      side = Math.max(132, Math.min(200, width * 34 / 100));
+      x = side + 12;
+      w = Math.min(420, width - x - 8);
+      bottom = height - 20;
+      scroll(0);
+      build();
    }
 
-   private void button(int index, int index2, int index3, int index4, int index5, String text, boolean flag) {
-      UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, index5, text, UiTheme.ACCENT_CYAN);
-      flatButton.active = flag;
-      if (index == 1) flatButton.kind = 3;
-      this.buttonList.add(flatButton);
+   private int modelY() {
+      return 32 + 13 + 10 * about().size() + 5;
    }
 
-   private GuiTextField field(int index, int index2, int index3, String text) {
-      GuiTextField guiTextField = new GuiTextField(this.fontRendererObj, index, index2, index3, 16);
-      guiTextField.setMaxStringLength(4096);
-      guiTextField.setText(text);
-      return guiTextField;
+   private List<String> about() {
+      @SuppressWarnings("unchecked")
+      List<String> lines = fontRendererObj.listFormattedStringToWidth(chosen.about, w);
+      return lines;
    }
 
-   private boolean hasModel() {
-      return this.chosen != AiProvider.HYBRID_AUTO && this.chosen != AiProvider.OFFLINE_ONLY;
-   }
-
-   private boolean hasKey() {
-      return this.chosen.mayBill() || this.chosen == AiProvider.OR_FREE || this.chosen == AiProvider.CUSTOM;
-   }
-
-   private boolean hasExtra() {
-      return this.chosen == AiProvider.CUSTOM || this.chosen == AiProvider.OLLAMA || this.chosen == AiProvider.CLOUDFLARE;
-   }
-
-   private String modelValue() {
-      switch (this.chosen) {
-         case OLLAMA:
-            return StudioConfig.ollamaModel;
-         case LM:
-            return StudioConfig.lmModel;
-         case CPP:
-            return StudioConfig.cppModel;
-         case GEMINI:
-            return StudioConfig.geminiModel;
-         case GROQ:
-            return StudioConfig.groqModel;
-         case OPENROUTER:
-            return StudioConfig.openRouterModel;
-         case OR_FREE:
-            return StudioConfig.freeRouterModel;
-         case CLOUDFLARE:
-            return StudioConfig.cloudModel;
-         case CUSTOM:
-            return StudioConfig.customModel;
-         case OPENAI:
-            return StudioConfig.openAiModel;
-         case SAMBA:
-            return StudioConfig.sambaModel;
-         case CEREBRAS:
-            return StudioConfig.cerebrasModel;
-         case CLAUDE:
-            return StudioConfig.claudeModel;
-         case DEEPSEEK:
-            return StudioConfig.deepSeekModel;
-         case MISTRAL:
-            return StudioConfig.mistralModel;
-         default:
-            return "";
+   private void build() {
+      buttonList.clear();
+      key = url = requests = tokens = null;
+      int half = (w - 4) / 2;
+      button(1, x, bottom - 17, half, "Вибрати", "Генерувати через «" + chosen.label + "»", 3);
+      button(0, x + half + 4, bottom - 17, w - half - 4, "Назад", "Зберегти налаштування й повернутись", 0);
+      int y = modelY();
+      if (chosen.remote()) {
+         String model = chosen.model.isEmpty() ? "Авто" : chosen.model;
+         button(2, x, y + 10, half, "Модель: " + model, "«Авто» бере найкращу з доступних. Натисни, щоб вибрати зі списку", 0);
+         UiTheme.FlatButton check = button(3, x + half + 4, y + 10, w - half - 4, ModelStatus.checking() ? "Перевіряю…" : "Перевірити моделі", "Коротким запитом перевіряє, хто зараз відповідає", 0);
+         check.enabled = !ModelStatus.checking() && chosen.ready();
+         y += 32;
+         if (!chosen.keyName.isEmpty()) {
+            boolean set = !chosen.key.isEmpty();
+            int bw = Math.min(66, w / 4);
+            key = field(x, y + 10, w - bw - 4, 300, "");
+            button(4, x + w - bw, y + 10, bw, set ? "Видалити" : "Зберегти", set ? "Прибрати ключ із цього комп’ютера" : "Зберегти ключ лише на цьому комп’ютері", 0);
+            y += 30;
+         }
+         if (chosen.hasUrl()) {
+            url = field(x, y + 10, w, 200, chosen.url);
+            y += 30;
+         }
+         if (!chosen.site.isEmpty() && y + 17 < bottom - 60) button(5, x, y, w, (chosen.kind == AiProvider.Kind.LOCAL ? "Завантажити: " : "Отримати ключ: ") + chosen.site, "Відкрити сайт у браузері", 0);
+      } else if (chosen == AiProvider.HYBRID_AUTO) {
+         button(6, x, y, w, "Платні ключі в гібриді: " + (StudioConfig.hybridPaid ? "так" : "ні"), "Якщо «ні», гібрид ніколи не витрачає твої гроші", 0).active = StudioConfig.hybridPaid;
+         button(3, x, y + 20, w, ModelStatus.checking() ? "Перевіряю…" : "Перевірити моделі", "Перевірити всі сервіси, які беруть участь у гібриді", 0).enabled = !ModelStatus.checking();
       }
+      if (chosen.needsKey()) {
+         requests = field(x, bottom - 37, half, 7, StudioConfig.aiDailyRequests == 0 ? "" : "" + StudioConfig.aiDailyRequests);
+         tokens = field(x + half + 4, bottom - 37, w - half - 4, 9, StudioConfig.aiDailyTokens == 0 ? "" : "" + StudioConfig.aiDailyTokens);
+      }
+      checking = ModelStatus.checking();
    }
 
-   private String keyValue() {
-      switch (this.chosen) {
-         case GEMINI:
-            return StudioConfig.geminiApiKey;
-         case GROQ:
-            return StudioConfig.groqApiKey;
-         case OPENROUTER:
-         case OR_FREE:
-            return StudioConfig.openRouterApiKey;
-         case CLOUDFLARE:
-            return StudioConfig.cloudKey;
-         case CUSTOM:
-            return StudioConfig.customKey;
-         case OPENAI:
-            return StudioConfig.openAiKey;
-         case SAMBA:
-            return StudioConfig.sambaKey;
-         case CEREBRAS:
-            return StudioConfig.cerebrasKey;
-         case CLAUDE:
-            return StudioConfig.claudeKey;
-         case DEEPSEEK:
-            return StudioConfig.deepSeekKey;
-         case MISTRAL:
-            return StudioConfig.mistralKey;
-         default:
-            return "";
-      }
+   private static int number(GuiTextField field) {
+      String digits = field.getText().replaceAll("\\D", "");
+      return digits.isEmpty() ? 0 : (int)Math.min(999999999L, Long.parseLong(digits));
    }
 
-   private String extraValue() {
-      switch (this.chosen) {
-         case OLLAMA:
-            return StudioConfig.ollamaUrl;
-         case CLOUDFLARE:
-            return StudioConfig.cloudAccount;
-         case CUSTOM:
-            return StudioConfig.customUrl;
-         default:
-            return "";
+   /** Fields are applied when leaving a provider, so nothing typed is lost. */
+   private void keep() {
+      if (key != null && !key.getText().trim().isEmpty()) saveKey();
+      if (url != null && !url.getText().trim().equals(chosen.url)) {
+         chosen.url = url.getText().trim();
+         ModelStatus.forget(chosen);
       }
-   }
-
-   private void save() {
-      String text = this.model == null ? this.modelValue() : this.model.getText().trim();
-      String text2 = this.key == null ? this.keyValue() : this.key.getText().trim();
-      String text3 = this.extra == null ? this.extraValue() : this.extra.getText().trim();
-      switch (this.chosen) {
-         case OLLAMA:
-            StudioConfig.ollamaModel = text;
-            StudioConfig.ollamaUrl = text3;
-            break;
-         case LM:
-            StudioConfig.lmModel = text;
-            break;
-         case CPP:
-            StudioConfig.cppModel = text;
-            break;
-         case GEMINI:
-            StudioConfig.geminiModel = text;
-            StudioConfig.geminiApiKey = text2;
-            break;
-         case GROQ:
-            StudioConfig.groqModel = text;
-            StudioConfig.groqApiKey = text2;
-            break;
-         case OPENROUTER:
-            StudioConfig.openRouterModel = text;
-            StudioConfig.openRouterApiKey = text2;
-            break;
-         case OR_FREE:
-            StudioConfig.freeRouterModel = text;
-            StudioConfig.openRouterApiKey = text2;
-            break;
-         case CLOUDFLARE:
-            StudioConfig.cloudModel = text;
-            StudioConfig.cloudKey = text2;
-            StudioConfig.cloudAccount = text3;
-            break;
-         case CUSTOM:
-            StudioConfig.customModel = text;
-            StudioConfig.customKey = text2;
-            StudioConfig.customUrl = text3;
-            break;
-         case OPENAI:
-            StudioConfig.openAiModel = text;
-            StudioConfig.openAiKey = text2;
-            break;
-         case SAMBA:
-            StudioConfig.sambaModel = text;
-            StudioConfig.sambaKey = text2;
-            break;
-         case CEREBRAS:
-            StudioConfig.cerebrasModel = text;
-            StudioConfig.cerebrasKey = text2;
-            break;
-         case CLAUDE:
-            StudioConfig.claudeModel = text;
-            StudioConfig.claudeKey = text2;
-            break;
-         case DEEPSEEK:
-            StudioConfig.deepSeekModel = text;
-            StudioConfig.deepSeekKey = text2;
-            break;
-         case MISTRAL:
-            StudioConfig.mistralModel = text;
-            StudioConfig.mistralKey = text2;
+      if (requests != null) {
+         StudioConfig.aiDailyRequests = number(requests);
+         StudioConfig.aiDailyTokens = number(tokens);
       }
-
-      StudioConfig.aiProvider = this.chosen;
       StudioConfig.sync(true);
    }
 
-   private int sx() {
-      return this.left + this.panelW / 3 + 12;
+   private void saveKey() {
+      // Copied keys often carry quotes, spaces or a "Bearer" in front.
+      chosen.key = key.getText().trim().replaceFirst("(?i)^bearer\\s+", "").replaceAll("[\\s\"']", "");
+      key.setText("");
+      ModelStatus.forget(chosen);
+      StudioConfig.sync(true);
+      ModelStatus.check(chosen);
+      status = "Ключ збережено, перевіряю його";
    }
 
-   private int sw() {
-      return Math.max(10, this.left + this.panelW - this.sx() - 9);
-   }
-
-   private String prefix(AiProvider aiProvider2) {
-      switch (aiProvider2) {
-         case GEMINI:
-         case GROQ:
-         case CLOUDFLARE:
-         case SAMBA:
-         case CEREBRAS:
-            return "~ ";
-         case OPENROUTER:
-         case OPENAI:
-         default:
-            return aiProvider2.mayBill() ? "$ " : "";
-         case OR_FREE:
-            return "FREE ";
-         case CUSTOM:
-            return "* ";
+   @Override
+   protected void actionPerformed(GuiButton button) {
+      if (!button.enabled) return;
+      if (button.id == 0) {
+         close();
+         return;
       }
-   }
-
-   private void rebuild() {
-      this.buttonList.clear();
-      int index = this.panelW / 3 - 12;
-
-      for (int index2 = this.page * this.perPage; index2 < Math.min(this.order.length, (this.page + 1) * this.perPage); index2++) {
-         this.button(
-            100 + index2,
-            this.left + 7,
-            this.top + 29 + (index2 - this.page * this.perPage) * 20,
-            index,
-            18,
-            this.prefix(this.order[index2]) + this.order[index2].label,
-            this.chosen == this.order[index2]
-         );
+      if (button.id == 1) {
+         keep();
+         if (chosen.remote() && !chosen.ready()) {
+            status = chosen.needsKey() && chosen.key.isEmpty() ? "Спочатку встав ключ" : "Перевір адресу або Account ID";
+            build();
+            return;
+         }
+         StudioConfig.aiProvider = chosen;
+         close();
+         return;
       }
-
-      this.button(2, this.left + 7, this.top + this.panelH - 34, index / 2 - 1, 16, "<", false);
-      this.button(3, this.left + 7 + index / 2, this.top + this.panelH - 34, index / 2, 16, ">", false);
-      this.button(1, this.left + this.panelW - 80, this.top + this.panelH - 19, 74, 16, "Готово", true);
-      this.button(6, this.sx(), this.top + this.panelH - 19, Math.max(10, this.sw() - 79), 16, "Економія AI", false);
-      this.model = this.hasModel() ? this.field(this.sx(), this.top + 65, this.sw(), this.modelValue()) : null;
-      this.key = this.hasKey() ? this.field(this.sx(), this.top + 97, this.sw(), this.keyValue()) : null;
-      this.extra = this.hasExtra() ? this.field(this.sx(), this.top + 129, this.sw(), this.extraValue()) : null;
-      if (this.hasKey()) {
-         this.button(
-            4,
-            this.sx(),
-            this.top + 97,
-            this.sw(),
-            16,
-            this.revealed ? "Приховати ключ" : (this.keyValue().isEmpty() ? "Ввести API-ключ" : "Змінити / показати ключ"),
-            false
-         );
+      if (button.id == 2) {
+         keep();
+         models();
+         return;
       }
-
-      if (this.revealed && this.hasKey()) {
-         this.buttonList.remove(this.buttonList.size() - 1);
-         this.button(4, this.left + this.panelW - 58, this.top + 81, 49, 15, "Сховати", false);
-      }
-
-      if (this.chosen.mayBill() || this.chosen == AiProvider.CUSTOM) {
-         this.button(
-            5,
-            this.sx(),
-            this.top + this.panelH - 38,
-            this.sw(),
-            17,
-            StudioConfig.allowBillable ? "Оплата / квота: дозволено" : "Оплата / квота: вимкнено",
-            StudioConfig.allowBillable
-         );
-      }
-   }
-
-   protected void actionPerformed(GuiButton guiButton) {
-      this.save();
-      if (guiButton.id == 1) {
-         this.mc.displayGuiScreen(this.parent);
-      } else if (guiButton.id == 6) {
-         this.mc.displayGuiScreen(new GuiAiQuota(this));
-      } else {
-         if (guiButton.id == 2) {
-            this.page = Math.max(0, this.page - 1);
-         } else if (guiButton.id == 3) {
-            this.page = Math.min((this.order.length - 1) / this.perPage, this.page + 1);
-         } else if (guiButton.id == 4) {
-            this.revealed = !this.revealed;
-         } else if (guiButton.id == 5) {
-            StudioConfig.allowBillable = !StudioConfig.allowBillable;
+      if (button.id == 3) {
+         keep();
+         if (chosen == AiProvider.HYBRID_AUTO) {
+            for (AiProvider provider : AiProvider.values()) if (provider.remote() && provider.ready() && (provider.kind != AiProvider.Kind.PAID || StudioConfig.hybridPaid)) ModelStatus.check(provider);
+         } else {
+            ModelStatus.check(chosen);
+         }
+         status = "";
+      } else if (button.id == 4) {
+         if (chosen.key.isEmpty()) {
+            if (!key.getText().trim().isEmpty()) saveKey();
+         } else {
+            chosen.key = "";
+            ModelStatus.forget(chosen);
             StudioConfig.sync(true);
-         } else if (guiButton.id >= 100 && guiButton.id < 100 + this.order.length) {
-            this.chosen = this.order[guiButton.id - 100];
-            this.revealed = false;
-            StudioConfig.aiProvider = this.chosen;
-            StudioConfig.sync(true);
+            status = "Ключ видалено";
          }
-
-         this.rebuild();
+      } else if (button.id == 5) {
+         String site = "https://" + chosen.site;
+         Thread thread = new Thread(() -> {
+            try {
+               Desktop.getDesktop().browse(URI.create(site));
+            } catch (Exception | LinkageError exception) {
+               mc.func_152344_a(() -> status = "Відкрий у браузері: " + site);
+            }
+         }, "ANS open site");
+         thread.setDaemon(true);
+         thread.start();
+      } else if (button.id == 6) {
+         StudioConfig.hybridPaid = !StudioConfig.hybridPaid;
+         StudioConfig.sync(true);
       }
+      build();
    }
 
-   public void drawScreen(int index, int index2, float scale) {
-      UiTheme.drawPanel(this.left, this.top, this.panelW, this.panelH, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.drawString(this.fontRendererObj, "ANS AI Studio · AI-провайдери", this.left + 8, this.top + 9, UiTheme.TEXT_PRIMARY);
-      this.drawString(this.fontRendererObj, this.chosen.label, this.sx(), this.top + 30, UiTheme.ACCENT_CYAN);
-      this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(this.chosen.category, this.sw()), this.sx(), this.top + 42, UiTheme.TEXT_MUTED);
-      if (this.model != null) {
-         this.drawString(this.fontRendererObj, "Модель (API ID)", this.sx(), this.top + 54, UiTheme.TEXT_DIM);
-         DarkPurpleStyle.field(this.model);
+   private void models() {
+      List<GuiPickList.Row> list = new ArrayList<>();
+      list.add(new GuiPickList.Row("Авто", "Найкраща з тих, що зараз відповідають", () -> model(""), null));
+      List<String> known = ModelStatus.known(chosen);
+      if (known.isEmpty()) list.add(new GuiPickList.Row("Список порожній: натисни «Перевірити моделі»", "", null, null));
+      for (String id : known) {
+         int badge = ModelStatus.badge(chosen, id);
+         GuiPickList.Row row = new GuiPickList.Row(id, ModelStatus.text(badge) + (ModelStatus.sees(chosen, id) ? ", бачить фото" : "") + (ModelStatus.free(chosen, id) ? ", безкоштовна" : ""), () -> model(id), null);
+         row.color = color(badge);
+         list.add(row);
       }
-
-      if (this.key != null) {
-         this.drawString(this.fontRendererObj, "API-ключ (тільки клієнт)", this.sx(), this.top + 86, UiTheme.TEXT_DIM);
-         if (this.revealed) {
-            DarkPurpleStyle.field(this.key);
-         }
-      }
-
-      if (this.extra != null) {
-         this.drawString(this.fontRendererObj, this.chosen == AiProvider.CLOUDFLARE ? "Account ID" : "URL", this.sx(), this.top + 118, UiTheme.TEXT_DIM);
-         DarkPurpleStyle.field(this.extra);
-      }
-
-      if (this.chosen == AiProvider.HYBRID_AUTO) {
-         this.fontRendererObj
-            .drawSplitString(
-               "Ollama → OpenRouter Free (з ключем) → офлайн пресети. Без автоматичної оплати.", this.sx(), this.top + 58, this.sw(), UiTheme.TEXT_MUTED
-            );
-      }
-
-      if (this.chosen == AiProvider.OR_FREE) {
-         this.fontRendererObj.drawSplitString("Лише openrouter/free або ID :free; можливі квоти.", this.sx(), this.top + 119, this.sw(), UiTheme.TEXT_MUTED);
-      }
-
-      if (this.chosen == AiProvider.OFFLINE_ONLY) {
-         this.fontRendererObj.drawSplitString("Готові процедурні моделі без запитів до AI.", this.sx(), this.top + 59, this.sw(), UiTheme.TEXT_MUTED);
-      }
-
-      super.drawScreen(index, index2, scale);
+      mc.displayGuiScreen(new GuiPickList(this, chosen.label + ": модель", list));
    }
 
-   protected void keyTyped(char ch, int index) {
-      if (index == 1) {
-         this.save();
-         this.mc.displayGuiScreen(this.parent);
-      } else {
-         if (this.model != null) {
-            this.model.textboxKeyTyped(ch, index);
-         }
-
-         if (this.key != null && this.revealed) {
-            this.key.textboxKeyTyped(ch, index);
-         }
-
-         if (this.extra != null) {
-            this.extra.textboxKeyTyped(ch, index);
-         }
-      }
+   private void model(String id) {
+      chosen.model = id;
+      StudioConfig.sync(true);
+      build();
    }
 
-   protected void mouseClicked(int index, int index2, int index3) {
-      super.mouseClicked(index, index2, index3);
-      if (this.model != null) {
-         this.model.mouseClicked(index, index2, index3);
-      }
-
-      if (this.key != null && this.revealed) {
-         this.key.mouseClicked(index, index2, index3);
-      }
-
-      if (this.extra != null) {
-         this.extra.mouseClicked(index, index2, index3);
-      }
+   private void close() {
+      keep();
+      mc.displayGuiScreen(parent);
    }
 
+   private int visible() {
+      return (bottom - 32) / ROW;
+   }
+
+   private void scroll(int by) {
+      scroll = Math.max(0, Math.min(Math.max(0, rows.size() - visible()), scroll + by));
+   }
+
+   @Override
+   public void handleMouseInput() {
+      super.handleMouseInput();
+      int wheel = Mouse.getEventDWheel();
+      if (wheel != 0) scroll(wheel > 0 ? -2 : 2);
+   }
+
+   private GuiTextField[] fields() {
+      return new GuiTextField[]{key, url, requests, tokens};
+   }
+
+   @Override
+   protected void mouseClicked(int mx, int my, int button) {
+      int row = my < 32 || mx < 6 || mx >= side ? -1 : (my - 32) / ROW;
+      if (row >= 0 && row < visible() && scroll + row < rows.size() && rows.get(scroll + row) instanceof AiProvider) {
+         keep();
+         chosen = (AiProvider)rows.get(scroll + row);
+         status = "";
+         build();
+         return;
+      }
+      super.mouseClicked(mx, my, button);
+      for (GuiTextField field : fields()) if (field != null) field.mouseClicked(mx, my, button);
+   }
+
+   @Override
+   protected void keyTyped(char c, int code) {
+      if (code == 1) {
+         close();
+         return;
+      }
+      if (code == 28 && key != null && key.isFocused() && !key.getText().trim().isEmpty()) {
+         saveKey();
+         build();
+         return;
+      }
+      for (GuiTextField field : fields()) if (field != null && field.isFocused()) field.textboxKeyTyped(c, code);
+   }
+
+   @Override
    public void updateScreen() {
-      if (this.model != null) {
-         this.model.updateCursorCounter();
-      }
-
-      if (this.key != null) {
-         this.key.updateCursorCounter();
-      }
-
-      if (this.extra != null) {
-         this.extra.updateCursorCounter();
+      for (GuiTextField field : fields()) if (field != null) field.updateCursorCounter();
+      if (checking != ModelStatus.checking()) {
+         String typed = key == null ? "" : key.getText();
+         keep(typed);
       }
    }
 
+   /** Rebuilds after a check without dropping a key that is being typed. */
+   private void keep(String typed) {
+      String address = url == null ? null : url.getText();
+      build();
+      if (key != null) key.setText(typed);
+      if (url != null && address != null) url.setText(address);
+   }
+
+   @Override
    public void onGuiClosed() {
-      this.save();
       Keyboard.enableRepeatEvents(false);
    }
 
+   private void secret() {
+      String text = key.getText();
+      if (text.isEmpty()) {
+         DarkPurpleStyle.field(key);
+         if (!key.isFocused()) fontRendererObj.drawString(chosen.key.isEmpty() ? "Встав ключ сюди, Ctrl+V" : "•••••••••••••••• збережено", key.xPosition + 4, key.yPosition + 4, UiTheme.TEXT_DIM);
+         return;
+      }
+      // The field itself never gets to draw what it holds.
+      DarkPurpleStyle.well(key.xPosition, key.yPosition, key.width, key.height, key.isFocused());
+      fontRendererObj.drawString(fontRendererObj.trimStringToWidth(text.replaceAll(".", "*"), key.width - 8), key.xPosition + 4, key.yPosition + 5, UiTheme.TEXT_PRIMARY);
+   }
+
+   @Override
+   public void drawScreen(int mx, int my, float partial) {
+      DarkPurpleStyle.backdrop(width, height);
+      drawRect(0, 0, width, 27, UiTheme.BG_HEADER);
+      FontRenderer font = fontRendererObj;
+      font.drawString("AI-провайдери", 10, 10, UiTheme.TEXT_PRIMARY);
+      String usage = font.trimStringToWidth(AiQuota.session(), width - 110);
+      font.drawString(usage, width - 8 - font.getStringWidth(usage), 10, UiTheme.TEXT_DIM);
+      drawRect(6, 30, side, bottom + 2, UiTheme.BG_PANEL);
+      for (int i = 0; i < visible() && scroll + i < rows.size(); i++) {
+         Object row = rows.get(scroll + i);
+         int top = 32 + i * ROW;
+         if (row instanceof AiProvider.Kind) {
+            font.drawString(font.trimStringToWidth(((AiProvider.Kind)row).label, side - 16), 10, top + 4, UiTheme.TEXT_DIM);
+            continue;
+         }
+         AiProvider provider = (AiProvider)row;
+         boolean hover = mx >= 6 && mx < side && my >= top && my < top + ROW;
+         if (provider == chosen || hover) drawRect(7, top, side - 1, top + ROW, provider == chosen ? DarkPurpleStyle.SELECTED : DarkPurpleStyle.ROW);
+         int badge = ModelStatus.badge(provider);
+         Gui.drawRect(12, top + 5, 16, top + 9, color(badge));
+         String text = provider == StudioConfig.aiProvider ? "вибрано" : badge == ModelStatus.UNKNOWN || badge == ModelStatus.OK && !provider.remote() ? "" : ModelStatus.text(badge);
+         int space = font.getStringWidth(text);
+         font.drawString(font.trimStringToWidth(provider.label, side - 30 - space), 21, top + 3, UiTheme.TEXT_PRIMARY);
+         font.drawString(text, side - 5 - space, top + 3, provider == StudioConfig.aiProvider ? UiTheme.ACCENT_CYAN : color(badge));
+      }
+
+      font.drawString(chosen.label, x, 32, UiTheme.TEXT_PRIMARY);
+      List<String> about = about();
+      for (int i = 0; i < about.size(); i++) font.drawString(about.get(i), x, 45 + i * 10, UiTheme.TEXT_MUTED);
+      int y = modelY();
+      if (chosen.remote()) {
+         font.drawString(font.trimStringToWidth(ModelStatus.explain(chosen, chosen.model), w), x, y, color(ModelStatus.badge(chosen)));
+         y += 32;
+         if (key != null) {
+            font.drawString(font.trimStringToWidth("Ключ, лежить лише в конфігу на цьому ПК", w), x, y, UiTheme.TEXT_DIM);
+            secret();
+            y += 30;
+         }
+         if (url != null) {
+            font.drawString(chosen == AiProvider.CLOUDFLARE ? "Account ID" : "Base URL", x, y, UiTheme.TEXT_DIM);
+            DarkPurpleStyle.field(url);
+         }
+      }
+      if (chosen == AiProvider.HYBRID_AUTO) {
+         y += 48;
+         font.drawString("Черга зараз, зверху вниз", x, y, UiTheme.TEXT_DIM);
+         for (AiProvider provider : AiService.hybrid()) {
+            y += 12;
+            if (y > bottom - 34) break;
+            int badge = ModelStatus.badge(provider);
+            Gui.drawRect(x, y + 2, x + 4, y + 6, color(badge));
+            font.drawString(font.trimStringToWidth(provider.label + ": " + ModelStatus.explain(provider, provider.model).toLowerCase(java.util.Locale.ROOT), w - 10), x + 9, y, UiTheme.TEXT_MUTED);
+         }
+      }
+      if (requests != null) {
+         int half = (w - 4) / 2;
+         font.drawString(font.trimStringToWidth("Запитів на день", half), x, bottom - 47, UiTheme.TEXT_DIM);
+         font.drawString(font.trimStringToWidth("Токенів на день", w - half - 4), x + half + 4, bottom - 47, UiTheme.TEXT_DIM);
+         DarkPurpleStyle.field(requests);
+         DarkPurpleStyle.field(tokens);
+         for (GuiTextField field : new GuiTextField[]{requests, tokens}) if (field.getText().isEmpty() && !field.isFocused()) font.drawString("без ліміту", field.xPosition + 4, field.yPosition + 4, UiTheme.TEXT_DIM);
+         List<String> used = font.listFormattedStringToWidth(AiQuota.keys(), w);
+         if (height > 300) for (int i = 0; i < used.size(); i++) font.drawString(used.get(i), x, bottom - 60 - (used.size() - 1 - i) * 10, UiTheme.TEXT_DIM);
+      }
+      super.drawScreen(mx, my, partial);
+      String line = status;
+      for (Object each : buttonList) if (((UiTheme.FlatButton)each).over()) line = ((UiTheme.FlatButton)each).hint;
+      drawRect(0, height - 15, width, height, UiTheme.BG_HEADER);
+      font.drawString(font.trimStringToWidth(line, width - 16), 8, height - 11, UiTheme.TEXT_MUTED);
+   }
+
+   @Override
    public boolean doesGuiPauseGame() {
       return false;
    }

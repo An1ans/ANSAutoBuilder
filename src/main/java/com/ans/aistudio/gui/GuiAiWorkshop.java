@@ -17,7 +17,6 @@ public final class GuiAiWorkshop extends GuiScreen {
    private final GuiScreen parent;
    private final StudioDocument source;
    private final AiService.Callback callback;
-   private AiWorkshop.Role role = AiWorkshop.Role.ARCHITECT;
    private static final int STYLE = 1;
    private static final int PATTERN = 2;
    private static final int PICK_BASE = 100;
@@ -38,25 +37,14 @@ public final class GuiAiWorkshop extends GuiScreen {
    private int h;
    private int tab;
    private GuiTextField field;
-   private String draft;
    private String notes;
    private String status;
    private boolean notesEnabled;
    private boolean busy;
    private boolean closed;
    private volatile String report;
-   private static final String[] ROLE_HINT = new String[]{
-      "Перевіряє планування: поверхи, проходи й основні зони.",
-      "Покращує приміщення: меблі, освітлення та проходи.",
-      "Працює із зовнішніми стінами, входами та вікнами.",
-      "Пропонує рельєф і природні деталі для ділянки.",
-      "Пропонує, як виправити пропуски та пошкоджені частини.",
-      "Додає оздоблення без зміни основного планування."
-   };
-
    public GuiAiWorkshop(GuiScreen guiScreen, StudioDocument studioDocument, AiService.Callback callback2) {
       this.pattern = lastPattern;
-      this.draft = "";
       this.status = "";
       this.report = "Аналізую схему...";
       this.parent = guiScreen;
@@ -89,7 +77,7 @@ public final class GuiAiWorkshop extends GuiScreen {
          index, this.x + index2, this.y + index3, index4, 17, this.fontRendererObj.trimStringToWidth(text, index4 - 8), UiTheme.ACCENT_CYAN
       );
       flatButton.active = flag;
-      if (index == 2 || index == 5 || index == 8) flatButton.kind = 3;
+      if (index == 2 || index == 8) flatButton.kind = 3;
       flatButton.enabled = !this.busy || index == 0;
       this.buttonList.add(flatButton);
    }
@@ -106,11 +94,7 @@ public final class GuiAiWorkshop extends GuiScreen {
 
    private void remember() {
       if (this.field != null) {
-         if (this.tab == 1) {
-            this.draft = this.field.getText();
-         }
-
-         if (this.tab == 3) {
+         if (this.tab == 2) {
             this.notes = this.field.getText();
          }
       }
@@ -163,10 +147,10 @@ public final class GuiAiWorkshop extends GuiScreen {
       this.buttonList.clear();
       this.field = null;
       this.button(0, this.w - 65, 5, 57, "Назад", false);
-      String[] string = new String[]{"Без AI", "Запит до AI", "Стан схеми", "Нотатки"};
-      int index2 = (this.w - 19) / 4;
+      String[] string = new String[]{"Без AI", "Стан схеми", "Нотатки для AI"};
+      int index2 = (this.w - 16) / 3;
 
-      for (int index = 0; index < 4; index++) {
+      for (int index = 0; index < 3; index++) {
          this.button(30 + index, 8 + index * index2, 26, index2 - 3, string[index], index == this.tab);
       }
 
@@ -184,17 +168,7 @@ public final class GuiAiWorkshop extends GuiScreen {
          this.button(2, 8, 111, this.w - 16, "Автодекор підлоги · перегляд", false);
          this.button(1, 8, 153, index7, "Дрібні порожнини", false);
          this.button(4, 12 + index7, 153, index7, "Палітра споруди", false);
-      } else if (this.tab == 1) {
-         for (int index3 = 0; index3 < AiWorkshop.Role.values().length; index3++) {
-            int index4 = index3 % 3;
-            int index5 = index3 / 3;
-            int index6 = (this.w - 14) / 3;
-            this.button(10 + index3, 8 + index4 * index6, 76 + index5 * 19, index6 - 4, AiWorkshop.Role.values()[index3].label, this.role.ordinal() == index3);
-         }
-
-         this.createField(this.draft, 131, 1200);
-         this.button(5, 8, 152, this.w - 16, "Підготувати попередній перегляд", false);
-      } else if (this.tab == 3) {
+      } else if (this.tab == 2) {
          this.createField(this.notes, 81, 1500);
          this.button(6, 8, 105, index7, this.notesEnabled ? "Додавати до AI: так" : "Додавати до AI: ні", this.notesEnabled);
          this.button(7, 12 + index7, 105, index7, "Очистити введене", false);
@@ -209,13 +183,10 @@ public final class GuiAiWorkshop extends GuiScreen {
             this.mc.displayGuiScreen(this.parent);
          } else if (!this.busy) {
             this.remember();
-            if (id2 >= 30 && id2 < 34) {
+            if (id2 >= 30 && id2 < 33) {
                this.picker = 0;
                this.tab = id2 - 30;
                this.status = "";
-               this.rebuild();
-            } else if (id2 >= 10 && id2 < 10 + AiWorkshop.Role.values().length) {
-               this.role = AiWorkshop.Role.values()[id2 - 10];
                this.rebuild();
             } else if (this.picker != 0) {
                if (id2 == 90) {
@@ -253,18 +224,6 @@ public final class GuiAiWorkshop extends GuiScreen {
                StudioConfig.aiMemoryEnabled = this.notesEnabled;
                StudioConfig.sync(true);
                this.status = "Нотатки збережено.";
-            } else if (id2 == 5) {
-               this.busy = true;
-               this.status = "AI готує варіант…";
-               this.rebuild();
-
-               try {
-                  AiService.generateRoleAsync(this.source, this.role, this.draft, this::done);
-               } catch (RuntimeException runtimeException) {
-                  this.busy = false;
-                  this.status = "Не вдалося надіслати запит.";
-                  this.rebuild();
-               }
             } else if (id2 == 1 || id2 == 2 || id2 == 4 || id2 == 21) {
                int index = id2 == 21 ? 0 : this.style;
                int index2 = id2 == 21 ? 0 : this.pattern;
@@ -333,8 +292,9 @@ public final class GuiAiWorkshop extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
+      DarkPurpleStyle.backdrop(this.width, this.height);
       UiTheme.drawPanel(this.x, this.y, this.w, this.h, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.line("Помічник схем", 10, UiTheme.TEXT_PRIMARY);
+      this.line("Помічник без AI", 10, UiTheme.TEXT_PRIMARY);
       if (this.tab == 0) {
          if (this.picker != 0) {
             this.line(this.picker == 1 ? "Стилі матеріалів" : "Візерунки підлоги", 53, UiTheme.TEXT_PRIMARY);
@@ -342,14 +302,9 @@ public final class GuiAiWorkshop extends GuiScreen {
          } else {
             this.line("Автодекор · змінює блоки підлоги без AI", 53, UiTheme.TEXT_PRIMARY);
             this.line("Інші дії без AI", 140, UiTheme.TEXT_DIM);
-            this.line("Спочатку перегляд, потім застосування. Можна скасувати через Undo.", 179, UiTheme.TEXT_MUTED);
+            this.line("Спочатку перегляд, потім застосування. Стара схема лишиться.", 179, UiTheme.TEXT_MUTED);
          }
       } else if (this.tab == 1) {
-         this.line("Роль: " + this.role.label, 53, UiTheme.TEXT_PRIMARY);
-         this.line(ROLE_HINT[Math.min(this.role.ordinal(), ROLE_HINT.length - 1)], 64, UiTheme.TEXT_MUTED);
-         this.line("Уточнення до запиту (необов’язково)", 119, UiTheme.TEXT_DIM);
-         this.line("Використовується вибраний AI-провайдер.", 174, UiTheme.TEXT_MUTED);
-      } else if (this.tab == 2) {
          this.line("Що є у схемі зараз (без змін і без AI)", 53, UiTheme.TEXT_PRIMARY);
          byte value = 70;
 
