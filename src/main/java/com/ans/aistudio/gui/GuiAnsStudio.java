@@ -3086,7 +3086,7 @@ public class GuiAnsStudio extends GuiScreen {
    private void drawSettingsTab() {
       int max2 = Math.max(12, (this.width - 490) / 2);
       UiTheme.drawPanel(max2 - 6, 35, this.width - 2 * max2 + 12, 146, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.8.0 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
+      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.9.0 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
       this.label("F10  інструменти сцени    F4  чистий вигляд", max2 + 3, 164, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
    }
 
