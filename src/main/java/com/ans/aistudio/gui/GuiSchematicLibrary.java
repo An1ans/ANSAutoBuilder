@@ -4,7 +4,6 @@ import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.SchematicDownload;
 import com.ans.aistudio.core.SchematicImport;
 import com.ans.aistudio.core.StudioDocument;
-import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.github.lunatrius.schematica.Schematica;
 import java.awt.Desktop;
@@ -115,7 +114,7 @@ public final class GuiSchematicLibrary extends GuiScreen {
    }
 
    private DarkPurpleStyle.StyledButton add(int index, int index2, int index3, int index4, int index5, String text, boolean flag) {
-      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(index, index2, index3, Math.max(1, index4), index5, text, flag);
+      DarkPurpleStyle.StyledButton styledButton = new DarkPurpleStyle.StyledButton(index, index2, index3, Math.max(1, index4), index5, text, flag && (index > 3 && index < 100)).chosen(flag && (index <= 3 || index >= 100));
       this.buttonList.add(styledButton);
       return styledButton;
    }
@@ -327,9 +326,7 @@ public final class GuiSchematicLibrary extends GuiScreen {
                   return;
                case 21:
                   if (this.preview != null) {
-                     StudioDocument activeDocument = ClientProxy.getActiveDocument();
-                     activeDocument.acceptGenerated(this.preview.document);
-                     this.mc.displayGuiScreen(new GuiAnsStudio(activeDocument, 0));
+                     GuiAnsStudio.open(this.preview.document);
                   }
 
                   return;
@@ -502,7 +499,7 @@ public final class GuiSchematicLibrary extends GuiScreen {
          int index2 = min3 / 24;
          if (index2 >= 1) {
             min3 = index2 * 24;
-            drawRect(index, bodyY2, index + min3, bodyY2 + min3, -15264484);
+            drawRect(index, bodyY2, index + min3, bodyY2 + min3, UiTheme.BG_INPUT);
             Tessellator instance2 = Tessellator.instance;
             GL11.glDisable(3553);
             instance2.startDrawingQuads();
@@ -526,19 +523,19 @@ public final class GuiSchematicLibrary extends GuiScreen {
             GL11.glEnable(3553);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             if (bodyY2 + min3 + 11 < this.height - 70) {
-               this.drawString(this.fontRendererObj, "Вигляд згори", index, bodyY2 + min3 + 3, -7035976);
+               this.drawString(this.fontRendererObj, "Вигляд згори", index, bodyY2 + min3 + 3, DarkPurpleStyle.TEXT_MUTED);
             }
          }
       }
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      DarkPurpleStyle.drawOrnatePanel(this.left, this.top, this.w, this.height - 12);
+      DarkPurpleStyle.drawOrnatePanel(this.left - 5, this.top, this.w + 10, this.height - this.top - 2);
       this.drawString(this.fontRendererObj, "ANS AI Studio / Бібліотека схем", this.left + 5, this.top + 5, DarkPurpleStyle.ACCENT_GLOW);
       if (this.query != null) {
-         this.query.drawTextBox();
+         DarkPurpleStyle.field(this.query);
          if (!this.query.isFocused() && this.query.getText().isEmpty()) {
-            this.drawString(this.fontRendererObj, this.mode < 2 ? "Пошук за назвою" : "Пряме HTTPS-посилання на файл", this.left + 8, this.top + 47, -7035976);
+            this.drawString(this.fontRendererObj, this.mode < 2 ? "Пошук за назвою" : "Пряме HTTPS-посилання на файл", this.left + 8, this.top + 47, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 
@@ -548,12 +545,12 @@ public final class GuiSchematicLibrary extends GuiScreen {
             this.page + 1 + "/" + Math.max(1, (this.files.size() + this.pageSize - 1) / this.pageSize) + " | " + this.files.size(),
             this.left + 90,
             this.height - 65,
-            -7035976
+            DarkPurpleStyle.TEXT_MUTED
          );
       }
 
       String text = this.status == null ? "" : this.status;
-      int index3 = this.preview != null ? DarkPurpleStyle.ACCENT_GLOW : -7035976;
+      int index3 = this.preview != null ? DarkPurpleStyle.ACCENT_GLOW : DarkPurpleStyle.TEXT_MUTED;
       String trimStringToWidth2 = this.fontRendererObj.trimStringToWidth(text, this.w - 10);
       this.drawString(this.fontRendererObj, trimStringToWidth2, this.left + 4, this.height - 47, index3);
       if (trimStringToWidth2.length() < text.length()) {

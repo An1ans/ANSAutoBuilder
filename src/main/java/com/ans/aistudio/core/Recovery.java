@@ -35,49 +35,7 @@ public final class Recovery {
          String name7 = studioDocument26.getName();
          io.execute(() -> {
             try {
-               Files.createDirectories(path3);
-               Path path4 = path3.resolve("writing.tmp");
-               DataOutputStream dataOutputStream2 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(path4))));
-
-               try {
-                  dataOutputStream2.writeInt(1095652102);
-                  dataOutputStream2.writeUTF(name7);
-                  dataOutputStream2.writeInt(snapshot3.width);
-                  dataOutputStream2.writeInt(snapshot3.height);
-                  dataOutputStream2.writeInt(snapshot3.length);
-                  int value208 = 0;
-
-                  while (value208 < snapshot3.voxels.length) {
-                     BlockEntry blockEntry55 = snapshot3.voxels[value208];
-                     int value209 = value208 + 1;
-
-                     while (value209 < snapshot3.voxels.length && blockEntry55.equals(snapshot3.voxels[value209])) {
-                        value209++;
-                     }
-
-                     dataOutputStream2.writeInt(value209 - value208);
-                     dataOutputStream2.writeUTF(blockEntry55.getSpec());
-                     value208 = value209;
-                  }
-               } catch (Throwable throwable15) {
-                  try {
-                     dataOutputStream2.close();
-                  } catch (Throwable throwable16) {
-                     throwable15.addSuppressed(throwable16);
-                  }
-
-                  throw throwable15;
-               }
-
-               dataOutputStream2.close();
-               Path path5 = path3.resolve(System.currentTimeMillis() + ".ans");
-
-               try {
-                  Files.move(path4, path5, StandardCopyOption.ATOMIC_MOVE);
-               } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException2) {
-                  Files.move(path4, path5);
-               }
-
+               write(path3.resolve(System.currentTimeMillis() + ".ans"), name7, snapshot3);
                File[] fileArray4 = files(path3);
 
                for (int index288 = 8; index288 < fileArray4.length; index288++) {
@@ -89,6 +47,33 @@ public final class Recovery {
                busy = false;
             }
          });
+      }
+   }
+
+   /** Writes the whole file aside and only then puts it in place. */
+   static void write(Path file, String name, StudioDocument.Snapshot snapshot) throws IOException {
+      Files.createDirectories(file.getParent());
+      Path part = file.resolveSibling(file.getFileName() + ".tmp");
+      try (DataOutputStream out = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(Files.newOutputStream(part))))) {
+         out.writeInt(1095652102);
+         out.writeUTF(name);
+         out.writeInt(snapshot.width);
+         out.writeInt(snapshot.height);
+         out.writeInt(snapshot.length);
+         int from = 0;
+         while (from < snapshot.voxels.length) {
+            BlockEntry block = snapshot.voxels[from];
+            int to = from + 1;
+            while (to < snapshot.voxels.length && block.equals(snapshot.voxels[to])) to++;
+            out.writeInt(to - from);
+            out.writeUTF(block.getSpec());
+            from = to;
+         }
+      }
+      try {
+         Files.move(part, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+      } catch (AtomicMoveNotSupportedException e) {
+         Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);
       }
    }
 

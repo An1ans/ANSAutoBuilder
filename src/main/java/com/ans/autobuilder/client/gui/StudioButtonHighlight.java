@@ -9,7 +9,7 @@ public final class StudioButtonHighlight {
    }
 
    static int color(double amount) {
-      return java.awt.Color.HSBtoRGB((float)(amount / (2 * Math.PI)), 0.78f, 1f);
+      return DarkPurpleStyle.mix(DarkPurpleStyle.ACCENT_GLOW, 0xFFFFFF, (float)(Math.sin(amount) + 1) * 0.5F);
    }
 
    private static void v(Tessellator tessellator, int value, int value2, int value3) {

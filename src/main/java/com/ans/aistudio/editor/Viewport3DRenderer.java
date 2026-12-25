@@ -4,6 +4,8 @@ import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.StudioDocument;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.Tessellator;
@@ -36,6 +38,12 @@ public class Viewport3DRenderer {
    public Viewport3DRenderer.HandleType activeHandle = null;
    public Viewport3DRenderer.PickHit hoveredHit = null;
    public boolean hasPreviewBox = false;
+
+   /** Tilt while dragging: never under the model. */
+   public static float orbit(float pitch) {
+      return Math.max(0.0F, Math.min(89.0F, pitch));
+   }
+
    public int previewMinX;
    public int previewMinY;
    public int previewMinZ;
@@ -55,6 +63,9 @@ public class Viewport3DRenderer {
    private int cachedFaceCount;
    private WeakReference<StudioDocument> cachedDoc = new WeakReference<>(null);
    public boolean grid;
+   private static final Queue<Integer> DEAD_LISTS = new ConcurrentLinkedQueue<>();
+   private int lists;
+   private final long[] listKeys = {-1, -1};
 
    private boolean textured() {
       return this.useRealTextures && this.viewMode == 0;
@@ -80,13 +91,23 @@ public class Viewport3DRenderer {
    }
 
    private float getBaseScale(StudioDocument studioDocument, int index, int index2) {
-      int max2 = Math.max(studioDocument.getWidth(), Math.max(studioDocument.getHeight(), studioDocument.getLength()));
-      return Math.min(index, index2) * 0.62F / Math.max(1, max2) * this.zoom;
+      double across = Math.max(1.0, Math.hypot(studioDocument.getWidth(), studioDocument.getLength()));
+      // the same scale at every tilt, so turning never makes the build jump
+      double up = Math.hypot(studioDocument.getHeight(), across * 0.7);
+      return (float)Math.min(index * 0.92 / across, index2 * 0.88 / up) * this.zoom;
+   }
+
+   /** Turns the camera back to the default corner with the whole build in view. */
+   public void fit() {
+      this.yaw = 38.0F;
+      this.pitch = 28.0F;
+      this.zoom = 1.0F;
+      this.panX = this.panY = 0.0F;
    }
 
    public float[] project(StudioDocument studioDocument, float scale, float scale2, float scale3, int index, int index2, int index3, int index4) {
       float scale4 = index + index3 * 0.5F + this.panX;
-      float scale5 = index2 + index4 * 0.52F + this.panY;
+      float scale5 = index2 + index4 * 0.5F + this.panY;
       float baseScale = this.getBaseScale(studioDocument, index3, index4);
       float scale6 = scale - studioDocument.getWidth() * 0.5F;
       float scale7 = scale2 - studioDocument.getHeight() * 0.5F;
@@ -177,7 +198,8 @@ public class Viewport3DRenderer {
                for (int index5 = 0; index5 < studioDocument.getWidth(); index2++) {
                   BlockEntry displayBlock2 = this.displayBlock(studioDocument, index5, index3, index4);
                   if (!displayBlock2.isAir()) {
-                     boolean transparent = displayBlock2.isTransparent();
+                     // stairs, fences and the like must also be drawn next to each other
+                     boolean transparent = displayBlock2.isTransparent() && (displayBlock2.block instanceof net.minecraft.block.BlockLeavesBase || !BlockModels.shaped(displayBlock2));
                      byte value = 0;
                      if (fast) {
                         if (this.isFaceVisible(studioDocument, index5, index3 + 1, index4, index, transparent)) {
@@ -222,7 +244,7 @@ public class Viewport3DRenderer {
                               this.faces = Arrays.copyOf(this.faces, this.surface.length);
                            }
 
-                           this.faces[this.surfaceCount] = (byte)(value | (transparent ? 64 : 0));
+                           this.faces[this.surfaceCount] = (byte)(value | (displayBlock2.isTransparent() ? 64 : 0));
                            this.cachedFaceCount = this.cachedFaceCount + Integer.bitCount(value);
                         }
 
@@ -245,7 +267,7 @@ public class Viewport3DRenderer {
    private double[][] cameraRay(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6) {
       double baseScale = this.getBaseScale(studioDocument, index5, index6);
       double amount = (index - index3 - index5 * 0.5 - this.panX) / baseScale;
-      double amount2 = (index4 + index6 * 0.52 + this.panY - index2) / baseScale;
+      double amount2 = (index4 + index6 * 0.5 + this.panY - index2) / baseScale;
       double sin2 = Math.sin(Math.toRadians(this.yaw));
       double cos2 = Math.cos(Math.toRadians(this.yaw));
       double sin3 = Math.sin(Math.toRadians(this.pitch));
@@ -270,6 +292,24 @@ public class Viewport3DRenderer {
          int floor3 = (int)Math.floor(cameraRay2[0][2] + amount * cameraRay2[1][2]);
          return studioDocument.inBounds(floor2, index3, floor3) ? new Viewport3DRenderer.PickHit(floor2, index3, floor3, 0, 0, 0, (float)(-amount)) : null;
       }
+   }
+
+   /** The cell of a horizontal plane under the mouse, also outside of the scene. */
+   public int[] ground(StudioDocument doc, int mouseX, int mouseY, int[] view, int y) {
+      double[][] ray = this.cameraRay(doc, mouseX, mouseY, view[0], view[1], view[2], view[3]);
+      if (Math.abs(ray[1][1]) < 0.05) return null;
+      double t = (y + 1 - ray[0][1]) / ray[1][1];
+      return new int[]{(int)Math.floor(ray[0][0] + t * ray[1][0]), y, (int)Math.floor(ray[0][2] + t * ray[1][2])};
+   }
+
+   /** Keeps the picture still when the scene is swapped for one that has grown by dx and dz towards the origin. */
+   public void keep(StudioDocument from, StudioDocument to, int dx, int dz, int[] view) {
+      float x = from.getWidth() * 0.5F, y = from.getHeight() * 0.5F, z = from.getLength() * 0.5F;
+      float[] before = this.project(from, x, y, z, view[0], view[1], view[2], view[3]);
+      this.zoom *= this.getBaseScale(from, view[2], view[3]) / this.getBaseScale(to, view[2], view[3]);
+      float[] after = this.project(to, x + dx, y, z + dz, view[0], view[1], view[2], view[3]);
+      this.panX += before[0] - after[0];
+      this.panY += before[1] - after[1];
    }
 
    public Viewport3DRenderer.PickHit pickVoxel(StudioDocument studioDocument, int index, int index2, int index3, int index4, int index5, int index6) {
@@ -402,7 +442,6 @@ public class Viewport3DRenderer {
          this.drawVoxelPass(studioDocument, studioDocument.getHeight() - 1, false);
          GL11.glEnable(3042);
          GL11.glBlendFunc(770, 771);
-         GL11.glDepthMask(false);
          this.drawVoxelPass(studioDocument, studioDocument.getHeight() - 1, true);
       } finally {
          GL11.glPopMatrix();
@@ -417,6 +456,7 @@ public class Viewport3DRenderer {
    public void render(StudioDocument studioDocument, int index, int index2, int index3, int index4) {
       if (studioDocument != null && index3 > 10 && index4 > 10) {
          long nanoTime2 = System.nanoTime();
+         for (Integer dead; (dead = DEAD_LISTS.poll()) != null; ) GL11.glDeleteLists(dead, 2);
          Minecraft minecraft2 = Minecraft.getMinecraft();
          ScaledResolution scaledResolution = new ScaledResolution(minecraft2, minecraft2.displayWidth, minecraft2.displayHeight);
          int scaleFactor = scaledResolution.getScaleFactor();
@@ -429,7 +469,7 @@ public class Viewport3DRenderer {
          GL11.glEnable(3089);
          GL11.glScissor(Math.max(0, index5), Math.max(0, index6), Math.max(0, index7), Math.max(0, index8));
          float scale = index + index3 * 0.5F + this.panX;
-         float scale2 = index2 + index4 * 0.52F + this.panY;
+         float scale2 = index2 + index4 * 0.5F + this.panY;
          float baseScale = this.getBaseScale(studioDocument, index3, index4);
          GL11.glTranslatef(scale, scale2, 400.0F);
          GL11.glScalef(baseScale, -baseScale, baseScale);
@@ -452,9 +492,7 @@ public class Viewport3DRenderer {
          this.drawVoxelPass(studioDocument, index9, false);
          GL11.glEnable(3042);
          GL11.glBlendFunc(770, 771);
-         GL11.glDepthMask(false);
          this.drawVoxelPass(studioDocument, index9, true);
-         GL11.glDepthMask(true);
          if (!this.cinematic) {
             this.drawWireBox(0.0F, 0.0F, 0.0F, studioDocument.getWidth(), studioDocument.getHeight(), studioDocument.getLength(), 0.22F, 0.74F, 0.97F, 0.5F, 1.1F);
             this.drawLayerOutline(0.0F, studioDocument.activeLayer, 0.0F, studioDocument.getWidth(), studioDocument.getLength(), 0.06F, 0.73F, 0.51F, 0.85F);
@@ -556,6 +594,7 @@ public class Viewport3DRenderer {
    private void drawVoxelPass(StudioDocument studioDocument, int index, boolean flag) {
       if (this.textured()) {
          GL11.glEnable(3553);
+         GL11.glEnable(3008);
          Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.locationBlocksTexture);
       } else {
          GL11.glDisable(3553);
@@ -565,9 +604,36 @@ public class Viewport3DRenderer {
          GL11.glPolygonMode(1032, 6913);
       }
 
-      Tessellator instance2 = Tessellator.instance;
-      instance2.startDrawingQuads();
       this.updateSurface(studioDocument, index);
+      int pass = flag ? 1 : 0;
+      long key = this.cacheBuildCount * 8 + Math.min(this.viewMode, 3) * 2 + (this.textured() ? 1 : 0);
+      if (this.lists == 0) this.lists = GL11.glGenLists(2);
+      if (this.listKeys[pass] != key) {
+         this.listKeys[pass] = key;
+         GL11.glNewList(this.lists + pass, GL11.GL_COMPILE);
+         this.drawFaces(studioDocument, index, flag);
+         GL11.glEndList();
+      }
+
+      GL11.glCallList(this.lists + pass);
+      if (this.viewMode == 3) {
+         GL11.glPolygonMode(1032, 6914);
+      }
+
+      GL11.glDisable(3553);
+   }
+
+   /** Lists can only be deleted on the render thread, so the collector just queues them. */
+   @Override
+   protected void finalize() {
+      if (this.lists != 0) DEAD_LISTS.add(this.lists);
+   }
+
+   private void drawFaces(StudioDocument studioDocument, int index, boolean flag) {
+      Tessellator instance2 = Tessellator.instance;
+      int[] models = new int[96];
+      int modelCount = 0;
+      instance2.startDrawingQuads();
 
       for (int index2 = 0; index2 < this.surfaceCount; index2++) {
          if (!fast || (this.faces[index2] & 64) != 0 == flag) {
@@ -579,7 +645,12 @@ public class Viewport3DRenderer {
             BlockEntry displayBlock2 = this.displayBlock(studioDocument, index4, index7, index6);
             if (!displayBlock2.isAir()) {
                boolean flag2 = fast ? flag : displayBlock2.isTransparent();
-               if (flag2 == flag) {
+               if (flag2 == flag && this.textured() && BlockModels.shaped(displayBlock2)) {
+                  if (modelCount == models.length) models = Arrays.copyOf(models, modelCount * 2);
+                  models[modelCount++] = index4;
+                  models[modelCount++] = index7;
+                  models[modelCount++] = index6;
+               } else if (flag2 == flag) {
                   int index8 = this.textured()
                      ? 16777215
                      : (this.viewMode == 1 ? GROUP_COLORS[StudioDocument.materialGroup(displayBlock2)] : (this.viewMode >= 2 ? 7849967 : displayBlock2.getColorRGB()));
@@ -742,11 +813,14 @@ public class Viewport3DRenderer {
       }
 
       instance2.draw();
-      if (this.viewMode == 3) {
-         GL11.glPolygonMode(1032, 6914);
+      if (modelCount > 0) {
+         new BlockModels() {
+            @Override
+            BlockEntry at(int x, int y, int z) {
+               return y > index ? BlockEntry.AIR : Viewport3DRenderer.this.displayBlock(studioDocument, x, y, z);
+            }
+         }.draw(models, modelCount);
       }
-
-      GL11.glDisable(3553);
    }
 
    private void addFace(
@@ -776,11 +850,14 @@ public class Viewport3DRenderer {
          IIcon iIcon = null;
 
          try {
-            iIcon = blockEntry.block.getIcon(index, blockEntry.meta);
+            BlockEntry look = blockEntry.look();
+            // shortcut: shapes are drawn as full cubes of their material, like stairs and slabs here
+            iIcon = look.block.getIcon(index, look.meta);
          } catch (Throwable throwable) {
          }
 
          if (iIcon != null) {
+            if (index == 1 && blockEntry.block == net.minecraft.init.Blocks.grass) tessellator.setColorOpaque_I(0x91BD59);
             tessellator.addVertexWithUV(scale, scale2, scale3, iIcon.getMinU(), iIcon.getMaxV());
             tessellator.addVertexWithUV(scale4, scale5, scale6, iIcon.getMaxU(), iIcon.getMaxV());
             tessellator.addVertexWithUV(scale7, scale8, scale9, iIcon.getMaxU(), iIcon.getMinV());

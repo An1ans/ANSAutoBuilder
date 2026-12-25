@@ -71,94 +71,61 @@ public final class SkinStatueGenerator {
       }
    }
 
-   private static StudioDocument buildFromImage(BufferedImage bufferedImage, String text) {
-      StudioDocument studioDocument = new StudioDocument(text, 16, 32, 8);
-      boolean flag = bufferedImage.getHeight() >= 64;
-      drawBox(studioDocument, bufferedImage, 0, 0, 2, 4, 12, 4, 4, 20, 0, 20, 8, 20, 12, 20, 4, 16, 8, 16);
-      if (flag) {
-         drawBox(studioDocument, bufferedImage, 8, 0, 2, 4, 12, 4, 20, 52, 16, 52, 24, 52, 28, 52, 20, 48, 24, 48);
-      } else {
-         drawBox(studioDocument, bufferedImage, 8, 0, 2, 4, 12, 4, 4, 20, 0, 20, 8, 20, 12, 20, 4, 16, 8, 16);
+   public static StudioDocument buildFromImage(BufferedImage skin, String name) {
+      if (skin.getWidth() < 64 || skin.getHeight() < 32) throw new IllegalArgumentException("Це не скін: потрібна картинка 64×32 або 64×64");
+      if (skin.getWidth() > 64) {
+         BufferedImage small = new BufferedImage(64, skin.getHeight() * 64 / skin.getWidth(), BufferedImage.TYPE_INT_ARGB);
+         small.createGraphics().drawImage(skin, 0, 0, small.getWidth(), small.getHeight(), null);
+         skin = small;
       }
-
-      drawBox(studioDocument, bufferedImage, 4, 12, 2, 8, 12, 4, 20, 20, 16, 20, 28, 20, 32, 20, 20, 16, 28, 16);
-      drawBox(studioDocument, bufferedImage, 0, 12, 2, 4, 12, 4, 44, 20, 40, 20, 48, 20, 52, 20, 44, 16, 48, 16);
-      if (flag) {
-         drawBox(studioDocument, bufferedImage, 12, 12, 2, 4, 12, 4, 36, 52, 32, 52, 40, 52, 44, 52, 36, 48, 40, 48);
-      } else {
-         drawBox(studioDocument, bufferedImage, 12, 12, 2, 4, 12, 4, 44, 20, 40, 20, 48, 20, 52, 20, 44, 16, 48, 16);
-      }
-
-      drawBox(studioDocument, bufferedImage, 4, 24, 0, 8, 8, 8, 8, 8, 0, 8, 16, 8, 24, 8, 8, 0, 16, 0);
-      return studioDocument;
+      StudioDocument doc = new StudioDocument(name, 16, 32, 8);
+      boolean tall = skin.getHeight() >= 64;
+      // "slim" skins have arms three pixels wide and leave this column empty
+      int arm = tall && skin.getRGB(54, 20) >>> 24 < 64 ? 3 : 4;
+      // old skins draw the hat layer only when it is not a solid rectangle
+      boolean hat = tall;
+      for (int x = 32; x < 64 && !hat; x++) for (int y = 0; y < 16 && !hat; y++) hat = skin.getRGB(x, y) >>> 24 < 128;
+      box(doc, skin, 4, 24, 0, 8, 8, 8, 0, 0, hat ? 32 : -1, 0, false);
+      box(doc, skin, 4, 12, 2, 8, 12, 4, 16, 16, tall ? 16 : -1, 32, false);
+      box(doc, skin, 4 - arm, 12, 2, arm, 12, 4, 40, 16, tall ? 40 : -1, 32, false);
+      box(doc, skin, 4, 0, 2, 4, 12, 4, 0, 16, tall ? 0 : -1, 32, false);
+      // old skins have one arm and one leg: the other side is their mirror image
+      box(doc, skin, 12, 12, 2, arm, 12, 4, tall ? 32 : 40, tall ? 48 : 16, tall ? 48 : -1, 48, !tall);
+      box(doc, skin, 8, 0, 2, 4, 12, 4, tall ? 16 : 0, tall ? 48 : 16, tall ? 0 : -1, 48, !tall);
+      return doc;
    }
 
-   private static void drawBox(
-      StudioDocument studioDocument,
-      BufferedImage bufferedImage,
-      int index,
-      int index2,
-      int index3,
-      int index4,
-      int index5,
-      int index6,
-      int index7,
-      int index8,
-      int index9,
-      int index10,
-      int index11,
-      int index12,
-      int index13,
-      int index14,
-      int index15,
-      int index16,
-      int index17,
-      int index18
-   ) {
-      for (int index19 = 0; index19 < index4; index19++) {
-         for (int index20 = 0; index20 < index5; index20++) {
-            putPixel(studioDocument, bufferedImage, index + index19, index2 + (index5 - 1 - index20), index3, index7 + index19, index8 + index20);
+   /** One body part: {@code (u, v)} is its corner in the skin, {@code (ou, ov)} that of the layer worn over it. */
+   private static void box(StudioDocument doc, BufferedImage skin, int x, int y, int z, int w, int h, int d, int u, int v, int ou, int ov, boolean mirror) {
+      for (int i = 0; i < w; i++) {
+         int px = x + (mirror ? w - 1 - i : i);
+         for (int j = 0; j < h; j++) {
+            put(doc, skin, px, y + h - 1 - j, z, u + d + i, v + d + j, ou, ov, u, v);
+            put(doc, skin, x + (mirror ? i : w - 1 - i), y + h - 1 - j, z + d - 1, u + 2 * d + w + i, v + d + j, ou, ov, u, v);
          }
       }
-
-      for (int index21 = 0; index21 < index4; index21++) {
-         for (int index26 = 0; index26 < index5; index26++) {
-            putPixel(studioDocument, bufferedImage, index + (index4 - 1 - index21), index2 + (index5 - 1 - index26), index3 + index6 - 1, index13 + index21, index14 + index26);
-         }
+      for (int i = 0; i < d; i++) for (int j = 0; j < h; j++) {
+         put(doc, skin, x + (mirror ? w - 1 : 0), y + h - 1 - j, z + d - 1 - i, u + i, v + d + j, ou, ov, u, v);
+         put(doc, skin, x + (mirror ? 0 : w - 1), y + h - 1 - j, z + i, u + d + w + i, v + d + j, ou, ov, u, v);
       }
-
-      for (int index22 = 0; index22 < index6; index22++) {
-         for (int index27 = 0; index27 < index5; index27++) {
-            putPixel(studioDocument, bufferedImage, index, index2 + (index5 - 1 - index27), index3 + (index6 - 1 - index22), index9 + index22, index10 + index27);
-         }
-      }
-
-      for (int index23 = 0; index23 < index6; index23++) {
-         for (int index28 = 0; index28 < index5; index28++) {
-            putPixel(studioDocument, bufferedImage, index + index4 - 1, index2 + (index5 - 1 - index28), index3 + index23, index11 + index23, index12 + index28);
-         }
-      }
-
-      for (int index24 = 0; index24 < index4; index24++) {
-         for (int index29 = 0; index29 < index6; index29++) {
-            putPixel(studioDocument, bufferedImage, index + index24, index2 + index5 - 1, index3 + index29, index15 + index24, index16 + index29);
-         }
-      }
-
-      for (int index25 = 0; index25 < index4; index25++) {
-         for (int index30 = 0; index30 < index6; index30++) {
-            putPixel(studioDocument, bufferedImage, index + index25, index2, index3 + index30, index17 + index25, index18 + index30);
-         }
+      for (int i = 0; i < w; i++) for (int j = 0; j < d; j++) {
+         int px = x + (mirror ? w - 1 - i : i);
+         put(doc, skin, px, y + h - 1, z + j, u + d + i, v + j, ou, ov, u, v);
+         put(doc, skin, px, y, z + j, u + d + w + i, v + j, ou, ov, u, v);
       }
    }
 
-   private static void putPixel(StudioDocument studioDocument, BufferedImage bufferedImage, int index, int index2, int index3, int index4, int index5) {
-      if (index4 >= 0 && index5 >= 0 && index4 < bufferedImage.getWidth() && index5 < bufferedImage.getHeight()) {
-         int rgb = bufferedImage.getRGB(index4, index5);
-         if ((rgb >>> 24 & 0xFF) >= 64) {
-            BlockEntry nearestBlock2 = PixelArtConverter.nearestBlock(rgb);
-            studioDocument.setBlockRaw(index, index2, index3, nearestBlock2);
-         }
+   private static void put(StudioDocument doc, BufferedImage skin, int x, int y, int z, int tx, int ty, int ou, int ov, int u, int v) {
+      int rgb = skin.getRGB(tx, ty);
+      if (ou >= 0) {
+         int over = skin.getRGB(tx - u + ou, ty - v + ov);
+         if (over >>> 24 >= 128) rgb = over;
       }
+      // a see-through pixel would leave a hole: take the nearest one above or below in the skin
+      for (int step = 1; rgb >>> 24 < 64 && step < 12; step++) {
+         rgb = skin.getRGB(tx, Math.max(0, ty - step));
+         if (rgb >>> 24 < 64) rgb = skin.getRGB(tx, Math.min(skin.getHeight() - 1, ty + step));
+      }
+      if (rgb >>> 24 >= 64) doc.setBlockRaw(x, y, z, PixelArtConverter.nearestBlock(rgb));
    }
 }

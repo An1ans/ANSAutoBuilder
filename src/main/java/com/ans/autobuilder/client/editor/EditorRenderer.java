@@ -352,7 +352,7 @@ public class EditorRenderer {
                                     }
                                  }
                               }
-                           )
+                           ).world()
                         );
                         mouseEvent.setCanceled(true);
                         return;

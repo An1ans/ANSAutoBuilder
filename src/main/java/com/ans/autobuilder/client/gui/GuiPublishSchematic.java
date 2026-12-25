@@ -135,9 +135,9 @@ public class GuiPublishSchematic extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lПублікація схеми на сервер", this.panelX + this.panelW / 2, this.panelY + 12, -1906448);
-      this.drawCenteredString(this.fontRendererObj, "§7Оберіть категорію для: §e" + this.file.getName(), this.panelX + this.panelW / 2, this.panelY + 26, -7035976);
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.drawCenteredString(this.fontRendererObj, "§lПублікація схеми на сервер", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
+      this.drawCenteredString(this.fontRendererObj, "§7Оберіть категорію для: §e" + this.file.getName(), this.panelX + this.panelW / 2, this.panelY + 26, DarkPurpleStyle.TEXT_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
 
       for (int index = 0; index < PublicSchematicManager.CATEGORIES.length; index++) {
          int value3 = this.listY + 4 + index % 5 * this.rowHeight;
@@ -147,14 +147,12 @@ public class GuiPublishSchematic extends GuiScreen {
          }
 
          this.fontRendererObj
-            .drawString(this.fontRendererObj.trimStringToWidth(PublicSchematicManager.CATEGORIES[index], this.listW / 2 - 12), value4 + 5, value3 + 3, -1906448);
+            .drawString(this.fontRendererObj.trimStringToWidth(PublicSchematicManager.CATEGORIES[index], this.listW / 2 - 12), value4 + 5, value3 + 3, DarkPurpleStyle.TEXT_PRIMARY);
       }
 
       if (this.visibility == 2) {
-         this.fontRendererObj.drawString("Імена онлайн / UUID, через кому", this.listX, this.listY + this.listH + 25, -7035976);
-         this.members.drawTextBox();
-      } else {
-         this.fontRendererObj.drawString("Для оновлення проєкту: Бібліотека → Нова версія", this.listX, this.listY + this.listH + 32, -7035976);
+         this.fontRendererObj.drawString("Імена онлайн / UUID, через кому", this.listX, this.listY + this.listH + 25, DarkPurpleStyle.TEXT_MUTED);
+         DarkPurpleStyle.field(this.members);
       }
 
       if (this.errorMsg != null) {

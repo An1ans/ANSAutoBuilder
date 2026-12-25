@@ -61,7 +61,6 @@ public final class PublicSchematicManager {
    private static final Map<UUID, Long> lastDownload = new HashMap<>();
    private static final Map<UUID, Long> lastList = new HashMap<>();
    private static final Map<UUID, Long> lastPost = new HashMap<>();
-   private static long changes;
    private static final long BYTE_WINDOW = 60000L;
    private static final long WINDOW_BYTES = 33554432L;
    private static final Map<UUID, long[]> sentBytes = new HashMap<>();
@@ -69,44 +68,6 @@ public final class PublicSchematicManager {
    private static final Map<String, String> validated = new HashMap<>();
 
    private PublicSchematicManager() {
-   }
-
-   public static synchronized long liveEpoch() {
-      return changes;
-   }
-
-   public static synchronized PublicSchematicManager.PublicEntry liveHead(String text) {
-      if (!validId(text)) {
-         return null;
-      } else {
-         try {
-            PublicSchematicManager.Store store = new PublicSchematicManager.Store(getStorageDir());
-            List<PublicSchematicManager.PublicEntry> list = store.entries();
-
-            for (PublicSchematicManager.PublicEntry publicEntry : list) {
-               if (publicEntry.id.equals(text) && head(list, publicEntry.projectId) == publicEntry) {
-                  return publicEntry;
-               }
-            }
-
-            return null;
-         } catch (IOException ex) {
-            warning(ex);
-            return null;
-         }
-      }
-   }
-
-   public static synchronized String liveSave(EntityPlayerMP player, String text, byte[] bytes) throws IOException {
-      PublicSchematicManager.PublicEntry publicEntry = liveHead(text);
-      if (player != null && publicEntry != null && canEdit(publicEntry, player.getUniqueID(), isAdmin(player))) {
-         PublicSchematicManager.PublicEntry publicEntry2 = new PublicSchematicManager.Store(getStorageDir())
-            .publish(player.getUniqueID(), isAdmin(player), player.getCommandSenderName(), publicEntry.name, publicEntry.category, publicEntry.visibility, publicEntry.members, bytes, text);
-         changes++;
-         return publicEntry2.id;
-      } else {
-         throw new IOException("Версія більше недоступна для редагування");
-      }
    }
 
    private static File getStorageDir() {
@@ -295,7 +256,6 @@ public final class PublicSchematicManager {
       lastPreview.clear();
       lastDownload.clear();
       lastPost.clear();
-      changes++;
    }
 
    private static void warning(Exception ex) {
@@ -314,7 +274,6 @@ public final class PublicSchematicManager {
             for (PublicSchematicManager.PublicEntry publicEntry : list) {
                if (!owner(publicEntry, uuid, flag)) {
                   publicEntry.members = new String[0];
-                  publicEntry.editors = new String[0];
                }
             }
 
@@ -327,7 +286,7 @@ public final class PublicSchematicManager {
    }
 
    public static synchronized String receiveUploadChunk(
-      EntityPlayerMP player, String text, String text2, boolean flag, boolean flag2, byte[] bytes, int value, String text3, String text4
+      EntityPlayerMP player, String text, String text2, boolean flag, boolean flag2, byte[] bytes, int value, String text3
    ) {
       if (player == null) {
          return "Помилка гравця";
@@ -348,10 +307,6 @@ public final class PublicSchematicManager {
                      throw new IOException("Недійсний доступ");
                   }
 
-                  if (text4 == null || !text4.isEmpty() && !validId(text4)) {
-                     throw new IOException("Недійсна базова версія");
-                  }
-
                   if (!transfers.containsKey(uuid) && transfers.size() >= 8) {
                      throw new IOException("Забагато активних завантажень");
                   }
@@ -360,18 +315,18 @@ public final class PublicSchematicManager {
                      throw new IOException("Зачекайте перед новою публікацією");
                   }
 
-                  String[] texts = text4.isEmpty() && value == 2 ? normalizeMembers(text3) : new String[0];
-                  if (text4.isEmpty() && value == 2 && texts.length == 0) {
+                  String[] texts = value == 2 ? normalizeMembers(text3) : new String[0];
+                  if (value == 2 && texts.length == 0) {
                      throw new IOException("Додайте учасника або оберіть приватний доступ");
                   }
 
-                  transfers.put(uuid, new PublicSchematicManager.Upload(text, category(text2), value, texts, text4));
+                  transfers.put(uuid, new PublicSchematicManager.Upload(text, category(text2), value, texts));
                }
 
                PublicSchematicManager.Upload upload = transfers.get(uuid);
                if (upload == null) {
                   throw new IOException("Завантаження не розпочато або прострочено");
-               } else if (!upload.name.equals(text) || !upload.category.equals(category(text2)) || !upload.base.equals(text4)) {
+               } else if (!upload.name.equals(text) || !upload.category.equals(category(text2))) {
                   throw new IOException("Метадані завантаження змінилися");
                } else if (bytes.length > 4194304 - upload.bytes.size()) {
                   throw new IOException("Максимальний розмір файлу 4 МБ");
@@ -390,9 +345,8 @@ public final class PublicSchematicManager {
                            upload.visibility,
                            upload.members,
                            upload.bytes.toByteArray(),
-                           upload.base
+                           ""
                         );
-                     changes++;
                   }
 
                   return null;
@@ -434,61 +388,12 @@ public final class PublicSchematicManager {
       try {
          boolean flag = player != null && new PublicSchematicManager.Store(getStorageDir()).delete(player.getUniqueID(), isAdmin(player), text);
          if (flag) {
-            changes++;
          }
 
          return flag;
       } catch (IOException ex) {
          warning(ex);
          return false;
-      }
-   }
-
-   public static synchronized String comment(EntityPlayerMP player, String text, String text2) {
-      if (player == null) {
-         return "Помилка гравця";
-      } else if (!rate(lastPost, player.getUniqueID(), 1500L)) {
-         return "Зачекайте перед коментарем";
-      } else {
-         try {
-            new PublicSchematicManager.Store(getStorageDir()).comment(player.getUniqueID(), isAdmin(player), player.getCommandSenderName(), text, text2);
-            return null;
-         } catch (IOException ex) {
-            return plain(ex.getMessage(), 160);
-         }
-      }
-   }
-
-   public static synchronized String setAccess(EntityPlayerMP player, String text, int value, String text2) {
-      if (player == null) {
-         return "Помилка гравця";
-      } else if (!rate(lastPost, player.getUniqueID(), 1500L)) {
-         return "Зачекайте перед зміною доступу";
-      } else {
-         try {
-            new PublicSchematicManager.Store(getStorageDir())
-               .access(player.getUniqueID(), isAdmin(player), text, value, value == 2 ? normalizeMembers(text2) : new String[0]);
-            changes++;
-            return null;
-         } catch (IOException ex) {
-            return plain(ex.getMessage(), 160);
-         }
-      }
-   }
-
-   public static synchronized String setEditors(EntityPlayerMP player, String text, String text2) {
-      if (player == null) {
-         return "Помилка гравця";
-      } else if (!rate(lastPost, player.getUniqueID(), 1500L)) {
-         return "Зачекайте перед зміною доступу";
-      } else {
-         try {
-            new PublicSchematicManager.Store(getStorageDir()).editors(player.getUniqueID(), isAdmin(player), text, normalizeMembers(text2));
-            changes++;
-            return null;
-         } catch (IOException ex) {
-            return plain(ex.getMessage(), 160);
-         }
       }
    }
 
@@ -918,10 +823,6 @@ public final class PublicSchematicManager {
 
                      list.add(publicEntry2);
                      this.save(list);
-                     if (publicEntry != null) {
-                        this.dropDraft(publicEntry);
-                     }
-
                      return publicEntry2;
                   } catch (IOException ex) {
                      if (flag2) {
@@ -938,15 +839,6 @@ public final class PublicSchematicManager {
             }
          } else {
             throw new IOException("Недійсна базова версія");
-         }
-      }
-
-      /** Best effort: the index is already saved, so a locked draft file must not fail the operation. */
-      private void dropDraft(PublicSchematicManager.PublicEntry entry) {
-         try {
-            new DraftJournal(this.dir, entry.id + ":" + entry.revision).committed();
-         } catch (IOException ex) {
-            System.err.println("[ANS] " + ex);
          }
       }
 
@@ -1032,95 +924,12 @@ public final class PublicSchematicManager {
                   list.remove(publicEntry);
                   this.save(list);
                   validated.remove(this.bin(text).getPath());
-                  this.dropDraft(publicEntry);
                   Files.deleteIfExists(this.bin(text).toPath());
                   return true;
                }
             }
 
             return false;
-         }
-      }
-
-      public void comment(UUID uuid, boolean flag, String text, String text2, String text3) throws IOException {
-         List<PublicSchematicManager.PublicEntry> list = this.entries();
-
-         for (PublicSchematicManager.PublicEntry publicEntry : list) {
-            if (publicEntry.id.equals(text2) && PublicSchematicManager.canRead(publicEntry, uuid, flag)) {
-               String text4 = PublicSchematicManager.plain(text3, 180);
-               if (text4.isEmpty()) {
-                  throw new IOException("Коментар порожній");
-               }
-
-               if (publicEntry.comments.size() >= 8) {
-                  publicEntry.comments.remove(0);
-               }
-
-               publicEntry.comments.add(new PublicSchematicManager.Comment(PublicSchematicManager.plain(text, 32), text4, System.currentTimeMillis()));
-               this.save(list);
-               return;
-            }
-         }
-
-         throw new IOException("Немає доступу до версії");
-      }
-
-      public void access(UUID uuid, boolean flag, String text, int visibility, String[] texts) throws IOException {
-         if (PublicSchematicManager.validVisibility(visibility) && texts != null && texts.length <= 16 && (visibility != 2 || texts.length != 0)) {
-            for (String text2 : texts) {
-               try {
-                  UUID.fromString(text2);
-               } catch (IllegalArgumentException ex) {
-                  throw new IOException("Недійсний UUID");
-               }
-            }
-
-            List<PublicSchematicManager.PublicEntry> list = this.entries();
-
-            for (PublicSchematicManager.PublicEntry publicEntry : list) {
-               if (publicEntry.id.equals(text) && PublicSchematicManager.owner(publicEntry, uuid, flag)) {
-                  for (PublicSchematicManager.PublicEntry version : list) {
-                     if (!version.projectId.equals(publicEntry.projectId)) continue;
-                     version.visibility = visibility;
-                     version.members = visibility == 2 ? (String[])texts.clone() : new String[0];
-                     ArrayList<String> list2 = new ArrayList<>(Arrays.asList(version.editors));
-                     list2.retainAll(Arrays.asList(version.members));
-                     version.editors = list2.toArray(new String[0]);
-                  }
-                  this.save(list);
-                  return;
-               }
-            }
-
-            throw new IOException("Доступ може змінити лише власник або адміністратор");
-         } else {
-            throw new IOException("Недійсний доступ");
-         }
-      }
-
-      public void editors(UUID uuid, boolean flag, String text, String[] texts) throws IOException {
-         if (texts != null && texts.length <= 16) {
-            List<PublicSchematicManager.PublicEntry> list = this.entries();
-
-            for (PublicSchematicManager.PublicEntry publicEntry : list) {
-               if (publicEntry.id.equals(text) && PublicSchematicManager.owner(publicEntry, uuid, flag)) {
-                  if (PublicSchematicManager.head(list, publicEntry.projectId) == publicEntry && publicEntry.visibility == 2) {
-                     if (!Arrays.asList(publicEntry.members).containsAll(Arrays.asList(texts))) {
-                        throw new IOException("Редактор спочатку має бути учасником команди");
-                     }
-
-                     publicEntry.editors = (String[])texts.clone();
-                     this.save(list);
-                     return;
-                  }
-
-                  throw new IOException("Редактори доступні лише для поточної командної версії");
-               }
-            }
-
-            throw new IOException("Немає прав на редакторів");
-         } else {
-            throw new IOException("Недійсні редактори");
          }
       }
 
@@ -1184,18 +993,16 @@ public final class PublicSchematicManager {
       final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
       final String name;
       final String category;
-      final String base;
       final int visibility;
       final String[] members;
       long last = System.currentTimeMillis();
       final long started = System.currentTimeMillis();
 
-      Upload(String name, String category, int visibility, String[] members, String base) {
+      Upload(String name, String category, int visibility, String[] members) {
          this.name = name;
          this.category = category;
          this.visibility = visibility;
          this.members = members;
-         this.base = base;
       }
    }
 }

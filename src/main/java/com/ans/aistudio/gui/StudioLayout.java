@@ -43,7 +43,7 @@ public final class StudioLayout {
       this.fieldY = 81;
       this.step = Math.min(24, (index2 - 149) / 7);
       this.barY = index2 - 44;
-      this.view = new int[]{this.left + 1, 53, this.panel - this.left - 2, this.barY - 54};
+      this.view = new int[]{this.left + 1, 53 + SceneTabs.HEIGHT, this.panel - this.left - 2, this.barY - 54 - SceneTabs.HEIGHT};
       this.slotW = Math.min(30, (index - 12) / 10);
       this.slotX = Math.max(6, Math.min(index - 10 * this.slotW - 6, this.left + (this.panel - this.left - 10 * this.slotW) / 2));
       int index4 = 5;
@@ -65,16 +65,14 @@ public final class StudioLayout {
          this.add(22, index - 110, 31, 80, 17, "Зберегти", 0, "Зберегти схему  ·  Ctrl+S");
       }
 
-      if (flag) {
-         EditorSidebarTools.layout(this);
-      } else {
-         int[] intArray2 = flag2 ? new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109} : new int[]{140, 100, 101, 109, 142, 143, 108, 107, 103, 104};
+      if (!flag) {
+         int[] intArray2 = flag2 ? new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109} : new int[]{140, 109, 100, 101, 102, 103, 107, 108, 143, 142, 145, 146, 147, 148, 149, 150, 151};
          String[] string3 = new String[]{"Пензель", "Гумка", "Лінія", "Бокс", "Рамка", "Диск", "Кільце", "Заливка", "Піпетка", "Виділення"};
-         int index11 = this.labels ? Math.min(28, (this.barY - 74) / 10) : Math.min(30, (this.barY - 64) / 5);
+         int index11 = this.labels ? Math.min(28, (this.barY - 74) / intArray2.length) : Math.min(30, (this.barY - 60) / ((intArray2.length + 1) / 2));
 
          for (int index7 = 0; index7 < intArray2.length; index7++) {
             int index8 = intArray2[index7];
-            String text3 = index8 == 140 ? "Камера" : (index8 == 142 ? "Розмір" : (index8 == 143 ? "Заміна" : string3[index8 - 100]));
+            String text3 = index8 == 140 ? "Камера" : (index8 == 142 ? "Розмір" : (index8 == 143 ? "Заміна" : index8 >= 145 ? SmartTools.NAMES[index8 - 145] : index8 == 103 && !flag2 ? "Фігура" : string3[index8 - 100]));
             int index9 = this.labels ? 0 : index7 % 2;
             int index10 = this.labels ? index7 : index7 / 2;
             this.add(
@@ -85,11 +83,11 @@ public final class StudioLayout {
                index11 - 2,
                this.labels ? text3 : "",
                2,
-               text3 + (index8 == 140 ? "  ·  V" : (index8 == 100 ? "  ·  B" : (index8 == 101 ? "  ·  X" : "")))
+               (index8 >= 145 ? SmartTools.HINTS[index8 - 145] : index8 == 103 && !flag2 ? "Куб, куля, купол, арка, сходи та інші фігури" : text3) + (index8 == 140 ? "  ·  V" : (index8 == 100 ? "  ·  B" : (index8 == 101 ? "  ·  X" : "")))
             );
          }
 
-         String[] textArray = this.right < 130 ? new String[]{"Вид", "Дії", "Файл"} : new String[]{"Сцена", "Правки", "Файл"};
+         String[] textArray = this.right < 130 ? new String[]{"Вид", "Дії", "Файл"} : new String[]{"Сцена", "Дії", "Файл"};
 
          for (int index12 = 0; index12 < 3; index12++) {
             this.add(1010 + index12, this.fieldX + index12 * this.fieldW / 3, 58, this.fieldW / 3 - 1, 18, textArray[index12], 1, textArray[index12]);
@@ -104,13 +102,12 @@ public final class StudioLayout {
             this.row(4, 1007, "Блоки", 0, "Палітра блоків  ·  M");
             this.row(5, flag2 ? 132 : 133, flag2 ? "У центр" : "Текстури", 0, "Перемкнути відображення");
          } else if (index3 == 1) {
-            this.pair(0, 12, "Undo", 13, "Redo");
-            this.pair(1, 15, "Flip X", 16, "Flip Z");
-            this.pair(2, 136, "Копія", 137, "Встав.");
-            this.pair(3, 17, "Пусто", 18, "Обріз.");
-            this.pair(4, 138, "Світло", 139, "Мікс");
-            this.row(5, 14, "Повернути 90°", 0, "Повернути схему  ·  R");
-            this.row(6, 720, "Інструм. / декор", 0, "Додати деталі до фасаду");
+            this.actions();
+         } else if (index3 == 3) {
+            this.add(1510, this.fieldX, this.barY - 22, this.fieldW * 2 / 3 - 1, 19, "Збудувати", 3, "Збудувати  ·  Enter");
+            this.add(1511, this.fieldX + this.fieldW * 2 / 3 + 1, this.barY - 22, this.fieldW / 3 - 1, 19, "Знову", 0, "Прибрати точки й почати знову  ·  Esc");
+         } else if (index3 == 4) {
+            // the settings of the tool are drawn by SmartTools
          } else {
             this.row(1, 22, "Зберегти", 3, "Зберегти .schematic");
             this.pair(2, 1008, "Нова", 722, "Файл");
@@ -120,15 +117,44 @@ public final class StudioLayout {
             this.row(6, 19, "Очистити", 4, "Прибрати всі блоки");
          }
 
-         this.add(20, this.fieldX, this.barY - 22, this.fieldW, 19, "У Schematica", 3, "Передати поточну схему до Schematica");
-         EditorSidebarTools.layout(this);
+         if (index3 != 3) this.add(20, this.fieldX, this.barY - 22, this.fieldW, 19, "У Schematica", 3, "Передати поточну схему до Schematica");
+      }
+   }
+
+   /** Captions between the groups appear only where the window is tall enough. */
+   public boolean captions() {
+      return this.barY - 26 - 81 - 7 * this.step >= 36;
+   }
+
+   private void actions() {
+      String[][] rows = {
+         {"1501", "Усе", "Виділити все"}, {"1502", "Зняти", "Зняти виділення"},
+         {"136", "Копія", "Скопіювати виділене або всю сцену"}, {"137", "Встав.", "Вставити на активний шар"},
+         {"14", "90°", "Повернути сцену на 90°  ·  R"}, {"1503", "Стерти", "Стерти виділене  ·  Del"},
+         {"15", "Дзер. X", "Віддзеркалити виділене або сцену вздовж X"}, {"16", "Дзер. Z", "Віддзеркалити виділене або сцену вздовж Z"},
+         {"17", "Порожн.", "Прибрати блоки всередині, лишити оболонку"}, {"18", "Обріз.", "Обрізати порожні краї сцени"},
+         {"138", "Світло", "Розставити світильники там, де темно"}, {"151", "Декор", SmartTools.HINTS[6]}
+      };
+      int gap = this.captions() ? 12 : 0;
+
+      for (int i = 0; i < rows.length; i++) {
+         int row = i / 2 < 2 ? i / 2 : i / 2 + 1;
+         int y = 81 + row * this.step + gap * (row < 3 ? 1 : row < 6 ? 2 : 3);
+         this.add(Integer.parseInt(rows[i][0]), i % 2 == 0 ? this.fieldX : this.fieldX + this.fieldW / 2 + 1, y, this.fieldW / 2 - 1, this.step - 2, rows[i][1], 0, rows[i][2]);
+      }
+
+      String[] sides = {"X-", "X+", "Z-", "Z+", "Y-", "Y+"};
+
+      for (int i = 0; i < 6; i++) {
+         this.add(1504 + i, this.fieldX + i * this.fieldW / 6, 81 + 2 * this.step + gap, this.fieldW / 6 - 1, this.step - 2, sides[i], 0,
+            "Зсунути виділене на блок: " + new String[]{"на захід", "на схід", "на північ", "на південь", "вниз", "вгору"}[i]);
       }
    }
 
    private void pair(int index, int index2, String text2, int index3, String text3) {
-      this.add(index2, this.fieldX, 81 + index * this.step, this.fieldW / 2 - 1, this.step - 2, text2, 0, index2 == 17 ? "Зробити порожнистою" : text2);
+      this.add(index2, this.fieldX, 81 + index * this.step, this.fieldW / 2 - 1, this.step - 2, text2, 0, text2);
       this.add(
-         index3, this.fieldX + this.fieldW / 2 + 1, 81 + index * this.step, this.fieldW / 2 - 1, this.step - 2, text3, 0, index3 == 18 ? "Обрізати до вмісту" : text3
+         index3, this.fieldX + this.fieldW / 2 + 1, 81 + index * this.step, this.fieldW / 2 - 1, this.step - 2, text3, 0, text3
       );
    }
 
@@ -145,7 +171,7 @@ public final class StudioLayout {
       boolean flag = index >= 540;
       byte value = 108;
       String[] textArray = flag
-         ? new String[]{"Редактор", "AI чат", "Пресети", "Генератори", "Параметри", "Ще"}
+         ? new String[]{"Редактор", "AI чат", "Пресети", "Форми", "Параметри", "Ще"}
          : new String[]{"3D", "AI", "Прес.", "Форми", "Опції", "+"};
       int min2 = Math.min(99, (index - value - 4) / 6);
       int[] intArray = new int[]{1, 2, 3, 5, 4, 1300};

@@ -183,8 +183,8 @@ public class GuiTaskManager extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lПроєкти та менеджер завдань", this.panelX + this.panelW / 2, this.panelY + 14, -1906448);
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.drawCenteredString(this.fontRendererObj, "§lПроєкти та менеджер завдань", this.panelX + this.panelW / 2, this.panelY + 14, DarkPurpleStyle.TEXT_PRIMARY);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       List list = ClientStatusCache.tasks;
       if (list.isEmpty()) {
          this.drawCenteredString(
@@ -192,7 +192,7 @@ public class GuiTaskManager extends GuiScreen {
             ClientStatusCache.buildActive ? "Оновлення стану будівництва…" : "Черга порожня",
             this.listX + this.listW / 2,
             this.listY + this.listH / 2 - 4,
-            -7035976
+            DarkPurpleStyle.TEXT_MUTED
          );
       } else {
          for (int index = 0; index < this.visibleRows; index++) {
@@ -217,9 +217,9 @@ public class GuiTaskManager extends GuiScreen {
 
             String text = taskInfo.status == 0 ? "§a[АКТИВНЕ]" : (taskInfo.status == 1 ? "§e[ПАУЗА]" : "§b[ЧЕРГА]");
             this.fontRendererObj
-               .drawString(this.fontRendererObj.trimStringToWidth(text + " §f" + taskInfo.projectName, this.listW - 18), this.listX + 8, value4 + 5, -1906448);
+               .drawString(this.fontRendererObj.trimStringToWidth(text + " §f" + taskInfo.projectName, this.listW - 18), this.listX + 8, value4 + 5, DarkPurpleStyle.TEXT_PRIMARY);
             String text2 = "Прогрес: §6" + taskInfo.placed + "/" + taskInfo.total + " §7| Порядок: §b" + BuildOrder.fromOrdinal(taskInfo.buildOrder).displayName;
-            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(text2, this.listW - 18), this.listX + 8, value4 + 18, -7035976);
+            this.fontRendererObj.drawString(this.fontRendererObj.trimStringToWidth(text2, this.listW - 18), this.listX + 8, value4 + 18, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 

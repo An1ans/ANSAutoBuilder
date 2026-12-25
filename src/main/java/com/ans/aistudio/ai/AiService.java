@@ -1,360 +1,237 @@
 package com.ans.aistudio.ai;
 
 import com.ans.aistudio.StudioConfig;
+import com.ans.aistudio.ai.AiHttp.Answer;
+import com.ans.aistudio.ai.AiHttp.Cancel;
+import com.ans.aistudio.ai.AiHttp.Failure;
+import com.ans.aistudio.ai.AiHttp.Trouble;
 import com.ans.aistudio.core.StudioDocument;
+import com.ans.aistudio.core.StudioStats;
+import com.ans.aistudio.gui.WorkshopOfflineActions;
 import java.io.File;
 import java.io.IOException;
-import java.net.SocketTimeoutException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.ThreadPoolExecutor.AbortPolicy;
+import java.util.concurrent.ThreadLocalRandom;
 
+/** Turns one request into one build: picks a model, moves on when it fails, checks what came back. Runs on the caller's thread. */
 public final class AiService {
-   private static final ExecutorService EXECUTOR = queue("ANS Studio AI");
-   private static final ExecutorService PREPARE = queue("ANS Studio AI queue");
-   private static final AiRequestCache CACHE = new AiRequestCache();
-   static final String SYSTEM_PROMPT = "You are a Minecraft 1.7.10 / GTNH schematic architect. Respond ONLY with a valid JSON object matching this schema:\n{\"name\":\"BuildName\",\"width\":20,\"height\":12,\"length\":16,\"palette\":{\"wall\":\"minecraft:stonebrick\",\"trim\":\"minecraft:iron_block\",\"glass\":\"minecraft:glass\",\"light\":\"minecraft:glowstone\"},\"ops\":[{\"op\":\"floor\",\"y\":0,\"x1\":0,\"z1\":0,\"x2\":19,\"z2\":15,\"block\":\"wall\"},{\"op\":\"hollow_box\",\"x1\":0,\"y1\":1,\"z1\":0,\"x2\":19,\"y2\":10,\"z2\":15,\"block\":\"wall\"},{\"op\":\"pillars\",\"x1\":0,\"z1\":0,\"x2\":19,\"z2\":15,\"y1\":1,\"y2\":10,\"step\":5,\"block\":\"trim\"},{\"op\":\"roof_gable\",\"y\":10,\"x1\":0,\"z1\":0,\"x2\":19,\"z2\":15,\"block\":\"trim\"},{\"op\":\"cylinder\",\"cx\":10,\"cz\":8,\"y1\":0,\"h\":8,\"r\":4,\"block\":\"wall\"},{\"op\":\"hollow_cylinder\",\"cx\":10,\"cz\":8,\"y1\":1,\"h\":8,\"r\":4,\"block\":\"wall\"},{\"op\":\"dome\",\"cx\":10,\"cy\":1,\"cz\":8,\"r\":6,\"block\":\"glass\"},{\"op\":\"clear\",\"x1\":9,\"y1\":1,\"z1\":0,\"x2\":11,\"y2\":3,\"z2\":0},{\"op\":\"set\",\"x\":10,\"y\":1,\"z\":8,\"block\":\"light\"}]}\nUse only valid Minecraft 1.7.10 block IDs (stonebrick, iron_block, obsidian, quartz_block, glass, glowstone, planks, log, cobblestone, brick_block, wool, fence). Use box for solid volumes. replace uses target and block. For edits return only changed ops, in the existing coordinate system. Do not rebuild unchanged areas. No markdown.";
-
-   private static ExecutorService queue(String string8) {
-      return new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(32), item2 -> {
-         Thread thread = new Thread(item2, string8);
-         thread.setDaemon(true);
-         return thread;
-      }, new AbortPolicy());
-   }
-
-   public static void clearCache() {
-      synchronized (CACHE) {
-         CACHE.clear();
-      }
-   }
+   private static final int MAX_TOKENS = 16000;
+   private static final long HYBRID_BUDGET = 360000L;
+   private static final long PHOTO_BUDGET = 120000;
 
    private AiService() {
    }
 
-   public static void generateAsync(String string8, AiService.Callback callback2) {
-      submit(string8, null, null, callback2);
-   }
-
-   public static void generateEditAsync(StudioDocument studioDocument3, String string8, AiService.Callback callback2) {
-      StudioDocument name2 = new StudioDocument(studioDocument3.getName(), 1, 1, 1);
-      name2.restoreSnapshot(studioDocument3.createSnapshot());
-      submit(string8, name2, null, callback2);
-   }
-
-   public static void generateRoleAsync(StudioDocument studioDocument3, AiWorkshop.Role role2, String string8, AiService.Callback callback2) {
-      generateEditAsync(studioDocument3, role2.brief + "\nAdditional user instructions: " + (string8 == null ? "" : string8), callback2);
-   }
-
-   public static void generateMultiPassAsync(String string8, AiService.Callback callback2) {
-      submit(string8, null, null, callback2, true);
-   }
-
-   public static void generateFromImageAsync(File file3, String string8, AiService.Callback callback2) {
-      generateFromImagesAsync(new File[]{file3}, string8, callback2);
-   }
-
-   public static void generateFromImagesAsync(File[] fileArray, String string8, AiService.Callback callback2) {
-      if (fileArray != null && fileArray.length != 0) {
-         submit(string8, null, (File[])fileArray.clone(), callback2, false);
-      } else {
-         if (callback2 != null) {
-            callback2.onComplete(new AiResult(null, "Vision", "Не вибрано фото", ""));
-         }
-      }
-   }
-
-   private static void submit(String string8, StudioDocument studioDocument3, File[] fileArray, AiService.Callback callback2) {
-      submit(string8, studioDocument3, fileArray, callback2, false);
-   }
-
-   private static void submit(String string8, StudioDocument studioDocument3, File[] fileArray, AiService.Callback callback2, boolean flag4) {
-      String string9 = string8 == null ? "" : string8;
-      boolean flag5 = LocalGeometry.isCommand(string9);
-      if (flag5) {
-         enqueue(EXECUTOR, () -> {
-            if (studioDocument3 == null && fileArray == null) {
-               try {
-                  AiResult aiResult2 = LocalGeometry.tryParse(string9);
-                  deliver(callback2, aiResult2 == null ? new AiResult(null, "Local", "Некоректна локальна команда", "") : aiResult2);
-               } catch (Exception exception) {
-                  deliver(callback2, new AiResult(null, "Local", "Не вдалося створити локальну форму", ""));
-               }
-            } else {
-               deliver(callback2, new AiResult(null, "Local", "/local працює в режимі нової генерації, без фото", ""));
-            }
-         }, callback2);
-      } else {
-         AiProvider aiProvider4 = StudioConfig.aiProvider;
-         List list3 = Model.forMode(aiProvider4);
-         boolean flag6 = StudioConfig.aiQuotaCache;
-         boolean flag7 = StudioConfig.aiQuotaLocalEdits;
-         String string10 = StudioConfig.aiMemoryEnabled ? StudioConfig.aiMemoryText.trim() : "";
-         String string11 = string10.isEmpty()
-            ? string9
-            : string9 + "\nSaved user design preferences (apply unless current brief overrides them): " + string10.substring(0, Math.min(string10.length(), 1500));
-         if (fileArray != null) {
-            enqueue(EXECUTOR, () -> deliver(callback2, run(aiProvider4, list3, string11, studioDocument3, fileArray, flag4, string9, flag7)), callback2);
-         } else {
-            enqueue(PREPARE, () -> {
-               String string12;
-               try {
-                  string12 = AiRequestCache.key(aiProvider4, list3, string11, studioDocument3, flag4, flag7);
-               } catch (Exception exception2) {
-                  deliver(callback2, new AiResult(null, aiProvider4.label, "Не вдалося підготувати AI запит", ""));
-                  return;
-               }
-
-               AiResult aiResult3 = null;
-               long value5;
-               synchronized (CACHE) {
-                  if (flag6 && StudioConfig.aiQuotaCache) {
-                     aiResult3 = CACHE.get(string12);
-                  }
-
-                  if (aiResult3 == null) {
-                     List list4 = CACHE.pending.get(string12);
-                     if (list4 != null) {
-                        if (list4.size() < 16) {
-                           list4.add(callback2);
-                           AiQuota.merged();
-                           return;
-                        }
-
-                        aiResult3 = new AiResult(null, aiProvider4.label, "Черга однакових запитів заповнена", "");
-                     } else if (CACHE.pending.size() >= 32) {
-                        aiResult3 = new AiResult(null, aiProvider4.label, "Черга AI заповнена", "");
-                     } else {
-                        ArrayList arrayList = new ArrayList();
-                        arrayList.add(callback2);
-                        CACHE.pending.put(string12, arrayList);
-                     }
-                  } else {
-                     AiQuota.hit();
-                  }
-
-                  value5 = CACHE.epoch;
-               }
-
-               if (aiResult3 != null) {
-                  deliver(callback2, aiResult3);
-               } else {
-                  try {
-                     EXECUTOR.execute(() -> {
-                        AiResult aiResult4 = run(aiProvider4, list3, string11, studioDocument3, null, flag4, string9, flag7);
-                        List<AiService.Callback> list5;
-                        synchronized (CACHE) {
-                           list5 = CACHE.pending.remove(string12);
-                           if (flag6 && StudioConfig.aiQuotaCache && CACHE.epoch == value5) {
-                              CACHE.put(string12, aiResult4);
-                           }
-                        }
-
-                        if (list5 != null) {
-                           for (AiService.Callback callback3 : list5) {
-                              if (callback3 != null) {
-                                 deliver(callback3, AiRequestCache.defensiveCopy(aiResult4));
-                              }
-                           }
-                        }
-                     });
-                  } catch (RejectedExecutionException rejectedExecutionException) {
-                     List<AiService.Callback> list6;
-                     synchronized (CACHE) {
-                        list6 = CACHE.pending.remove(string12);
-                     }
-
-                     if (list6 != null) {
-                        for (AiService.Callback callback4 : list6) {
-                           deliver(callback4, new AiResult(null, aiProvider4.label, "Черга AI заповнена", ""));
-                        }
-                     }
-                  }
-               }
-            }, callback2);
-         }
-      }
-   }
-
-   private static AiResult run(AiProvider aiProvider4, List<Model> list3, String string8, StudioDocument studioDocument3, File[] fileArray, boolean flag4, String string9, boolean flag5) {
-      try {
-         if (aiProvider4 == AiProvider.HYBRID_AUTO && flag5 && studioDocument3 != null && fileArray == null) {
-            AiResult aiResult2 = exactLocalEdit(studioDocument3, string9);
-            if (aiResult2 != null) {
-               return aiResult2;
-            }
-         }
-
-         return flag4 ? refine(aiProvider4, list3, string8) : generate(aiProvider4, list3, string8, studioDocument3, fileArray);
-      } catch (StackOverflowError | Exception exception) {
-         return new AiResult(null, aiProvider4.label, "Не вдалося обробити запит", "");
-      }
-   }
-
-   private static AiResult exactLocalEdit(StudioDocument studioDocument3, String string8) {
-      String string9 = string8.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-      StudioDocument studioDocument4;
-      switch (string9) {
-         case "rotate":
-         case "rotate 90":
-         case "повернути":
-         case "повернути на 90":
-            studioDocument4 = AiWorkshop.copy(studioDocument3);
-            studioDocument4.rotateY90();
-            break;
-         case "mirror x":
-         case "дзеркало x":
-         case "дзеркало х":
-            studioDocument4 = AiWorkshop.copy(studioDocument3);
-            studioDocument4.flipX();
-            break;
-         case "mirror z":
-         case "дзеркало z":
-            studioDocument4 = AiWorkshop.copy(studioDocument3);
-            studioDocument4.flipZ();
-            break;
-         case "repair sealed holes":
-         case "ремонт порожнин":
-            return AiWorkshop.repair(studioDocument3);
-         case "floor decor":
-         case "декор підлоги":
-            return HybridGeneration.floorEdit(studioDocument3);
-         default:
-            return null;
-      }
-
-      return new AiResult(studioDocument4, "Offline", "Локальний точний інструмент (Hybrid) · " + summary(studioDocument4), "");
-   }
-
-   private static void enqueue(ExecutorService executorService, Runnable runnable, AiService.Callback callback2) {
-      try {
-         executorService.execute(runnable);
-      } catch (RejectedExecutionException rejectedExecutionException) {
-         deliver(callback2, new AiResult(null, "AI", "Черга AI заповнена", ""));
-      }
-   }
-
-   private static void deliver(AiService.Callback callback2, AiResult aiResult2) {
-      if (callback2 != null) {
-         try {
-            callback2.onComplete(aiResult2);
-         } catch (RuntimeException runtimeException) {
-         }
-      }
-   }
-
-   private static AiResult refine(AiProvider aiProvider4, List<Model> list3, String string8) {
-      AiResult aiResult2 = generate(aiProvider4, list3, string8 + "\nARCHITECT: structural shell, floors, load-bearing frame, and circulation.", null, null);
-      if (aiResult2.document != null && !"Offline".equals(aiResult2.source)) {
-         String string9 = "Архітектор: OK";
-         String string10 = aiResult2.rawJson;
-
-         for (String[] stringArray2 : new String[][]{
-            {"Інтер’єр", "INTERIOR DESIGNER: add realistic functional rooms, openings, furnishings, stairs. Preserve shell."},
-            {"Освітлення", "LIGHTING AND DETAIL DESIGNER: add lighting, facade detail, trims. Preserve shell and circulation."}
-         }) {
-            AiResult aiResult3 = generate(
-               aiProvider4,
-               list3,
-               "Original brief: " + string8 + "\n" + stringArray2[1] + "\nPrevious plan: " + string10.substring(0, Math.min(string10.length(), 20000)),
-               aiResult2.document,
-               null
-            );
-            if (aiResult3.document == null || "Offline".equals(aiResult3.source)) {
-               string9 = string9 + " / " + stringArray2[0] + ": пропущено (" + aiResult3.message + ")";
-               break;
-            }
-
-            aiResult2 = aiResult3;
-            string10 = string10 + "\n" + aiResult3.rawJson;
-            string9 = string9 + " / " + stringArray2[0] + ": OK";
-         }
-
-         return new AiResult(aiResult2.document, aiResult2.source, string9 + " · " + aiResult2.message, aiResult2.rawJson);
-      } else {
-         return aiResult2;
-      }
-   }
-
-   private static AiResult generate(AiProvider aiProvider4, List<Model> list3, String string8, StudioDocument studioDocument3, File[] fileArray) {
-      if (aiProvider4 != AiProvider.OFFLINE_ONLY && aiProvider4 != AiProvider.HYBRID_AUTO) {
-         String string9 = studioDocument3 == null ? string8 : studioDocument3.describeForAi() + "\nEDIT ONLY: " + string8;
-         String string10 = "";
-
-         for (Model model3 : list3) {
-            try {
-               String string11 = model3.completeImages(string9, fileArray);
-               StudioDocument studioDocument4 = DslCompiler.compile(string11, studioDocument3);
-               return new AiResult(
-                  studioDocument4,
-                  model3.provider.label + " / " + model3.ansDisplayModel(),
-                  (string10.isEmpty() ? "" : string10 + " → ") + (model3.notice.isEmpty() ? "" : model3.notice + " → ") + summary(studioDocument4),
-                  string11
-               );
-            } catch (Exception exception) {
-               string10 = string10
-                  + (string10.isEmpty() ? "" : " / ")
-                  + model3.provider.label
-                  + " · "
-                  + (
-                     exception instanceof Model.Failure
-                        ? exception.getMessage()
-                        : (
-                           exception instanceof SocketTimeoutException
-                              ? "час очікування вичерпано"
-                              : (exception instanceof IOException ? "помилка з’єднання" : "некоректний план блоків")
-                        )
-                  );
-            }
-         }
-
-         if (fileArray != null) {
-            return new AiResult(null, aiProvider4.label, string10.isEmpty() ? "Фото потребує сумісного AI-провайдера" : string10, "");
-         } else if (aiProvider4 != AiProvider.OFFLINE_ONLY && aiProvider4 != AiProvider.HYBRID_AUTO) {
-            return new AiResult(null, aiProvider4.label, string10, "");
-         } else {
-            if (studioDocument3 != null) {
-               StudioDocument name2 = new StudioDocument(studioDocument3.getName(), 1, 1, 1);
-               name2.restoreSnapshot(studioDocument3.createSnapshot());
-               studioDocument3 = name2;
-               String string12 = string8.toLowerCase(Locale.ROOT);
-               if (string12.contains("освіт") || string12.contains("світл") || string12.contains("light")) {
-                  name2.autoLight(6);
-               } else if (!string12.contains("повер") && !string12.contains("rotate")) {
-                  if (!string12.contains("дзеркал") && !string12.contains("mirror")) {
-                     return new AiResult(null, "Offline", string10 + " Офлайн: освітлення, повернути, дзеркало X/Z", "");
-                  }
-
-                  if (string12.contains("z")) {
-                     name2.flipZ();
-                  } else {
-                     name2.flipX();
-                  }
-               } else {
-                  name2.rotateY90();
-               }
-            } else {
-               studioDocument3 = OfflinePresetLibrary.generateByPrompt(string8);
-            }
-
-            return new AiResult(studioDocument3, "Offline", (string10.isEmpty() ? "" : string10 + " → ") + summary(studioDocument3), "");
-         }
-      } else {
-         return HybridGeneration.generate(aiProvider4, list3, string8, studioDocument3, fileArray);
-      }
-   }
-
-   private static String summary(StudioDocument studioDocument3) {
-      return studioDocument3.getName() + " [" + studioDocument3.getWidth() + "×" + studioDocument3.getHeight() + "×" + studioDocument3.getLength() + "]";
-   }
-
+   @FunctionalInterface
    public interface Callback {
-      void onComplete(AiResult aiResult2);
+      void onComplete(AiResult result);
+   }
+
+   interface Progress {
+      void say(String line);
+
+      void now(String state);
+   }
+
+   static final class Request {
+      final String prompt;
+      /** Style and personal wishes, kept apart so that offline templates only see the request. */
+      final String wishes;
+      final StudioDocument base;
+      final File[] photos;
+      /** Source of the previous variant when another one is wanted, otherwise null. */
+      final String previous;
+
+      Request(String prompt, String wishes, StudioDocument base, File[] photos, String previous) {
+         this.prompt = prompt;
+         this.wishes = wishes;
+         this.base = base;
+         this.photos = photos;
+         this.previous = previous;
+      }
+   }
+
+   static AiResult run(Request request, AiProvider chosen, Progress progress, Cancel cancel) {
+      try {
+         if (LocalGeometry.isCommand(request.prompt)) {
+            AiResult shape = LocalGeometry.tryParse(request.prompt);
+            return shape != null ? shape : new AiResult(null, "Без AI", "Не зрозумів команду. Приклад: " + LocalGeometry.HELP, "");
+         }
+         if (request.base != null) {
+            AiResult exact = offlineEdit(request.base, request.prompt, true);
+            if (exact != null) return exact;
+         }
+         if (chosen == AiProvider.OFFLINE_ONLY) return offline(request, "");
+
+         boolean photo = request.photos != null && request.photos.length > 0;
+         List<String> jpegs = null;
+         if (photo) {
+            progress.now("Готую фото");
+            jpegs = PhotoGuide.encode(request.photos);
+         }
+         boolean hybrid = chosen == AiProvider.HYBRID_AUTO;
+         long start = System.currentTimeMillis();
+         AiResult weak = null;
+         String last = "";
+         int tried = 0;
+         for (int round = 0; round < (photo ? 2 : 1); round++) {
+            // Free models that see pictures are often all busy; then any model gets the photo as a colour mosaic.
+            boolean mosaic = round == 1;
+            if (mosaic) {
+               jpegs = null;
+               progress.say("Моделі, що бачать фото, зараз зайняті. Описую фото мозаїкою кольорів, схожість буде меншою.");
+            }
+            for (AiProvider provider : hybrid ? hybrid() : Arrays.asList(chosen)) {
+               if (!provider.ready()) {
+                  return new AiResult(null, provider.label, provider.needsKey() && provider.key.isEmpty()
+                     ? "Для «" + provider.label + "» потрібен ключ. Додай його в провайдерах або вибери «Гібрид»: він працює без ключів." : "Перевір налаштування «" + provider.label + "» у провайдерах.", "");
+               }
+               List<String> models;
+               try {
+                  progress.now("Шукаю модель: " + provider.label);
+                  models = ModelStatus.candidates(provider, photo && !mosaic, 4, cancel);
+               } catch (Failure failure) {
+                  if (failure.trouble == Trouble.STOPPED) throw failure;
+                  ModelStatus.failed(provider, "*", failure);
+                  last = provider.label + ": " + failure.getMessage();
+                  // A computer without Ollama is normal, not news.
+                  if (!hybrid || provider.kind != AiProvider.Kind.LOCAL) progress.say(last + ".");
+                  continue;
+               }
+               if (request.previous != null && models.size() > 1 && models.remove(request.previous.replaceFirst("^.* · ", ""))) models.add(request.previous.replaceFirst("^.* · ", ""));
+               if (models.isEmpty() && !hybrid) {
+                  last = photo && provider.model.isEmpty() ? provider.label + ": немає доступної моделі, яка бачить фото" : ModelStatus.explain(provider, provider.model);
+               }
+               for (String model : models) {
+                  if (hybrid && System.currentTimeMillis() - start > (photo && !mosaic ? PHOTO_BUDGET : HYBRID_BUDGET)) break;
+                  tried++;
+                  String source = provider.label + " · " + model;
+                  try {
+                     AiResult result = ask(request, provider, model, jpegs, progress, cancel);
+                     ModelStatus.worked(provider, model);
+                     if (!result.message.startsWith("!")) return result;
+                     if (weak == null) weak = new AiResult(result.document, result.source, result.message.substring(1), result.rawJson);
+                     progress.say(source + ": вийшло слабко, шукаю кращу модель.");
+                  } catch (Failure failure) {
+                     if (failure.trouble == Trouble.STOPPED) throw failure;
+                     int minutes = ModelStatus.failed(provider, model, failure);
+                     last = source + ": " + failure.getMessage();
+                     progress.say(last + (minutes > 0 ? ", пауза " + minutes + " хв." : ".") + (hybrid ? " Перемикаюсь." : ""));
+                     if (failure.trouble == Trouble.KEY) break;
+                  }
+               }
+            }
+            if (weak != null) return weak;
+         }
+         if (hybrid && !photo) return offline(request, tried == 0 ? "Усі безкоштовні моделі зараз на паузі або немає інтернету. " : "Жодна модель не впоралась. ");
+         return new AiResult(null, chosen.label, photo && hybrid ? "Зараз жодна модель не впоралася з фото. Спробуй за кілька хвилин або додай безкоштовний ключ Gemini."
+            : last + ". Спробуй ще раз або вибери «Гібрид».", "");
+      } catch (Failure failure) {
+         String text = failure.getMessage();
+         return new AiResult(null, chosen.label, Character.toUpperCase(text.charAt(0)) + text.substring(1) + ".", "");
+      } catch (IOException exception) {
+         return new AiResult(null, chosen.label, "Не вдалося прочитати файл. Потрібен PNG або JPEG.", "");
+      } catch (RuntimeException | StackOverflowError exception) {
+         return new AiResult(null, chosen.label, "Не вдалося обробити запит.", "");
+      }
+   }
+
+   /** Own keys first because they are the strongest, then what needs nothing, then this computer. */
+   public static List<AiProvider> hybrid() {
+      List<AiProvider> order = new ArrayList<>();
+      for (AiProvider.Kind kind : new AiProvider.Kind[]{AiProvider.Kind.PAID, AiProvider.Kind.FREE_KEY, AiProvider.Kind.OPEN, AiProvider.Kind.LOCAL}) {
+         for (AiProvider provider : AiProvider.values()) {
+            if (provider.kind != kind || !provider.ready()) continue;
+            boolean paid = kind == AiProvider.Kind.PAID || provider == AiProvider.OPENROUTER && !provider.model.isEmpty() && !provider.model.endsWith("free");
+            if (!paid || StudioConfig.hybridPaid) order.add(provider);
+         }
+      }
+      return order;
+   }
+
+   /** A message starting with "!" marks a poor result that is only shown when nothing better was found. */
+   private static AiResult ask(Request request, AiProvider provider, String model, List<String> jpegs, Progress progress, Cancel cancel) throws IOException {
+      boolean photo = request.photos != null && request.photos.length > 0;
+      StringBuilder user = new StringBuilder();
+      if (request.base != null) user.append(SchemePrompt.describe(request.base)).append("\nChange: ");
+      else user.append(photo ? PhotoGuide.INSTRUCTIONS : "Request: ");
+      user.append(request.prompt.isEmpty() ? "none" : request.prompt);
+      if (photo && jpegs == null) user.append(PhotoGuide.mosaic(request.photos[0]));
+      if (!request.wishes.isEmpty()) user.append("\nStyle and wishes, unless the request says otherwise: ").append(request.wishes);
+      if (request.previous != null) user.append("\nMake a clearly different design than the obvious one: other proportions, roof and materials. Variation ").append(ThreadLocalRandom.current().nextInt(1000)).append('.');
+      String system = SchemePrompt.system(request.base != null);
+      int timeout = provider.kind == AiProvider.Kind.LOCAL ? 300000 : 150000;
+      String source = provider.label + " · " + model;
+      String question = user.toString();
+      AiResult poor = null;
+      for (int attempt = 0; attempt < 2; attempt++) {
+         long start = System.currentTimeMillis();
+         progress.now((attempt == 0 ? "Працює " : "Виправляє ") + source);
+         Answer answer = AiHttp.chat(provider, model, system, question, jpegs, MAX_TOKENS, timeout, cancel);
+         long seconds = (System.currentTimeMillis() - start) / 1000;
+         progress.now("Збираю блоки");
+         DslCompiler compiler = new DslCompiler();
+         String problem;
+         try {
+            StudioDocument built = compiler.build(answer.text, request.base);
+            compiler.cut |= answer.cut;
+            problem = compiler.weakness(built, request.base);
+            String message = summary(built) + ", " + seconds + " с." + (compiler.notes().isEmpty() ? "" : " " + compiler.notes());
+            if (problem == null) return new AiResult(built, source, message, "");
+            // An edit that did nothing is not a variant.
+            if (request.base == null) poor = new AiResult(built, source, "!" + message + " Результат простий, спробуй уточнити запит або «Інша варіація».", "");
+         } catch (RuntimeException broken) {
+            problem = "it was not a valid plan (" + (answer.cut ? "the answer was too long, use fewer operations and repeat" : "check the JSON and the ops list") + ")";
+         }
+         cancel.check();
+         // A slow model gets no second try: another one answers sooner.
+         if (attempt == 1 || seconds > 60) break;
+         question = user + "\n\nYour previous plan was rejected: " + problem + ". Send a corrected complete answer. Previous plan:\n" + answer.text.substring(0, Math.min(6000, answer.text.length()));
+      }
+      if (poor != null) return poor;
+      throw new Failure(Trouble.ANSWER, request.base != null ? "не змогла виконати цю зміну" : "надіслала непридатний план");
+   }
+
+   static String summary(StudioDocument doc) {
+      StudioStats stats = StudioStats.compute(doc);
+      return doc.getWidth() + "×" + doc.getHeight() + "×" + doc.getLength() + ", блоків " + stats.solidBlocks + ", матеріалів " + stats.materials.size();
+   }
+
+   private static AiResult offline(Request request, String why) {
+      if (request.base != null) {
+         AiResult edit = offlineEdit(request.base, request.prompt, false);
+         return edit != null ? edit : new AiResult(null, "Без AI", why + "Без AI я вмію лише світло, поворот, дзеркало, підлогу й ремонт порожнин.", "");
+      }
+      if (request.photos != null && request.photos.length > 0) return new AiResult(null, "Без AI", "Для фото потрібна модель AI, яка бачить зображення.", "");
+      AiResult template = OfflinePrompt.generate(request.prompt);
+      return template.document == null ? template : new AiResult(template.document, "Готовий шаблон", why + "Це не AI, а готова будівля за словами із запиту: " + summary(template.document) + ".", "");
+   }
+
+   /** @param exact only commands that need no understanding, so they never cost a request */
+   private static AiResult offlineEdit(StudioDocument base, String prompt, boolean exact) {
+      String text = prompt.trim().toLowerCase(Locale.ROOT).replaceAll("[\\s.!]+", " ").trim();
+      boolean brief = text.length() < 30;
+      if (exact && !brief) return null;
+      StudioDocument doc = AiWorkshop.copy(base);
+      if (text.matches(exact ? "(поверни|повернути|rotate)( на)?( 90)?°?" : ".*(поверн|rotate).*")) {
+         doc.rotateY90();
+      } else if (text.matches(exact ? "(дзеркало|відзеркаль|mirror)( [xхz])?" : ".*(дзеркал|mirror).*")) {
+         if (text.endsWith("z")) doc.flipZ();
+         else doc.flipX();
+      } else if (exact) {
+         return null;
+      } else if (text.matches(".*(освіт|світл|ламп|light).*")) {
+         if (doc.autoLight(6) == 0) return null;
+      } else if (text.matches(".*(порожнин|ремонт|repair).*")) {
+         return AiWorkshop.repair(base);
+      } else if (text.matches(".*(підлог|floor).*")) {
+         return WorkshopOfflineActions.decorateFloor(base, ThreadLocalRandom.current().nextLong());
+      } else {
+         return null;
+      }
+      return new AiResult(doc, "Без AI", "Виконано без AI: " + summary(doc) + ".", "");
    }
 }

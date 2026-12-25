@@ -4,11 +4,4 @@ key.ans_ai_studio.open_ai=Open AI Generator
 key.ans_ai_studio.open_replace=Open Presets
 key.ans_ai_studio.toggle_overlay=Toggle Studio 3D Overlay
 
-ans_ai_studio.title=ANS AI Studio
-ans_ai_studio.tab.2d=2D Editor
-ans_ai_studio.tab.3d=3D Viewport
-ans_ai_studio.tab.ai=AI Generator
-ans_ai_studio.tab.presets=Presets & BOM
-ans_ai_studio.tab.replace=Replace
-ans_ai_studio.tab.settings=Settings
 key.ans_ai_studio.quick_push=Quick Push to Schematica

@@ -1,16 +1,24 @@
 package com.ans.autobuilder.client.gui;
 
-import com.ans.autobuilder.client.editor.GtnhPresets;
+import com.ans.aistudio.core.BlockEntry;
+import com.ans.aistudio.core.Bookmarks;
+import com.ans.aistudio.core.BuildingBlocks;
+import com.ans.aistudio.gui.UiTheme;
+import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.ModContainer;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.function.Consumer;
 import net.minecraft.block.Block;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
@@ -20,777 +28,433 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
+/** The one window for choosing a block: a grid, a list of mods, stars for both. */
 @SideOnly(Side.CLIENT)
 public class GuiRegistryBlockPicker extends GuiScreen {
-   private static final RenderItem ITEM_RENDERER = new RenderItem();
-   private static final int ROW_H = 22;
-   private static List<GuiRegistryBlockPicker.PickResult> MASTER_CACHE = null;
+   private static final RenderItem ITEMS = new RenderItem();
+   private static final int CELL = 24, ROW = 14;
+   private static final int CANCEL = 2, PAGE_UP = 3, PAGE_DOWN = 4, MODS_UP = 5, MODS_DOWN = 6;
+   private static final String ALL_MODS = "", STARRED = "*";
+   private static List<PickResult> catalog;
+   /** Kept for the whole game, so the next choice starts where the last one ended. */
+   private static String mod = ALL_MODS;
+
    private final GuiScreen parentScreen;
    private final String title;
-   private final GuiRegistryBlockPicker.FilterMode filterMode;
-   private final GuiRegistryBlockPicker.Callback callback;
-   private GuiTextField tfSearch;
-   private String searchText = "";
-   private boolean showAllOverride = false;
-   private int scrollOffset = 0;
-   private final List<GuiRegistryBlockPicker.PickResult> filtered = new ArrayList<>();
-   private int panelX;
-   private int panelY;
-   private int panelW;
-   private int panelH;
-   private int listX;
-   private int listY;
-   private int listW;
-   private int listH;
-   private int visibleRows;
-   private DarkPurpleStyle.StyledButton btnToggleAll;
-   private static final int BTN_TOGGLE_ALL = 1;
-   private static final int BTN_CANCEL = 2;
-   private static Object[] GT_MTES_CACHE = null;
-   private static boolean GT_MTES_CHECKED = false;
-   private float uiScale = 1.0F;
-   private int logicalW;
-   private int logicalH;
+   private final FilterMode filterMode;
+   private final Callback callback;
+   /** False when the caller can keep only a block and its metadata, so GregTech machines are of no use. */
+   private boolean machines = true;
+   /** Editing a hologram in the world has to reach machines, pipes and everything else. */
+   private boolean world;
 
-   public static void clearCache() {
-      MASTER_CACHE = null;
+   public GuiRegistryBlockPicker world() {
+      world = true;
+      return this;
+   }
+   private String searchText;
+   private String modText = "";
+   private GuiTextField search, modSearch;
+   private final List<PickResult> shown = new ArrayList<>();
+   private final List<String> mods = new ArrayList<>();
+   private int x, y, w, h, columns, rows, listX, listW, listRows, top, scroll, modScroll;
+   private int held, heldTicks;
+
+   public GuiRegistryBlockPicker(GuiScreen parent, String title, FilterMode mode, String search, Callback callback) {
+      this.parentScreen = parent;
+      this.title = title;
+      this.filterMode = mode != null ? mode : FilterMode.ALL;
+      this.searchText = search != null ? search : "";
+      this.callback = callback;
    }
 
-   private static List<GuiRegistryBlockPicker.PickResult> getMasterCatalog() {
-      if (MASTER_CACHE != null) {
-         return MASTER_CACHE;
-      } else {
-         ArrayList arrayList = new ArrayList(2048);
-
-         for (Object value : Block.blockRegistry) {
-            if (value instanceof Block) {
-               Block block2 = (Block)value;
-               if (block2 != Blocks.air) {
-                  Item item2 = Item.getItemFromBlock(block2);
-                  if (item2 != null) {
-                     String text = "minecraft";
-                     String text2 = "";
-
-                     try {
-                        UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(block2);
-                        if (uniqueIdentifier != null) {
-                           text = uniqueIdentifier.modId;
-                           text2 = uniqueIdentifier.name;
-                        }
-                     } catch (Throwable throwable) {
-                     }
-
-                     boolean equalsIgnoreCase2 = "gregtech".equalsIgnoreCase(text) && "gt.blockmachines".equalsIgnoreCase(text2);
-                     ArrayList arrayList2 = new ArrayList();
-
-                     try {
-                        if (item2.getHasSubtypes()) {
-                           item2.getSubItems(item2, CreativeTabs.tabAllSearch, arrayList2);
-                           if (arrayList2.isEmpty()) {
-                              item2.getSubItems(item2, null, arrayList2);
-                           }
-                        }
-                     } catch (Throwable throwable2) {
-                     }
-
-                     if (arrayList2.isEmpty()) {
-                        arrayList2.add(new ItemStack(item2, 1, 0));
-                     }
-
-                     int value2 = equalsIgnoreCase2 ? '鱀' : 128;
-                     int value3 = 0;
-
-                     for (int index = 0; index < arrayList2.size() && value3 < value2; index++) {
-                        ItemStack itemStack = (ItemStack)arrayList2.get(index);
-                        if (itemStack != null && itemStack.getItem() == item2) {
-                           int itemDamage = itemStack.getItemDamage();
-
-                           String text3;
-                           try {
-                              text3 = itemStack.getDisplayName();
-                           } catch (Throwable throwable3) {
-                              text3 = text2;
-                           }
-
-                           if (text3 != null && !text3.isEmpty() && !text3.startsWith("tile.null")) {
-                              String text4 = "";
-
-                              try {
-                                 text4 = itemStack.getUnlocalizedName();
-                                 if (text4 == null) {
-                                    text4 = "";
-                                 }
-                              } catch (Throwable throwable4) {
-                              }
-
-                              String text5 = text4 + " " + text2;
-                              int value4 = equalsIgnoreCase2 ? itemDamage : -1;
-
-                              int value5;
-                              try {
-                                 value5 = equalsIgnoreCase2 ? 0 : item2.getMetadata(itemDamage);
-                              } catch (RuntimeException runtimeException) {
-                                 continue;
-                              }
-
-                              if (value5 >= 0 && value5 <= 15) {
-                                 arrayList.add(new GuiRegistryBlockPicker.PickResult(block2, value5, value4, text3, text5, text, itemStack));
-                                 value3++;
-                              }
-                           }
-                        }
-                     }
-                  }
-               }
-            }
-         }
-
-         MASTER_CACHE = arrayList;
-         return MASTER_CACHE;
-      }
+   /** For places that store a plain block with metadata: the studio, the material list. */
+   public static GuiRegistryBlockPicker plain(GuiScreen parent, String title, Consumer<BlockEntry> picked) {
+      GuiRegistryBlockPicker screen = new GuiRegistryBlockPicker(parent, title, FilterMode.ALL, "", r -> picked.accept(new BlockEntry(r.block, r.meta)));
+      screen.machines = false;
+      return screen;
    }
 
-   public GuiRegistryBlockPicker(GuiScreen guiScreen, String text, GuiRegistryBlockPicker.FilterMode filterMode2, String text2, GuiRegistryBlockPicker.Callback callback2) {
-      this.parentScreen = guiScreen;
-      this.title = text;
-      this.filterMode = filterMode2 != null ? filterMode2 : GuiRegistryBlockPicker.FilterMode.ALL;
-      this.searchText = text2 != null ? text2 : "";
-      this.callback = callback2;
-   }
-
-   public void initGui() {
-      this.uiScale = Math.min(1.0F, Math.min(this.width / 578.0F, this.height / 350.0F));
-      this.logicalW = (int)(this.width / this.uiScale);
-      this.logicalH = (int)(this.height / this.uiScale);
-      this.buttonList.clear();
-      this.panelW = Math.min(this.logicalW - 18, 560);
-      this.panelH = Math.min(this.logicalH - 18, 332);
-      this.panelX = (this.logicalW - this.panelW) / 2;
-      this.panelY = (this.logicalH - this.panelH) / 2;
-      this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 12, this.panelY + 34, this.panelW - 156, 18);
-      this.tfSearch.setMaxStringLength(64);
-      this.tfSearch.setText(this.searchText);
-      this.tfSearch.setFocused(true);
-      this.btnToggleAll = new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 138, this.panelY + 33, 126, 20, "", false);
-      this.btnToggleAll.enabled = true;
-      this.buttonList.add(this.btnToggleAll);
-      this.listX = this.panelX + 12;
-      this.listY = this.panelY + 58;
-      this.listW = this.panelW - 24;
-      this.listH = this.panelH - 96;
-      this.visibleRows = Math.max(3, (this.listH - 4) / 22);
-      this.buttonList
-         .add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 122, this.panelY + this.panelH - 30, 110, 20, "Скасувати", false));
-      this.rebuildFiltered();
-   }
-
-   private static String getGtMteClassName(int value) {
-      if (value < 0) {
-         return "";
-      } else {
-         if (!GT_MTES_CHECKED) {
-            GT_MTES_CHECKED = true;
-            String[] textArray = new String[]{"gregtech.api.GregTechAPI", "gregtech.api.GregTech_API"};
-
-            for (int index = 0; index < textArray.length; index++) {
-               try {
-                  Class class2 = Class.forName(textArray[index]);
-                  Field field = class2.getField("METATILEENTITIES");
-                  Object get2 = field.get(null);
-                  if (get2 instanceof Object[]) {
-                     GT_MTES_CACHE = (Object[])get2;
-                     break;
-                  }
-               } catch (Throwable throwable) {
-               }
-            }
-         }
-
-         if (GT_MTES_CACHE != null && value < GT_MTES_CACHE.length && GT_MTES_CACHE[value] != null) {
-            Class class3 = GT_MTES_CACHE[value].getClass();
-
-            StringBuilder stringBuilder;
-            for (stringBuilder = new StringBuilder(); class3 != null && class3 != Object.class; class3 = class3.getSuperclass()) {
-               stringBuilder.append(class3.getSimpleName()).append(' ');
-            }
-
-            return stringBuilder.toString().toLowerCase(Locale.ROOT);
-         } else {
-            return "";
-         }
-      }
-   }
-
-   public static boolean isCoil(Block block2, int value) {
-      if (block2 == null || block2 == Blocks.air || value < 0 || value > 15) {
-         return false;
-      } else if (block2 == Block.blockRegistry.getObject("gregtech:gt.blockcasings5")) {
-         return GtnhPresets.coilTier(value) >= 0;
-      } else {
+   private static List<PickResult> catalog() {
+      if (catalog != null) return catalog;
+      List<PickResult> list = new ArrayList<>(4096);
+      for (Object value : Block.blockRegistry) {
+         Block block = (Block)value;
+         Item item = block == Blocks.air ? null : Item.getItemFromBlock(block);
+         if (item == null) continue;
+         String modId = "minecraft", id = "";
          try {
-            Object invoke2 = block2.getClass().getMethod("getCoilHeat", int.class).invoke(block2, value);
-            return invoke2 instanceof Enum && !((Enum)invoke2).name().equalsIgnoreCase("None");
-         } catch (Exception exception) {
-            return false;
+            UniqueIdentifier unique = GameRegistry.findUniqueIdentifierFor(block);
+            if (unique != null) {
+               modId = unique.modId;
+               id = unique.name;
+            }
+         } catch (RuntimeException e) {
+            // Keeps the vanilla name.
          }
-      }
-   }
-
-   private static List<GuiRegistryBlockPicker.PickResult> heatingCoils() {
-      ArrayList arrayList = new ArrayList();
-      Object object = Block.blockRegistry.getObject("gregtech:gt.blockcasings5");
-      if (object instanceof Block && object != Blocks.air) {
-         Block block2 = (Block)object;
-
-         for (int index = 0; index < GtnhPresets.COIL_METAS.length; index++) {
-            int value = GtnhPresets.COIL_METAS[index];
-            ItemStack itemStack = new ItemStack(block2, 1, value);
-            if (itemStack.getItem() != null) {
-               String text = GtnhPresets.COIL_NAMES[index];
-
-               try {
-                  String text2 = itemStack.getDisplayName();
-                  if (text2 != null && !text2.contains(".name")) {
-                     text = text2;
-                  }
-               } catch (Exception exception) {
-               }
-
-               arrayList.add(new GuiRegistryBlockPicker.PickResult(block2, value, -1, text, "gt.blockcasings5 " + GtnhPresets.COIL_NAMES[index], "gregtech", itemStack));
+         boolean machine = "gregtech".equalsIgnoreCase(modId) && "gt.blockmachines".equalsIgnoreCase(id);
+         List<ItemStack> variants = new ArrayList<>();
+         for (CreativeTabs tab : new CreativeTabs[]{null, CreativeTabs.tabAllSearch}) {
+            try {
+               if (variants.isEmpty()) item.getSubItems(item, tab, variants);
+            } catch (RuntimeException | LinkageError e) {
+               // Some mods accept only their own tab.
+            }
+         }
+         if (variants.isEmpty()) variants.add(new ItemStack(item, 1, 0));
+         Set<Integer> seen = new HashSet<>();
+         for (ItemStack stack : variants) {
+            try {
+               if (stack == null || stack.getItem() != item) continue;
+               int damage = stack.getItemDamage(), meta = machine ? 0 : item.getMetadata(damage);
+               String name = stack.getDisplayName();
+               if (meta < 0 || meta > 15 || name == null || name.isEmpty() || name.startsWith("tile.null") || !seen.add(machine ? damage : meta)) continue;
+               list.add(new PickResult(block, meta, machine ? damage : -1, name, stack.getUnlocalizedName() + " " + id, modId, stack));
+            } catch (RuntimeException | LinkageError e) {
+               // One broken block must not hide the rest.
             }
          }
       }
-
-      return arrayList;
+      return catalog = list;
    }
 
-   private boolean matchesFilter(GuiRegistryBlockPicker.PickResult pickResult) {
-      return this.showAllOverride || matchesSlot(this.filterMode, pickResult);
+   /** Building blocks whose name, id or mod contains every word. */
+   public static List<BlockEntry> find(String text) {
+      GuiRegistryBlockPicker all = plain(null, "", null);
+      all.searchText = text;
+      List<BlockEntry> found = new ArrayList<>();
+      for (PickResult r : catalog()) if (all.fits(r) && all.matches(r)) found.add(new BlockEntry(r.block, r.meta));
+      return found;
    }
 
-   public static boolean matchesSlot(GuiRegistryBlockPicker.FilterMode filterMode2, GuiRegistryBlockPicker.PickResult pickResult) {
-      if (filterMode2 == GuiRegistryBlockPicker.FilterMode.ALL) {
-         return true;
-      } else if (filterMode2 == GuiRegistryBlockPicker.FilterMode.COILS) {
-         return isCoil(pickResult.block, pickResult.meta);
-      } else if (filterMode2.ordinal() >= GuiRegistryBlockPicker.FilterMode.ENERGY.ordinal()
-         && filterMode2.ordinal() <= GuiRegistryBlockPicker.FilterMode.MUFFLER.ordinal()
-         && pickResult.gtMid < 0) {
-         return false;
-      } else {
-         String text = pickResult.displayName != null ? pickResult.displayName.toLowerCase() : "";
-         String text2 = pickResult.unlocalizedName != null ? pickResult.unlocalizedName.toLowerCase() : "";
-         String text3 = getGtMteClassName(pickResult.gtMid);
-         String text4 = text + " " + text2;
-         boolean contains2 = text4.contains("input") || text4.contains("вход") || text4.contains("вхід") || text4.contains("stocking") || text4.contains("загруз");
-         boolean contains3 = text4.contains("output") || text4.contains("выход") || text4.contains("вихід") || text4.contains("выгруз") || text4.contains("вигруз");
-         switch (filterMode2) {
-            case ENERGY:
-               if (!text3.isEmpty()) {
-                  boolean contains4 = text3.contains("energy") || text3.contains("dynamo") || text3.contains("laser");
-                  boolean contains5 = text3.contains("hatch")
-                     || text3.contains("target")
-                     || text3.contains("source")
-                     || text3.contains("tunnel")
-                     || text3.contains("dynamo");
-                  return contains4
-                     && contains5
-                     && !text3.contains("multiblock")
-                     && !text3.contains("turbine")
-                     && !text3.contains("battery")
-                     && !text3.contains("generator")
-                     && !text3.contains("reactor")
-                     && !text3.contains("transformer");
-               } else {
-                  return pickResult.gtMid < 0
-                     ? false
-                     : text2.contains("hatch.energy")
-                        || text2.contains("hatch.dynamo")
-                        || text4.contains("energy hatch")
-                        || text4.contains("dynamo hatch")
-                        || text4.contains("laser target")
-                        || text4.contains("laser source")
-                        || text4.contains("энерголюк")
-                        || text4.contains("енерголюк")
-                        || text4.contains("енерговвод")
-                        || text4.contains("энерговвод");
-               }
-            case BUS:
-               if (!text3.isEmpty()) {
-                  return text3.contains("inputbus")
-                     || text3.contains("outputbus")
-                     || text3.contains("bus") && (text3.contains("input") || text3.contains("output") || text3.contains("stocking"));
-               }
+   private static String modName(String id) {
+      ModContainer container = Loader.instance().getIndexedModList().get(id);
+      return id.equals("minecraft") ? "Minecraft" : container == null || container.getName() == null || container.getName().isEmpty() ? id : container.getName();
+   }
 
-               return text2.contains("bus.input") || text2.contains("bus.output") || (text4.contains("bus") || text4.contains("шин")) && (contains2 || contains3);
-            case INPUT_BUS:
-               if (!text3.isEmpty()) {
-                  return (text3.contains("inputbus") || text3.contains("bus") && (text3.contains("input") || text3.contains("stocking")))
-                     && !text3.contains("output");
-               }
+   private boolean fits(PickResult r) {
+      if (filterMode == FilterMode.CABLES_AND_PIPES) return r.search.matches("(?s).*(cable|wire|pipe|conduit|кабел|провід|провод|труб).*");
+      return (machines || r.gtMid < 0) && (world || r.building);
+   }
 
-               return text2.contains("bus.input")
-                  || text2.contains("hatch.input.bus")
-                  || (
-                        text4.contains("input bus")
-                           || text4.contains("шин") && contains2
-                           || text4.contains("шлюз") && contains2 && !text4.contains("жидкост") && !text4.contains("рідин")
-                     )
-                     && !text4.contains("output")
-                     && !text4.contains("выход");
-            case OUTPUT_BUS:
-               if (!text3.isEmpty()) {
-                  return (text3.contains("outputbus") || text3.contains("bus") && text3.contains("output")) && !text3.contains("input");
-               }
+   @Override
+   public void initGui() {
+      Keyboard.enableRepeatEvents(true);
+      buttonList.clear();
+      w = Math.min(560, width - 10);
+      h = Math.min(330, height - 8);
+      x = (width - w) / 2;
+      y = (height - h) / 2;
+      listW = Math.max(104, Math.min(150, w / 4));
+      listX = x + w - listW - 9;
+      top = y + 40;
+      columns = Math.max(1, (listX - x - 22) / CELL);
+      rows = Math.max(1, (h - 70) / CELL);
+      listRows = Math.max(1, (h - 70) / ROW);
+      boolean typingMod = modSearch != null && modSearch.isFocused();
+      search = field(x + 9, listX - x - 18, searchText, !typingMod);
+      modSearch = field(listX, listW, modText, typingMod);
+      int bottom = y + h - 25;
+      button(PAGE_UP, x + 9, bottom, 24, "<", "Попередня сторінка. Можна тримати");
+      button(PAGE_DOWN, x + 35, bottom, 24, ">", "Наступна сторінка. Можна тримати");
+      button(MODS_UP, listX, bottom, 20, "▲", "Моди вище. Можна тримати");
+      button(MODS_DOWN, listX + 22, bottom, 20, "▼", "Моди нижче. Можна тримати");
+      button(CANCEL, listX + 46, bottom, listW - 46, "Назад", "");
+      fillMods();
+      fill();
+   }
 
-               return text2.contains("bus.output")
-                  || text2.contains("hatch.output.bus")
-                  || (
-                        text4.contains("output bus")
-                           || text4.contains("шин") && contains3
-                           || text4.contains("шлюз") && contains3 && !text4.contains("жидкост") && !text4.contains("рідин")
-                     )
-                     && !text4.contains("input")
-                     && !text4.contains("вход");
-            case HATCH:
-               if (!text3.isEmpty()) {
-                  return (
-                        text3.contains("hatchinput")
-                           || text3.contains("hatchoutput")
-                           || (text3.contains("input") || text3.contains("output")) && text3.contains("hatch")
-                     )
-                     && !text3.contains("bus");
-               }
+   private GuiTextField field(int left, int size, String text, boolean focused) {
+      GuiTextField field = new GuiTextField(fontRendererObj, left, y + 21, size, 15);
+      field.setMaxStringLength(64);
+      field.setText(text);
+      field.setFocused(focused);
+      return field;
+   }
 
-               return (text2.contains("hatch.input") || text2.contains("hatch.output")) && !text2.contains("bus");
-            case INPUT_HATCH:
-               if (!text3.isEmpty()) {
-                  return (
-                        text3.contains("hatchinput")
-                           || text3.contains("input") && text3.contains("hatch")
-                           || text3.contains("multiinput")
-                           || text3.contains("stockinginputhatch")
-                     )
-                     && !text3.contains("bus")
-                     && !text3.contains("output")
-                     && !text3.contains("energy")
-                     && !text3.contains("dynamo");
-               }
+   private UiTheme.FlatButton button(int id, int left, int bottom, int size, String text, String hint) {
+      UiTheme.FlatButton button = new UiTheme.FlatButton(id, left, bottom, size, 18, text, id == CANCEL ? UiTheme.ACCENT_RED : UiTheme.ACCENT_CYAN);
+      button.hint = hint;
+      buttonList.add(button);
+      return button;
+   }
 
-               return text2.contains("hatch.input") && !text2.contains("bus")
-                  || (text4.contains("input hatch") || text4.contains("люк") && contains2)
-                     && !text4.contains("bus")
-                     && !text4.contains("шин")
-                     && !text4.contains("output");
-            case OUTPUT_HATCH:
-               if (!text3.isEmpty()) {
-                  return (text3.contains("hatchoutput") || text3.contains("output") && text3.contains("hatch"))
-                     && !text3.contains("bus")
-                     && !text3.contains("input")
-                     && !text3.contains("energy")
-                     && !text3.contains("dynamo");
-               }
+   private void fillMods() {
+      Set<String> ids = new LinkedHashSet<>();
+      for (PickResult r : catalog()) if (fits(r)) ids.add(r.modId);
+      List<String> sorted = new ArrayList<>(ids);
+      Set<String> stars = Bookmarks.get().mods;
+      sorted.sort(Comparator.comparing((String id) -> !stars.contains(id)).thenComparing(id -> modName(id).toLowerCase(Locale.ROOT)));
+      mods.clear();
+      String text = modText.trim().toLowerCase(Locale.ROOT);
+      if (text.isEmpty()) {
+         mods.add(STARRED);
+         mods.add(ALL_MODS);
+      }
+      for (String id : sorted) if (text.isEmpty() || (id + " " + modName(id)).toLowerCase(Locale.ROOT).contains(text)) mods.add(id);
+      if (!mod.equals(ALL_MODS) && !mod.equals(STARRED) && !ids.contains(mod)) mod = ALL_MODS;
+      moveMods(0);
+   }
 
-               return text2.contains("hatch.output") && !text2.contains("bus")
-                  || (text4.contains("output hatch") || text4.contains("люк") && contains3)
-                     && !text4.contains("bus")
-                     && !text4.contains("шин")
-                     && !text4.contains("input");
-            case MAINT:
-               if (!text3.isEmpty()) {
-                  return text3.contains("maintenance") || text3.contains("drone");
-               }
+   private boolean matches(PickResult r) {
+      for (String word : searchText.trim().toLowerCase(Locale.ROOT).split("\\s+")) {
+         if (word.startsWith("@") ? !(r.modId + " " + modName(r.modId)).toLowerCase(Locale.ROOT).contains(word.substring(1)) : !r.search.contains(word)) return false;
+      }
+      return true;
+   }
 
-               return text4.contains("maintenance")
-                  || text4.contains("drone")
-                  || text4.contains("downlink")
-                  || text4.contains("auto-taping")
-                  || text4.contains("taping")
-                  || text4.contains("обслугов")
-                  || text4.contains("обслуживан")
-                  || text4.contains("дрон")
-                  || text4.contains("ремонт")
-                  || text2.contains("hatch.maintenance");
-            case MUFFLER:
-               if ("extrautilities".equalsIgnoreCase(pickResult.modId)) {
-                  return false;
-               } else if (!text3.isEmpty()) {
-                  return text3.contains("muffler");
-               } else {
-                  if (pickResult.gtMid >= 0) {
-                     return false;
-                  }
+   private void fill() {
+      shown.clear();
+      Set<String> stars = Bookmarks.get().blocks;
+      List<PickResult> rest = new ArrayList<>();
+      for (PickResult r : catalog()) {
+         if (!fits(r) || !mod.equals(ALL_MODS) && (mod.equals(STARRED) ? !stars.contains(r.key) : !r.modId.equals(mod))) continue;
+         if (matches(r)) (stars.contains(r.key) ? shown : rest).add(r);
+      }
+      shown.addAll(rest);
+      move(0);
+   }
 
-                  return text2.contains("hatch.muffler") || text4.contains("muffler hatch") || text4.contains("вихлоп") || text4.contains("выхлоп");
-               }
-            case GLASS:
-               if (!"minecraft".equalsIgnoreCase(pickResult.modId) && pickResult.gtMid < 0) {
-                  if (!text4.contains("glass") && !text4.contains("glas") && !text4.contains("скл") && !text4.contains("стек") && !text4.contains("боросил")) {
-                     return false;
-                  }
+   private void move(int by) {
+      int lines = (shown.size() + columns - 1) / columns;
+      scroll = Math.max(0, Math.min(Math.max(0, lines - rows), scroll + by));
+   }
 
-                  if (!text4.contains("pane") && !text4.contains("панель")) {
-                     return text2.contains("bw.glas")
-                        || text2.contains("glass")
-                        || text4.contains("borosilicate")
-                        || text4.contains("боросил")
-                        || text4.contains("reinforced")
-                        || text4.contains("укреплен")
-                        || text4.contains("укріплен")
-                        || text4.contains("laminate")
-                        || text4.contains("ламин")
-                        || text4.contains("ламін")
-                        || text4.contains("optical")
-                        || text4.contains("оптич")
-                        || text4.contains("warded")
-                        || text4.contains("кварцев")
-                        || text4.contains("кварцов")
-                        || text4.contains("glas")
-                        || text4.contains("стекл")
-                        || text4.contains("скло");
-                  }
+   private void moveMods(int by) {
+      modScroll = Math.max(0, Math.min(Math.max(0, mods.size() - listRows), modScroll + by));
+   }
 
-                  return false;
-               }
+   private void step(int id) {
+      if (id == PAGE_UP || id == PAGE_DOWN) move(id == PAGE_UP ? -rows : rows);
+      else moveMods(id == MODS_UP ? -3 : 3);
+   }
 
-               return false;
-            case CABLES:
-               return text4.contains("cable") || text4.contains("wire") || text4.contains("кабел") || text4.contains("провід") || text4.contains("провод");
-            case PIPES:
-               return text4.contains("pipe") || text4.contains("conduit") || text4.contains("труб");
-            case CABLES_AND_PIPES:
-               return text4.contains("cable")
-                  || text4.contains("wire")
-                  || text4.contains("pipe")
-                  || text4.contains("conduit")
-                  || text4.contains("кабел")
-                  || text4.contains("провід")
-                  || text4.contains("провод")
-                  || text4.contains("труб");
-            case CATALYST:
-               return text4.contains("catalyst") || text4.contains("катализ") || text4.contains("каталіз") || text3.contains("catalyst");
-            case DATA_ACCESS:
-               return text4.contains("data access")
-                  || text4.contains("data bank")
-                  || text4.contains("optical")
-                  || text4.contains("доступ")
-                  || text4.contains("оптич")
-                  || text3.contains("dataaccess")
-                  || text3.contains("optical");
-            case PARAM_HATCH:
-               return text4.contains("param")
-                  || text4.contains("rack")
-                  || text4.contains("overclock")
-                  || text4.contains("параметр")
-                  || text4.contains("стойк")
-                  || text3.contains("param")
-                  || text3.contains("rack")
-                  || text3.contains("overclock");
-            case ROTOR:
-               return text4.contains("rotor") || text4.contains("ротор") || text4.contains("турбин") || text4.contains("турбін") || text3.contains("rotor");
-            case CAPACITOR:
-               return text4.contains("capacitor")
-                  || text4.contains("lapotronic")
-                  || text4.contains("tfft")
-                  || text4.contains("конденсатор")
-                  || text4.contains("лапотрон")
-                  || text4.contains("energycell");
-            case PIPE_CASING:
-               return text4.contains("pipe") && (text4.contains("casing") || text4.contains("box") || text4.contains("block"))
-                  || text4.contains("труб") && (text4.contains("корпус") || text4.contains("обшив") || text4.contains("блок"));
-            case UNIT_CASING:
-               return text4.contains("unit_casing")
-                  || text4.contains("component_casing")
-                  || text2.contains("gt.blockcasings8")
-                  || text4.contains("chassis")
-                  || text4.contains("motor")
-                  || text4.contains("accelerator")
-                  || text4.contains("ускорит");
-            case MANIPULATOR:
-               return text4.contains("manipulator")
-                  || text4.contains("shielding")
-                  || text4.contains("spacetime")
-                  || text4.contains("dilation")
-                  || text4.contains("stabilis")
-                  || text4.contains("манипул")
-                  || text4.contains("маніпул")
-                  || text4.contains("щит");
-            case PISTON:
-               return text4.contains("piston_block")
-                  || text4.contains("protective")
-                  || text4.contains("super_chest")
-                  || text4.contains("защит")
-                  || text4.contains("захис")
-                  || text4.contains("поршен");
-            case ESSENTIA:
-               return text4.contains("essentia") || text4.contains("alchem") || text4.contains("эссенц") || text4.contains("есенц") || text4.contains("алхим");
-            case CASING:
-               return (
-                     text4.contains("casing")
-                        || text4.contains("корпус")
-                        || text4.contains("обшив")
-                        || text2.contains("gt.blockcasings")
-                        || text2.contains("blockcasings")
-                  )
-                  && !text2.contains("gt.blockcasings5")
-                  && !text4.contains("coil")
-                  && !text4.contains("катушк")
-                  && !text4.contains("котушк");
-            default:
-               return true;
+   @Override
+   protected void actionPerformed(GuiButton button) {
+      if (button.id == CANCEL) mc.displayGuiScreen(parentScreen);
+      else {
+         held = button.id;
+         heldTicks = 0;
+         step(held);
+      }
+   }
+
+   @Override
+   protected void mouseMovedOrUp(int mx, int my, int button) {
+      super.mouseMovedOrUp(mx, my, button);
+      if (button == 0) held = 0;
+   }
+
+   @Override
+   public void updateScreen() {
+      search.updateCursorCounter();
+      modSearch.updateCursorCounter();
+      if (held != 0 && ++heldTicks > 7 && heldTicks % 3 == 0) step(held);
+   }
+
+   private int cellAt(int mx, int my) {
+      int column = mx - x - 9, line = my - top;
+      if (column < 0 || line < 0 || column >= columns * CELL || line >= rows * CELL) return -1;
+      int index = (scroll + line / CELL) * columns + column / CELL;
+      return index < shown.size() ? index : -1;
+   }
+
+   private int modAt(int mx, int my) {
+      int line = my - top;
+      if (mx < listX || mx >= listX + listW || line < 0 || line >= listRows * ROW) return -1;
+      int index = modScroll + line / ROW;
+      return index < mods.size() ? index : -1;
+   }
+
+   @Override
+   protected void mouseClicked(int mx, int my, int button) {
+      super.mouseClicked(mx, my, button);
+      if (mc.currentScreen != this) return;
+      search.mouseClicked(mx, my, button);
+      modSearch.mouseClicked(mx, my, button);
+      if (!modSearch.isFocused()) search.setFocused(true);
+      Bookmarks stars = Bookmarks.get();
+      int line = modAt(mx, my);
+      if (line >= 0) {
+         String id = mods.get(line);
+         boolean star = button == 1 || mx >= listX + listW - 13;
+         if (star && !id.equals(ALL_MODS) && !id.equals(STARRED)) {
+            stars.toggle(stars.mods, id);
+            fillMods();
+         } else if (button == 0) {
+            mod = id;
+            scroll = 0;
+            fill();
          }
+         return;
+      }
+      int cell = cellAt(mx, my);
+      if (cell < 0) return;
+      PickResult picked = shown.get(cell);
+      if (button == 1) {
+         stars.toggle(stars.blocks, picked.key);
+         fill();
+      } else if (button == 0) {
+         if (callback != null) callback.onPicked(picked);
+         mc.displayGuiScreen(parentScreen);
       }
    }
 
-   private void rebuildFiltered() {
-      this.filtered.clear();
-      List list = this.filterMode == GuiRegistryBlockPicker.FilterMode.COILS ? heatingCoils() : getMasterCatalog();
-      String text = this.searchText == null ? "" : this.searchText.trim().toLowerCase();
-      String[] textArray = text.isEmpty() ? new String[0] : text.split("\\s+");
-
-      for (int index = 0; index < list.size(); index++) {
-         GuiRegistryBlockPicker.PickResult pickResult = (GuiRegistryBlockPicker.PickResult)list.get(index);
-         if (this.matchesFilter(pickResult)) {
-            if (textArray.length > 0) {
-               String text2 = (pickResult.displayName + " " + pickResult.unlocalizedName + " " + pickResult.modId + (pickResult.gtMid >= 0 ? " " + pickResult.gtMid : "")).toLowerCase();
-               boolean flag = true;
-
-               for (int index2 = 0; index2 < textArray.length; index2++) {
-                  if (!text2.contains(textArray[index2])) {
-                     flag = false;
-                     break;
-                  }
-               }
-
-               if (!flag) {
-                  continue;
-               }
-            }
-
-            this.filtered.add(pickResult);
-            if (this.filtered.size() >= 1500) {
-               break;
-            }
-         }
-      }
-
-      int max2 = Math.max(0, this.filtered.size() - this.visibleRows);
-      if (this.scrollOffset > max2) {
-         this.scrollOffset = max2;
-      }
-
-      if (this.btnToggleAll != null) {
-         this.btnToggleAll.displayString = this.filterMode != GuiRegistryBlockPicker.FilterMode.ALL
-            ? "Очистити пошук"
-            : (this.showAllOverride ? "§aПоказано: УСІ" : "Фільтр: §e" + this.filterMode.title);
+   @Override
+   protected void keyTyped(char c, int key) {
+      if (key == 1) mc.displayGuiScreen(parentScreen);
+      else if (key == 200 || key == 208) move(key == 200 ? -1 : 1);
+      else if (key == 201 || key == 209) move(key == 201 ? -rows : rows);
+      else if (key == 15) {
+         search.setFocused(modSearch.isFocused());
+         modSearch.setFocused(!search.isFocused());
+      } else if (search.textboxKeyTyped(c, key)) {
+         searchText = search.getText();
+         scroll = 0;
+         fill();
+      } else if (modSearch.textboxKeyTyped(c, key)) {
+         modText = modSearch.getText();
+         modScroll = 0;
+         fillMods();
       }
    }
 
-   protected void actionPerformed(GuiButton guiButton) {
-      if (guiButton.id == 2) {
-         this.mc.displayGuiScreen(this.parentScreen);
-      } else if (guiButton.id == 1) {
-         if (this.filterMode != GuiRegistryBlockPicker.FilterMode.ALL) {
-            this.searchText = "";
-            this.tfSearch.setText("");
-            this.scrollOffset = 0;
-            this.rebuildFiltered();
-            return;
-         }
-
-         this.showAllOverride = !this.showAllOverride;
-         this.scrollOffset = 0;
-         this.rebuildFiltered();
-      }
-   }
-
-   protected void keyTyped(char character, int value) {
-      if (this.tfSearch != null && this.tfSearch.textboxKeyTyped(character, value)) {
-         this.searchText = this.tfSearch.getText();
-         this.scrollOffset = 0;
-         this.rebuildFiltered();
-      } else {
-         super.keyTyped(character, value);
-      }
-   }
-
-   protected void mouseClicked(int value, int value2, int value3) {
-      value = (int)(value / this.uiScale);
-      value2 = (int)(value2 / this.uiScale);
-      super.mouseClicked(value, value2, value3);
-      if (this.tfSearch != null) {
-         this.tfSearch.mouseClicked(value, value2, value3);
-      }
-
-      if (value3 == 0 && value >= this.listX && value <= this.listX + this.listW && value2 >= this.listY && value2 <= this.listY + this.listH) {
-         int value4 = (value2 - this.listY - 2) / 22;
-         int value5 = this.scrollOffset + value4;
-         if (value4 < this.visibleRows && value5 >= 0 && value5 < this.filtered.size()) {
-            GuiRegistryBlockPicker.PickResult pickResult = this.filtered.get(value5);
-            if (this.callback != null) {
-               this.callback.onPicked(pickResult);
-            }
-
-            this.mc.displayGuiScreen(this.parentScreen);
-         }
-      }
-   }
-
+   @Override
    public void handleMouseInput() {
       super.handleMouseInput();
-      int eventDWheel = Mouse.getEventDWheel();
-      if (eventDWheel != 0) {
-         int max2 = Math.max(0, this.filtered.size() - this.visibleRows);
-         if (eventDWheel > 0) {
-            this.scrollOffset = Math.max(0, this.scrollOffset - 3);
-         }
-
-         if (eventDWheel < 0) {
-            this.scrollOffset = Math.min(max2, this.scrollOffset + 3);
-         }
-      }
+      int wheel = Mouse.getEventDWheel();
+      if (wheel != 0) scrollAt(Mouse.getEventX() * width / mc.displayWidth, wheel > 0 ? -1 : 1);
    }
 
-   public void drawScreen(int value, int value2, float amount) {
-      GL11.glPushMatrix();
+   private void scrollAt(int mx, int by) {
+      if (mx >= listX - 4) moveMods(by * 2);
+      else move(by);
+   }
 
+   private void icon(ItemStack stack, int left, int up) {
+      GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
       try {
-         GL11.glScalef(this.uiScale, this.uiScale, 1.0F);
-         this.renderPanel((int)(value / this.uiScale), (int)(value2 / this.uiScale), amount);
+         RenderHelper.enableGUIStandardItemLighting();
+         GL11.glEnable(GL11.GL_DEPTH_TEST);
+         ITEMS.renderItemAndEffectIntoGUI(fontRendererObj, mc.getTextureManager(), stack, left, up);
+      } catch (RuntimeException | LinkageError e) {
+         // The cell stays empty.
       } finally {
-         GL11.glPopMatrix();
+         RenderHelper.disableStandardItemLighting();
+         GL11.glPopAttrib();
       }
    }
 
-   private void renderPanel(int value, int value2, float amount) {
-      DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§l" + this.title, this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
-      this.drawCenteredString(
-         this.fontRendererObj,
-         "§7Пошук по реальній базі блоків гри / NEI (знайдено: §f" + this.filtered.size() + "§7)",
-         this.panelX + this.panelW / 2,
-         this.panelY + 22,
-         -7035976
-      );
-      if (this.tfSearch != null) {
-         this.tfSearch.drawTextBox();
-      }
+   private static void bar(int left, int up, int size, int first, int visible, int total) {
+      if (total <= visible) return;
+      int thumb = Math.max(10, size * visible / total), at = up + (size - thumb) * first / (total - visible);
+      drawRect(left, up, left + 2, up + size, UiTheme.BG_INPUT);
+      drawRect(left, at, left + 2, at + thumb, UiTheme.BORDER_PIP);
+   }
 
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
-      Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
-      if (this.filtered.isEmpty()) {
-         this.drawCenteredString(
-            this.fontRendererObj, "Немає сумісних блоків за цим запитом.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
-         );
+   @Override
+   public void drawScreen(int mx, int my, float partial) {
+      GL11.glDisable(GL11.GL_DEPTH_TEST);
+      DarkPurpleStyle.dim(width, height);
+      UiTheme.drawPanel(x, y, w, h, UiTheme.BG_PANEL, UiTheme.BORDER_ACCENT);
+      fontRendererObj.drawString(fontRendererObj.trimStringToWidth(title, listX - x - 18), x + 9, y + 9, UiTheme.TEXT_PRIMARY);
+      fontRendererObj.drawString("Моди", listX, y + 9, UiTheme.TEXT_MUTED);
+      DarkPurpleStyle.field(search);
+      DarkPurpleStyle.field(modSearch);
+      if (searchText.isEmpty()) fontRendererObj.drawString(fontRendererObj.trimStringToWidth("Пошук: назва або @мод", listX - x - 30), x + 15, y + 25, UiTheme.TEXT_DIM);
+      if (modText.isEmpty()) fontRendererObj.drawString("Пошук моду", listX + 6, y + 25, UiTheme.TEXT_DIM);
+
+      Bookmarks stars = Bookmarks.get();
+      int over = cellAt(mx, my);
+      for (int i = 0; i < rows * columns && scroll * columns + i < shown.size(); i++) {
+         PickResult r = shown.get(scroll * columns + i);
+         int left = x + 9 + i % columns * CELL, up = top + i / columns * CELL;
+         boolean hover = scroll * columns + i == over;
+         UiTheme.drawPanel(left, up, CELL - 2, CELL - 2, hover ? DarkPurpleStyle.SELECTED : UiTheme.BG_CARD, hover ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
+         icon(r.stack, left + 3, up + 3);
+         if (stars.blocks.contains(r.key)) UiTheme.star(left + CELL - 10, up + 1, 8, UiTheme.ACCENT_AMBER);
+      }
+      if (shown.isEmpty()) {
+         String none = mod.equals(STARRED) && searchText.isEmpty() ? "Закладок ще немає: ПКМ по блоку" : "Нічого не знайдено";
+         DarkPurpleStyle.label(none, x + 9, top + 20, columns * CELL, 20, UiTheme.TEXT_DIM);
+      }
+      bar(x + 10 + columns * CELL, top, rows * CELL - 2, scroll, rows, (shown.size() + columns - 1) / columns);
+
+      int overMod = modAt(mx, my);
+      for (int i = 0; i < listRows && modScroll + i < mods.size(); i++) {
+         String id = mods.get(modScroll + i);
+         int up = top + i * ROW;
+         boolean chosen = id.equals(mod), special = id.equals(ALL_MODS) || id.equals(STARRED);
+         if (chosen || modScroll + i == overMod) drawRect(listX, up, listX + listW - 3, up + ROW - 1, chosen ? DarkPurpleStyle.SELECTED : DarkPurpleStyle.ROW);
+         String name = id.equals(ALL_MODS) ? "Усі моди" : id.equals(STARRED) ? "Закладки блоків" : modName(id);
+         fontRendererObj.drawString(fontRendererObj.trimStringToWidth(name, listW - 20), listX + 4, up + 3, chosen ? UiTheme.ACCENT_AMBER : special ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED);
+         boolean star = id.equals(STARRED) || stars.mods.contains(id);
+         if (star || !special && modScroll + i == overMod) UiTheme.star(listX + listW - 14, up + 2, 9, star ? UiTheme.ACCENT_AMBER : UiTheme.TEXT_DIM);
+      }
+      bar(listX + listW - 2, top, listRows * ROW - 1, modScroll, listRows, mods.size());
+
+      int left = x + 65;
+      int count = (shown.size() + columns - 1) / columns, page = rows == 0 ? 1 : (scroll + rows - 1) / rows + 1;
+      fontRendererObj.drawString(fontRendererObj.trimStringToWidth(page + "/" + Math.max(1, (count + rows - 1) / rows) + " · " + shown.size(), listX - left - 6), left, y + h - 20, UiTheme.TEXT_MUTED);
+      super.drawScreen(mx, my, partial);
+
+      // Drawn last and without depth, or the icons would cover it.
+      if (over >= 0) {
+         PickResult r = shown.get(over);
+         UiTheme.tip(mx, my, width, height, r.displayName, r.key + (r.gtMid >= 0 ? "" : " · " + modName(r.modId)), stars.blocks.contains(r.key) ? "ПКМ: прибрати із закладок" : "ПКМ: у закладки");
+      } else if (overMod >= 0 && !mods.get(overMod).equals(ALL_MODS) && !mods.get(overMod).equals(STARRED)) {
+         String id = mods.get(overMod);
+         UiTheme.tip(mx, my, width, height, modName(id), id, stars.mods.contains(id) ? "ПКМ: прибрати із закладок" : "ПКМ: закріпити вгорі");
       } else {
-         for (int index = 0; index < this.visibleRows; index++) {
-            int value3 = this.scrollOffset + index;
-            if (value3 >= this.filtered.size()) {
-               break;
-            }
-
-            GuiRegistryBlockPicker.PickResult pickResult = this.filtered.get(value3);
-            int value4 = this.listY + 2 + index * 22;
-            boolean flag = value >= this.listX && value <= this.listX + this.listW && value2 >= value4 && value2 < value4 + 22;
-            if (flag) {
-               Gui.drawRect(this.listX + 2, value4, this.listX + this.listW - 2, value4 + 22 - 1, 2003711416);
-            }
-
-            RenderHelper.enableGUIStandardItemLighting();
-
-            try {
-               ITEM_RENDERER.renderItemAndEffectIntoGUI(this.fontRendererObj, this.mc.getTextureManager(), pickResult.stack, this.listX + 6, value4 + 3);
-            } catch (Throwable throwable) {
-            }
-
-            RenderHelper.disableStandardItemLighting();
-            GL11.glDisable(2896);
-            this.fontRendererObj.drawString(this.trim(pickResult.displayName, 56), this.listX + 28, value4 + 3, -1906448);
-            String text = "§7[" + pickResult.modId + "]" + (pickResult.gtMid >= 0 ? " mID:" + pickResult.gtMid : " meta:" + pickResult.meta);
-            this.fontRendererObj.drawString(text, this.listX + 28, value4 + 13, -7035976);
-         }
-      }
-
-      this.fontRendererObj.drawString("§7Клікніть рядок, щоб вибрати блок.", this.panelX + 12, this.panelY + this.panelH - 24, -7035976);
-      super.drawScreen(value, value2, amount);
-   }
-
-   private String trim(String text, int value) {
-      if (text == null) {
-         return "";
-      } else {
-         return text.length() > value ? text.substring(0, value - 1) + "…" : text;
+         for (Object button : buttonList) if (((UiTheme.FlatButton)button).over() && !((UiTheme.FlatButton)button).hint.isEmpty()) UiTheme.tip(mx, my, width, height, ((UiTheme.FlatButton)button).hint);
       }
    }
 
+   @Override
+   public void onGuiClosed() {
+      Keyboard.enableRepeatEvents(false);
+   }
+
+   @Override
    public boolean doesGuiPauseGame() {
       return false;
    }
 
    public interface Callback {
-      void onPicked(GuiRegistryBlockPicker.PickResult pickResult);
+      void onPicked(PickResult result);
    }
 
-   public static enum FilterMode {
-      ALL("Усі блоки"),
-      COILS("Котушки"),
-      ENERGY("Енерговводи"),
-      BUS("Bus (вх/вих предм.)"),
-      INPUT_BUS("Вх. люки предметів (Input Bus)"),
-      OUTPUT_BUS("Вих. люки предметів (Output Bus)"),
-      HATCH("Люки рідин (Hatch)"),
-      INPUT_HATCH("Вх. шлюзи рідин (Input Hatch)"),
-      OUTPUT_HATCH("Вих. шлюзи рідин (Output Hatch)"),
-      MAINT("Тех. люки"),
-      MUFFLER("Вихлопні люки"),
-      GLASS("Скло"),
-      CABLES("Кабелі / Проводи"),
-      PIPES("Труби"),
-      CABLES_AND_PIPES("Кабелі та труби"),
-      CATALYST("Каталізатор"),
-      DATA_ACCESS("Data / Доступ"),
-      PARAM_HATCH("Параметр / Rack"),
-      ROTOR("Ротор / Турбіна"),
-      CAPACITOR("Конденсатор / LSC / TFFT"),
-      PIPE_CASING("Трубний корпус"),
-      UNIT_CASING("Електр. блок / Мотор"),
-      MANIPULATOR("Маніпулятор / Щит"),
-      PISTON("Поршень / Захист"),
-      ESSENTIA("Есенція / Алхімія"),
-      CASING("Корпус / Обшивка (Casing)");
-
-      public final String title;
-
-      private FilterMode(String nullxx) {
-         this.title = nullxx;
-      }
+   public enum FilterMode {
+      ALL, CABLES_AND_PIPES
    }
 
    public static class PickResult {
       public final Block block;
       public final int meta;
+      /** GregTech machine number, or -1 for an ordinary block. */
       public final int gtMid;
       public final String displayName;
-      public final String unlocalizedName;
       public final String modId;
       public final ItemStack stack;
+      final String key;
+      final String search;
+      final boolean building;
 
-      public PickResult(Block block2, int value, int value2, String text, String text2, ItemStack itemStack) {
-         this(block2, value, value2, text, "", text2, itemStack);
-      }
-
-      public PickResult(Block block2, int value, int value2, String text, String text2, String text3, ItemStack itemStack) {
-         this.block = block2;
-         this.meta = value;
-         this.gtMid = value2;
-         this.displayName = text;
-         this.unlocalizedName = text2 != null ? text2 : "";
-         this.modId = text3;
-         this.stack = itemStack;
+      PickResult(Block block, int meta, int gtMid, String name, String unlocalized, String modId, ItemStack stack) {
+         this.block = block;
+         this.meta = meta;
+         this.gtMid = gtMid;
+         this.displayName = name;
+         this.modId = modId;
+         this.stack = stack;
+         int variant = gtMid >= 0 ? gtMid : meta;
+         this.key = Block.blockRegistry.getNameForObject(block) + (variant == 0 ? "" : ":" + variant);
+         this.search = (name + " " + unlocalized + " " + modId + " " + key).toLowerCase(Locale.ROOT);
+         this.building = gtMid < 0 && BuildingBlocks.allowed(block, meta, name);
       }
    }
 }

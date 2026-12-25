@@ -1,27 +1,23 @@
 package com.ans.aistudio.gui;
 
 import com.ans.aistudio.StudioConfig;
-import com.ans.aistudio.ai.AiProvider;
 import com.ans.aistudio.ai.AiResult;
-import com.ans.aistudio.ai.AiService;
+import com.ans.aistudio.ai.AiSession;
 import com.ans.aistudio.ai.GtnhComplexBuilder;
 import com.ans.aistudio.ai.IndustrialSites;
-import com.ans.aistudio.ai.MultiblockLibrary;
 import com.ans.aistudio.ai.OfflinePresetLibrary;
 import com.ans.aistudio.core.AutoBuilderBridge;
 import com.ans.aistudio.core.BlockEntry;
 import com.ans.aistudio.core.MultiFormatIO;
 import com.ans.aistudio.core.Recovery;
+import com.ans.aistudio.core.Scenes;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.core.StudioPersistence;
 import com.ans.aistudio.core.StudioStats;
 import com.ans.aistudio.diagnostics.FrameProfiler;
 import com.ans.aistudio.editor.AdvancedGenerators;
-import com.ans.aistudio.editor.AreaPlanner;
-import com.ans.aistudio.editor.AutoDetailer;
 import com.ans.aistudio.editor.Modules;
 import com.ans.aistudio.editor.PixelArtConverter;
-import com.ans.aistudio.editor.PrimitiveGenerator;
 import com.ans.aistudio.editor.SchematicDiff;
 import com.ans.aistudio.editor.SkinStatueGenerator;
 import com.ans.aistudio.editor.ToolType;
@@ -29,12 +25,11 @@ import com.ans.aistudio.editor.Viewport3DRenderer;
 import com.ans.aistudio.editor.Walk;
 import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import com.ans.autobuilder.client.gui.Winter;
 import com.ans.autobuilder.client.gui.GuiAppearance;
 import com.github.lunatrius.schematica.Schematica;
 import cpw.mods.fml.common.registry.GameData;
-import java.awt.Desktop;
 import java.io.File;
-import java.net.URI;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -44,7 +39,6 @@ import java.util.Date;
 import java.util.LinkedHashSet;
 import java.util.List;
 import javax.swing.JFileChooser;
-import javax.swing.JFrame;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
@@ -71,8 +65,6 @@ public class GuiAnsStudio extends GuiScreen {
    private static final int MODE3D_BUILD = 1;
    private static final int MODE3D_STRETCH = 2;
    private static final int MODE3D_PICK_REPLACE = 3;
-   private static final List<GuiAnsStudio.ChatEntry> CHAT_LOG = new ArrayList<>();
-   private static final List<String> PROMPT_HISTORY = new ArrayList<>();
    private final Modules modules = new Modules();
    private Walk walker;
    
@@ -90,15 +82,36 @@ public class GuiAnsStudio extends GuiScreen {
       validHand=false;
       if(wand(s)){brush=15;return true;}
       if(s==null)return false;
+      BlockEntry made=shaped.get(s);
+      if(made!=null){validHand=true;activeBlock=hotbarBlocks[activeHotbarSlot]=made;return true;}
       Block b=Block.getBlockFromItem(s.getItem());
       int meta=s.getItem().getMetadata(s.getItemDamage());
-      if(b==null||b==Blocks.air||meta<0||meta>15)return false;
+      if(b==null||b==Blocks.air||meta<0||meta>15||!com.ans.aistudio.core.BuildingBlocks.allowed(b,meta,s.getDisplayName()))return false;
       validHand=true;activeBlock=hotbarBlocks[activeHotbarSlot]=new BlockEntry(b,meta);
       return true;
    }
    private final ItemStack[] kit=new ItemStack[36],grid=new ItemStack[9],repair=new ItemStack[2];
    private final java.util.Map<String,ItemStack[]> storage=new java.util.HashMap<>();
    private ItemStack cursor;
+   /** ArchitectureCraft shapes cut at the sawbench, by the slot item that stands for them. */
+   private final java.util.Map<ItemStack,BlockEntry> shaped=new java.util.IdentityHashMap<>();
+   private void sawbench(){
+      ItemStack hand=kit[activeHotbarSlot];
+      if(hand==null||!material(hand)||activeBlock.tile!=null){noticeWalk("Візьми звичайний блок у руку");return;}
+      BlockEntry from=activeBlock;
+      java.util.List<GuiPickList.Row> rows=new java.util.ArrayList<>();
+      for(String name:com.ans.autobuilder.compat.ArchCraft.shapeNames())rows.add(new GuiPickList.Row(name,hand.getDisplayName(),()->{
+         net.minecraft.nbt.NBTTagCompound tag=com.ans.autobuilder.compat.ArchCraft.make(name,from.block,from.meta,Math.floorMod(Math.round(walker.yaw/90),4));
+         Block shape=Block.getBlockFromName("ArchitectureCraft:shape");
+         if(tag==null||shape==null)return;
+         ItemStack slot=hand.copy();slot.setStackDisplayName(name);
+         shaped.put(slot,new BlockEntry(shape,0,tag));
+         kit[activeHotbarSlot]=slot;material(slot);
+         inBag=false;mc.displayGuiScreen(GuiAnsStudio.this);if(walker!=null)startWalk();
+      },null));
+      Mouse.setGrabbed(false);inBag=true;
+      mc.displayGuiScreen(new GuiPickList(this,"Верстак ArchitectureCraft",rows));
+   }
    private boolean kitReady,validHand;
    private static ItemStack cloneItem(ItemStack a){return a==null?null:a.copy();}
    private void kitSlot(int i){
@@ -117,27 +130,29 @@ public class GuiAnsStudio extends GuiScreen {
       if(id.equals("minecraft:anvil"))openKit(1,id);
       else if(id.equals("minecraft:crafting_table"))openKit(0,id);
       else if(id.equals("minecraft:chest")||id.equals("minecraft:trapped_chest"))openKit(2,id+java.util.Arrays.toString(p));
+      else if(id.equals("ArchitectureCraft:sawbench"))sawbench();
       else noticeWalk(entry.getDisplayName()+" · "+java.util.Arrays.toString(p));
    }
 
-   private final class StudioBag extends net.minecraft.client.gui.inventory.GuiContainer {
+   private final class StudioBag extends GuiScreen {
+      final int xSize=176,ySize=166;
+      int guiLeft,guiTop;
+      final net.minecraft.inventory.Container dummy=new net.minecraft.inventory.Container(){
+         public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer p){return false;}
+      };
       final int mode;
       final ItemStack[] top;
       ItemStack output;
       net.minecraft.client.gui.GuiTextField rename;
       net.minecraft.client.gui.GuiTextField bagSearch;
       int bagPage;
+      List<BlockEntry> bagBlocks;
       final int[] sx=new int[64],sy=new int[64];
       int count;
       StudioBag(int type,String key){
-         super(new net.minecraft.inventory.Container(){
-            public boolean canInteractWith(net.minecraft.entity.player.EntityPlayer p){return true;}
-         });
          mode=type;
          if(type==2&&!storage.containsKey(key))storage.put(key,new ItemStack[27]);
          top=type==2?storage.get(key):type==1?repair:grid;
-         xSize=176;ySize=166;
-
          for(int i=0;i<36;i++){sx[i]=8+i%9*18;sy[i]=i<9?142:84+(i/9-1)*18;}
          for(int i=0;i<top.length;i++){
             sx[36+i]=mode==2?8+i%9*18:mode==1?19+i*42:62+i%3*18;
@@ -147,19 +162,17 @@ public class GuiAnsStudio extends GuiScreen {
          if(mode!=2){sx[count]=143;sy[count]=mode==1?42:36;count++;}
       }
       public void initGui(){
-         net.minecraft.entity.player.EntityPlayer player=mc.thePlayer;
-         net.minecraft.inventory.Container old=player.openContainer;
-         try{super.initGui();}finally{player.openContainer=old;}
+         guiLeft=(width-xSize)/2;guiTop=(height-ySize)/2;
          if(mode==1){
             rename=new net.minecraft.client.gui.GuiTextField(fontRendererObj,guiLeft+10,guiTop+18,156,15);
             rename.setMaxStringLength(35);
          }
-         ensureAllBlocksCache();
          int[] rp=rightRect();
          String prevQ=bagSearch!=null?bagSearch.getText():"";
          bagSearch=new net.minecraft.client.gui.GuiTextField(fontRendererObj,rp[0]+4,rp[1]+16,Math.max(40,rp[2]-8),14);
          bagSearch.setMaxStringLength(48);
          bagSearch.setText(prevQ);
+         bagBlocks=com.ans.autobuilder.client.gui.GuiRegistryBlockPicker.find(prevQ);
          Keyboard.enableRepeatEvents(true);recalc();
       }
       public void onGuiClosed(){Keyboard.enableRepeatEvents(false);}
@@ -181,7 +194,7 @@ public class GuiAnsStudio extends GuiScreen {
                a.updateItemName(text.isEmpty()?repair[0].getDisplayName():text);
                a.updateRepairOutput();output=cloneItem(a.getSlot(2).getStack());
             }else{
-               net.minecraft.inventory.InventoryCrafting mat=new net.minecraft.inventory.InventoryCrafting(inventorySlots,3,3);
+               net.minecraft.inventory.InventoryCrafting mat=new net.minecraft.inventory.InventoryCrafting(dummy,3,3);
                for(int i=0;i<9;i++)mat.setInventorySlotContents(i,cloneItem(grid[i]));
                output=cloneItem(net.minecraft.item.crafting.CraftingManager.getInstance().findMatchingRecipe(mat,mc.theWorld));
             }
@@ -234,7 +247,7 @@ public class GuiAnsStudio extends GuiScreen {
       int rightCols(int rw){return Math.max(1,(rw-8)/20);}
       int rightRows(int rh){return Math.max(1,(rh-54)/20);}
       int rightCap(int[] rp){return rightCols(rp[2])*rightRows(rp[3]);}
-      int rightPages(int[] rp){int cap=rightCap(rp);return Math.max(1,(filteredBlocks.size()+cap-1)/cap);}
+      int rightPages(int[] rp){int cap=rightCap(rp);return Math.max(1,(bagBlocks.size()+cap-1)/cap);}
       ItemStack rightHit(int mx,int my){
          int[] rp=rightRect();
          if(rp[2]<36||mx<rp[0]+4||mx>=rp[0]+rp[2]-4||my<rp[1]+34||my>=rp[1]+rp[3]-20)return null;
@@ -242,20 +255,19 @@ public class GuiAnsStudio extends GuiScreen {
          int col=(mx-(rp[0]+4))/20,row=(my-(rp[1]+34))/20;
          if(col<0||col>=cols||row<0||row>=rows)return null;
          int idx=bagPage*cap+row*cols+col;
-         if(idx<0||idx>=filteredBlocks.size())return null;
-         return filteredBlocks.get(idx).toItemStack();
+         if(idx<0||idx>=bagBlocks.size())return null;
+         return bagBlocks.get(idx).toItemStack();
       }
       protected void keyTyped(char c,int k){
          if(rename!=null&&rename.isFocused()&&k!=1&&k!=15){if(rename.textboxKeyTyped(c,k))recalc();return;}
          if(bagSearch!=null&&bagSearch.isFocused()&&k!=1&&k!=15){
-            if(bagSearch.textboxKeyTyped(c,k)){updateFilteredBlocks(bagSearch.getText());bagPage=0;}
+            if(bagSearch.textboxKeyTyped(c,k)){bagBlocks=com.ans.autobuilder.client.gui.GuiRegistryBlockPicker.find(bagSearch.getText());bagPage=0;}
             return;
          }
          if(k==1||k==15||k==18){back();return;}
          if(k>=2&&k<=10)activeHotbarSlot=k-2;
          if(k==211)cursor=null;
       }
-      protected void handleMouseClick(net.minecraft.inventory.Slot slot,int a,int b,int c){}
       public void handleMouseInput(){
          int x=Mouse.getEventX()*width/mc.displayWidth;
          int y=height-1-Mouse.getEventY()*height/mc.displayHeight;
@@ -292,9 +304,9 @@ public class GuiAnsStudio extends GuiScreen {
          }
          super.handleMouseInput();
       }
-      protected void drawGuiContainerBackgroundLayer(float f,int mx,int my){
+      private void drawBag(int mx,int my){
          int x=guiLeft,y=guiTop;
-         drawRect(0,0,width,height,UiTheme.BG_BACKDROP|0xff000000);
+         DarkPurpleStyle.backdrop(this.width, this.height);
          walker.frozen=true;
          try{renderScene(doc);}finally{walker.frozen=false;}
          GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT);
@@ -308,10 +320,10 @@ public class GuiAnsStudio extends GuiScreen {
          }
          fontRendererObj.drawString(mode==1?"Ковадло":mode==2?"Скриня":"Крафт 3×3",x+(mode==0?62:8),y+6,0xff414141);
          if(mode!=2)fontRendererObj.drawString("->",x+122,y+(mode==1?46:40),0xff505050);
-         if(rename!=null)rename.drawTextBox();
+         if(rename!=null)DarkPurpleStyle.field(rename);
          for(int i=0;i<count;i++){
             int u=x+sx[i],v=y+sy[i];
-            drawRect(u-1,v-1,u+17,v+17,i==activeHotbarSlot?0xff8451ea:0xff414141);
+            drawRect(u-1,v-1,u+17,v+17,i==activeHotbarSlot?UiTheme.ACCENT_CYAN:0xff414141);
             drawRect(u,v,u+17,v+17,0xffffffff);
             drawRect(u,v,u+16,v+16,slot(mx,my)==i?0xffb2adc1:0xff868686);
             ItemStack it=get(i);
@@ -326,22 +338,23 @@ public class GuiAnsStudio extends GuiScreen {
          int[] rp=rightRect();
          if(rp[2]<36)return;
          int rx=rp[0],ry=rp[1],rw=rp[2],rh=rp[3];
+         GL11.glClear(GL11.GL_DEPTH_BUFFER_BIT); // NEI's items lie under this panel
          GL11.glPushAttrib(1048575);GL11.glDisable(2929);GL11.glDisable(2896);
-         drawRect(rx,ry,rx+rw,ry+rh,0xfa171421);
-         drawRect(rx,ry,rx+1,ry+rh,0xff513974);
-         label("Блоки (@mod)",rx+5,ry+4,rw-8,0xfff4edf9);
-         if(bagSearch!=null)bagSearch.drawTextBox();
+         drawRect(rx,ry,rx+rw,ry+rh,DarkPurpleStyle.PANEL_BG);
+         drawRect(rx,ry,rx+1,ry+rh,UiTheme.BORDER_PIP);
+         label("Блоки (@mod)",rx+5,ry+4,rw-8,UiTheme.TEXT_PRIMARY);
+         if(bagSearch!=null)DarkPurpleStyle.field(bagSearch);
          int cols=rightCols(rw),rows=rightRows(rh),cap=cols*rows;
-         int pages=Math.max(1,(filteredBlocks.size()+cap-1)/cap);
+         int pages=Math.max(1,(bagBlocks.size()+cap-1)/cap);
          if(bagPage>=pages)bagPage=pages-1;
          int start=bagPage*cap;
-         for(int idx=0;idx<cap&&start+idx<filteredBlocks.size();idx++){
+         for(int idx=0;idx<cap&&start+idx<bagBlocks.size();idx++){
             int col=idx%cols,row=idx/cols;
             int u=rx+4+col*20,v=ry+34+row*20;
             boolean hov=mx>=u&&mx<u+18&&my>=v&&my<v+18;
-            drawRect(u,v,u+18,v+18,hov?0xff8451ea:0xff2a2538);
-            drawRect(u+1,v+1,u+17,v+17,hov?0xff4d4269:0xff1e1a29);
-            ItemStack st=filteredBlocks.get(start+idx).toItemStack();
+            drawRect(u,v,u+18,v+18,hov?UiTheme.ACCENT_CYAN:UiTheme.BORDER_SUBTLE);
+            drawRect(u+1,v+1,u+17,v+17,hov?UiTheme.BORDER_PIP:UiTheme.BG_INPUT);
+            ItemStack st=bagBlocks.get(start+idx).toItemStack();
             if(st!=null)drawItemIcon(st,u+1,v+1);
          }
          int by=ry+rh-18;
@@ -352,7 +365,7 @@ public class GuiAnsStudio extends GuiScreen {
          GL11.glPopAttrib();
       }
       public void drawScreen(int mx,int my,float f){
-         super.drawScreen(mx,my,f);inventoryPanel(guiLeft,mx,my);drawRightCatalog(mx,my);
+         drawBag(mx,my);inventoryPanel(guiLeft,mx,my);drawRightCatalog(mx,my);
          int i=slot(mx,my);
          ItemStack rh=rightHit(mx,my);
          if(cursor!=null)drawItemIcon(cursor,mx-8,my-8);
@@ -397,15 +410,14 @@ public class GuiAnsStudio extends GuiScreen {
    private int rowH(){return Math.max(11,Math.min(26,(height-130)/8));}
    private int third(int x,int w){return Math.min(2,Math.max(0,x-3)/Math.max(1,(w-6)/3));}
    private void sideKey(int x,int y,int w,int h,String title,boolean on){
-      DarkPurpleStyle.keycap(x,y,w,h,on?0xff6740ae:0xff2c2939,on);
-      drawCenteredString(fontRendererObj,fontRendererObj.trimStringToWidth(title,w-3),x+w/2,y+(h-8)/2,on?0xffffffff:0xffcecadd);
+      DarkPurpleStyle.label(title,x,y,w,h,DarkPurpleStyle.plate(x,y,w,h,on?DarkPurpleStyle.CHOSEN:DarkPurpleStyle.NORMAL,true,false));
    }
    private void inventoryPanel(int left,int mx,int my){
       int w=sideWidth(left),c=(w-6)/3,h=rowH(),bottom=height-26;
       GL11.glPushAttrib(1048575);GL11.glDisable(2929);GL11.glDisable(2896);
-      drawRect(0,0,w,bottom,0xfa171421);
-      drawRect(w-1,0,w,bottom,0xff513974);
-      label("ANS AI Studio",5,5,w-7,0xfff4edf9);
+      drawRect(0,0,w,bottom,DarkPurpleStyle.PANEL_BG);
+      drawRect(w-1,0,w,bottom,UiTheme.BORDER_PIP);
+      label("ANS AI Studio",5,5,w-7,UiTheme.TEXT_PRIMARY);
       sideKey(3,17,w/4-2,16,"<-",false);sideKey(w/4+2,17,w/4-2,16,"->",false);
       sideKey(w/2+1,17,w-w/2-4,16,(w<92?"×":"Політ ×")+walker.speed,false);
       String title=null,detail=null;
@@ -429,10 +441,10 @@ public class GuiAnsStudio extends GuiScreen {
          int tw=Math.min(170,width-w-16);
          java.util.List lines=detail==null?java.util.Collections.emptyList():fontRendererObj.listFormattedStringToWidth(detail,tw-12);
          int th=19+lines.size()*11,tx=w+4,ty=Math.max(3,Math.min(my-6,height-th-4));
-         drawRect(tx,ty,tx+tw,ty+th,0xfa191623);
-         drawRect(tx,ty,tx+2,ty+th,0xffb699ff);
-         label(title,tx+6,ty+5,tw-10,0xffdac8ff);
-         int yy=ty+17;for(Object line:lines){label(line.toString(),tx+6,yy,tw-10,0xffe4e1ed);yy+=11;}
+         drawRect(tx,ty,tx+tw,ty+th,DarkPurpleStyle.PANEL_BG);
+         drawRect(tx,ty,tx+2,ty+th,UiTheme.ACCENT_CYAN);
+         label(title,tx+6,ty+5,tw-10,UiTheme.ACCENT_CYAN);
+         int yy=ty+17;for(Object line:lines){label(line.toString(),tx+6,yy,tw-10,UiTheme.TEXT_PRIMARY);yy+=11;}
       }
       GL11.glPopAttrib();
    }
@@ -622,18 +634,13 @@ public class GuiAnsStudio extends GuiScreen {
       return doc.inBounds(point[0],point[1],point[2])?point:null;
    }
    private final String[] brushes={"Пензель","Лінія","Стіна","Каркас","Куб","Гумка","Прямок.","Рамка","Коло","Кільце","Заливка","Піпетка","Виділення","Камера","Заміна","Посох","Сходи","Арка","Циліндр","Купол","Решітка","Тунель","Розмір"};
-   private void rejectPreview(){
-      pending=null;
-      sourceDoc=null;
-      manualPreview=false;
-      activeTab=1;
-      statusText="Відхилено · схему залишено без змін";
-      rebuildControls();
-      if(promptField!=null && lastPromptSent!=null) promptField.setText(lastPromptSent);
-   }
    private boolean walkKey(int key){
       if(key==29||key==157||key==17||key==30||key==31||key==32||key==57||key==42||key==54||key>=200&&key<=208)return true;
       if(key==1 || key==65) {finishStroke();return false;}
+      if(key==34&&!Keyboard.isRepeatEvent()){
+         finishStroke();Mouse.setGrabbed(false);walker=null;draft=null;overlay=0;activeTab=4;
+         cachedStats=StudioStats.compute(doc);rebuildControls();statusText="Додай форму, тоді знову «Зануритися»";return true;
+      }
       if(Keyboard.isRepeatEvent()) return true;
       finishStroke();
       if(key==56||key==184||key==18||key==15){
@@ -667,6 +674,11 @@ public class GuiAnsStudio extends GuiScreen {
    private void beginStroke(int button){
       finishStroke();
       if(brush==13){if(button==1)interact();return;}
+      if(button==1&&!GuiScreen.isShiftKeyDown()){
+         int[] at=aim(false);
+         String id=at==null?"":doc.getBlock(at[0],at[1],at[2]).registryName;
+         if(id.equals("minecraft:crafting_table")||id.equals("minecraft:anvil")||id.equals("minecraft:chest")||id.equals("ArchitectureCraft:sawbench")){interact();return;}
+      }
       if(!validHand && (button==1||brush==14) && brush!=15 && brush!=11 && brush!=22 && brush!=5 && brush!=12){
          noticeWalk("Вибери блок у швидкому слоті");return;
       }
@@ -743,10 +755,10 @@ public class GuiAnsStudio extends GuiScreen {
       if(stroke>=0){
          if(!Mouse.isButtonDown(stroke))finishStroke();
          else {
-            if(brush==1)plane=isCtrlKeyDown()?(Math.abs(Math.sin(Math.toRadians(walker.yaw)))>0.707?0:2):1;
+            if(brush==1)plane=isCtrlKeyDown()||walker.pitch<0?(Math.abs(Math.sin(Math.toRadians(walker.yaw)))>0.707?0:2):1;
             int[] next=brush==3||brush==4||brush==12||brush>=16?aim(stroke==1&&brush!=12&&brush!=22):projectDrag();
             if(next==null&&brush>=16)next=projectDrag();
-            if(brush==1&&next==null&&!isCtrlKeyDown()){
+            if(brush==1&&next==null&&!isCtrlKeyDown()&&walker.pitch>=0){
                next=aim(stroke==1);if(next!=null)next[1]=anchor[1];
             }
             if(next!=null && !java.util.Arrays.equals(next,lastCell)){
@@ -788,18 +800,19 @@ public class GuiAnsStudio extends GuiScreen {
    private long nextBackup = System.currentTimeMillis() + 30000L;
    private long lastBackup = -1L;
    private StudioDocument backed;
-   private StudioDocument doc;
-   private int activeTab = 0;
+   StudioDocument doc;
+   private Scenes.Scene scene;
+   int activeTab = 0;
    private int presetCategoryPage = 0;
-   private int mode3D = 1;
-   private ToolType activeTool = ToolType.BRUSH;
-   private BlockEntry activeBlock;
+   int mode3D = 1;
+   ToolType activeTool = ToolType.BRUSH;
+   BlockEntry activeBlock;
    private final BlockEntry[] hotbarBlocks = new BlockEntry[10];
    private final boolean[] hotbarPinned = new boolean[10];
    private int activeHotbarSlot = 0;
-   private final Viewport3DRenderer viewport3D = new Viewport3DRenderer();
-   private boolean rotating3D = false;
-   private boolean panning3D = false;
+   final Viewport3DRenderer viewport3D = new Viewport3DRenderer();
+   boolean rotating3D = false;
+   boolean panning3D = false;
    private boolean stretching3D = false;
    private StudioDocument.Snapshot stretchSnapshot = null;
    private int stretchStartX = 0;
@@ -808,60 +821,27 @@ public class GuiAnsStudio extends GuiScreen {
    private float stretchDirY = 0.0F;
    private int lastMouseX = 0;
    private int lastMouseY = 0;
-   private boolean building3D = false;
-   private int buildStartX;
-   private int buildStartY;
-   private int buildStartZ;
-   private int buildCurX;
-   private int buildCurY;
-   private int buildCurZ;
+   boolean building3D = false;
+   int buildStartX;
+   int buildStartY;
+   int buildStartZ;
+   int buildCurX;
+   int buildCurY;
+   int buildCurZ;
    private int buildDragStartMouseY = 0;
    private boolean replacePickerOpen = false;
-   private boolean pickerForGenerator = false;
-   private GuiTextField genTextField;
    private BlockEntry replaceTargetBlock = null;
-   private GuiTextField pickerSearchField;
-   private final List<BlockEntry> allBlocksCache = new ArrayList<>();
-   private final List<String> modList = new ArrayList<>();
-   private String selectedModFilter = "ALL";
-   private int modScroll = 0;
-   private int pickerPage = 0;
-   private final List<BlockEntry> filteredBlocks = new ArrayList<>();
-   private GuiTextField promptField;
-   private GuiTextField aiNameField;
-   private int promptHistoryCursor = -1;
-   private int chatScroll = 0;
    private final LayerCanvas canvas = new LayerCanvas();
-   private boolean flat;
-   private final Viewport3DRenderer preview = new Viewport3DRenderer();
-   private AiResult pending;
-   private StudioDocument sourceDoc;
-   private long sourceRevision;
-   private boolean aiBusy = false;
-   private boolean aiEditMode = false;
-   private String lastPromptSent = "";
+   boolean flat;
    private int activePaletteIdx = 0;
-   private PrimitiveGenerator.PrimitiveType activePrimitive = PrimitiveGenerator.PrimitiveType.ARCH;
-   private int primRadius = 6;
-   private int primHeight = 10;
-   private int primThickness = 1;
-   private MultiblockLibrary.ModuleType activeModule = MultiblockLibrary.ModuleType.EBF;
-   private boolean multiPassAi = true;
    private int presetCatIndex = 0;
    private int presetPage = 0;
    private GuiTextField presetSearchField;
    private List<OfflinePresetLibrary.PresetInfo> filteredPresets = new ArrayList<>();
    private GuiTextField saveNameField;
-   private GuiTextField ollamaUrlField;
-   private GuiTextField ollamaModelField;
-   private GuiTextField geminiKeyField;
-   private GuiTextField groqKeyField;
-   private GuiTextField openRouterKeyField;
-   private String statusText = "F6 Модулі   F7 Прогулянка   F8 Кеш   F9 Копії   /   Tab 2D–3D";
-   private StudioStats cachedStats = null;
-   private final AdvancedGenerators.Params genParams = new AdvancedGenerators.Params();
-   private StudioDocument genPreviewDoc = null;
-   private final Viewport3DRenderer genViewport = new Viewport3DRenderer();
+   private static final String EDITOR_KEYS = "F6 Модулі   F7 Прогулянка   F8 Кеш   F9 Копії   /   Tab 2D–3D";
+   String statusText = EDITOR_KEYS;
+   StudioStats cachedStats = null;
    private GtnhComplexBuilder.ComplexType gtnhType = GtnhComplexBuilder.ComplexType.HANGAR;
    private int gtnhTierIdx = 2;
    private int gtnhScale = 2;
@@ -871,14 +851,8 @@ public class GuiAnsStudio extends GuiScreen {
    private String hoveredPresetId = null;
    private StudioDocument hoveredPresetDoc = null;
    private final Viewport3DRenderer presetPreviewViewport = new Viewport3DRenderer();
-   private int genBlockIdx = 0;
-   private boolean showApiKeys = false;
-   private int genReplaceIdx = 0;
    private int presetScaleIdx = 0;
    private static final String[] PRESET_SCALES = new String[]{"×1", "×1.5", "×2"};
-   private static final String[] RANDOM_NAMES = new String[]{
-      "Nordic_Keep", "Helios_Base", "Cyber_Vault", "Titan_Hangar", "Nova_Dome", "Emerald_Lab", "Solar_Foundry", "Atlas_Depot", "Astra_Tower", "Frost_Citadel"
-   };
    private static final String[] GEN_BLOCKS = new String[]{
       "minecraft:planks:1",
       "minecraft:stonebrick",
@@ -893,17 +867,17 @@ public class GuiAnsStudio extends GuiScreen {
       "minecraft:glowstone"
    };
    private StudioStats previewStats;
-   private StudioLayout layout;
-   private int inspector;
-   private boolean focusMode;
+   StudioLayout layout;
+   private final SmartTools smart = new SmartTools(this);
+   int inspector;
+   boolean focusMode;
    private long clearUntil;
    private long statsRevision = -1L;
    private StudioDocument statsSource;
    private boolean orbitPreview;
    private boolean manualPreview;
+   private boolean aiBusy = AiSession.busy();
    private int factoryPage;
-   private int shapePage;
-   private long ansPatchClearUntil;
 
    private Path folder() {
       return this.mc.mcDataDir.toPath().resolve("config/ans_ai_studio/recovery");
@@ -982,21 +956,19 @@ public class GuiAnsStudio extends GuiScreen {
 
          if (studioDocument != null) {
             this.backup();
-            this.doc.clearSelection();
-            this.doc.acceptGenerated(studioDocument);
-            this.doc.activeLayer = 0;
+            this.newProject(studioDocument);
             this.overlay = 0;
             this.flat = false;
             this.viewport3D.sliceMode = false;
             this.shortcut(132);
             this.rebuildControls();
-            this.statusText = "Відкрито " + this.doc.getName() + "   /   Ctrl+Z — повернути попередню сцену";
+            this.statusText = "Відкрито в новій вкладці: " + this.doc.getName();
          }
       }
    }
 
    private void modalDraw() {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       if (this.walker != null) {
          if (org.lwjgl.opengl.Display.isActive() && Mouse.isGrabbed()) {
             walker.yaw += Mouse.getDX() * 0.15f;
@@ -1004,8 +976,8 @@ public class GuiAnsStudio extends GuiScreen {
          }
          updateDrag();renderScene(scene());
          paintWalk();
-         drawRect(0, this.height - 19, this.width, this.height, -837806048);
-         this.label("E/Tab Інвентар · R Інструмент · F ×" + walker.speed + "   ·   Esc  Назад", 6, height-14,width-10,UiTheme.TEXT_MUTED);
+         drawRect(0, this.height - 19, this.width, this.height, UiTheme.BG_HEADER);
+         this.label("E Інвентар · R Інструмент · G Форми · F ×" + walker.speed + " · Esc Редактор", 6, height-14,width-10,UiTheme.TEXT_MUTED);
       } else {
          if (this.overlay == 67) {
             this.label("Відновлення   /   ↑ ↓    " + (this.copies.length == 0 ? "Копій ще немає" : ""), 12, 12, this.width - 24, UiTheme.ACCENT_CYAN);
@@ -1013,7 +985,7 @@ public class GuiAnsStudio extends GuiScreen {
             for (int index = 0; index < this.copies.length; index++) {
                int index2 = 34 + 19 * index;
                if (this.restoreIndex == index) {
-                  drawRect(9, index2 - 4, this.width - 9, index2 + 12, -14596531);
+                  drawRect(9, index2 - 4, this.width - 9, index2 + 12, DarkPurpleStyle.SELECTED);
                }
 
                this.label(
@@ -1038,17 +1010,17 @@ public class GuiAnsStudio extends GuiScreen {
                   int index6 = 30 + index4 * unit2;
                   int index7 = this.modules.cells[index3][index4];
                   int index8 = unit2 / 2;
-                  drawRect(index5, index6, index5 + unit2 - 1, index6 + unit2 - 1, index3 == this.modules.x && index4 == this.modules.z ? -13605786 : -14536640);
+                  drawRect(index5, index6, index5 + unit2 - 1, index6 + unit2 - 1, index3 == this.modules.x && index4 == this.modules.z ? UiTheme.BORDER_PIP : UiTheme.BG_CARD);
                   if (Modules.port(index7, true)) {
-                     drawRect(index5, index6 + index8 - 2, index5 + unit2, index6 + index8 + 2, -11285829);
+                     drawRect(index5, index6 + index8 - 2, index5 + unit2, index6 + index8 + 2, UiTheme.ACCENT_CYAN);
                   }
 
                   if (Modules.port(index7, false)) {
-                     drawRect(index5 + index8 - 2, index6, index5 + index8 + 2, index6 + unit2, -11285829);
+                     drawRect(index5 + index8 - 2, index6, index5 + index8 + 2, index6 + unit2, UiTheme.ACCENT_CYAN);
                   }
 
                   if (index7 == 1 || index7 == 5) {
-                     drawRect(index5 + 3, index6 + 3, index5 + unit2 - 3, index6 + unit2 - 3, index7 == 1 ? -12223064 : -4885962);
+                     drawRect(index5 + 3, index6 + 3, index5 + unit2 - 3, index6 + unit2 - 3, index7 == 1 ? UiTheme.ACCENT_GREEN : UiTheme.ACCENT_AMBER);
                   }
 
                   if (index7 > 0) {
@@ -1062,69 +1034,58 @@ public class GuiAnsStudio extends GuiScreen {
             }
          }
 
-         this.label("Enter — замінити сцену    /    Esc — назад", 10, this.height - 17, this.width - 20, UiTheme.ACCENT_AMBER);
+         this.label("Enter: відкрити в новій вкладці    /    Esc: назад", 10, this.height - 17, this.width - 20, UiTheme.ACCENT_AMBER);
       }
-   }
-
-   private boolean cloud() {
-      return StudioConfig.aiProvider == AiProvider.CLOUDFLARE;
-   }
-
-   private boolean lm() {
-      return StudioConfig.aiProvider == AiProvider.LM;
-   }
-
-   private boolean cpp() {
-      return StudioConfig.aiProvider == AiProvider.CPP;
-   }
-
-   private void warnLocal(String text2) {
-      if (StudioConfig.chatWarnings && this.mc.thePlayer != null) {
-         this.mc.thePlayer.addChatMessage(new ChatComponentText("[ANS AI Studio] " + text2));
-      }
-   }
-
-   private boolean custom() {
-      return StudioConfig.aiProvider == AiProvider.CUSTOM;
    }
 
    private void saveSettings() {
       StudioConfig.sync(true);
    }
 
-   private void startRequest() {
-      this.aiBusy = true;
-      this.sourceDoc = this.doc;
-      this.sourceRevision = this.doc.revision();
+   private final AiTab ai = new AiTab(this);
+   private final FormsTab forms = new FormsTab(this);
+   /** Hint for the footer from a part of the screen that is not a button. */
+   String tip;
+
+   StudioDocument document() {
+      return this.doc;
    }
 
-   public boolean aiRequestPending() {
-      return this.aiBusy || this.pending != null;
+   void say(String text) {
+      this.statusText = text;
    }
 
-   public void previewResult(AiResult aiResult) {
-      if (aiResult != null && aiResult.document != null && !this.aiRequestPending()) {
-         this.activeTab = 1;
-         this.startRequest();
-         this.aiBusy = false;
-         this.offer(aiResult);
-         if (this.mc.currentScreen == this) {
-            this.rebuildControls();
-         }
-      }
+   void refreshForms() {
+      if (this.activeTab == 4) this.rebuildControls();
    }
 
-   private void offer(AiResult aiResult) {
-      this.pending = aiResult;
-      this.manualPreview = false;
-      this.preview.zoom = 1.0F;
-      this.preview.pitch = 28.0F;
-      this.statusText = "Перегляд у вкладці AI · " + aiResult.source;
-      if (aiResult.message.contains(" → ")) {
-         this.warnLocal(aiResult.message.split(" → ")[0]);
-      }
+   /** The editor with the scene changed by another screen. */
+   void showEditor(String text) {
+      this.cachedStats = StudioStats.compute(this.doc);
+      this.activeTab = 0;
+      this.flat = false;
+      this.setView(132);
+      this.statusText = text;
+      this.rebuildControls();
+   }
 
-      CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "[" + aiResult.source + "] " + aiResult.message, UiTheme.ACCENT_GREEN));
+   /** Shows a build made by the offline tools in the AI tab, next to what it was. */
+   public void previewResult(AiResult result) {
+      AiSession.accept(result, this.doc, "", true, null);
+      this.activeTab = 1;
+      this.rebuildControls();
+   }
+
+   /** Puts a build from the AI tab into the editor; undo brings the old one back. */
+   void edit(StudioDocument build) {
+      this.doc.acceptGenerated(build);
+      this.cachedStats = StudioStats.compute(this.doc);
+      this.activeTab = 0;
+      this.flat = false;
+      this.setView(132);
+      boolean shown = !StudioConfig.autoPushToSchematica || this.doc.pushToSchematica(this.mc.thePlayer);
+      this.statusText = shown ? "Схема в редакторі. Стару поверне Ctrl+Z" : "Схема в редакторі, але Schematica її не прийняла";
+      this.rebuildControls();
    }
 
    public GuiAnsStudio(StudioDocument studioDocument) {
@@ -1132,26 +1093,87 @@ public class GuiAnsStudio extends GuiScreen {
    }
 
    public GuiAnsStudio(StudioDocument studioDocument, int index) {
-      this.doc = studioDocument != null ? studioDocument : ClientProxy.getActiveDocument();
+      if (studioDocument != null) Scenes.get().open(studioDocument);
+      this.adoptScene();
       this.activeTab = Math.max(0, Math.min(5, index));
       this.initHotbar();
       this.activeBlock = this.hotbarBlocks[0];
       this.cachedStats = StudioStats.compute(this.doc);
-      if (CHAT_LOG.isEmpty()) {
-         List<StudioPersistence.SavedChatLine> chat = StudioPersistence.loadChat();
-         if (!chat.isEmpty()) {
-            for (StudioPersistence.SavedChatLine savedChatLine : chat) {
-               CHAT_LOG.add(new GuiAnsStudio.ChatEntry(savedChatLine.isUser, savedChatLine.text, savedChatLine.color));
-               if (savedChatLine.isUser && savedChatLine.text.startsWith("Ти: ")) {
-                  PROMPT_HISTORY.add(savedChatLine.text.substring(4));
-               }
-            }
-         } else {
-            CHAT_LOG.add(
-               new GuiAnsStudio.ChatEntry(false, "Опиши будівлю та розміри X × Y × Z. Для роботи без мережі обери Offline Presets.", UiTheme.ACCENT_CYAN)
-            );
-         }
-      }
+   }
+
+   private final SceneTabs sceneTabs = new SceneTabs(this);
+
+   /** Opens a scheme in a new tab of the editor, wherever the player is now. */
+   public static void open(StudioDocument scheme) {
+      Scenes.get().open(scheme);
+      Minecraft.getMinecraft().displayGuiScreen(new GuiAnsStudio(ClientProxy.getActiveDocument(), TAB_3D));
+   }
+
+   /** Finishes whatever is under the mouse, before the tab or the whole screen goes away. */
+   private void leaveScene() {
+      if (this.flat) this.canvas.release(this.doc);
+      if (this.stretching3D && this.stretchSnapshot != null) this.doc.restoreSnapshot(this.stretchSnapshot);
+      this.stretchSnapshot = null;
+      this.building3D = this.stretching3D = this.rotating3D = this.panning3D = this.viewport3D.hasPreviewBox = false;
+      this.viewport3D.activeHandle = null;
+      this.doc.commitAction();
+      this.scene.yaw = this.viewport3D.yaw;
+      this.scene.pitch = this.viewport3D.pitch;
+      this.scene.zoom = this.viewport3D.zoom;
+      this.scene.panX = this.viewport3D.panX;
+      this.scene.panY = this.viewport3D.panY;
+   }
+
+   /** Takes the active tab into the editor. */
+   private void adoptScene() {
+      this.scene = Scenes.get().activeScene();
+      this.doc = this.scene.document();
+      this.viewport3D.yaw = this.scene.yaw;
+      this.viewport3D.pitch = Viewport3DRenderer.orbit(this.scene.pitch);
+      this.viewport3D.zoom = this.scene.zoom;
+      this.viewport3D.panX = this.scene.panX;
+      this.viewport3D.panY = this.scene.panY;
+      this.viewport3D.resetInspection();
+      this.canvas.reset();
+      this.clearUntil = 0L;
+      this.cachedStats = StudioStats.compute(this.doc);
+      String note = Scenes.get().takeNote();
+      if (!note.isEmpty()) this.statusText = note;
+   }
+
+   private void changeScene(String text, Runnable change) {
+      this.leaveScene();
+      change.run();
+      this.statusText = text;
+      this.adoptScene();
+      this.rebuildControls();
+   }
+
+   void showScene(int at) {
+      if (at != Scenes.get().activeIndex()) this.changeScene(EDITOR_KEYS, () -> Scenes.get().select(at));
+   }
+
+   void closeScene(int at) {
+      String name = Scenes.get().tabs().get(at).title();
+      this.changeScene("Закрито «" + name + "»   /   Ctrl+Shift+T: повернути", () -> Scenes.get().close(at));
+   }
+
+   void reopenScene() {
+      if (Scenes.get().hasClosed()) this.changeScene("Повернуто «" + Scenes.get().lastClosed() + "»", () -> Scenes.get().reopen());
+   }
+
+   void askNewScene() {
+      this.mc.displayGuiScreen(new NewProjectScreen(this));
+   }
+
+   private boolean sceneKey(int key) {
+      int tabs = Scenes.get().tabs().size();
+      if (key == 15) this.showScene((Scenes.get().activeIndex() + (isShiftKeyDown() ? tabs - 1 : 1)) % tabs);
+      else if (key == 17) this.closeScene(Scenes.get().activeIndex());
+      else if (key == 20 && isShiftKeyDown()) this.reopenScene();
+      else if (key == 20 || key == 49) this.askNewScene();
+      else return false;
+      return true;
    }
 
    private void initHotbar() {
@@ -1174,69 +1196,21 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private void ensureAllBlocksCache() {
-      if (this.allBlocksCache.isEmpty()) {
-         LinkedHashSet linkedHashSet = new LinkedHashSet();
-         linkedHashSet.add("ALL");
-
-         java.util.Set<BlockEntry> unique = new java.util.LinkedHashSet<>();
-         try {
-            Object items=Class.forName("codechicken.nei.ItemList").getField("items").get(null);
-            if(items instanceof java.util.List) for(Object o:((java.util.List<?>)items).toArray()) {
-               if(!(o instanceof ItemStack))continue;
-               ItemStack item=(ItemStack)o;
-               if(item.hasTagCompound() || item.getItemDamage()<0 || item.getItemDamage()>15) continue;
-               Block block=Block.getBlockFromItem(item.getItem());
-               if(block!=null && block!=Blocks.air)unique.add(new BlockEntry(block,item.getItemDamage()));
-            }
-         } catch(ReflectiveOperationException | LinkageError | RuntimeException ignored) {}
-         for(Object o:GameData.getBlockRegistry()){
-            if(!(o instanceof Block)||o==Blocks.air)continue;
-            Block block=(Block)o;
-            try {
-               BlockEntry basic=new BlockEntry(block,0);
-               ItemStack item=basic.toItemStack();
-               if(item==null)continue;
-               unique.add(basic);
-               java.util.List<ItemStack> variants=new java.util.ArrayList<>();
-               block.getSubBlocks(item.getItem(), net.minecraft.creativetab.CreativeTabs.tabAllSearch, variants);
-               for(ItemStack stack:variants)
-                  if(stack!=null && !stack.hasTagCompound() && stack.getItemDamage()>0 && stack.getItemDamage()<16)
-                     unique.add(new BlockEntry(block,stack.getItemDamage()));
-            } catch (RuntimeException | LinkageError ignored) {}
-         }
-         for(BlockEntry entry:unique){allBlocksCache.add(entry);linkedHashSet.add(entry.getModId());}
-         this.modList.clear();
-         this.modList.addAll(linkedHashSet);
-         Collections.sort(this.modList.subList(1, this.modList.size()));
-         this.updateFilteredBlocks(this.pickerSearchField != null ? this.pickerSearchField.getText() : "");
-      }
-   }
-
-   private void updateFilteredBlocks(String text2) {
-      this.filteredBlocks.clear();
-      String text3 = text2 == null ? "" : text2.trim().toLowerCase();
-      String text4 = null;
-      if (text3.startsWith("@")) {
-         int indexOf2 = text3.indexOf(32);
-         if (indexOf2 > 1) {
-            text4 = text3.substring(1, indexOf2);
-            text3 = text3.substring(indexOf2 + 1).trim();
+   /** Opens the block window for whoever asked: the palette, the form's material or a replacement. */
+   private void pickBlock() {
+      final BlockEntry target = this.replaceTargetBlock;
+      this.replacePickerOpen = false;
+      this.replaceTargetBlock = null;
+      String title = target == null ? "Блок для палітри" : "Замінити: " + target.getDisplayName();
+      this.mc.displayGuiScreen(com.ans.autobuilder.client.gui.GuiRegistryBlockPicker.plain(this, title, picked -> {
+         if (target == null) {
+            this.hotbarBlocks[this.activeHotbarSlot] = this.activeBlock = picked;
+            this.statusText = picked.getDisplayName();
          } else {
-            text4 = text3.substring(1);
-            text3 = "";
+            int count = this.doc.replaceBlock(target, picked);
+            this.statusText = "Замінено " + count + ": " + target.getDisplayName() + " → " + picked.getDisplayName();
          }
-      }
-
-      for (BlockEntry blockEntry : this.allBlocksCache) {
-         if (("ALL".equals(this.selectedModFilter) || blockEntry.getModId().equalsIgnoreCase(this.selectedModFilter))
-            && (text4 == null || blockEntry.getModId().toLowerCase().contains(text4))
-            && (text3.isEmpty() || blockEntry.getDisplayName().toLowerCase().contains(text3) || blockEntry.registryName.toLowerCase().contains(text3))) {
-            this.filteredBlocks.add(blockEntry);
-         }
-      }
-
-      this.pickerPage = 0;
+      }));
    }
 
    public boolean doesGuiPauseGame() {
@@ -1246,31 +1220,20 @@ public class GuiAnsStudio extends GuiScreen {
    public void initGui() {
       this.activeTab = GuiPresetCatalog.normalizeTab(this, this.activeTab);
       super.initGui();
+      if (this.scene != Scenes.get().activeScene()) this.adoptScene();
+      String note = Scenes.get().takeNote();
+      if (!note.isEmpty()) this.statusText = note;
       this.cachedStats = StudioStats.compute(this.doc);
       Keyboard.enableRepeatEvents(true);
-      if (this.genPreviewDoc == null) {
-         this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
-      }
-
       this.rebuildControls();
       GuiPresetCatalog.resize(this);
    }
 
-   private void notifyWalkDisabled() {
-      this.statusText = "§bЗануритись у схему: §eВ розробці";
-      if (this.mc != null && this.mc.thePlayer != null) {
-         this.mc.thePlayer.addChatMessage(new ChatComponentText("§e[ANS Studio]§f Режим «Зануритись у схему» тимчасово закритий — §bВ розробці§f."));
-      }
-   }
-
-   // Walk mode ships only in the universal JAR (the side JARs carry a marker file).
-   static final boolean WALK_ENABLED = GuiAnsStudio.class.getResource("/ans-client-only") == null;
-
    private void startWalk() {
-      if (!WALK_ENABLED) { notifyWalkDisabled(); return; }
       finishStroke();
       if (walker == null) walker = new Walk(doc);
       walker.resetTime();
+      for (int i = 0; i < 9; i++) if (kit[i] == null && hotbarBlocks[i] != null) kit[i] = hotbarBlocks[i].toItemStack();
       overlay = 65;
       rebuildControls();
       Mouse.setGrabbed(true);
@@ -1279,32 +1242,30 @@ public class GuiAnsStudio extends GuiScreen {
    public void onGuiClosed() {
       if(inBag)return;
       if (walker != null) { finishStroke(); Mouse.setGrabbed(false); walker = null; overlay = 0; }
-      EditorSidebarTools.cancel(this.doc);
+      this.ai.tick();
+      AiSession.keepTyped();
       GuiPresetCatalog.close(this);
+      this.leaveScene();
       if (this.doc != null && this.doc.dirty) {
          this.backup();
       }
 
-      if (this.flat) {
-         this.canvas.release(this.doc);
-      }
-
-      if (this.stretching3D && this.stretchSnapshot != null) {
-         this.doc.restoreSnapshot(this.stretchSnapshot);
-      }
-
-      this.doc.commitAction();
       Keyboard.enableRepeatEvents(false);
       super.onGuiClosed();
    }
 
    private void rebuildControls() {
+      if (this.replacePickerOpen) {
+         this.pickBlock();
+         return;
+      }
+
       this.buttonList.clear();
 
       for (StudioLayout.Control control2 : StudioLayout.header(this.width)) {
          UiTheme.FlatButton flatButton = new UiTheme.FlatButton(control2, this.activeTab == control2.id - 1);
-         if (control2.id == 2 && (this.pending != null || this.aiBusy)) {
-            flatButton.displayString = this.aiBusy ? "AI ..." : "AI +";
+         if (control2.id == 2 && AiSession.busy()) {
+            flatButton.displayString = "AI…";
          }
 
          this.buttonList.add(flatButton);
@@ -1312,17 +1273,12 @@ public class GuiAnsStudio extends GuiScreen {
 
       this.saveNameField = null;
       if (this.activeTab == 0) {
-         this.layout = new StudioLayout(this.width, this.height, this.focusMode, this.flat, this.inspector);
+         if (this.inspector == 3 && this.smart.section() == 0) this.inspector = 0;
+         this.layout = new StudioLayout(this.width, this.height, this.focusMode, this.flat, this.inspector == 3 ? this.smart.section() : this.inspector);
          this.viewport3D.showHandles = this.mode3D == 2;
          int[] area = this.layout.view;
-         int walkWidth = Math.min(146, area[2] - 8);
-         if (walkWidth > 20) {
-            this.addFlat(8891, area[0]+4, area[1]+4, walkWidth, 17, !WALK_ENABLED ? "В розробці" : "Зануритись у схему", false, WALK_ENABLED ? UiTheme.TEXT_MUTED : UiTheme.TEXT_DIM);
-            if (!this.buttonList.isEmpty()) {
-               ((GuiButton)this.buttonList.get(this.buttonList.size() - 1)).enabled = WALK_ENABLED;
-            }
-         }
-
+         this.addFlat(8891, area[0] + 4, area[1] + 4, Math.min(112, area[2] - 46), 17, "Зануритись у схему", false, UiTheme.ACCENT_CYAN);
+         this.hint("Ходити й будувати всередині схеми  ·  F7,  вихід Esc");
          for (StudioLayout.Control control3 : this.layout.controls) {
             this.buttonList.add(new UiTheme.FlatButton(control3, this.selected(control3.id)));
          }
@@ -1333,19 +1289,8 @@ public class GuiAnsStudio extends GuiScreen {
             this.saveNameField.setText(this.doc.getName());
          }
 
-         if (this.replacePickerOpen && this.activeTab == 0) {
-            int[] pickerRect = this.getPickerRect();
-            this.buttonList.clear();
-            this.pickerSearchField = new GuiTextField(this.fontRendererObj, pickerRect[0] + 12, pickerRect[1] + 28, pickerRect[2] - 122, 17);
-            this.pickerSearchField.setMaxStringLength(64);
-            this.pickerSearchField.setFocused(true);
-            this.addFlat(600, pickerRect[0] + pickerRect[2] - 102, pickerRect[1] + pickerRect[3] - 26, 92, 18, "Скасувати", false, UiTheme.ACCENT_RED);
-            this.addFlat(601, pickerRect[0] + 12, pickerRect[1] + pickerRect[3] - 26, 30, 18, "<", false, UiTheme.ACCENT_CYAN);
-            this.addFlat(602, pickerRect[0] + 46, pickerRect[1] + pickerRect[3] - 26, 30, 18, ">", false, UiTheme.ACCENT_CYAN);
-            this.addFlat(603, pickerRect[0] + 82, pickerRect[1] + pickerRect[3] - 26, 66, 18, "Всі моди", "ALL".equals(this.selectedModFilter), UiTheme.ACCENT_AMBER);
-         }
       } else if (this.activeTab == 1) {
-         this.aiControls();
+         this.ai.build(this.buttonList);
       } else if (this.activeTab == 2) {
          byte value2 = 16;
          String text2 = this.presetSearchField == null ? "" : this.presetSearchField.getText();
@@ -1391,60 +1336,42 @@ public class GuiAnsStudio extends GuiScreen {
             );
          }
       } else if (this.activeTab == 4) {
-         this.modelControls(false);
-         if (this.replacePickerOpen) {
-            int[] pickerRect2 = this.getPickerRect();
-            this.buttonList.clear();
-            this.pickerSearchField = new GuiTextField(this.fontRendererObj, pickerRect2[0] + 12, pickerRect2[1] + 28, pickerRect2[2] - 122, 17);
-            this.pickerSearchField.setMaxStringLength(64);
-            this.pickerSearchField.setFocused(true);
-            this.addFlat(600, pickerRect2[0] + pickerRect2[2] - 102, pickerRect2[1] + pickerRect2[3] - 26, 92, 18, "Скасувати", false, UiTheme.ACCENT_RED);
-            this.addFlat(601, pickerRect2[0] + 12, pickerRect2[1] + pickerRect2[3] - 26, 30, 18, "<", false, UiTheme.ACCENT_CYAN);
-            this.addFlat(602, pickerRect2[0] + 46, pickerRect2[1] + pickerRect2[3] - 26, 30, 18, ">", false, UiTheme.ACCENT_CYAN);
-            this.addFlat(603, pickerRect2[0] + 82, pickerRect2[1] + pickerRect2[3] - 26, 66, 18, "Всі моди", "ALL".equals(this.selectedModFilter), UiTheme.ACCENT_AMBER);
-         }
+         this.forms.build(this.buttonList);
       } else if (this.activeTab == 5) {
          if (this.gtnhResult == null) {
             this.gtnhResult = GtnhComplexBuilder.build(this.gtnhType, this.gtnhScale, this.gtnhMega);
          }
 
-         this.modelControls(true);
+         this.modelControls();
       } else if (this.activeTab == 3) {
          int max2 = Math.max(12, (this.width - 490) / 2);
-         int index6 = (this.width - 2 * max2 - 5) / 2;
-         this.addFlat(400, max2, 78, index6, 20, "AI-провайдери", true, UiTheme.ACCENT_CYAN);
-         this.addFlat(
-            407, max2 + index6 + 5, 78, index6, 20, "Обертання: " + (StudioConfig.spinPreview ? "ON" : "OFF"), StudioConfig.spinPreview, UiTheme.ACCENT_CYAN
-         );
-         this.addFlat(
-            401,
-            max2,
-            103,
-            index6,
-            20,
-            "Авто-пуш: " + (StudioConfig.autoPushToSchematica ? "ON" : "OFF"),
-            StudioConfig.autoPushToSchematica,
-            UiTheme.ACCENT_GREEN
-         );
-         this.addFlat(
-            408, max2 + index6 + 5, 103, index6, 20, "Чат гри: " + (StudioConfig.chatWarnings ? "ON" : "OFF"), StudioConfig.chatWarnings, UiTheme.ACCENT_CYAN
-         );
-         this.addFlat(1304, max2, 128, index6, 20, "Теми й продуктивність", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(403, max2 + index6 + 5, 128, index6, 20, "Клавіші", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(8892,max2+index6+5,153,index6,20,"Яскравість і кольори",false,UiTheme.ACCENT_CYAN);
-         this.addFlat(402, max2, 153, index6, 20, "Зберегти", true, UiTheme.ACCENT_CYAN);
+         int index6 = (this.width - 2 * max2 - 5) / 2, right = max2 + index6 + 5;
+         this.addFlat(401, max2, 60, index6, 20, "Голограма одразу: " + (StudioConfig.autoPushToSchematica ? "так" : "ні"), StudioConfig.autoPushToSchematica, UiTheme.ACCENT_CYAN);
+         this.hint("Показувати у світі голограму схеми, щойно вона потрапила в редактор");
+         this.addFlat(407, right, 60, index6, 20, "Обертати прев’ю: " + (StudioConfig.spinPreview ? "так" : "ні"), StudioConfig.spinPreview, UiTheme.ACCENT_CYAN);
+         this.hint("Схема в прев’ю повільно крутиться, поки не візьмеш її мишкою");
+         this.addFlat(408, max2, 85, index6, 20, "Писати в чат гри: " + (StudioConfig.chatWarnings ? "так" : "ні"), StudioConfig.chatWarnings, UiTheme.ACCENT_CYAN);
+         this.hint("Повідомити в чаті гри, коли AI закінчив, а меню закрите");
+         this.addFlat(400, right, 85, index6, 20, "AI-провайдери", false, UiTheme.ACCENT_CYAN);
+         this.hint("Вибір моделі, ключі, ліміти");
+         this.addFlat(1304, max2, 110, index6, 20, "Теми й продуктивність", false, UiTheme.ACCENT_CYAN);
+         this.addFlat(8892, right, 110, index6, 20, "Яскравість і кольори", false, UiTheme.ACCENT_CYAN);
+         this.addFlat(403, max2, 135, 2 * index6 + 5, 20, "Клавіші", false, UiTheme.ACCENT_CYAN);
       }
+   }
+
+   private void hint(String text) {
+      ((UiTheme.FlatButton)this.buttonList.get(this.buttonList.size() - 1)).hint = text;
    }
 
    private void addFlat(int index, int index2, int index3, int index4, int index5, String text2, boolean flag, int index6) {
       UiTheme.FlatButton flatButton = new UiTheme.FlatButton(index, index2, index3, index4, index5, text2, index6);
       flatButton.active = flag;
-      if (index == 200 || index == 218 || index == 863 || index == 925 || index == 402) {
+      if (index == 200 || index == 218 || index == 925 || index == 402) {
          flatButton.kind = 3;
       }
 
       if (index >= 350 && index < 350 + LocalPresets.categories().length
-         || index >= 7000 && index < 7000 + AdvancedGenerators.GenType.values().length
          || index >= 5000 && index < 5252) {
          flatButton.kind = 1;
       }
@@ -1480,29 +1407,13 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private int pickerColumns() {
-      return Math.max(1, Math.min(9, (this.getPickerRect()[2] - 120) / 32));
-   }
-
-   private int pickerCount() {
-      return this.pickerColumns() * Math.max(1, Math.min(4, (this.getPickerRect()[3] - 78) / 32));
-   }
-
-   private int[] getPickerRect() {
-      int min2 = Math.min(440, this.width - 36);
-      int min3 = Math.min(230, this.height - 48);
-      return new int[]{(this.width - min2) / 2, (this.height - min3) / 2, min2, min3};
-   }
-
    private int[] getViewport3DRect() {
       return this.layout.view;
    }
 
    private boolean selected(int index) {
-      if (EditorSidebarTools.hideNativeSelect(this.doc, index)) {
-         return false;
-      } else if (EditorSidebarTools.highlighted(this.doc, index)) {
-         return true;
+      if (index >= SmartTools.ROAD && index <= SmartTools.DECOR) {
+         return this.smart.tool() == index;
       } else if (index >= 1010 && index <= 1012) {
          return this.inspector == index - 1010;
       } else if (index >= 100 && index < 110) {
@@ -1553,30 +1464,22 @@ public class GuiAnsStudio extends GuiScreen {
       this.actionPerformed(new GuiButton(index, 0, 0, 1, 1, ""));
    }
 
+   /** Shows a scheme in a new tab. */
    void newProject(StudioDocument studioDocument) {
-      this.viewport3D.resetInspection();
-      Arrays.fill(this.doc.layerVisible, true);
-      Arrays.fill(this.doc.layerLocked, false);
-      this.doc.clearSelection();
-      this.doc.acceptGenerated(studioDocument);
-      this.doc.activeLayer = 0;
-      this.cachedStats = StudioStats.compute(this.doc);
+      this.leaveScene();
+      Scenes.get().open(studioDocument);
+      this.statusText = "";
+      this.adoptScene();
       this.inspector = 0;
       this.focusMode = false;
       this.flat = false;
       this.activeTool = ToolType.BRUSH;
       this.mode3D = 1;
-      this.canvas.reset();
       this.setView(132);
-      this.statusText = "Новий проєкт   /   " + this.doc.getName();
+      if (this.statusText.isEmpty()) this.statusText = "Нова вкладка   /   " + this.doc.getName();
    }
 
    private void openPalette() {
-      this.ensureAllBlocksCache();
-      this.selectedModFilter = "ALL";
-      this.modScroll = 0;
-      this.updateFilteredBlocks("");
-      this.pickerForGenerator = false;
       this.replaceTargetBlock = null;
       this.replacePickerOpen = true;
       this.rebuildControls();
@@ -1593,7 +1496,7 @@ public class GuiAnsStudio extends GuiScreen {
       int[] view2 = layout2.view;
       drawRect(0, 27, this.width, 52, UiTheme.BG_PANEL);
       drawRect(0, 52, this.width, layout2.barY, UiTheme.BORDER_SUBTLE);
-      drawRect(view2[0], view2[1], layout2.panel, layout2.barY - 1, -15656410);
+      drawRect(view2[0], view2[1], layout2.panel, layout2.barY - 1, UiTheme.BG_BACKDROP);
       if (!layout2.focused) {
          drawRect(0, 53, layout2.left, layout2.barY - 1, UiTheme.BG_PANEL);
          drawRect(layout2.panel, 53, this.width, layout2.barY - 1, UiTheme.BG_PANEL);
@@ -1638,36 +1541,40 @@ public class GuiAnsStudio extends GuiScreen {
                   this.label(valueOf2, fieldX2 + fieldW2 - 2 - stringWidth, index5, stringWidth + 1, UiTheme.TEXT_PRIMARY);
                   drawRect(fieldX2 + 2, index5 + 11, fieldX2 + fieldW2 - 2, index5 + 13, UiTheme.BORDER_SUBTLE);
                   int max2 = Math.max(1, (fieldW2 - 4) * get2.count / Math.max(1, this.cachedStats.solidBlocks));
-                  drawRect(fieldX2 + 2, index5 + 11, fieldX2 + 2 + max2, index5 + 13, index4 == 0 ? UiTheme.ACCENT_CYAN : -10448467);
+                  drawRect(fieldX2 + 2, index5 + 11, fieldX2 + 2 + max2, index5 + 13, index4 == 0 ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_PIP);
                }
             }
+         } else if (this.inspector == 1 && layout2.captions()) {
+            this.label("ВИДІЛЕННЯ", layout2.fieldX + 2, 83, layout2.fieldW, UiTheme.TEXT_DIM);
+            this.label("ЗМІНИТИ", layout2.fieldX + 2, 95 + 3 * layout2.step, layout2.fieldW, UiTheme.TEXT_DIM);
+            this.label("ПРИКРАСИТИ", layout2.fieldX + 2, 107 + 6 * layout2.step, layout2.fieldW, UiTheme.TEXT_DIM);
          } else if (this.saveNameField != null) {
-            this.saveNameField.drawTextBox();
+            DarkPurpleStyle.field(this.saveNameField);
          }
       }
 
-      if (!this.replacePickerOpen) {
-         if (this.flat) {
-            this.canvas.draw(this.doc, view2, index, index2);
-         } else {
-            this.viewport3D.grid = StudioConfig.showGrid;
-            boolean flag = index >= view2[0] && index < view2[0] + view2[2] && index2 >= view2[1] && index2 < view2[1] + view2[3];
-            this.viewport3D.hoveredHandle = flag && this.mode3D == 2 && !this.stretching3D
-               ? this.viewport3D.pickHandle(this.doc, index, index2, view2[0], view2[1], view2[2], view2[3])
-               : null;
-            this.viewport3D.hoveredHit = null;
-            if (flag && !this.rotating3D && !this.building3D && (this.mode3D == 1 || this.mode3D == 3)) {
-               this.viewport3D.hoveredHit = this.viewport3D.pickVoxel(this.doc, index, index2, view2[0], view2[1], view2[2], view2[3]);
-               if (this.viewport3D.hoveredHit == null && this.mode3D == 1) {
-                  this.viewport3D.hoveredHit = this.viewport3D.plane(this.doc, index, index2, view2, this.doc.activeLayer);
-               }
+      if (this.flat) {
+         this.canvas.draw(this.doc, view2, index, index2);
+      } else {
+         this.viewport3D.grid = StudioConfig.showGrid;
+         boolean flag = index >= view2[0] && index < view2[0] + view2[2] && index2 >= view2[1] && index2 < view2[1] + view2[3];
+         this.viewport3D.hoveredHandle = flag && this.mode3D == 2 && !this.stretching3D
+            ? this.viewport3D.pickHandle(this.doc, index, index2, view2[0], view2[1], view2[2], view2[3])
+            : null;
+         this.viewport3D.hoveredHit = null;
+         if (flag && !this.rotating3D && !this.building3D && (this.mode3D == 1 || this.mode3D == 3)) {
+            this.viewport3D.hoveredHit = this.viewport3D.pickVoxel(this.doc, index, index2, view2[0], view2[1], view2[2], view2[3]);
+            if (this.viewport3D.hoveredHit == null && this.mode3D == 1) {
+               this.viewport3D.hoveredHit = this.viewport3D.plane(this.doc, index, index2, view2, this.doc.activeLayer);
             }
-
-            this.viewport3D.render(this.doc, view2[0], view2[1], view2[2], view2[3]);
          }
+
+         // draws the scene itself, with the tool's preview and frame when there is one
+         this.smart.render(view2, index, index2);
+         if (!layout2.focused && this.inspector == 3) this.smart.drawPanel(index, index2);
       }
 
-      this.label((this.doc.dirty ? "* " : "") + this.doc.getName(), view2[0] + 7, view2[1] + 6, view2[2] - 48, UiTheme.TEXT_MUTED);
+      this.sceneTabs.draw(view2[0], 53, view2[2] + 1, index, index2);
       this.label(this.flat ? "2D" : Math.round(this.viewport3D.zoom * 100.0F) + "%", layout2.panel - 35, view2[1] + 6, 34, UiTheme.ACCENT_CYAN);
       Viewport3DRenderer.PickHit hoveredHit2 = this.viewport3D.hoveredHit;
       String text3 = this.flat
@@ -1695,17 +1602,18 @@ public class GuiAnsStudio extends GuiScreen {
             + "   Ctrl+F / Del";
       }
 
-      this.label(this.ansShapeFooter(text3), view2[0] + 7, layout2.barY - 14, view2[2] - 12, UiTheme.TEXT_DIM);
+      this.label(this.smart.caption(text3), view2[0] + 7, layout2.barY - 14, view2[2] - 12, UiTheme.TEXT_DIM);
       this.drawHotbar();
    }
 
-   protected void actionPerformed(GuiButton guiButton) { if(guiButton.id==219 && pending!=null){rejectPreview();return;} if(guiButton.id==8892){saveSettings();mc.displayGuiScreen(new LightPanel(this));return;} if (guiButton.id == 8891) { notifyWalkDisabled(); return; }
-      if (!this.ansShapeButton(guiButton)) {
-         EditorSidebarTools.otherButton(this.doc, guiButton);
+   protected void actionPerformed(GuiButton guiButton) { if(activeTab==1 && overlay==0 && guiButton.enabled && ai.action(guiButton.id)){if(mc.currentScreen==this)rebuildControls();return;} if(guiButton.id==8892){saveSettings();mc.displayGuiScreen(new LightPanel(this));return;} if (guiButton.id == 8891) { startWalk(); return; }
+      if (guiButton.enabled && this.smart.button(guiButton.id)) {
+         this.rebuildControls();
+      } else {
          if (!GuiPresetCatalog.intercept(this, guiButton)) {
-            if (guiButton.id == 720 && guiButton.enabled && this.activeTab == 0) {
-               this.ansOpenSelectionTools();
-            } else if (!this.ansPatchHandleClear(guiButton)) {
+            if (guiButton.id >= 1501 && guiButton.id <= 1509) {
+               this.selectionAction(guiButton.id);
+            } else {
                int id2 = guiButton.id;
                if (guiButton.enabled) {
                   if (id2 == 1300) {
@@ -1744,7 +1652,7 @@ public class GuiAnsStudio extends GuiScreen {
                               StudioConfig.sync(true);
                               this.rebuildControls();
                            } else if (id2 == 1008) {
-                              this.mc.displayGuiScreen(new NewProjectScreen(this));
+                              this.askNewScene();
                            } else if (id2 == 1007) {
                               this.openPalette();
                            } else {
@@ -1756,7 +1664,7 @@ public class GuiAnsStudio extends GuiScreen {
                                  this.saveSettings();
                               }
 
-                              if (id2 != 218 && id2 != 219) {
+                              {
                                  if (id2 == 726) {
                                     if (this.flat) {
                                        this.canvas.release(this.doc);
@@ -1765,7 +1673,7 @@ public class GuiAnsStudio extends GuiScreen {
                                     this.flat = !this.flat;
                                     this.mode3D = 1;
                                     if (!this.flat
-                                       && (this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.LINE)
+                                       && (this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.RECT_HOLLOW)
                                        )
                                      {
                                        this.activeTool = ToolType.BRUSH;
@@ -1779,7 +1687,7 @@ public class GuiAnsStudio extends GuiScreen {
                                  } else {
                                     if (id2 >= 140 && id2 <= 143) {
                                        this.flat = false;
-                                       if (this.activeTool == ToolType.LINE || this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW) {
+                                       if (this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.RECT_HOLLOW) {
                                           this.activeTool = ToolType.BRUSH;
                                        }
                                     }
@@ -1788,13 +1696,8 @@ public class GuiAnsStudio extends GuiScreen {
                                        this.manualPreview = false;
                                        this.orbitPreview = false;
                                        this.activeTab = id2 - 1;
-                                       this.replacePickerOpen = false; if(walker!=null && overlay==0) startWalk();
                                        if (this.activeTab == 2) {
                                           this.cachedStats = StudioStats.compute(this.doc);
-                                       }
-
-                                       if (this.activeTab == 4 && this.genPreviewDoc == null) {
-                                          this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
                                        }
 
                                        if (this.activeTab == 5 && this.gtnhResult == null) {
@@ -1802,17 +1705,10 @@ public class GuiAnsStudio extends GuiScreen {
                                        }
 
                                        this.rebuildControls();
-                                    } else if (id2 >= 7000 && id2 < 7000 + AdvancedGenerators.GenType.values().length) {
-                                       this.genParams.type = AdvancedGenerators.GenType.values()[id2 - 7000];
-                                       this.genParams.variant = 0;
-                                       this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
-                                       this.rebuildControls();
+                                    } else if (this.activeTab == 4 && this.forms.action(id2)) {
+                                       if (this.mc.currentScreen == this) this.rebuildControls();
                                     } else if (id2 == 1260 || id2 == 1261) {
-                                       this.movePage(this.activeTab == 5, id2 == 1260 ? -1 : 1);
-                                    } else if (id2 >= 1270 && id2 <= 1290) {
-                                       this.setVariant(id2 == 1290 ? this.genParams.variant + 5 : id2 - 1270);
-                                    } else if (id2 == 850 || id2 == 851) {
-                                       this.setVariant(this.genParams.variant + (id2 == 851 ? 1 : -1));
+                                       this.movePage(id2 == 1260 ? -1 : 1);
                                     } else if (id2 >= 5000 && id2 < 5000 + GtnhComplexBuilder.ComplexType.values().length) {
                                        this.gtnhType = GtnhComplexBuilder.ComplexType.values()[id2 - 5000];
                                        this.gtnhResult = GtnhComplexBuilder.build(this.gtnhType, this.gtnhScale, this.gtnhMega);
@@ -1857,109 +1753,6 @@ public class GuiAnsStudio extends GuiScreen {
 
                                        this.gtnhResult = GtnhComplexBuilder.build(this.gtnhType, this.gtnhScale, this.gtnhMega);
                                        this.rebuildControls();
-                                    } else if (id2 == 880) {
-                                       String text3 = RANDOM_NAMES[(int)(Math.random() * RANDOM_NAMES.length)] + "_" + (10 + (int)(Math.random() * 89.0));
-                                       if (this.genTextField != null) {
-                                          this.genTextField.setText(text3);
-                                       }
-
-                                       if (this.genPreviewDoc != null) {
-                                          this.genPreviewDoc.setName(text3);
-                                       }
-
-                                       this.statusText = "Випадкова назва: " + text3;
-                                    } else if (id2 == 881 && this.genPreviewDoc != null) {
-                                       StudioStats compute2 = StudioStats.compute(this.genPreviewDoc);
-                                       if (!compute2.materials.isEmpty()) {
-                                          this.genReplaceIdx = this.genReplaceIdx % compute2.materials.size();
-                                          BlockEntry entry2 = compute2.materials.get(this.genReplaceIdx).entry;
-                                          this.genReplaceIdx++;
-                                          this.ensureAllBlocksCache();
-                                          this.updateFilteredBlocks("");
-                                          this.pickerForGenerator = false;
-                                          this.replaceTargetBlock = entry2;
-                                          this.replacePickerOpen = true;
-                                          this.rebuildControls();
-                                          this.statusText = "Заміна матеріалу #"
-                                             + this.genReplaceIdx
-                                             + "/"
-                                             + compute2.materials.size()
-                                             + ": "
-                                             + entry2.getDisplayName();
-                                       }
-                                    } else if (id2 >= 870 && id2 <= 876) {
-                                       this.handleBloxelizerAction(id2);
-                                    } else if (id2 >= 850 && id2 <= 865) {
-                                       if (id2 == 852) {
-                                          this.genParams.width = Math.max(5, this.genParams.width - 2);
-                                       } else if (id2 == 853) {
-                                          this.genParams.width = Math.min(96, this.genParams.width + 2);
-                                       } else if (id2 == 854) {
-                                          this.genParams.height = Math.max(1, this.genParams.height - 1);
-                                       } else if (id2 == 855) {
-                                          this.genParams.height = Math.min(64, this.genParams.height + 1);
-                                       } else if (id2 == 856) {
-                                          this.genParams.length = Math.max(5, this.genParams.length - 2);
-                                       } else if (id2 == 857) {
-                                          this.genParams.length = Math.min(96, this.genParams.length + 2);
-                                       } else if (id2 == 858) {
-                                          this.genParams.thickness = Math.max(1, this.genParams.thickness - 1);
-                                       } else if (id2 == 859) {
-                                          this.genParams.thickness = Math.min(6, this.genParams.thickness + 1);
-                                       } else if (id2 == 860) {
-                                          this.genParams.hollow = !this.genParams.hollow;
-                                       } else if (id2 == 861) {
-                                          this.genParams.seed = 1 + (int)(Math.random() * 99999.0);
-                                       } else {
-                                          if (id2 == 862) {
-                                             this.ensureAllBlocksCache();
-                                             this.updateFilteredBlocks("");
-                                             this.pickerForGenerator = true;
-                                             this.replaceTargetBlock = this.genParams.primary;
-                                             this.replacePickerOpen = true;
-                                             this.rebuildControls();
-                                             return;
-                                          }
-
-                                          if (id2 == 863 && this.genPreviewDoc != null) {
-                                             this.doc.acceptGenerated(this.genPreviewDoc);
-                                             this.flat = false;
-                                             this.cachedStats = StudioStats.compute(this.doc);
-                                             this.activeTab = 0;
-                                             this.statusText = "Відкрито в 3D Студії: " + this.doc.getName();
-                                             this.rebuildControls();
-                                             return;
-                                          }
-
-                                          if (id2 == 864 && this.genPreviewDoc != null) {
-                                             this.statusText = this.genPreviewDoc.pushToSchematica(this.mc.thePlayer)
-                                                ? "У Schematica · " + this.genPreviewDoc.getName()
-                                                : "Помилка Schematica";
-                                             return;
-                                          }
-
-                                          if (id2 == 865 && this.genPreviewDoc != null) {
-                                             boolean saveToSchematicFile3 = this.genPreviewDoc.saveToSchematicFile(this.genPreviewDoc.getName());
-                                             this.statusText = saveToSchematicFile3 ? "Збережено: " + this.genPreviewDoc.getName() + ".schematic" : "Помилка збереження";
-                                             return;
-                                          }
-                                       }
-
-                                       this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
-                                       this.rebuildControls();
-                                    } else if (id2 == 600) {
-                                       this.replacePickerOpen = false; if(walker!=null && overlay==0) startWalk();
-                                       this.replaceTargetBlock = null;
-                                       this.pickerForGenerator = false;
-                                       this.rebuildControls();
-                                    } else if (id2 == 601) {
-                                       this.pickerPage = Math.max(0, this.pickerPage - 1);
-                                    } else if (id2 == 602) {
-                                       int max3 = Math.max(0, (this.filteredBlocks.size() - 1) / this.pickerCount());
-                                       this.pickerPage = Math.min(max3, this.pickerPage + 1);
-                                    } else if (id2 == 603) {
-                                       this.selectedModFilter = "ALL";
-                                       this.updateFilteredBlocks(this.pickerSearchField != null ? this.pickerSearchField.getText() : "");
                                        this.rebuildControls();
                                     } else {
                                        if (id2 == 10) {
@@ -2003,7 +1796,7 @@ public class GuiAnsStudio extends GuiScreen {
                                           if (id2 == 21) {
                                              StudioDocument studioDocument = new StudioDocument("Import", 1, 1, 1);
                                              if (studioDocument.loadFromSchematica()) {
-                                                this.doc.acceptGenerated(studioDocument);
+                                                this.newProject(studioDocument);
                                                 if (this.saveNameField != null) {
                                                    this.saveNameField.setText(this.doc.getName());
                                                 }
@@ -2024,6 +1817,7 @@ public class GuiAnsStudio extends GuiScreen {
                                           } else if (id2 != 22 && id2 != 206) {
                                              if (id2 >= 100 && id2 < 100 + ToolType.values().length) {
                                                 this.activeTool = ToolType.values()[id2 - 100];
+                                                this.inspector = !this.flat && (this.activeTool == ToolType.BRUSH || this.activeTool == ToolType.RECT) ? 3 : this.inspector;
                                                 this.mode3D = 1;
                                                 this.statusText = this.activeTool.label
                                                    + (this.flat ? "   /   ЛКМ малювати    ПКМ зсув" : "   /   Ctrl для висоти");
@@ -2077,19 +1871,6 @@ public class GuiAnsStudio extends GuiScreen {
                                                 int autoLight2 = this.doc.autoLight(6);
                                                 this.cachedStats = StudioStats.compute(this.doc);
                                                 this.statusText = "Авто-освітлення: встановлено " + autoLight2 + " світильників.";
-                                             } else if (id2 == 139) {
-                                                BlockEntry[] blockEntry = new BlockEntry[]{this.hotbarBlocks[0], this.hotbarBlocks[1], this.hotbarBlocks[2]};
-                                                int mixFillSelection2 = this.doc.mixFillSelection(blockEntry);
-                                                this.cachedStats = StudioStats.compute(this.doc);
-                                                this.statusText = "Мікс-заливка (слоти 1-3): " + mixFillSelection2 + " блоків.";
-                                             } else if (id2 == 207) {
-                                                this.aiEditMode = !this.aiEditMode;
-                                                this.statusText = this.aiEditMode
-                                                   ? "AI Edit ON — AI допрацьовуватиме поточну схему"
-                                                   : "AI Edit OFF — генерація з нуля";
-                                                this.rebuildControls();
-                                             } else if (id2 == 208 && !this.aiBusy && !this.lastPromptSent.isEmpty()) {
-                                                this.runAiGeneration(this.lastPromptSent + " (alternative variation)");
                                              } else if (id2 == 392) {
                                                 if (this.cachedStats == null) {
                                                    this.cachedStats = StudioStats.compute(this.doc);
@@ -2117,48 +1898,6 @@ public class GuiAnsStudio extends GuiScreen {
 
                                                 boolean exportNbtStructure2 = MultiFormatIO.exportNbtStructure(this.doc, this.doc.getName());
                                                 this.statusText = exportNbtStructure2 ? "Експортовано структуру: " + this.doc.getName() + ".nbt" : "Помилка .nbt експорту";
-                                             } else if (id2 == 700) {
-                                                int stackSelectionX2 = this.doc.stackSelectionX(1);
-                                                this.cachedStats = StudioStats.compute(this.doc);
-                                                this.statusText = stackSelectionX2 > 0 ? "Клоновано (Стек X): +" + stackSelectionX2 + " блоків." : "Спочатку виділи область (Вибір)!";
-                                             } else if (id2 == 701) {
-                                                int tierSwap2 = MultiblockLibrary.tierSwap(this.doc, 1, 2);
-                                                if (tierSwap2 == 0) {
-                                                   tierSwap2 = MultiblockLibrary.tierSwap(this.doc, 0, 1);
-                                                }
-
-                                                if (tierSwap2 == 0) {
-                                                   tierSwap2 = MultiblockLibrary.tierSwap(this.doc, 2, 4);
-                                                }
-
-                                                this.cachedStats = StudioStats.compute(this.doc);
-                                                this.statusText = "Tier Swap виконано (замінено " + tierSwap2 + " блоків).";
-                                             } else if (id2 == 702) {
-                                                this.activePrimitive = this.activePrimitive.next();
-                                                this.statusText = "Примітив: "
-                                                   + this.activePrimitive.label
-                                                   + " (R="
-                                                   + this.primRadius
-                                                   + " H="
-                                                   + this.primHeight
-                                                   + ")";
-                                                this.rebuildControls();
-                                             } else if (id2 == 703) {
-                                                int generate2 = PrimitiveGenerator.generate(
-                                                   this.doc, this.activePrimitive, this.activeBlock, this.primRadius, this.primHeight, this.primThickness
-                                                );
-                                                this.cachedStats = StudioStats.compute(this.doc);
-                                                this.statusText = "Згенеровано " + this.activePrimitive.label + ": " + generate2 + " блоків.";
-                                             } else if (id2 == 704) {
-                                                this.activeModule = this.activeModule.next();
-                                                this.statusText = "GTNH модуль: " + this.activeModule.label;
-                                                this.rebuildControls();
-                                             } else if (id2 == 705) {
-                                                int index2 = this.doc.hasSelection ? this.doc.selMinX : Math.max(0, this.doc.getWidth() / 2 - 2);
-                                                int index3 = this.doc.hasSelection ? this.doc.selMinZ : Math.max(0, this.doc.getLength() / 2 - 2);
-                                                int stampModule2 = MultiblockLibrary.stampModule(this.doc, this.activeModule, index2, this.doc.activeLayer, index3);
-                                                this.cachedStats = StudioStats.compute(this.doc);
-                                                this.statusText = "Вставлено " + this.activeModule.label + ": " + stampModule2 + " блоків.";
                                              } else if (id2 == 710) {
                                                 List recents = StudioPersistence.loadRecents();
                                                 if (recents.isEmpty()) {
@@ -2167,7 +1906,7 @@ public class GuiAnsStudio extends GuiScreen {
                                                    File playerSchematicDirectory = Schematica.proxy.getPlayerSchematicDirectory(Minecraft.getMinecraft().thePlayer, true);
                                                    StudioDocument importAny2 = MultiFormatIO.importAny(new File(playerSchematicDirectory, (String)recents.get(0)));
                                                    if (importAny2 != null) {
-                                                      this.doc.acceptGenerated(importAny2);
+                                                      this.newProject(importAny2);
                                                       this.rebuildControls();
                                                       this.cachedStats = StudioStats.compute(this.doc);
                                                       this.statusText = "Відкрито останній файл: " + (String)recents.get(0);
@@ -2175,49 +1914,8 @@ public class GuiAnsStudio extends GuiScreen {
                                                       this.statusText = "Файл не знайдено: " + (String)recents.get(0);
                                                    }
                                                 }
-                                             } else if (id2 == 720) {
-                                                if (this.doc.layerLocked[this.doc.activeStudioLayer]) {
-                                                   this.statusText = "Шар '" + this.doc.getActiveLayerName() + "' заблоковано! Розблокуй перед декоруванням.";
-                                                } else {
-                                                   int applyDetailAndWeathering2 = AutoDetailer.applyDetailAndWeathering(this.doc);
-                                                   this.cachedStats = StudioStats.compute(this.doc);
-                                                   this.statusText = "Авто-декор / старіння застосовано: " + applyDetailAndWeathering2 + " змін.";
-                                                }
-                                             } else if (id2 == 721) {
-                                                String orderAndBuild2 = AutoBuilderBridge.orderAndBuild(this.doc);
-                                                this.statusText = orderAndBuild2;
-                                                CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "[AE2/AutoBuilder] " + orderAndBuild2, UiTheme.ACCENT_AMBER));
-                                                this.persistChat();
                                              } else if (id2 == 722) {
                                                 this.openSchematicFileChooser();
-                                             } else if (id2 == 723) {
-                                                this.doc.cycleStudioLayer();
-                                                this.statusText = "Активний шар: " + this.doc.getActiveLayerName();
-                                                this.rebuildControls();
-                                             } else if (id2 == 724) {
-                                                int activeStudioLayer2 = this.doc.activeStudioLayer;
-                                                this.doc.layerVisible[activeStudioLayer2] = !this.doc.layerVisible[activeStudioLayer2];
-                                                this.statusText = "Шар '"
-                                                   + this.doc.getActiveLayerName()
-                                                   + "' видимість: "
-                                                   + (this.doc.layerVisible[activeStudioLayer2] ? "ON" : "OFF");
-                                                this.rebuildControls();
-                                             } else if (id2 == 725) {
-                                                int activeStudioLayer3 = this.doc.activeStudioLayer;
-                                                this.doc.layerLocked[activeStudioLayer3] = !this.doc.layerLocked[activeStudioLayer3];
-                                                this.statusText = "Шар '"
-                                                   + this.doc.getActiveLayerName()
-                                                   + "' блокування: "
-                                                   + (this.doc.layerLocked[activeStudioLayer3] ? "ON" : "OFF");
-                                                this.rebuildControls();
-                                             } else if (id2 == 216 && !this.aiBusy && this.pending == null) {
-                                                this.openImageToSchematicChooser();
-                                             } else if (id2 == 217 && !this.aiBusy) {
-                                                this.runUrlSchematicImport();
-                                             } else if (id2 == 215) {
-                                                this.multiPassAi = !this.multiPassAi;
-                                                this.statusText = "Запит із деталізацією: " + (this.multiPassAi ? "ON" : "OFF");
-                                                this.rebuildControls();
                                              } else if (id2 == 394) {
                                                 String text2 = "Палітра " + (StudioPersistence.loadPalettes().size() + 1);
                                                 StudioPersistence.savePalette(text2, this.hotbarBlocks);
@@ -2263,20 +1961,10 @@ public class GuiAnsStudio extends GuiScreen {
                                                 this.statusText = "Масштаб пресетів: " + PRESET_SCALES[this.presetScaleIdx];
                                                 this.rebuildControls();
                                              } else if (id2 == 396) {
+                                                this.ai.open(this.doc, "З пресетів");
                                                 this.activeTab = 1;
-                                                this.aiEditMode = true;
                                                 this.rebuildControls();
-                                                if (this.pending == null && this.promptField != null) {
-                                                   this.promptField
-                                                      .setText("Зроби цю будівлю у стилі темного кіберпанку з обсидіаном, склом та підсвіткою");
-                                                }
-
-                                                this.statusText = "Опиши бажаний стиль для поточного пресета і натисни Enter!";
-                                             } else if (id2 == 200 && !this.aiBusy) {
-                                                this.runAiGeneration(this.promptField.getText());
-                                             } else if (id2 == 405) {
-                                                this.cycleGeminiModel();
-                                                this.rebuildControls();
+                                                this.statusText = "Напиши, як змінити цю будівлю, і натисни Enter";
                                              } else if (id2 >= 350 && id2 < 350 + LocalPresets.categories().length) {
                                                 this.presetCatIndex = id2 - 350;
                                                 this.presetPage = 0;
@@ -2287,29 +1975,14 @@ public class GuiAnsStudio extends GuiScreen {
                                              } else if (id2 == 391) {
                                                 int max2 = Math.max(0, (this.filteredPresets.size() - 1) / this.presetCount());
                                                 this.presetPage = Math.min(max2, this.presetPage + 1);
-                                             } else if (id2 != 400 && (id2 != 202 || this.aiBusy)) {
+                                             } else if (id2 != 400) {
                                                 if (id2 == 401) {
                                                    StudioConfig.autoPushToSchematica = !StudioConfig.autoPushToSchematica;
                                                    StudioConfig.sync(true);
                                                    this.rebuildControls();
-                                                } else if (id2 == 402) {
-                                                   this.statusText = "Налаштування збережено у config/ans_ai_studio.cfg";
                                                 } else if (id2 != 407 && id2 != 408) {
-                                                   if (id2 == 406) {
-                                                      this.showApiKeys = !this.showApiKeys;
-                                                      this.rebuildControls();
-                                                   } else if (id2 == 403) {
+                                                   if (id2 == 403) {
                                                       this.mc.displayGuiScreen(new GuiControls(this, this.mc.gameSettings));
-                                                   } else if (id2 == 404) {
-                                                      this.openBrowser("https://aistudio.google.com/app/apikey");
-                                                      CHAT_LOG.add(
-                                                         new GuiAnsStudio.ChatEntry(
-                                                            false,
-                                                            "Браузер відкрито! Скопіюй ключ Gemini, встав у Налаштування -> Gemini API Key і натисни Зберегти.",
-                                                            UiTheme.ACCENT_AMBER
-                                                         )
-                                                      );
-                                                      this.statusText = "Відкрито Google AI Studio у браузері для отримання безкоштовного ключа.";
                                                    }
                                                 } else {
                                                    if (id2 == 407) {
@@ -2325,9 +1998,7 @@ public class GuiAnsStudio extends GuiScreen {
                                                 this.mc.displayGuiScreen(new GuiAiProviders(this));
                                              }
                                           } else {
-                                             if (this.activeTab == 1 && this.aiNameField != null) {
-                                                this.doc.setName(this.aiNameField.getText());
-                                             } else if (this.activeTab == 0 && this.saveNameField != null) {
+                                             if (this.activeTab == 0 && this.saveNameField != null) {
                                                 this.doc.setName(this.saveNameField.getText());
                                              }
 
@@ -2335,9 +2006,7 @@ public class GuiAnsStudio extends GuiScreen {
                                              this.statusText = saveToSchematicFile2 ? "Збережено: " + this.doc.getName() + ".schematic" : "Помилка збереження .schematic";
                                           }
                                        } else {
-                                          if (this.activeTab == 1 && this.aiNameField != null) {
-                                             this.doc.setName(this.aiNameField.getText());
-                                          } else if (this.activeTab == 0 && this.saveNameField != null) {
+                                          if (this.activeTab == 0 && this.saveNameField != null) {
                                              this.doc.setName(this.saveNameField.getText());
                                           }
 
@@ -2347,28 +2016,6 @@ public class GuiAnsStudio extends GuiScreen {
                                        }
                                     }
                                  }
-                              } else if (this.pending != null) {
-                                 if (id2 == 218) {
-                                    if (this.doc != this.sourceDoc || this.doc != ClientProxy.getActiveDocument() || this.doc.revision() != this.sourceRevision
-                                       )
-                                     {
-                                       this.statusText = "Документ змінився. Відхили результат і повтори запит.";
-                                       return;
-                                    }
-
-                                    this.doc.acceptGenerated(this.pending.document);
-                                    this.cachedStats = StudioStats.compute(this.doc);
-                                    boolean flag = !StudioConfig.autoPushToSchematica || this.doc.pushToSchematica(this.mc.thePlayer);
-                                    this.activeTab = 0;
-                                    this.flat = false;
-                                    this.statusText = flag ? "Застосовано. Ctrl+Z для скасування." : "Застосовано у студії. Помилка передачі до Schematica.";
-                                 } else {
-                                    this.statusText = "Результат відхилено";
-                                 }
-
-                                 this.pending = null;
-                                 this.sourceDoc = null;
-                                 this.rebuildControls();
                               }
                            }
                         } else {
@@ -2385,117 +2032,20 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private void cycleGeminiModel() {
-      String[] textArray = StudioConfig.GEMINI_MODELS;
-      int index = 0;
-
-      for (int index2 = 0; index2 < textArray.length; index2++) {
-         if (textArray[index2].equalsIgnoreCase(StudioConfig.geminiModel)) {
-            index = index2;
-            break;
-         }
-      }
-
-      StudioConfig.geminiModel = textArray[(index + 1) % textArray.length];
-      StudioConfig.sync(true);
-      this.statusText = "Обрано модель Gemini: " + StudioConfig.geminiModel;
-   }
-
-   private void persistChat() {
-      ArrayList arrayList = new ArrayList(CHAT_LOG.size());
-
-      for (GuiAnsStudio.ChatEntry chatEntry : CHAT_LOG) {
-         arrayList.add(new StudioPersistence.SavedChatLine(chatEntry.isUser, chatEntry.text, chatEntry.color));
-      }
-
-      StudioPersistence.saveChat(arrayList);
-   }
-
-   private void openBrowser(String text2) {
-      try {
-         if (Desktop.isDesktopSupported()) {
-            Desktop.getDesktop().browse(new URI(text2));
-         }
-      } catch (Throwable throwable) {
-         this.statusText = "Не вдалося відкрити браузер: " + text2;
-      }
-   }
-
-   private void runAiGeneration(String var1) {
-      if (this.pending == null && !this.aiBusy && var1 != null && !var1.trim().isEmpty()) {
-         String trim2 = var1.trim();
-         PROMPT_HISTORY.add(trim2);
-         this.promptHistoryCursor = PROMPT_HISTORY.size();
-         this.lastPromptSent = trim2;
-         this.startRequest();
-         CHAT_LOG.add(new GuiAnsStudio.ChatEntry(true, "Ти: " + trim2, UiTheme.TEXT_PRIMARY));
-         this.persistChat();
-         this.promptField.setText("");
-         this.chatScroll = 0;
-         this.aiBusy = true;
-         this.statusText = "AI генерує схему...";
-         this.rebuildControls();
-         AiService.Callback callback = new AiService.Callback() {
-            @Override
-            public void onComplete(final AiResult var1) {
-               GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                  @Override
-                  public void run() {
-                     GuiAnsStudio.this.aiBusy = false;
-                     if (var1.document != null) {
-                        GuiAnsStudio.this.offer(var1);
-                     } else {
-                        GuiAnsStudio.this.warnLocal(var1.message);
-                        GuiAnsStudio.CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "Помилка: " + var1.message, UiTheme.ACCENT_RED));
-                        GuiAnsStudio.this.statusText = "Помилка AI: " + var1.message;
-                     }
-
-                     GuiAnsStudio.this.persistChat();
-                     if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                        GuiAnsStudio.this.rebuildControls();
-                     }
-                  }
-               });
-            }
-         };
-         if (this.aiEditMode) {
-            AiService.generateEditAsync(this.doc, GuiDetailProfiles.decorate(trim2), callback);
-         } else if (this.multiPassAi) {
-            AiService.generateMultiPassAsync(GuiDetailProfiles.decorate(trim2), callback);
-         } else {
-            AiService.generateAsync(GuiDetailProfiles.decorate(trim2), callback);
-         }
-      }
-   }
-
    protected void keyTyped(char ch, int index) {
-      if(overlay==0 && walker!=null && replacePickerOpen && index==15){replacePickerOpen=false;rebuildControls();startWalk();return;}
-      if (activeTab==1 && pending!=null && index==1) { rejectPreview(); return; }
       if (walker!=null && overlay==65 && walkKey(index)) return;
+      if (overlay == 0 && activeTab == 0 && isCtrlKeyDown() && !building3D && !stretching3D && sceneKey(index)) return;
+      if (overlay==0 && activeTab==0 && !replacePickerOpen && !building3D && (saveNameField==null || !saveNameField.isFocused()) && smart.key(index)) return;
       if (!GuiPresetCatalog.key(this, ch, index)) {
          if (this.overlay != 0) {
             this.modalKey(index);
          } else if (index != 1 || !this.building3D && !this.stretching3D) {
-            if (index == 1 && !this.replacePickerOpen) {
+            if (index == 1) {
                if (this.activeTab == 3) {
                   this.saveSettings();
                }
 
                super.keyTyped(ch, index);
-            } else if (this.replacePickerOpen && this.pickerSearchField != null) {
-               if (index == 1) {
-                  this.replacePickerOpen = false; if(walker!=null && overlay==0) startWalk();
-                  this.rebuildControls();
-               } else {
-                  this.pickerSearchField.textboxKeyTyped(ch, index);
-                  this.updateFilteredBlocks(this.pickerSearchField.getText());
-               }
-            } else if (this.activeTab == 4 && this.genTextField != null && this.genTextField.isFocused()) {
-               this.genTextField.textboxKeyTyped(ch, index);
-               this.genParams.customText = this.genTextField.getText();
-               if (this.genParams.type == AdvancedGenerators.GenType.LETTER) {
-                  this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
-               }
             } else if (this.activeTab == 0 && this.saveNameField != null && this.saveNameField.isFocused()) {
                if (index == 28) {
                   this.saveNameField.setFocused(false);
@@ -2511,80 +2061,26 @@ public class GuiAnsStudio extends GuiScreen {
                this.refreshFilteredPresets();
             } else {
                if (this.activeTab == 1) {
-                  if (this.pending != null) {
+                  if (this.ai.key(ch, index)) {
+                     this.rebuildControls();
+                  } else {
                      super.keyTyped(ch, index);
-                     return;
                   }
-
-                  if (this.aiNameField != null && this.aiNameField.isFocused()) {
-                     this.aiNameField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.promptField != null && this.promptField.isFocused()) {
-                     if (index == 28 && !this.aiBusy) {
-                        this.runAiGeneration(this.promptField.getText());
-                        return;
-                     }
-
-                     if (index == 200 && !PROMPT_HISTORY.isEmpty()) {
-                        if (this.promptHistoryCursor < 0) {
-                           this.promptHistoryCursor = PROMPT_HISTORY.size();
-                        }
-
-                        this.promptHistoryCursor = Math.max(0, this.promptHistoryCursor - 1);
-                        this.promptField.setText(PROMPT_HISTORY.get(this.promptHistoryCursor));
-                        return;
-                     }
-
-                     if (index == 208 && !PROMPT_HISTORY.isEmpty()) {
-                        this.promptHistoryCursor = Math.min(PROMPT_HISTORY.size(), this.promptHistoryCursor + 1);
-                        this.promptField.setText(this.promptHistoryCursor < PROMPT_HISTORY.size() ? PROMPT_HISTORY.get(this.promptHistoryCursor) : "");
-                        return;
-                     }
-
-                     this.promptField.textboxKeyTyped(ch, index);
-                     return;
-                  }
+                  return;
                }
 
-               if (this.activeTab == 3) {
-                  if (this.ollamaUrlField != null && this.ollamaUrlField.isFocused()) {
-                     this.ollamaUrlField.textboxKeyTyped(ch, index);
-                     return;
+               if (this.activeTab == 4) {
+                  if (this.forms.key(ch, index)) {
+                     this.rebuildControls();
+                  } else {
+                     super.keyTyped(ch, index);
                   }
-
-                  if (this.ollamaModelField != null && this.ollamaModelField.isFocused()) {
-                     this.ollamaModelField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.geminiKeyField != null && this.geminiKeyField.isFocused()) {
-                     this.geminiKeyField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.groqKeyField != null && this.groqKeyField.isFocused()) {
-                     this.groqKeyField.textboxKeyTyped(ch, index);
-                     return;
-                  }
-
-                  if (this.openRouterKeyField != null && this.openRouterKeyField.isFocused()) {
-                     this.openRouterKeyField.textboxKeyTyped(ch, index);
-                     return;
-                  }
+                  return;
                }
 
-               if (this.activeTab == 4 || this.activeTab == 5) {
-                  if (index == 201 || index == 209) {
-                     this.movePage(this.activeTab == 5, index == 201 ? -1 : 1);
-                     return;
-                  }
-
-                  if (this.activeTab == 4 && (index == 203 || index == 205)) {
-                     this.setVariant(this.genParams.variant + (index == 203 ? -1 : 1));
-                     return;
-                  }
+               if (this.activeTab == 5 && (index == 201 || index == 209)) {
+                  this.movePage(index == 201 ? -1 : 1);
+                  return;
                }
 
                if (this.activeTab == 0 && !this.building3D && !this.stretching3D && !GuiScreen.isCtrlKeyDown()) {
@@ -2594,6 +2090,12 @@ public class GuiAnsStudio extends GuiScreen {
                         return;
                      case 33:
                         this.shortcut(132);
+                        return;
+                     case 35:
+                        this.mc.displayGuiScreen(new GuiAiWorkshop(this, this.doc));
+                        return;
+                     case 59:
+                        this.mc.displayGuiScreen(new com.ans.autobuilder.client.gui.GuiKeybinds(this));
                         return;
                      case 45:
                         this.shortcut(101);
@@ -2645,9 +2147,7 @@ public class GuiAnsStudio extends GuiScreen {
                   }
                }
 
-               if (this.activeTab == 0 && !this.building3D && !this.stretching3D && isCtrlKeyDown() && index == 49) {
-                  this.shortcut(1008);
-               } else {
+               {
                   if (this.activeTab == 0 && !this.building3D && !this.stretching3D) {
                      if (isCtrlKeyDown() && index == 30) {
                         this.doc.setSelection(0, 0, 0, this.doc.getWidth() - 1, this.doc.getHeight() - 1, this.doc.getLength() - 1);
@@ -2790,29 +2290,24 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
+   /** Buttons drawn over the 3D view win over the armed tool. */
+   boolean overButton(int mx, int my) {
+      for (Object o : this.buttonList) {
+         GuiButton b = (GuiButton)o;
+         if (b.visible && mx >= b.xPosition && my >= b.yPosition && mx < b.xPosition + b.width && my < b.yPosition + b.height) return true;
+      }
+      return false;
+   }
+
    protected void mouseClicked(int index, int index2, int index3) {
       if (walker!=null && overlay==65) {
          if (index3==2) sampleBlock();
          else if (index3==0 || index3==1) beginStroke(index3);
          return;
       }
-      if (activeTab==1 && pending!=null && index3==0) {
-         for(Object object : buttonList) {
-            GuiButton button=(GuiButton)object;
-            if ((button.id==219 || button.id==218) && button.mousePressed(mc,index,index2)) {
-               if(button.id==219) rejectPreview(); else actionPerformed(button);
-               return;
-            }
-         }
-      }
-      if (overlay == 0 && activeTab == 0 && !replacePickerOpen && index3 == 0) {
-         for (Object control : buttonList) {
-            GuiButton button = (GuiButton)control;
-            if (button.id == 8891 && index >= button.xPosition && index < button.xPosition + button.width && index2 >= button.yPosition && index2 < button.yPosition + button.height) { startWalk(); return; }
-         }
-      }
+      if (overlay == 0 && activeTab == 0 && sceneTabs.click(index, index2, index3)) return;
       if (!GuiPresetCatalog.click(this, index, index2, index3)) {
-         if (!this.ansShapeMouse(index, index2, index3)) {
+         if (this.overlay != 0 || this.replacePickerOpen || !this.smart.click(index, index2, index3)) {
             if (this.overlay != 0) {
                if (this.overlay == 64 && index >= 10 && index2 >= 30) {
                   int index15 = (index - 10) / this.unit();
@@ -2823,97 +2318,21 @@ public class GuiAnsStudio extends GuiScreen {
                      this.modules.cells[index15][index17] = index3 == 1 ? 0 : (this.modules.cells[index15][index17] + 1) % 6;
                   }
                }
-            } else if (this.replacePickerOpen) {
-               super.mouseClicked(index, index2, index3);
-               if (this.replacePickerOpen) {
-                  if (this.pickerSearchField != null) {
-                     this.pickerSearchField.mouseClicked(index, index2, index3);
-                  }
-
-                  int[] pickerRect = this.getPickerRect();
-                  int index16 = pickerRect[0];
-                  int index18 = pickerRect[1];
-                  int index20 = pickerRect[2];
-                  int index22 = pickerRect[3];
-                  int index24 = index16 + index20 - 102;
-                  int index25 = index18 + 28;
-                  byte value4 = 9;
-
-                  for (int index26 = 0; index26 < value4; index26++) {
-                     int index27 = this.modScroll + index26;
-                     if (index27 >= this.modList.size()) {
-                        break;
-                     }
-
-                     int index29 = index25 + index26 * 16;
-                     if (index >= index24 && index <= index24 + 92 && index2 >= index29 && index2 <= index29 + 15) {
-                        this.selectedModFilter = this.modList.get(index27);
-                        this.updateFilteredBlocks(this.pickerSearchField != null ? this.pickerSearchField.getText() : "");
-                        return;
-                     }
-                  }
-
-                  int pickerColumns2 = this.pickerColumns();
-                  int index28 = index16 + 12;
-                  int index30 = index18 + 52;
-                  int index31 = this.pickerPage * this.pickerCount();
-
-                  for (int index10 = 0; index10 < this.pickerCount() && index31 + index10 < this.filteredBlocks.size(); index10++) {
-                     int index11 = index10 % pickerColumns2;
-                     int index12 = index10 / pickerColumns2;
-                     int index13 = index28 + index11 * 32;
-                     int index14 = index30 + index12 * 32;
-                     if (index >= index13 && index <= index13 + 28 && index2 >= index14 && index2 <= index14 + 28) {
-                        BlockEntry get3 = this.filteredBlocks.get(index31 + index10);
-                        if (this.activeTab == 0 && this.replaceTargetBlock == null) {
-                           this.hotbarBlocks[this.activeHotbarSlot] = this.activeBlock = get3;
-                           this.statusText = get3.getDisplayName();
-                        } else if (this.pickerForGenerator) {
-                           this.genParams.primary = get3;
-                           this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
-                           this.statusText = "Обрано блок генератора: " + get3.getDisplayName();
-                           this.pickerForGenerator = false;
-                        } else if (this.activeTab == 4 && this.genPreviewDoc != null) {
-                           int replaceBlock3 = this.genPreviewDoc.replaceBlock(this.replaceTargetBlock, get3);
-                           this.statusText = "У схемі замінено "
-                              + replaceBlock3
-                              + " блоків: "
-                              + this.replaceTargetBlock.getDisplayName()
-                              + " → "
-                              + get3.getDisplayName();
-                        } else {
-                           int replaceBlock2 = this.doc.replaceBlock(this.replaceTargetBlock, get3);
-                           this.cachedStats = StudioStats.compute(this.doc);
-                           this.statusText = "Замінено " + replaceBlock2 + " блоків: " + this.replaceTargetBlock.getDisplayName() + " → " + get3.getDisplayName();
-                        }
-
-                        this.replacePickerOpen = false; if(walker!=null && overlay==0) startWalk();
-                        this.replaceTargetBlock = null;
-                        this.rebuildControls();
-                        return;
-                     }
-                  }
-               }
             } else {
                int activeTab2 = this.activeTab;
                super.mouseClicked(index, index2, index3);
-               if (activeTab2 == this.activeTab && !this.replacePickerOpen) {
+               if (activeTab2 == this.activeTab) {
                   if (this.saveNameField != null) {
                      this.saveNameField.mouseClicked(index, index2, index3);
                   }
 
-                  if (this.activeTab == 4 && this.genTextField != null) {
-                     this.genTextField.mouseClicked(index, index2, index3);
+                  if (this.activeTab == 4) {
+                     if (this.forms.click(index, index2, index3)) this.rebuildControls();
+                     return;
                   }
 
-                  if (this.activeTab == 1 && this.pending == null) {
-                     if (this.promptField != null) {
-                        this.promptField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.aiNameField != null) {
-                        this.aiNameField.mouseClicked(index, index2, index3);
-                     }
+                  if (this.activeTab == 1) {
+                     this.ai.click(index, index2, index3);
                   }
 
                   if (this.activeTab == 2) {
@@ -2965,32 +2384,10 @@ public class GuiAnsStudio extends GuiScreen {
                      }
                   }
 
-                  if (this.activeTab == 3) {
-                     if (this.ollamaUrlField != null) {
-                        this.ollamaUrlField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.ollamaModelField != null) {
-                        this.ollamaModelField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.geminiKeyField != null) {
-                        this.geminiKeyField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.groqKeyField != null) {
-                        this.groqKeyField.mouseClicked(index, index2, index3);
-                     }
-
-                     if (this.openRouterKeyField != null) {
-                        this.openRouterKeyField.mouseClicked(index, index2, index3);
-                     }
-                  }
-
                   this.lastMouseX = index;
                   this.lastMouseY = index2;
-                  if (this.previewCamera() != null) {
-                     int[] intArray = this.activeTab == 1 ? new int[]{10, 54, this.width - 20, this.height - 106} : this.modelRect();
+                  if (this.activeTab == 5) {
+                     int[] intArray = this.modelRect();
                      if (index >= intArray[0] && index < intArray[0] + intArray[2] && index2 >= intArray[1] && index2 < intArray[1] + intArray[3]) {
                         this.manualPreview = true;
                         this.orbitPreview = true;
@@ -3079,8 +2476,6 @@ public class GuiAnsStudio extends GuiScreen {
                            Viewport3DRenderer.PickHit pickVoxel2 = this.viewport3D.pickVoxel(this.doc, index, index2, viewport3DRect[0], viewport3DRect[1], viewport3DRect[2], viewport3DRect[3]);
                            if (pickVoxel2 != null) {
                               this.replaceTargetBlock = this.doc.getBlock(pickVoxel2.x, pickVoxel2.y, pickVoxel2.z);
-                              this.ensureAllBlocksCache();
-                              this.updateFilteredBlocks("");
                               this.replacePickerOpen = true;
                               this.rebuildControls();
                            } else {
@@ -3149,12 +2544,21 @@ public class GuiAnsStudio extends GuiScreen {
       if (!GuiPresetCatalog.captured(this)) {
          if (this.overlay == 0) {
             super.mouseClickMove(index, index2, index3, time);
+            if (this.smart.drag(index, index2)) return;
             int index4 = index - this.lastMouseX;
             int index5 = index2 - this.lastMouseY;
-            if (this.orbitPreview && this.previewCamera() != null) {
-               Viewport3DRenderer previewCamera2 = this.previewCamera();
+            if (this.activeTab == 1) {
+               this.ai.drag(index, index2);
+            }
+
+            if (this.activeTab == 4) {
+               this.forms.drag(index, index2);
+            }
+
+            if (this.orbitPreview && this.activeTab == 5) {
+               Viewport3DRenderer previewCamera2 = this.gtnhViewport;
                previewCamera2.yaw += index4 * 0.65F;
-               previewCamera2.pitch = Math.max(-89.0F, Math.min(89.0F, previewCamera2.pitch + index5 * 0.65F));
+               previewCamera2.pitch = Viewport3DRenderer.orbit(previewCamera2.pitch + index5 * 0.65F);
             }
 
             this.lastMouseX = index;
@@ -3222,7 +2626,7 @@ public class GuiAnsStudio extends GuiScreen {
                   }
                } else if (this.rotating3D) {
                   this.viewport3D.yaw += index4 * 0.65F;
-                  this.viewport3D.pitch = Math.max(-89.0F, Math.min(89.0F, this.viewport3D.pitch + index5 * 0.65F));
+                  this.viewport3D.pitch = Viewport3DRenderer.orbit(this.viewport3D.pitch + index5 * 0.65F);
                } else if (this.panning3D) {
                   this.viewport3D.panX += index4;
                   this.viewport3D.panY += index5;
@@ -3237,13 +2641,13 @@ public class GuiAnsStudio extends GuiScreen {
       if (!GuiPresetCatalog.captured(this)) {
          if (this.overlay == 0) {
             super.mouseMovedOrUp(index, index2, index3);
+            if (index3 == 0 && this.smart.release(index, index2)) return;
             if (index3 >= 0) {
                this.orbitPreview = false;
             }
 
             if (this.activeTab == 0 && this.flat && index3 >= 0) {
                if (this.canvas.release(this.doc)) {
-                  this.ansShapeAfterSelection(index3);
                   this.cachedStats = StudioStats.compute(this.doc);
                }
             } else {
@@ -3271,30 +2675,35 @@ public class GuiAnsStudio extends GuiScreen {
                      int max4 = Math.max(this.buildStartZ, this.buildCurZ);
                      if (this.activeTool == ToolType.SELECT) {
                         this.doc.setSelection(min2, min3, min4, max2, max3, max4);
-                        this.ansShapeAfterSelection(index3);
+                     } else if (this.activeTool == ToolType.RECT) {
+                        this.building3D = true;
+                        this.smart.build();
+                        this.building3D = false;
+                     } else if (this.activeTool == ToolType.LINE) {
+                        this.doc.beginAction("Лінія");
+                        int dx = this.buildCurX - this.buildStartX, dy = this.buildCurY - this.buildStartY, dz = this.buildCurZ - this.buildStartZ;
+                        int steps = Math.max(1, Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz))));
+                        for (int i = 0; i <= steps; i++) {
+                           this.doc.setBlockWithSymmetry(this.buildStartX + Math.round((float)dx * i / steps), this.buildStartY + Math.round((float)dy * i / steps),
+                              this.buildStartZ + Math.round((float)dz * i / steps), this.activeBlock);
+                        }
+                        this.doc.commitAction();
+                        this.cachedStats = StudioStats.compute(this.doc);
+                        this.statusText = "Лінія: " + (steps + 1) + " блоків    Ctrl+Z  скасувати";
                      } else {
-                        BlockEntry blockEntry = this.activeTool == ToolType.ERASER ? BlockEntry.AIR : this.activeBlock;
-                        boolean flag = this.activeTool == ToolType.RECT_HOLLOW;
-                        this.doc.beginAction(this.activeTool == ToolType.ERASER ? "3D Erase" : "3D Build");
+                        this.doc.beginAction("Гумка");
 
                         for (int index4 = min3; index4 <= max3; index4++) {
                            for (int index5 = min4; index5 <= max4; index5++) {
                               for (int index6 = min2; index6 <= max2; index6++) {
-                                 if (!flag
-                                    || index6 == min2
-                                    || index6 == max2
-                                    || min3 != max3 && (index4 == min3 || index4 == max3)
-                                    || index5 == min4
-                                    || index5 == max4) {
-                                    this.doc.setBlockWithSymmetry(index6, index4, index5, blockEntry);
-                                 }
+                                 this.doc.setBlockWithSymmetry(index6, index4, index5, BlockEntry.AIR);
                               }
                            }
                         }
 
                         this.doc.commitAction();
                         this.cachedStats = StudioStats.compute(this.doc);
-                        this.statusText = "Побудовано " + (max2 - min2 + 1) + "x" + (max3 - min3 + 1) + "x" + (max4 - min4 + 1);
+                        this.statusText = "Стерто " + (max2 - min2 + 1) + "x" + (max3 - min3 + 1) + "x" + (max4 - min4 + 1);
                      }
                   }
 
@@ -3317,25 +2726,42 @@ public class GuiAnsStudio extends GuiScreen {
          if (this.overlay == 0) {
             int eventDWheel = Mouse.getEventDWheel();
             if (eventDWheel != 0) {
-               if (this.replacePickerOpen) {
-                  this.modScroll = Math.max(0, Math.min(Math.max(0, this.modList.size() - 9), this.modScroll + (eventDWheel > 0 ? -1 : 1)));
-               } else if ((this.activeTab == 4 || this.activeTab == 5)
+               if (this.activeTab == 4) {
+                  if (this.forms.wheel(
+                     Mouse.getEventX() * this.width / this.mc.displayWidth, this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1, eventDWheel > 0
+                  )) this.rebuildControls();
+               } else if (this.activeTab == 5
                   && (long)Mouse.getEventX() * this.width / this.mc.displayWidth < this.modelRect()[0]) {
-                  this.movePage(this.activeTab == 5, eventDWheel > 0 ? -1 : 1);
-               } else if (this.previewCamera() != null) {
-                  Viewport3DRenderer previewCamera2 = this.previewCamera();
+                  this.movePage(eventDWheel > 0 ? -1 : 1);
+               } else if (this.activeTab == 5) {
+                  Viewport3DRenderer previewCamera2 = this.gtnhViewport;
                   previewCamera2.zoom = Math.max(0.25F, Math.min(5.0F, previewCamera2.zoom * (eventDWheel > 0 ? 1.15F : 0.87F)));
                } else if (this.activeTab == 2) {
                   this.shortcut(eventDWheel > 0 ? 390 : 391);
                } else if (this.activeTab == 1) {
-                  this.chatScroll = Math.max(0, Math.min(Math.max(0, CHAT_LOG.size() - 1), this.chatScroll + (eventDWheel > 0 ? 1 : -1)));
+                  this.ai.wheel(
+                     Mouse.getEventX() * this.width / this.mc.displayWidth, this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1, eventDWheel > 0
+                  );
                } else if (this.activeTab == 0) {
+                  if (this.sceneTabs.wheel(Mouse.getEventX() * this.width / this.mc.displayWidth, this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1, eventDWheel > 0 ? -1 : 1)) return;
+                  if (this.smart.wheel(Mouse.getEventX() * this.width / this.mc.displayWidth, this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1, eventDWheel)) {
+                     return;
+                  }
+
                   if (this.flat) {
                      this.canvas.zoom(eventDWheel);
                      return;
                   }
 
-                  this.viewport3D.zoom = Math.max(0.25F, Math.min(5.0F, this.viewport3D.zoom * (eventDWheel > 0 ? 1.15F : 0.87F)));
+                  // zoom towards the cursor
+                  float next = Math.max(0.25F, Math.min(5.0F, this.viewport3D.zoom * (eventDWheel > 0 ? 1.15F : 0.87F))), by = next / this.viewport3D.zoom;
+                  int[] view = this.getViewport3DRect();
+                  int mx = Mouse.getEventX() * this.width / this.mc.displayWidth, my = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+                  if (mx >= view[0] && my >= view[1] && mx < view[0] + view[2] && my < view[1] + view[3]) {
+                     this.viewport3D.panX += (mx - view[0] - view[2] * 0.5F - this.viewport3D.panX) * (1 - by);
+                     this.viewport3D.panY += (my - view[1] - view[3] * 0.5F - this.viewport3D.panY) * (1 - by);
+                  }
+                  this.viewport3D.zoom = next;
                }
             }
          }
@@ -3343,14 +2769,15 @@ public class GuiAnsStudio extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      if (!GuiPresetCatalog.draw(this, index, index2, scale)) {
-         long begin2 = FrameProfiler.begin();
+      if (this.overlay == 0 && this.activeTab == 1 && this.ai.stale() || this.aiBusy != AiSession.busy()) {
+         this.aiBusy = AiSession.busy();
+         this.rebuildControls();
+      }
 
-         try {
-            this.drawStudioFrame(index, index2, scale);
-         } finally {
-            FrameProfiler.end(begin2);
-         }
+      if (!GuiPresetCatalog.draw(this, index, index2, scale)) {
+         long begin2 = System.nanoTime();
+         this.drawStudioFrame(index, index2, scale);
+         FrameProfiler.STUDIO.add(System.nanoTime() - begin2);
       }
    }
 
@@ -3372,8 +2799,9 @@ public class GuiAnsStudio extends GuiScreen {
       if (this.overlay != 0) {
          this.modalDraw();
       } else {
-         drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+         DarkPurpleStyle.backdrop(this.width, this.height);
          drawRect(0, 0, this.width, 27, UiTheme.BG_HEADER);
+         if (DarkPurpleStyle.festive()) Winter.garland(0, 26, this.width);
          UiTheme.icon(0, 7, 7, UiTheme.ACCENT_CYAN);
          this.label("ANS AI Studio", 25, 10, 81, UiTheme.TEXT_PRIMARY);
          drawRect(0, this.height - 17, this.width, this.height, UiTheme.BG_HEADER);
@@ -3389,27 +2817,29 @@ public class GuiAnsStudio extends GuiScreen {
                      + (Math.abs(this.buildCurZ - this.buildStartZ) + 1)
                   : this.doc.getWidth() + "×" + this.doc.getHeight() + "×" + this.doc.getLength();
                int index3 = this.fontRendererObj.getStringWidth(text2) + 10;
-               UiTheme.drawPanel(index + 12, index2 - 14, index3, 14, -301000918, UiTheme.ACCENT_AMBER);
+               UiTheme.drawPanel(index + 12, index2 - 14, index3, 14, DarkPurpleStyle.PANEL_BG, UiTheme.ACCENT_AMBER);
                this.drawString(this.fontRendererObj, text2, index + 17, index2 - 11, UiTheme.ACCENT_AMBER);
             }
          } else if (this.activeTab == 1) {
-            this.drawAiChatTab();
+            this.ai.draw();
          } else if (this.activeTab == 2) {
             this.drawPresetsTab(index, index2);
          } else if (this.activeTab == 4) {
-            this.modelPanel(false);
+            this.forms.draw(index, index2);
          } else if (this.activeTab == 5) {
-            this.modelPanel(true);
+            this.modelPanel();
          } else if (this.activeTab == 3) {
             this.drawSettingsTab();
          }
 
-         if (this.replacePickerOpen) {
-            this.drawNeiPickerModal(index, index2);
-         }
-
          super.drawScreen(index, index2, scale);
-         String statusText2 = this.statusText;
+         if (this.activeTab == 0) this.sceneTabs.tip(index, index2);
+         String statusText2 = this.activeTab == 1 && this.statusText == EDITOR_KEYS ? "Enter  надіслати    Shift+Enter  новий рядок    Ctrl+V  фото або текст    Ctrl+Z / Ctrl+Y  варіанти" : this.statusText;
+
+         if (this.tip != null) {
+            statusText2 = this.tip;
+            this.tip = null;
+         }
 
          for (Object object2 : this.buttonList) {
             if (object2 instanceof UiTheme.FlatButton && ((UiTheme.FlatButton)object2).over()) {
@@ -3417,7 +2847,7 @@ public class GuiAnsStudio extends GuiScreen {
             }
          }
 
-         if (!this.replacePickerOpen && this.activeTab == 0 && index2 >= this.layout.barY && index2 < this.height - 17) {
+         if (this.activeTab == 0 && index2 >= this.layout.barY && index2 < this.height - 17) {
             statusText2 = "ПКМ  вибрати блок    Shift + ЛКМ  закріпити    1–0  слот";
          }
 
@@ -3428,7 +2858,7 @@ public class GuiAnsStudio extends GuiScreen {
          drawRect(6, this.height - 10, 10, this.height - 6, UiTheme.ACCENT_CYAN);
          String frameMetrics2 = DarkPurpleStyle.frameMetrics();
          int index4 = frameMetrics2.isEmpty() ? 0 : this.fontRendererObj.getStringWidth(frameMetrics2) + 6;
-         this.label(this.ansShapeFooter(statusText2), 16, this.height - 12, this.width - 22 - index4, UiTheme.TEXT_MUTED);
+         this.label(this.activeTab == 0 && !this.replacePickerOpen ? this.smart.footer(statusText2) : statusText2, 16, this.height - 12, this.width - 22 - index4, UiTheme.TEXT_MUTED);
          if (index4 > 0) {
             this.drawString(this.fontRendererObj, frameMetrics2, this.width - index4, this.height - 12, UiTheme.TEXT_DIM);
          }
@@ -3456,7 +2886,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index2 = this.layout.slotX + index * this.layout.slotW;
          int index3 = this.layout.slotW - 2;
          boolean flag = index == this.activeHotbarSlot;
-         drawRect(index2, barY2 + 2, index2 + index3, barY2 + 25, flag ? -14462378 : UiTheme.BG_CARD);
+         drawRect(index2, barY2 + 2, index2 + index3, barY2 + 25, flag ? DarkPurpleStyle.SELECTED : UiTheme.BG_CARD);
          if (flag) {
             drawRect(index2, barY2 + 24, index2 + index3, barY2 + 26, UiTheme.ACCENT_CYAN);
          }
@@ -3482,181 +2912,10 @@ public class GuiAnsStudio extends GuiScreen {
       }
    }
 
-   private void drawNeiPickerModal(int index, int index2) {
-      drawRect(0, 0, this.width, this.height, -872019697);
-      int[] pickerRect = this.getPickerRect();
-      int index3 = pickerRect[0];
-      int index4 = pickerRect[1];
-      int index5 = pickerRect[2];
-      int index6 = pickerRect[3];
-      UiTheme.drawPanel(index3, index4, index5, index6, UiTheme.BG_PANEL, UiTheme.ACCENT_CYAN);
-      this.drawString(
-         this.fontRendererObj,
-         "NEI Заміна: '" + (this.replaceTargetBlock != null ? this.replaceTargetBlock.getDisplayName() : "") + "'  (@mod для фільтру)",
-         index3 + 12,
-         index4 + 10,
-         UiTheme.ACCENT_AMBER
-      );
-      if (this.pickerSearchField != null) {
-         this.pickerSearchField.drawTextBox();
-      }
-
-      int index7 = index3 + index5 - 102;
-      int index8 = index4 + 28;
-      UiTheme.drawPanel(index7 - 2, index8 - 2, 96, 148, UiTheme.BG_INPUT, UiTheme.BORDER_SUBTLE);
-
-      for (int index9 = 0; index9 < 9; index9++) {
-         int index10 = this.modScroll + index9;
-         if (index10 >= this.modList.size()) {
-            break;
-         }
-
-         String get2 = this.modList.get(index10);
-         int index11 = index8 + index9 * 16;
-         boolean equalsIgnoreCase2 = get2.equalsIgnoreCase(this.selectedModFilter);
-         if (equalsIgnoreCase2) {
-            drawRect(index7, index11, index7 + 92, index11 + 15, -14798261);
-         }
-
-         String trimStringToWidth2 = this.fontRendererObj.trimStringToWidth(get2, 88);
-         this.drawString(this.fontRendererObj, trimStringToWidth2, index7 + 3, index11 + 4, equalsIgnoreCase2 ? UiTheme.ACCENT_AMBER : UiTheme.TEXT_MUTED);
-      }
-
-      int pickerColumns2 = this.pickerColumns();
-      int index16 = index3 + 12;
-      int index17 = index4 + 52;
-      int index18 = this.pickerPage * this.pickerCount();
-      BlockEntry blockEntry = null;
-
-      for (int index19 = 0; index19 < this.pickerCount() && index18 + index19 < this.filteredBlocks.size(); index19++) {
-         int index12 = index19 % pickerColumns2;
-         int index13 = index19 / pickerColumns2;
-         int index14 = index16 + index12 * 32;
-         int index15 = index17 + index13 * 32;
-         BlockEntry get3 = this.filteredBlocks.get(index18 + index19);
-         boolean flag = index >= index14 && index <= index14 + 28 && index2 >= index15 && index2 <= index15 + 28;
-         UiTheme.drawPanel(index14, index15, 28, 28, flag ? -14470583 : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
-         this.drawItemIcon(get3.toItemStack(), index14 + 6, index15 + 6);
-         if (flag) {
-            blockEntry = get3;
-         }
-      }
-
-      int max2 = Math.max(1, (this.filteredBlocks.size() + this.pickerCount() - 1) / this.pickerCount());
-      this.drawString(
-         this.fontRendererObj,
-         "Стор. " + (this.pickerPage + 1) + "/" + max2 + " (" + this.filteredBlocks.size() + ")",
-         index3 + 156,
-         index4 + index6 - 20,
-         UiTheme.TEXT_MUTED
-      );
-      if (blockEntry != null) {
-         int index20 = Math.max(this.fontRendererObj.getStringWidth(blockEntry.getDisplayName()), this.fontRendererObj.getStringWidth(blockEntry.getSpec())) + 12;
-         int min2 = Math.min(this.width - index20 - 4, index + 10);
-         int min3 = Math.min(this.height - 32, index2 - 12);
-         UiTheme.drawPanel(min2, min3, index20, 26, -183560406, UiTheme.ACCENT_CYAN);
-         this.drawString(this.fontRendererObj, blockEntry.getDisplayName(), min2 + 6, min3 + 4, UiTheme.TEXT_PRIMARY);
-         this.drawString(this.fontRendererObj, blockEntry.getSpec(), min2 + 6, min3 + 15, UiTheme.TEXT_DIM);
-      }
-   }
-
-   private int aiSide() {
-      return this.width < 490 ? 0 : Math.min(224, this.width / 3);
-   }
-
-   private void aiControls() {
-      if (this.pending != null) {
-         this.addFlat(218, this.width / 2 - 110, this.height - 43, 106, 20, "Застосувати", true, UiTheme.ACCENT_GREEN);
-         this.addFlat(219, this.width / 2 + 4, this.height - 43, 106, 20, "Відхилити", false, UiTheme.ACCENT_RED);
-      } else {
-         int index = this.aiSide() + 10;
-         int index2 = this.width - index - 10;
-         int index3 = (index2 - 6) / 3;
-         this.addFlat(202, index, 36, index3, 19, StudioConfig.aiProvider.label, true, UiTheme.ACCENT_CYAN);
-         this.addFlat(207, index + index3 + 3, 36, index3, 19, this.aiEditMode ? "Редагування" : "Нова схема", this.aiEditMode, UiTheme.ACCENT_AMBER);
-         this.addFlat(215, index + 2 * index3 + 6, 36, index3, 19, "Стиль запиту", this.multiPassAi, UiTheme.ACCENT_GREEN);
-         String text2 = this.promptField == null ? "" : this.promptField.getText();
-         this.promptField = new GuiTextField(this.fontRendererObj, index + 1, this.height - 68, index2 - 83, 21);
-         this.promptField.setMaxStringLength(800);
-         this.promptField.setText(text2);
-         this.promptField.setFocused(true);
-         this.addFlat(200, index + index2 - 77, this.height - 69, 77, 23, this.aiBusy ? "Генерація" : "Надіслати", true, UiTheme.ACCENT_CYAN);
-         this.addFlat(216, index, this.height - 40, index3, 17, "Фото AI", false, UiTheme.ACCENT_AMBER);
-         this.addFlat(208, index + index3 + 3, this.height - 40, index3, 17, "Ще варіант", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(4, index + 2 * index3 + 6, this.height - 40, index3, 17, "Модель", false, UiTheme.ACCENT_CYAN);
-         this.aiNameField = null;
-         if (this.aiSide() > 0) {
-            this.aiNameField = new GuiTextField(this.fontRendererObj, 10, this.height - 68, this.aiSide() - 20, 19);
-            this.aiNameField.setMaxStringLength(64);
-            this.aiNameField.setText(this.doc.getName());
-            this.addFlat(205, 9, this.height - 41, this.aiSide() / 2 - 11, 18, "В Schem", false, UiTheme.ACCENT_CYAN);
-            this.addFlat(206, this.aiSide() / 2 + 2, this.height - 41, this.aiSide() / 2 - 11, 18, "Зберегти", false, UiTheme.ACCENT_CYAN);
-         }
-
-         this.ansPatchAddClear();
-      }
-   }
-
-   private void drawAiChatTab() {
-      if (this.pending != null) {
-         this.preview.showAxes = false;
-         if (!this.manualPreview && StudioConfig.spinPreview) {
-            this.preview.yaw = (float)(System.currentTimeMillis() % 32000L) * 0.01125F;
-         }
-
-         this.preview.render(this.pending.document, 10, 54, this.width - 20, this.height - 106);
-         this.label(this.pending.source + "   /   " + this.pending.message, 14, 37, this.width - 28, UiTheme.ACCENT_CYAN);
-      } else {
-         int index = this.aiSide() + 10;
-         int index2 = this.width - index - 10;
-         if (this.aiSide() > 0) {
-            drawRect(0, 28, this.aiSide(), this.height - 17, UiTheme.BG_PANEL);
-            this.label("ПОТОЧНА СХЕМА", 10, 42, this.aiSide() - 20, UiTheme.TEXT_DIM);
-            this.preview.showAxes = false;
-            this.preview.yaw = 38.0F;
-            this.preview.render(this.doc, 6, 59, this.aiSide() - 12, this.height - 150);
-            this.label(
-               this.doc.getWidth() + " × " + this.doc.getHeight() + " × " + this.doc.getLength(),
-               10,
-               this.height - 84,
-               this.aiSide() - 20,
-               UiTheme.ACCENT_CYAN
-            );
-            this.aiNameField.drawTextBox();
-         }
-
-         drawRect(index, 61, index + index2, this.height - 76, UiTheme.BG_PANEL);
-         this.label("Без API: /local box", index + 10, 64, index2 - 100, UiTheme.TEXT_DIM);
-         int max2 = Math.max(0, CHAT_LOG.size() - this.chatScroll);
-         int index3 = this.height - 82;
-
-         for (int index4 = max2 - 1; index4 >= 0 && index3 > 86; index4--) {
-            GuiAnsStudio.ChatEntry get2 = CHAT_LOG.get(index4);
-            List listFormattedStringToWidth2 = this.fontRendererObj.listFormattedStringToWidth(get2.text, index2 - 28);
-            int min2 = Math.min(listFormattedStringToWidth2.size(), (index3 - 78) / 11);
-            if (min2 < 1) {
-               break;
-            }
-
-            int index5 = index3 - 11 * min2;
-            drawRect(index + 7, index5, index + 9, index3, get2.isUser ? UiTheme.ACCENT_CYAN : get2.color);
-
-            for (int index6 = 0; index6 < min2; index6++) {
-               this.label(String.valueOf(listFormattedStringToWidth2.get(index6)), index + 15, index5 + 1 + index6 * 11, index2 - 25, get2.isUser ? UiTheme.TEXT_PRIMARY : get2.color);
-            }
-
-            index3 = index5 - 9;
-         }
-
-         this.promptField.drawTextBox();
-         this.ansPatchDrawProgress();
-      }
-   }
-
    private void drawPresetsTab(int index, int index2) {
       byte value2 = 16;
       if (this.presetSearchField != null) {
-         this.presetSearchField.drawTextBox();
+         DarkPurpleStyle.field(this.presetSearchField);
       }
 
       this.drawString(this.fontRendererObj, "" + this.filteredPresets.size(), value2 + 188, 43, UiTheme.TEXT_MUTED);
@@ -3671,7 +2930,7 @@ public class GuiAnsStudio extends GuiScreen {
          int index7 = value2 + index5 * (cardWidth2 + 8);
          int index8 = 84 + index6 * (value3 + 6);
          boolean flag = index >= index7 && index <= index7 + cardWidth2 && index2 >= index8 && index2 <= index8 + value3;
-         UiTheme.drawPanel(index7, index8, cardWidth2, value3, flag ? -14536377 : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_AMBER : UiTheme.BORDER_SUBTLE);
+         UiTheme.drawPanel(index7, index8, cardWidth2, value3, flag ? DarkPurpleStyle.SELECTED : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_AMBER : UiTheme.BORDER_SUBTLE);
          this.drawString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(get2.name, cardWidth2 - 12), index7 + 6, index8 + 7, UiTheme.TEXT_PRIMARY);
          this.drawString(this.fontRendererObj, get2.category + "   /   " + PRESET_SCALES[this.presetScaleIdx], index7 + 6, index8 + 21, UiTheme.TEXT_DIM);
       }
@@ -3705,7 +2964,7 @@ public class GuiAnsStudio extends GuiScreen {
       UiTheme.drawPanel(index14, 84, index12, this.height - 150, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       StudioDocument studioDocument = this.hoveredPresetDoc != null ? this.hoveredPresetDoc : this.doc;
       int min3 = Math.min(110, Math.max(40, (this.height - 184) / 2));
-      UiTheme.drawPanel(index14 + 6, 90, index12 - 12, min3, -871560170, UiTheme.BORDER_SUBTLE);
+      UiTheme.drawPanel(index14 + 6, 90, index12 - 12, min3, DarkPurpleStyle.PANEL_BG, UiTheme.BORDER_SUBTLE);
       if (studioDocument != null) {
          if (StudioConfig.spinPreview) {
             this.presetPreviewViewport.yaw = (float)(System.currentTimeMillis() % 32000L) * 0.01125F;
@@ -3744,59 +3003,29 @@ public class GuiAnsStudio extends GuiScreen {
       this.drawString(this.fontRendererObj, "Стор. " + (this.presetPage + 1) + "/" + max2, this.width - 83, 43, UiTheme.TEXT_MUTED);
    }
 
-   private boolean campus() {
-      return this.genParams.type == AdvancedGenerators.GenType.AREA_PLAN;
-   }
-
-   private void movePage(boolean flag, int index) {
-      int index2 = flag ? GtnhComplexBuilder.ComplexType.values().length : AdvancedGenerators.GenType.values().length;
-      int index3 = (index2 + 9) / 10;
-      if (flag) {
-         this.factoryPage = Math.floorMod(this.factoryPage + index, index3);
-      } else {
-         this.shapePage = Math.floorMod(this.shapePage + index, index3);
-      }
-
-      this.rebuildControls();
-   }
-
-   private void setVariant(int index) {
-      this.genParams.variant = Math.floorMod(index, this.genParams.type.variants.length);
-      this.genPreviewDoc = AdvancedGenerators.generate(this.genParams);
-      this.statusText = this.campus()
-         ? AreaPlanner.info(this.genParams.variant)
-         : this.genParams.type.label + " / " + this.genParams.type.variants[this.genParams.variant];
+   private void movePage(int index) {
+      this.factoryPage = Math.floorMod(this.factoryPage + index, (GtnhComplexBuilder.ComplexType.values().length + 9) / 10);
       this.rebuildControls();
    }
 
    private int[] modelRect() {
       int index = this.width >= 620 ? 134 : (this.width >= 420 ? 100 : 80);
       int index2 = this.width >= 620 ? 162 : (this.width >= 420 ? 126 : 100);
-      return new int[]{index + 5, 34, this.width - index - index2 - 10, this.height - (this.activeTab == 4 ? 102 : 60)};
+      return new int[]{index + 5, 34, this.width - index - index2 - 10, this.height - 60};
    }
 
-   private Viewport3DRenderer previewCamera() {
-      if (this.activeTab == 1 && this.pending != null) {
-         return this.preview;
-      } else if (this.activeTab == 5) {
-         return this.gtnhViewport;
-      } else {
-         return this.activeTab == 4 ? this.genViewport : null;
-      }
-   }
-
-   private void modelControls(boolean flag) {
+   private void modelControls() {
       int[] modelRect2 = this.modelRect();
       int index = modelRect2[0] + modelRect2[2] + 10;
       int index2 = this.width - index - 5;
-      int index3 = flag ? GtnhComplexBuilder.ComplexType.values().length : AdvancedGenerators.GenType.values().length;
-      int index4 = flag ? this.factoryPage : this.shapePage;
+      int index3 = GtnhComplexBuilder.ComplexType.values().length;
+      int index4 = this.factoryPage;
       int min2 = Math.min(26, (this.height - 94) / 10);
 
       for (int index5 = index4 * 10; index5 < Math.min(index3, index4 * 10 + 10); index5++) {
-         String text2 = flag ? GtnhComplexBuilder.ComplexType.values()[index5].label : AdvancedGenerators.GenType.values()[index5].label;
-         boolean flag2 = index5 == (flag ? this.gtnhType.ordinal() : this.genParams.type.ordinal());
-         this.addFlat((flag ? 5000 : 7000) + index5, 5, 47 + index5 % 10 * min2, modelRect2[0] - 15, min2 - 1, text2, flag2, UiTheme.ACCENT_CYAN);
+         String text2 = GtnhComplexBuilder.ComplexType.values()[index5].label;
+         boolean flag2 = index5 == this.gtnhType.ordinal();
+         this.addFlat(5000 + index5, 5, 47 + index5 % 10 * min2, modelRect2[0] - 15, min2 - 1, text2, flag2, UiTheme.ACCENT_CYAN);
       }
 
       int index8 = 47 + 10 * min2 + 2;
@@ -3804,68 +3033,25 @@ public class GuiAnsStudio extends GuiScreen {
       this.addFlat(1261, modelRect2[0] - 28, index8, 18, 17, ">", false, UiTheme.ACCENT_CYAN);
       int min3 = Math.min(25, (this.height - 69) / 10);
 
-      for (int index9 = 0; index9 < (!flag && !this.campus() ? 5 : 1); index9++) {
-         int index6 = (flag ? 922 : 850) + 2 * index9;
-         this.addFlat(index6, index, 47 + index9 * min3, 16, min3 - 2, "-", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(index6 + 1, index + index2 - 16, 47 + index9 * min3, 16, min3 - 2, "+", false, UiTheme.ACCENT_CYAN);
-      }
-
-      if (flag) {
-         this.addFlat(924, index, 47 + min3, index2, min3 - 2, this.gtnhMega ? "MEGA" : "Стандарт", this.gtnhMega, UiTheme.ACCENT_CYAN);
-         this.addFlat(925, index, 47 + 6 * min3, index2, min3 - 2, "До редактора", true, UiTheme.ACCENT_GREEN);
-         this.addFlat(926, index, 47 + 7 * min3, index2, min3 - 2, "У Schematica", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(927, index, 47 + 8 * min3, index2, min3 - 2, "AutoBuilder", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(928, index, 47 + 9 * min3, index2, min3 - 2, "Зберегти", false, UiTheme.ACCENT_CYAN);
-      } else {
-         if (!this.campus()) {
-            this.addFlat(
-               860, index, 47 + 5 * min3, index2 / 2 - 1, min3 - 2, this.genParams.hollow ? "Контур" : "Заливка", this.genParams.hollow, UiTheme.ACCENT_CYAN
-            );
-            this.addFlat(861, index + index2 / 2 + 1, 47 + 5 * min3, index2 / 2 - 1, min3 - 2, "Інший", false, UiTheme.ACCENT_AMBER);
-            this.addFlat(862, index, 47 + 6 * min3, index2, min3 - 2, this.genParams.primary.getDisplayName(), false, UiTheme.ACCENT_CYAN);
-         } else {
-            for (int index10 = 0; index10 < 5; index10++) {
-               int index11 = this.genParams.variant / 5 * 5 + index10;
-               this.addFlat(
-                  1270 + index11,
-                  index,
-                  47 + (index10 + 1) * min3,
-                  index2,
-                  min3 - 2,
-                  AreaPlanner.STAGES[index11],
-                  this.genParams.variant == index11,
-                  UiTheme.ACCENT_CYAN
-               );
-            }
-
-            this.addFlat(1290, index, 47 + 6 * min3, index2, min3 - 2, "Далі +5", false, UiTheme.ACCENT_AMBER);
-         }
-
-         this.addFlat(863, index, 47 + 7 * min3, index2, min3 - 2, "До редактора", true, UiTheme.ACCENT_GREEN);
-         this.addFlat(864, index, 47 + 8 * min3, index2, min3 - 2, "У Schematica", false, UiTheme.ACCENT_CYAN);
-         this.addFlat(865, index, 47 + 9 * min3, index2, min3 - 2, "Зберегти", false, UiTheme.ACCENT_CYAN);
-         this.genTextField = new GuiTextField(this.fontRendererObj, modelRect2[0] + 2, this.height - 61, modelRect2[2] - 4, 17);
-         this.genTextField.setMaxStringLength(32);
-         this.genTextField.setText(this.genParams.customText == null ? "" : this.genParams.customText);
-         String[] string = new String[]{"Назва", "Заміна", "PNG"};
-         int[] intArray = new int[]{880, 881, 870};
-
-         for (int index7 = 0; index7 < 3; index7++) {
-            this.addFlat(intArray[index7], modelRect2[0] + index7 * (modelRect2[2] / 3), this.height - 40, modelRect2[2] / 3 - 2, 17, string[index7], false, UiTheme.ACCENT_CYAN);
-         }
-      }
+      this.addFlat(922, index, 47, 16, min3 - 2, "-", false, UiTheme.ACCENT_CYAN);
+      this.addFlat(923, index + index2 - 16, 47, 16, min3 - 2, "+", false, UiTheme.ACCENT_CYAN);
+      this.addFlat(924, index, 47 + min3, index2, min3 - 2, this.gtnhMega ? "MEGA" : "Стандарт", this.gtnhMega, UiTheme.ACCENT_CYAN);
+      this.addFlat(925, index, 47 + 6 * min3, index2, min3 - 2, "До редактора", true, UiTheme.ACCENT_GREEN);
+      this.addFlat(926, index, 47 + 7 * min3, index2, min3 - 2, "У Schematica", false, UiTheme.ACCENT_CYAN);
+      this.addFlat(927, index, 47 + 8 * min3, index2, min3 - 2, "AutoBuilder", false, UiTheme.ACCENT_CYAN);
+      this.addFlat(928, index, 47 + 9 * min3, index2, min3 - 2, "Зберегти", false, UiTheme.ACCENT_CYAN);
    }
 
-   private void modelPanel(boolean flag) {
+   private void modelPanel() {
       int[] modelRect2 = this.modelRect();
       int index = modelRect2[0] + modelRect2[2] + 10;
       int index2 = this.width - index - 5;
       int min2 = Math.min(25, (this.height - 69) / 10);
       drawRect(0, 28, modelRect2[0] - 5, this.height - 18, UiTheme.BG_PANEL);
       drawRect(index - 5, 28, this.width, this.height - 18, UiTheme.BG_PANEL);
-      this.label(flag ? "КОМПЛЕКСИ" : "ФОРМИ", 8, 34, modelRect2[0] - 16, UiTheme.TEXT_DIM);
-      int index3 = flag ? GtnhComplexBuilder.ComplexType.values().length : AdvancedGenerators.GenType.values().length;
-      String text2 = 1 + (flag ? this.factoryPage : this.shapePage) + "/" + (index3 + 9) / 10;
+      this.label("КОМПЛЕКСИ", 8, 34, modelRect2[0] - 16, UiTheme.TEXT_DIM);
+      int index3 = GtnhComplexBuilder.ComplexType.values().length;
+      String text2 = 1 + this.factoryPage + "/" + (index3 + 9) / 10;
       this.label(
          text2,
          (modelRect2[0] - 5 - this.fontRendererObj.getStringWidth(text2)) / 2,
@@ -3873,62 +3059,35 @@ public class GuiAnsStudio extends GuiScreen {
          modelRect2[0] - 44,
          UiTheme.ACCENT_CYAN
       );
-      this.label(!flag && this.campus() ? "ЕТАП GTNH" : "ПАРАМЕТРИ", index + 2, 34, index2 - 4, UiTheme.TEXT_DIM);
-      StudioDocument studioDocument = flag ? this.gtnhResult.doc : this.genPreviewDoc;
-      Viewport3DRenderer previewCamera2 = this.previewCamera();
+      this.label("ПАРАМЕТРИ", index + 2, 34, index2 - 4, UiTheme.TEXT_DIM);
+      StudioDocument studioDocument = this.gtnhResult.doc;
+      Viewport3DRenderer previewCamera2 = this.gtnhViewport;
       if (!this.manualPreview && StudioConfig.spinPreview) {
          previewCamera2.yaw = (float)(System.currentTimeMillis() % 32000L) * 0.01125F;
       }
 
       previewCamera2.showAxes = false;
-      if (!this.replacePickerOpen && studioDocument != null) {
+      if (studioDocument != null) {
          previewCamera2.render(studioDocument, modelRect2[0], modelRect2[1], modelRect2[2], modelRect2[3]);
-         this.label(flag ? this.gtnhType.label : this.genParams.type.label, modelRect2[0] + 6, 40, modelRect2[2] - 12, UiTheme.TEXT_PRIMARY);
+         this.label(this.gtnhType.label, modelRect2[0] + 6, 40, modelRect2[2] - 12, UiTheme.TEXT_PRIMARY);
          this.label(
             studioDocument.getWidth() + " × " + studioDocument.getHeight() + " × " + studioDocument.getLength(), modelRect2[0] + 6, modelRect2[1] + modelRect2[3] - 13, modelRect2[2] - 12, UiTheme.ACCENT_CYAN
          );
       }
 
-      String[] textArray = flag
-         ? new String[]{"× " + this.gtnhScale}
-         : new String[]{
-            this.genParams.type.variants[this.genParams.variant % this.genParams.type.variants.length],
-            "X   " + this.genParams.width,
-            "Y   " + this.genParams.height,
-            "Z   " + this.genParams.length,
-            "Товщ. " + this.genParams.thickness
-         };
-      if (!flag) {
-         this.label(this.genParams.type.variants[this.genParams.variant], modelRect2[0] + 6, 53, modelRect2[2] - 12, UiTheme.ACCENT_AMBER);
-         if (this.campus()) {
-            textArray = new String[]{this.genParams.variant + 1 + " / 20"};
-            this.label(AreaPlanner.info(this.genParams.variant), modelRect2[0] + 6, modelRect2[1] + modelRect2[3] - 27, modelRect2[2] - 12, UiTheme.TEXT_MUTED);
-         } else {
-            textArray[0] = this.genParams.variant + 1 + " / " + this.genParams.type.variants.length;
-         }
-      }
-
-      for (int index4 = 0; index4 < textArray.length; index4++) {
-         String trimStringToWidth2 = this.fontRendererObj.trimStringToWidth(textArray[index4], index2 - 36);
-         this.label(trimStringToWidth2, index + (index2 - this.fontRendererObj.getStringWidth(trimStringToWidth2)) / 2, 47 + index4 * min2 + (min2 - 10) / 2, index2 - 34, UiTheme.TEXT_PRIMARY);
-      }
-
-      if (flag) {
-         this.label("Блоки  " + this.gtnhResult.totalBlocks, index, 48 + 3 * min2, index2, UiTheme.ACCENT_CYAN);
-         this.label("Стаки  " + (this.gtnhResult.totalBlocks + 63) / 64, index, 49 + 4 * min2, index2, UiTheme.TEXT_MUTED);
-         this.label(IndustrialSites.description(this.gtnhType), modelRect2[0] + 6, 53, modelRect2[2] - 12, UiTheme.TEXT_DIM);
-         this.label(this.gtnhResult.note, modelRect2[0] + 6, modelRect2[1] + modelRect2[3] - 26, modelRect2[2] - 12, UiTheme.ACCENT_AMBER);
-      } else {
-         this.genTextField.drawTextBox();
-      }
+      String scale = "× " + this.gtnhScale;
+      this.label(scale, index + (index2 - this.fontRendererObj.getStringWidth(scale)) / 2, 47 + (min2 - 10) / 2, index2 - 34, UiTheme.TEXT_PRIMARY);
+      this.label("Блоки  " + this.gtnhResult.totalBlocks, index, 48 + 3 * min2, index2, UiTheme.ACCENT_CYAN);
+      this.label("Стаки  " + (this.gtnhResult.totalBlocks + 63) / 64, index, 49 + 4 * min2, index2, UiTheme.TEXT_MUTED);
+      this.label(IndustrialSites.description(this.gtnhType), modelRect2[0] + 6, 53, modelRect2[2] - 12, UiTheme.TEXT_DIM);
+      this.label(this.gtnhResult.note, modelRect2[0] + 6, modelRect2[1] + modelRect2[3] - 26, modelRect2[2] - 12, UiTheme.ACCENT_AMBER);
    }
 
    private void drawSettingsTab() {
       int max2 = Math.max(12, (this.width - 490) / 2);
-      UiTheme.drawPanel(max2 - 6, 35, this.width - 2 * max2 + 12, Math.min(this.height - 57, 204), UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
-      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.2.3 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
-      this.label("Провайдер: " + StudioConfig.aiProvider.label, max2 + 3, 61, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
-      this.label("F10 — інструменти сцени · F4 — чистий вигляд", max2 + 3, 182, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
+      UiTheme.drawPanel(max2 - 6, 35, this.width - 2 * max2 + 12, 146, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
+      this.drawString(this.fontRendererObj, "ANS AI Studio / v1.9.1 BETA", max2 + 3, 46, UiTheme.ACCENT_CYAN);
+      this.label("F10  інструменти сцени    F4  чистий вигляд", max2 + 3, 164, this.width - 2 * max2 - 6, UiTheme.TEXT_MUTED);
    }
 
    private void openSchematicFileChooser() {
@@ -3954,7 +3113,7 @@ public class GuiAnsStudio extends GuiScreen {
                               @Override
                               public void run() {
                                  if (var4 != null) {
-                                    GuiAnsStudio.this.doc.acceptGenerated(var4);
+                                    GuiAnsStudio.this.newProject(var4);
                                     GuiAnsStudio.this.cachedStats = StudioStats.compute(GuiAnsStudio.this.doc);
                                     GuiAnsStudio.this.statusText = "Імпортовано: "
                                        + var3.getName()
@@ -3993,359 +3152,26 @@ public class GuiAnsStudio extends GuiScreen {
          .start();
    }
 
-   private void openImageToSchematicChooser() {
-      this.startRequest();
-      final String var1 = this.promptField != null ? this.promptField.getText().trim() : "";
-      this.statusText = "Обери скріншот або концепт-арт (.png/.jpg) для AI Vision...";
-      new Thread(
-            new Runnable() {
-               @Override
-               public void run() {
-                  try {
-                     JFrame var1x = new JFrame();
-                     var1x.setAlwaysOnTop(true);
-                     var1x.setLocationRelativeTo(null);
-                     JFileChooser jFileChooser = new JFileChooser();
-                     jFileChooser.setDialogTitle("Фото в схематику — 1–4 зображення");
-                     jFileChooser.setMultiSelectionEnabled(true);
-                     jFileChooser.setFileFilter(new FileNameExtensionFilter("Images (*.png, *.jpg, *.jpeg)", "png", "jpg", "jpeg"));
-                     int showOpenDialog2 = jFileChooser.showOpenDialog(var1x);
-                     var1x.dispose();
-                     if (showOpenDialog2 != 0) {
-                        GuiAnsStudio.this.mc.func_152344_a(() -> {
-                           GuiAnsStudio.this.aiBusy = false;
-                           GuiAnsStudio.this.statusText = "Вибір скасовано";
-                           if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                              GuiAnsStudio.this.rebuildControls();
-                           }
-                        });
-                        return;
-                     }
-
-                     final File[] var4 = jFileChooser.getSelectedFiles();
-                     GuiAnsStudio.this.mc
-                        .func_152344_a(
-                           new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.CHAT_LOG
-                                    .add(
-                                       new GuiAnsStudio.ChatEntry(
-                                          true, "Ти [Фото]: " + var4.length + " фото" + (var1.isEmpty() ? "" : " | " + var1), UiTheme.TEXT_PRIMARY
-                                       )
-                                    );
-                                 GuiAnsStudio.this.persistChat();
-                                 GuiAnsStudio.this.statusText = "AI Vision аналізує " + var4.length + " фото" + "...";
-                                 if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                                    GuiAnsStudio.this.rebuildControls();
-                                 }
-                              }
-                           }
-                        );
-                     AiService.generateFromImagesAsync(var4, var1, new AiService.Callback() {
-                        @Override
-                        public void onComplete(final AiResult var1x) {
-                           GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.this.aiBusy = false;
-                                 if (var1x.document != null) {
-                                    GuiAnsStudio.this.offer(var1x);
-                                 } else {
-                                    GuiAnsStudio.this.warnLocal(var1x.message);
-                                    GuiAnsStudio.CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, "Помилка Vision: " + var1x.message, UiTheme.ACCENT_RED));
-                                    GuiAnsStudio.this.statusText = "Помилка Vision: " + var1x.message;
-                                 }
-
-                                 GuiAnsStudio.this.persistChat();
-                                 if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                                    GuiAnsStudio.this.rebuildControls();
-                                 }
-                              }
-                           });
-                        }
-                     });
-                  } catch (Throwable throwable) {
-                     GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                        @Override
-                        public void run() {
-                           GuiAnsStudio.this.aiBusy = false;
-                           GuiAnsStudio.this.statusText = "Помилка вибору зображення.";
-                           if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                              GuiAnsStudio.this.rebuildControls();
-                           }
-                        }
-                     });
-                  }
-               }
-            },
-            "ANS-Vision-Chooser"
-         )
-         .start();
-   }
-
-   private void runUrlSchematicImport() {
-      final String var1 = this.promptField != null ? this.promptField.getText().trim() : "";
-      if (!var1.startsWith("http://") && !var1.startsWith("https://")) {
-         this.statusText = "Встав пряме посилання (https://...) на .schematic/.schem у поле чату!";
-         CHAT_LOG.add(new GuiAnsStudio.ChatEntry(false, this.statusText, UiTheme.ACCENT_AMBER));
-         this.persistChat();
+   private void selectionAction(int id) {
+      if (id == 1501) {
+         this.doc.setSelection(0, 0, 0, this.doc.getWidth() - 1, this.doc.getHeight() - 1, this.doc.getLength() - 1);
+      } else if (id == 1502) {
+         this.doc.clearSelection();
+      } else if (!this.doc.hasSelection) {
+         this.statusText = "Спершу виділи ділянку інструментом «Виділення»";
+      } else if (id == 1503) {
+         this.statusText = "Стерто блоків: " + this.doc.fillSelection(BlockEntry.AIR);
       } else {
-         this.aiBusy = true;
-         CHAT_LOG.add(new GuiAnsStudio.ChatEntry(true, "Ти [URL]: імпорт схеми", UiTheme.TEXT_PRIMARY));
-         this.statusText = "Завантажую схему з URL...";
-         this.rebuildControls();
-         new Thread(
-               new Runnable() {
-                  @Override
-                  public void run() {
-                     final StudioDocument var1x = MultiFormatIO.importFromUrl(var1);
-                     GuiAnsStudio.this.mc
-                        .func_152344_a(
-                           new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.this.aiBusy = false;
-                                 if (var1x != null) {
-                                    GuiAnsStudio.this.doc.acceptGenerated(var1x);
-                                    GuiAnsStudio.this.cachedStats = StudioStats.compute(GuiAnsStudio.this.doc);
-                                    if (GuiAnsStudio.this.aiNameField != null) {
-                                       GuiAnsStudio.this.aiNameField.setText(GuiAnsStudio.this.doc.getName());
-                                    }
-
-                                    if (GuiAnsStudio.this.promptField != null) {
-                                       GuiAnsStudio.this.promptField.setText("");
-                                    }
-
-                                    GuiAnsStudio.CHAT_LOG
-                                       .add(
-                                          new GuiAnsStudio.ChatEntry(
-                                             false,
-                                             "[URL] Імпортовано "
-                                                + GuiAnsStudio.this.doc.getName()
-                                                + " ["
-                                                + GuiAnsStudio.this.doc.getWidth()
-                                                + "x"
-                                                + GuiAnsStudio.this.doc.getHeight()
-                                                + "x"
-                                                + GuiAnsStudio.this.doc.getLength()
-                                                + "]",
-                                             UiTheme.ACCENT_GREEN
-                                          )
-                                       );
-                                    GuiAnsStudio.this.statusText = "Імпортовано з URL: " + GuiAnsStudio.this.doc.getName();
-                                    if (StudioConfig.autoPushToSchematica) {
-                                       GuiAnsStudio.this.doc.pushToSchematica(GuiAnsStudio.this.mc.thePlayer);
-                                    }
-                                 } else {
-                                    GuiAnsStudio.CHAT_LOG
-                                       .add(new GuiAnsStudio.ChatEntry(false, "[URL] Не вдалося завантажити або розпізнати файл.", UiTheme.ACCENT_RED));
-                                    GuiAnsStudio.this.statusText = "Помилка URL імпорту.";
-                                 }
-
-                                 GuiAnsStudio.this.persistChat();
-                                 if (GuiAnsStudio.this.mc.currentScreen == GuiAnsStudio.this) {
-                                    GuiAnsStudio.this.rebuildControls();
-                                 }
-                              }
-                           }
-                        );
-                  }
-               },
-               "ANS-URL-Import"
-            )
-            .start();
-      }
-   }
-
-   private void handleBloxelizerAction(final int var1) {
-      if (var1 == 875 && this.genPreviewDoc != null) {
-         this.statusText = MultiFormatIO.exportNbtStructure(this.genPreviewDoc, this.genPreviewDoc.getName()) ? "Експорт NBT" : "Помилка NBT";
-      } else if (var1 == 876 && this.genPreviewDoc != null) {
-         boolean var3 = MultiFormatIO.exportMcFunction(this.genPreviewDoc, this.genPreviewDoc.getName());
-         this.statusText = var3 ? "Експортовано .mcfunction!" : "Помилка експорту .mcfunction";
-      } else if (var1 == 873) {
-         final String var2 = this.genTextField != null ? this.genTextField.getText().trim() : "";
-         if (var2.isEmpty()) {
-            this.statusText = "Введи нікнейм у поле 'Текст / Нік скіна'!";
-         } else {
-            this.statusText = "Завантажую скін " + var2 + "...";
-            new Thread(new Runnable() {
-               @Override
-               public void run() {
-                  try {
-                     final StudioDocument var1x = SkinStatueGenerator.fromUsername(var2);
-                     GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                        @Override
-                        public void run() {
-                           GuiAnsStudio.this.genPreviewDoc = var1x;
-                           GuiAnsStudio.this.statusText = "Статуя створена: " + var1x.getName();
-                        }
-                     });
-                  } catch (final Throwable var2x) {
-                     GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                        @Override
-                        public void run() {
-                           GuiAnsStudio.this.statusText = "Помилка скіна: " + var2x.getMessage();
-                        }
-                     });
-                  }
-               }
-            }, "ANS-Skin-Fetch").start();
-         }
-      } else {
-         new Thread(
-               new Runnable() {
-                  @Override
-                  public void run() {
-                     try {
-                        JFileChooser var1x = new JFileChooser();
-                        if (var1 == 874) {
-                           var1x.setDialogTitle("Обери 2-гу схему для Schematic Diff");
-                           var1x.setFileFilter(new FileNameExtensionFilter("Schematics", "schematic", "schem", "nbt"));
-                        } else {
-                           var1x.setDialogTitle("Обери PNG/JPG зображення");
-                           var1x.setFileFilter(new FileNameExtensionFilter("Images (*.png, *.jpg)", "png", "jpg", "jpeg"));
-                        }
-
-                        if (var1x.showOpenDialog(null) != 0) {
-                           return;
-                        }
-
-                        File var2 = var1x.getSelectedFile();
-                        if (var1 == 874) {
-                           StudioDocument var3 = MultiFormatIO.importAny(var2);
-                           if (var3 == null) {
-                              return;
-                           }
-
-                           final SchematicDiff.DiffResult var4 = SchematicDiff.compare(GuiAnsStudio.this.doc, var3);
-                           GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                              @Override
-                              public void run() {
-                                 GuiAnsStudio.this.genPreviewDoc = var4.document;
-                                 GuiAnsStudio.this.statusText = "Diff: +" + var4.added + " (зел) / -" + var4.removed + " (черв) / ~" + var4.changed + " (жовт)";
-                              }
-                           });
-                        } else {
-                           final StudioDocument var6 = var1 == 872
-                              ? SkinStatueGenerator.fromFile(var2)
-                              : PixelArtConverter.convert(var2, Math.max(16, Math.min(96, GuiAnsStudio.this.genParams.width)), var1 == 871, true);
-                           GuiAnsStudio.this.mc
-                              .func_152344_a(
-                                 new Runnable() {
-                                    @Override
-                                    public void run() {
-                                       GuiAnsStudio.this.genPreviewDoc = var6;
-                                       GuiAnsStudio.this.statusText = "Згенеровано: "
-                                          + var6.getName()
-                                          + " ["
-                                          + var6.getWidth()
-                                          + "x"
-                                          + var6.getHeight()
-                                          + "x"
-                                          + var6.getLength()
-                                          + "]";
-                                    }
-                                 }
-                              );
-                        }
-                     } catch (final Throwable var5) {
-                        GuiAnsStudio.this.mc.func_152344_a(new Runnable() {
-                           @Override
-                           public void run() {
-                              GuiAnsStudio.this.statusText = "Помилка: " + var5.getMessage();
-                           }
-                        });
-                     }
-                  }
-               },
-               "ANS-Bloxelizer-Tool"
-            )
-            .start();
-      }
-   }
-
-   private void ansPatchAddClear() {
-      int index = this.aiSide() + 10;
-      int index2 = this.width - 10;
-      if (index2 - index >= 180 && this.height >= 170) {
-         this.addFlat(
-            2353, index2 - 88, 61, 88, 17, this.ansPatchClearUntil > System.currentTimeMillis() ? "Підтвердити" : "Очистити чат", false, UiTheme.ACCENT_RED
-         );
-      }
-   }
-
-   private void ansPatchDrawProgress() {
-      if (this.ansPatchClearUntil != 0L && System.currentTimeMillis() >= this.ansPatchClearUntil) {
-         this.ansPatchClearUntil = 0L;
-
-         for (Object object2 : this.buttonList) {
-            if (object2 instanceof GuiButton && ((GuiButton)object2).id == 2353) {
-               ((GuiButton)object2).displayString = "Очистити чат";
-            }
+         int by = id % 2 == 0 ? -1 : 1, axis = (id - 1504) / 2;
+         try {
+            this.doc.moveSelection(axis == 0 ? by : 0, axis == 2 ? by : 0, axis == 1 ? by : 0);
+            this.statusText = "Виділене зсунуто";
+         } catch (IllegalArgumentException | IllegalStateException e) {
+            this.statusText = e.getMessage();
          }
       }
 
-      if (this.aiBusy && this.height >= 170) {
-         int index5 = this.aiSide() + 10;
-         int index6 = this.width - 10;
-         int index = index6 - index5;
-         if (index >= 40) {
-            int max2 = Math.max(14, index / 4);
-            int index2 = index - max2;
-            int index3 = (int)(System.currentTimeMillis() % 1800L);
-            int index4 = index2 * (index3 <= 900 ? index3 : 1800 - index3) / 900;
-            drawRect(index5, 56, index6, 60, UiTheme.BG_CARD);
-            drawRect(index5 + index4, 56, index5 + index4 + max2, 60, UiTheme.ACCENT_CYAN);
-         }
-      }
-   }
-
-   private boolean ansPatchHandleClear(GuiButton guiButton) {
-      if (guiButton.id == 215 && this.activeTab == 1 && guiButton.enabled) {
-         if (!this.aiRequestPending()) {
-            this.mc.displayGuiScreen(new GuiDetailProfiles(this, this.multiPassAi));
-         }
-
-         return true;
-      } else if (guiButton.id != 2353 || this.activeTab != 1) {
-         this.ansPatchClearUntil = 0L;
-         return false;
-      } else if (!guiButton.enabled || this.aiRequestPending()) {
-         return true;
-      } else if (CHAT_LOG.isEmpty()) {
-         this.ansPatchClearUntil = 0L;
-         this.statusText = "Історія чату вже порожня.";
-         return true;
-      } else {
-         long currentTimeMillis2 = System.currentTimeMillis();
-         if (currentTimeMillis2 >= this.ansPatchClearUntil) {
-            this.ansPatchClearUntil = currentTimeMillis2 + 5000L;
-            this.statusText = "Щоб стерти історію AI-чату, підтвердь протягом 5 секунд.";
-            this.rebuildControls();
-            return true;
-         } else {
-            this.ansPatchClearUntil = 0L;
-            CHAT_LOG.clear();
-            PROMPT_HISTORY.clear();
-            this.promptHistoryCursor = 0;
-            this.chatScroll = 0;
-            this.lastPromptSent = "";
-            this.persistChat();
-            this.statusText = "Історію AI-чату очищено.";
-            this.rebuildControls();
-            return true;
-         }
-      }
-   }
-
-   public void ansPatchApplyDetail(boolean flag) {
-      this.multiPassAi = flag;
-   }
-
-   private void ansOpenSelectionTools() {
-      this.mc.displayGuiScreen(new GuiSelectionTools(this, this.doc, this.activeBlock));
+      this.cachedStats = StudioStats.compute(this.doc);
    }
 
    public void ansApplyCatalogPreset(StudioDocument studioDocument) {
@@ -4373,75 +3199,16 @@ public class GuiAnsStudio extends GuiScreen {
    public void updateScreen() {
       super.updateScreen();
       GuiPresetCatalog.tick(this);
+      if (this.activeTab == 1) this.ai.tick();
+      if (this.activeTab == 4) this.forms.tick();
       if (inDanger()) { inBag = false; finishStroke(); mc.displayGuiScreen(null); }
    }
 
-   private boolean ansShapeMouse(int index, int index2, int index3) {
-      if (index3 == 0 && this.activeTab == 0 && this.overlay == 0 && !this.replacePickerOpen && !this.focusMode) {
-         GuiButton hit2 = EditorSidebarTools.hit(this.buttonList, this.mc, index, index2);
-         if (hit2 != null) {
-            return this.ansShapeButton(hit2);
-         }
-      }
-
-      return false;
-   }
-
-   private boolean ansShapeButton(GuiButton guiButton) {
-      if (EditorSidebarTools.dispatch(guiButton)
-         && this.activeTab == 0
-         && this.overlay == 0
-         && !this.replacePickerOpen
-         && !this.focusMode
-         && !this.building3D
-         && !this.stretching3D) {
-         this.statusText = EditorSidebarTools.press(this.doc, this.activeBlock, guiButton.id);
-         int armed2 = EditorSidebarTools.armed(this.doc);
-         if (armed2 != 0) {
-            this.activeTool = ToolType.SELECT;
-            this.mode3D = 1;
-         }
-
-         this.cachedStats = StudioStats.compute(this.doc);
-         this.rebuildControls();
-         return true;
-      } else {
-         return false;
-      }
-   }
-
-   private void ansShapeAfterSelection(int index) {
-      if (index == 0) {
-         String afterSelection2 = EditorSidebarTools.afterSelection(this.doc, this.activeBlock);
-         if (afterSelection2 != null) {
-            this.statusText = afterSelection2;
-            this.cachedStats = StudioStats.compute(this.doc);
-            this.rebuildControls();
-         }
-      }
-   }
-
-   private String ansShapeFooter(String text2) {
-      if (this.activeTab == 0 && this.overlay == 0 && !this.replacePickerOpen && !this.focusMode) {
-         String footer2 = EditorSidebarTools.footer(this.doc, this.statusText);
-         if (footer2 != null) {
-            return footer2;
-         }
-      }
-
-      return text2;
-   }
-
-   private static class ChatEntry {
-      final boolean isUser;
-      final String text;
-      final int color;
-
-      ChatEntry(boolean flag, String text2, int index) {
-         this.isUser = flag;
-         this.text = text2;
-         this.color = index;
-      }
+   void drawItemIcon(BlockEntry block, int x, int y, int size) {
+      GL11.glPushMatrix();
+      GL11.glTranslatef(x, y, 0.0F);
+      GL11.glScalef(size / 16.0F, size / 16.0F, 1.0F);
+      this.drawItemIcon(block.toItemStack(), 0, 0);
+      GL11.glPopMatrix();
    }
 }
-

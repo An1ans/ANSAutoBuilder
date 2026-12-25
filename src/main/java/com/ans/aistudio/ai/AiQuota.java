@@ -1,332 +1,101 @@
 package com.ans.aistudio.ai;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import com.ans.aistudio.StudioConfig;
+import com.ans.aistudio.ai.AiHttp.Failure;
+import com.ans.aistudio.ai.AiHttp.Trouble;
 import java.io.File;
 import java.io.IOException;
-import java.nio.channels.FileChannel;
-import java.nio.channels.FileLock;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.nio.file.StandardOpenOption;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.LinkedHashMap;
-import java.util.Locale;
-import java.util.Map;
+import java.time.LocalDate;
+import java.util.Properties;
 
+/** Counts requests and tokens; the daily caps apply to requests made with the player's own keys. */
 public final class AiQuota {
-   private static final int MAGIC = 1095651668;
-   private static Path state;
-   private static long day = -1L;
-   private static long requests;
-   private static long units;
-   private static long hits;
-   private static long merged;
-   private static boolean persistHealthy = true;
-   private static final Map<String, Long> cooldowns = new LinkedHashMap<>(16, 0.75F, true);
+   private static Path file;
+   private static String day = "";
+   private static long dayRequests, dayTokens, sessionRequests, sessionTokens, keyRequests, keyTokens;
 
    private AiQuota() {
    }
 
-   public static synchronized void configure(File file2) {
-      state = file2 == null ? null : file2.toPath().toAbsolutePath().resolveSibling("ans_ai_quota.state");
-      day = -1L;
-      units = 0L;
-      requests = 0L;
-      persistHealthy = true;
+   public static synchronized void configure(File config) {
+      file = config == null ? null : config.toPath().toAbsolutePath().resolveSibling("ans_ai_usage.properties");
+      day = "";
+      sessionRequests = sessionTokens = keyRequests = keyTokens = 0;
    }
 
-   static MessageDigest digest() {
+   /** Must be called before a request leaves. Two running games share the file but not the memory: shortcut: the cap is then per game, add a file lock if it matters. */
+   static synchronized void reserve(AiProvider provider) throws Failure {
+      if (provider.metered()) {
+         today();
+         if (StudioConfig.aiDailyRequests > 0 && dayRequests >= StudioConfig.aiDailyRequests) throw new Failure(Trouble.STOPPED, "досягнуто твого денного ліміту запитів (" + StudioConfig.aiDailyRequests + ")");
+         if (StudioConfig.aiDailyTokens > 0 && dayTokens >= StudioConfig.aiDailyTokens) throw new Failure(Trouble.STOPPED, "досягнуто твого денного ліміту токенів (" + StudioConfig.aiDailyTokens + ")");
+         dayRequests++;
+         // A cap that is forgotten on restart is no cap.
+         if (!save() && StudioConfig.aiDailyRequests + StudioConfig.aiDailyTokens > 0) throw new Failure(Trouble.STOPPED, "не вдалося записати лічильник, тому ліміт не діє. Запит не надіслано");
+         keyRequests++;
+      }
+      sessionRequests++;
+   }
+
+   static synchronized void spent(AiProvider provider, int in, int out) {
+      sessionTokens += in + out;
+      if (provider.metered()) {
+         today();
+         keyTokens += in + out;
+         dayTokens += in + out;
+         save();
+      }
+   }
+
+   private static void today() {
+      String now = LocalDate.now().toString();
+      if (now.equals(day)) return;
+      boolean first = day.isEmpty();
+      day = now;
+      dayRequests = dayTokens = 0;
+      if (first && file != null && Files.exists(file)) {
+         Properties saved = new Properties();
+         try (InputStream in = Files.newInputStream(file)) {
+            saved.load(in);
+            if (now.equals(saved.getProperty("day"))) {
+               dayRequests = Math.max(0, Long.parseLong(saved.getProperty("requests", "0")));
+               dayTokens = Math.max(0, Long.parseLong(saved.getProperty("tokens", "0")));
+            }
+         } catch (IOException | IllegalArgumentException exception) {
+            // Broken file: start the day from zero, the next save replaces it.
+         }
+      }
+   }
+
+   private static boolean save() {
+      if (file == null) return false;
+      Properties data = new Properties();
+      data.setProperty("day", day);
+      data.setProperty("requests", "" + dayRequests);
+      data.setProperty("tokens", "" + dayTokens);
       try {
-         return MessageDigest.getInstance("SHA-256");
-      } catch (NoSuchAlgorithmException noSuchAlgorithmException) {
-         throw new IllegalStateException(noSuchAlgorithmException);
-      }
-   }
-
-   static void putInt(MessageDigest messageDigest, int value2) {
-      messageDigest.update((byte)(value2 >>> 24));
-      messageDigest.update((byte)(value2 >>> 16));
-      messageDigest.update((byte)(value2 >>> 8));
-      messageDigest.update((byte)value2);
-   }
-
-   static void putString(MessageDigest messageDigest, String string3) {
-      byte[] bytes2 = (string3 == null ? "" : string3).getBytes(StandardCharsets.UTF_8);
-      putInt(messageDigest, bytes2.length);
-      messageDigest.update(bytes2);
-   }
-
-   static String hex(byte[] byteArray) {
-      StringBuilder stringBuilder = new StringBuilder(byteArray.length * 2);
-
-      for (byte index2 : byteArray) {
-         stringBuilder.append(String.format(Locale.ROOT, "%02x", index2 & 255));
-      }
-
-      return stringBuilder.toString();
-   }
-
-   static String hash(String... stringArray) {
-      MessageDigest messageDigest = digest();
-
-      for (String string3 : stringArray) {
-         putString(messageDigest, string3);
-      }
-
-      return hex(messageDigest.digest());
-   }
-
-   private static long utcDay() {
-      return System.currentTimeMillis() / 86400000L;
-   }
-
-   private static void roll() {
-      long value2 = utcDay();
-      if (day != value2) {
-         day = value2;
-         units = 0L;
-         requests = 0L;
-      }
-   }
-
-   private static void read() throws IOException {
-      roll();
-      if (state != null && Files.exists(state)) {
-         DataInputStream dataInputStream = new DataInputStream(Files.newInputStream(state));
-
-         try {
-            if (dataInputStream.readInt() != 1095651668) {
-               throw new IOException("Invalid quota state");
-            }
-
-            long value2 = dataInputStream.readLong();
-            long value3 = dataInputStream.readLong();
-            long value4 = dataInputStream.readLong();
-            if (dataInputStream.read() != -1 || value3 < 0L || value4 < 0L || value2 > utcDay()) {
-               throw new IOException("Invalid quota state");
-            }
-
-            if (value2 == utcDay()) {
-               requests = Math.max(requests, value3);
-               units = Math.max(units, value4);
-            }
-         } catch (Throwable throwable) {
-            try {
-               dataInputStream.close();
-            } catch (Throwable throwable2) {
-               throwable.addSuppressed(throwable2);
-            }
-
-            throw throwable;
+         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+         try (OutputStream out = Files.newOutputStream(temp)) {
+            data.store(out, null);
          }
-
-         dataInputStream.close();
+         Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+         return true;
+      } catch (IOException exception) {
+         return false;
       }
    }
 
-   private static void write() throws IOException {
-      if (state != null) {
-         Path parent2 = state.getParent();
-         Path path2 = Files.createTempFile(parent2, "ans_ai_quota-", ".tmp");
-
-         try {
-            DataOutputStream dataOutputStream = new DataOutputStream(Files.newOutputStream(path2));
-
-            try {
-               dataOutputStream.writeInt(1095651668);
-               dataOutputStream.writeLong(day);
-               dataOutputStream.writeLong(requests);
-               dataOutputStream.writeLong(units);
-            } catch (Throwable throwable) {
-               try {
-                  dataOutputStream.close();
-               } catch (Throwable throwable2) {
-                  throwable.addSuppressed(throwable2);
-               }
-
-               throw throwable;
-            }
-
-            dataOutputStream.close();
-            FileChannel fileChannel = FileChannel.open(path2, StandardOpenOption.WRITE);
-
-            try {
-               fileChannel.force(true);
-            } catch (Throwable throwable3) {
-               if (fileChannel != null) {
-                  try {
-                     fileChannel.close();
-                  } catch (Throwable throwable4) {
-                     throwable3.addSuppressed(throwable4);
-                  }
-               }
-
-               throw throwable3;
-            }
-
-            if (fileChannel != null) {
-               fileChannel.close();
-            }
-
-            try {
-               Files.move(path2, state, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            } catch (AtomicMoveNotSupportedException atomicMoveNotSupportedException) {
-               Files.move(path2, state, StandardCopyOption.REPLACE_EXISTING);
-            }
-         } finally {
-            Files.deleteIfExists(path2);
-         }
-      }
+   public static synchronized String session() {
+      return "За сесію: " + sessionRequests + " запитів, " + sessionTokens + " токенів";
    }
 
-   private static void reserveCounters(int value2, int value3, long value4) throws Model.Failure {
-      if (value2 > 0 && requests >= value2) {
-         throw new Model.Failure("Добовий бюджет AI запитів вичерпано (" + requests + "/" + value2 + ")");
-      } else if (value3 <= 0 || units < value3 && value4 <= value3 - units) {
-         requests++;
-         units += value4;
-      } else {
-         throw new Model.Failure("Добовий бюджет розрахункових вхідних одиниць AI вичерпано (" + units + "/" + value3 + ")");
-      }
-   }
-
-   static synchronized void reserve(int value2, int value3, long value4) throws Model.Failure {
-      roll();
-      if (value4 < 0L) {
-         throw new IllegalArgumentException("inputUnits");
-      } else if (state == null) {
-         reserveCounters(value2, value3, value4);
-      } else {
-         boolean flag = false;
-
-         try {
-            Files.createDirectories(state.getParent());
-            FileChannel fileName2 = FileChannel.open(state.resolveSibling(state.getFileName() + ".lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
-
-            try {
-               FileLock fileLock = fileName2.tryLock();
-
-               try {
-                  if (fileLock == null) {
-                     throw new IOException("quota lock busy");
-                  }
-
-                  read();
-                  reserveCounters(value2, value3, value4);
-                  flag = true;
-                  write();
-                  persistHealthy = true;
-               } catch (Throwable throwable) {
-                  if (fileLock != null) {
-                     try {
-                        fileLock.close();
-                     } catch (Throwable throwable2) {
-                        throwable.addSuppressed(throwable2);
-                     }
-                  }
-
-                  throw throwable;
-               }
-
-               if (fileLock != null) {
-                  fileLock.close();
-               }
-            } catch (Throwable throwable3) {
-               if (fileName2 != null) {
-                  try {
-                     fileName2.close();
-                  } catch (Throwable throwable4) {
-                     throwable3.addSuppressed(throwable4);
-                  }
-               }
-
-               throw throwable3;
-            }
-
-            if (fileName2 != null) {
-               fileName2.close();
-            }
-         } catch (Model.Failure failure) {
-            throw failure;
-         } catch (RuntimeException | IOException iOException) {
-            persistHealthy = false;
-            if (value2 > 0 || value3 > 0) {
-               throw new Model.Failure("Не вдалося безпечно зберегти локальний бюджет AI; перевір config");
-            }
-
-            if (!flag) {
-               reserveCounters(0, 0, value4);
-            }
-         }
-      }
-   }
-
-   static synchronized void checkCooldown(String string3, boolean flag) throws Model.Failure {
-      if (flag) {
-         Long longValue2 = cooldowns.get(string3);
-         long value2 = System.currentTimeMillis();
-         if (longValue2 != null && longValue2 > value2) {
-            throw new Model.Failure("Cooldown: повтори через " + (longValue2 - value2 + 999L) / 1000L + " с");
-         } else {
-            if (longValue2 != null) {
-               cooldowns.remove(string3);
-            }
-         }
-      }
-   }
-
-   static synchronized void cooldown(String string3, boolean flag, Model.Failure failure) {
-      if (flag && (failure.status == 429 || failure.status == 503 || failure.status == 502 || failure.status == 504)) {
-         long value2 = failure.retryAfter >= 0 ? Math.max(1, failure.retryAfter) : (failure.status == 429 ? 60L : 15L);
-         long value3 = System.currentTimeMillis() + value2 * 1000L;
-         Long longValue2 = cooldowns.get(string3);
-         cooldowns.put(string3, longValue2 == null ? value3 : Math.max(longValue2, value3));
-
-         while (cooldowns.size() > 64) {
-            cooldowns.remove(cooldowns.keySet().iterator().next());
-         }
-      }
-   }
-
-   static synchronized void hit() {
-      hits++;
-   }
-
-   static synchronized void merged() {
-      merged++;
-   }
-
-   public static synchronized String status() {
-      try {
-         read();
-      } catch (IOException iOException) {
-         persistHealthy = false;
-      }
-
-      int value2 = 0;
-      long value3 = System.currentTimeMillis();
-
-      for (long index2 : cooldowns.values()) {
-         if (index2 > value3) {
-            value2++;
-         }
-      }
-
-      return "UTC-доба: "
-         + requests
-         + " зап. · "
-         + units
-         + " оцін. вх. од.\nКеш: "
-         + hits
-         + " · Дублі: "
-         + merged
-         + " · Пауза: "
-         + value2
-         + (persistHealthy ? "" : " · Локальний журнал недоступний");
+   public static synchronized String keys() {
+      today();
+      return "З твоїми ключами: сесія " + keyRequests + " / " + keyTokens + " ток., сьогодні " + dayRequests + " / " + dayTokens + " ток.";
    }
 }

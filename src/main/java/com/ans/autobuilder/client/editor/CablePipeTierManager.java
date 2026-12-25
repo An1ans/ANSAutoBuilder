@@ -458,7 +458,7 @@ public class CablePipeTierManager {
 
                                  nbtTagCompound2.setShort("mID", (short)pickResult.gtMid);
                                  if (iSchematic instanceof Schematic) {
-                                    GtnhPresets.attachTileEntity((Schematic)iSchematic, index2, index, index3, pickResult.block, pickResult.meta, nbtTagCompound2);
+                                    GtBlocks.attachTileEntity((Schematic)iSchematic, index2, index, index3, pickResult.block, pickResult.meta, nbtTagCompound2);
                                  }
                               }
 

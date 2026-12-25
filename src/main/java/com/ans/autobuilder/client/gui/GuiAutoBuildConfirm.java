@@ -1,5 +1,6 @@
 package com.ans.autobuilder.client.gui;
 
+import com.ans.aistudio.gui.UiTheme;
 import com.ans.autobuilder.builder.BuildOrder;
 import com.ans.autobuilder.builder.ServerAutoBuilder;
 import com.ans.autobuilder.client.editor.MultiblockHighlighter;
@@ -240,6 +241,7 @@ public class GuiAutoBuildConfirm extends GuiScreen {
                flag4 && this.allowOffline,
                buildBlockList);
          packet.seq = seq++;
+         com.ans.autobuilder.client.ClientHooks.builtFrom.put(text, ClientProxy.schematic);
          PacketHandler.INSTANCE.sendToServer(packet);
       }
 
@@ -280,21 +282,21 @@ public class GuiAutoBuildConfirm extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lПідтвердження автобудування", this.panelX + this.panelW / 2, this.panelY + 10, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lПідтвердження автобудування", this.panelX + this.panelW / 2, this.panelY + 10, DarkPurpleStyle.TEXT_PRIMARY);
       String text = ClientStatusCache.hasDeluxeStatus ? "§dDeluxe" : "§e" + ClientStatusCache.normalBuildRadius + " бл.";
-      this.fontRendererObj.drawString("Блоків: §6" + this.entries.size() + " §7| Режим: " + text, this.panelX + 18, this.panelY + 26, -1906448);
+      this.fontRendererObj.drawString("Блоків: §6" + this.entries.size() + " §7| Режим: " + text, this.panelX + 18, this.panelY + 26, DarkPurpleStyle.TEXT_PRIMARY);
       this.fontRendererObj
-         .drawString("Пропущено · рідин §b" + this.skippedLiquids + "§f, сутностей §b" + this.skippedEntities, this.panelX + 18, this.panelY + 39, -7035976);
-      this.fontRendererObj.drawString("Проєкт:", this.panelX + 18, this.panelY + 60, -7035976);
+         .drawString("Пропущено · рідин §b" + this.skippedLiquids + "§f, сутностей §b" + this.skippedEntities, this.panelX + 18, this.panelY + 39, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Проєкт:", this.panelX + 18, this.panelY + 60, DarkPurpleStyle.TEXT_MUTED);
       if (this.tfProjectName != null) {
-         this.tfProjectName.drawTextBox();
+         DarkPurpleStyle.field(this.tfProjectName);
       }
 
       int value3 = this.panelX + 16;
       int value4 = this.panelY + 78;
       int value5 = this.panelW - 32;
       int rows2 = 2 + 21 * this.rows();
-      Gui.drawRect(value3, value4, value3 + value5, value4 + rows2, -15722719);
+      Gui.drawRect(value3, value4, value3 + value5, value4 + rows2, DarkPurpleStyle.INSET);
       int rows3 = this.rows();
 
       for (int index = 0; index < rows3; index++) {
@@ -306,7 +308,7 @@ public class GuiAutoBuildConfirm extends GuiScreen {
          SchematicaHelper.MaterialSummary materialSummary = this.materials.get(value6);
          int value7 = value4 + 2 + index * 21;
          if (value6 == this.selectedMatIdx && this.buildOrder == BuildOrder.MATERIAL_FIRST) {
-            Gui.drawRect(value3 + 2, value7, value3 + value5 - 2, value7 + 20, 1715851194);
+            Gui.drawRect(value3 + 2, value7, value3 + value5 - 2, value7 + 20, DarkPurpleStyle.ROW);
          }
 
          RenderHelper.enableGUIStandardItemLighting();
@@ -319,10 +321,10 @@ public class GuiAutoBuildConfirm extends GuiScreen {
          RenderHelper.disableStandardItemLighting();
          GL11.glDisable(2896);
          String text2 = this.fontRendererObj.trimStringToWidth(materialSummary.stack.getDisplayName(), value5 - 105);
-         this.fontRendererObj.drawString(text2, value3 + 28, value7 + 6, -1906448);
+         this.fontRendererObj.drawString(text2, value3 + 28, value7 + 6, DarkPurpleStyle.TEXT_PRIMARY);
          String text3 = "x" + materialSummary.count;
          int stringWidth = this.fontRendererObj.getStringWidth(text3);
-         this.fontRendererObj.drawString(text3, value3 + value5 - stringWidth - 10, value7 + 6, -1726149);
+         this.fontRendererObj.drawString(text3, value3 + value5 - stringWidth - 10, value7 + 6, UiTheme.ACCENT_AMBER);
       }
 
       super.drawScreen(value, value2, amount);

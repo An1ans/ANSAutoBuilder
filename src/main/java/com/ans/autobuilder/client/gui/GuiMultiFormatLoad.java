@@ -222,9 +222,10 @@ public class GuiMultiFormatLoad extends GuiScreen {
       this.panelH = Math.min(this.height - 16, 344);
       this.panelX = (this.width - this.panelW) / 2;
       this.panelY = (this.height - this.panelH) / 2;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, this.panelX + 16, this.panelY + 35, 116, 18, "Відкрити папку", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(9, this.panelX + 138, this.panelY + 35, 130, 18, "Публічні схеми", true));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 216, this.panelY + 35, 200, 18, "Знайти в Завантаженнях", false));
+      int fit = this.panelW - 32;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(7, this.panelX + 16, this.panelY + 35, 116 * fit / 568, 18, "Відкрити папку", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(9, this.panelX + 16 + 122 * fit / 568, this.panelY + 35, 130 * fit / 568, 18, "Публічні схеми", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(8, this.panelX + this.panelW - 16 - 200 * fit / 568, this.panelY + 35, 200 * fit / 568, 18, "Знайти в Завантаженнях", false));
       this.tfSearch = new GuiTextField(this.fontRendererObj, this.panelX + 16, this.panelY + 58, 252, 16);
       this.tfSearch.setMaxStringLength(64);
       this.tfSearch.setText(this.searchQuery);
@@ -234,15 +235,15 @@ public class GuiMultiFormatLoad extends GuiScreen {
       this.listH = this.panelH - 138;
       this.visibleRows = Math.max(4, (this.listH - 6) / 20);
       int value = this.panelY + this.panelH - 32;
-      this.btnLoad = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value, 134, 22, "Завантажити", true);
-      this.btnPublish = new DarkPurpleStyle.StyledButton(10, this.panelX + 156, value, 110, 22, "Опублікувати", false);
-      this.btnRename = new DarkPurpleStyle.StyledButton(2, this.panelX + 272, value, 106, 22, "Перейменувати", false);
-      this.btnDelete = new DarkPurpleStyle.StyledButton(3, this.panelX + 384, value, 96, 22, "Видалити", false);
+      this.btnLoad = new DarkPurpleStyle.StyledButton(1, this.panelX + 16, value, 134 * fit / 568, 22, "Завантажити", true);
+      this.btnPublish = new DarkPurpleStyle.StyledButton(10, this.panelX + 16 + 140 * fit / 568, value, 110 * fit / 568, 22, "Опублікувати", false);
+      this.btnRename = new DarkPurpleStyle.StyledButton(2, this.panelX + 16 + 256 * fit / 568, value, 106 * fit / 568, 22, "Перейменувати", false);
+      this.btnDelete = new DarkPurpleStyle.StyledButton(3, this.panelX + 16 + 368 * fit / 568, value, 96 * fit / 568, 22, "Видалити", false);
       this.buttonList.add(this.btnLoad);
       this.buttonList.add(this.btnPublish);
       this.buttonList.add(this.btnRename);
       this.buttonList.add(this.btnDelete);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + this.panelW - 108, value, 92, 22, "Назад", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(4, this.panelX + this.panelW - 16 - 92 * fit / 568, value, 92 * fit / 568, 22, "Назад", false));
       short value2 = 280;
       int value3 = this.panelX + (this.panelW - value2) / 2;
       int value4 = this.panelY + (this.panelH - 86) / 2;
@@ -412,13 +413,13 @@ public class GuiMultiFormatLoad extends GuiScreen {
             if (intArray != null) {
                schematicWorld.position.set(intArray[0], intArray[1], intArray[2]);
             } else {
-               ClientProxy.moveSchematicToPlayer(schematicWorld);
+               com.ans.autobuilder.client.WorldPlacement.moveToPlayer(schematicWorld);
             }
 
             
             } else {
             net.minecraft.client.entity.EntityClientPlayerMP player = this.mc.thePlayer;
-            int facing = Math.floorMod((int)Math.floor(player.rotationYaw / 90.0 + 0.5), 4);
+            int facing = com.ans.autobuilder.client.WorldPlacement.facing(player.rotationYaw);
             StringBuilder transforms = new StringBuilder();
             for (int turn = 0; turn < facing; turn++) {
                schematicWorld.rotate(ForgeDirection.UP);
@@ -426,15 +427,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
                transforms.append("RY");
             }
             GuiStyledControl.setActiveTransforms(schematicWorld, transforms.toString());
-            int w = schematicWorld.getWidth(), l = schematicWorld.getLength();
-            int x = (int)Math.round(player.posX - w * 0.5);
-            int z = (int)Math.round(player.posZ - l * 0.5);
-            int px = (int)Math.floor(player.posX), pz = (int)Math.floor(player.posZ);
-            if (facing == 0) z = pz + 1;
-            if (facing == 1) x = px - w;
-            if (facing == 2) z = pz - l;
-            if (facing == 3) x = px + 1;
-            schematicWorld.position.set(x, (int)Math.floor(player.boundingBox.minY), z);
+            com.ans.autobuilder.client.WorldPlacement.moveToPlayer(schematicWorld);
             }
             ModTileCompat.initClientSchematicWorld(schematicWorld);
             com.ans.autobuilder.network.ClientStatusCache.gizmoEnabled = true;
@@ -903,20 +896,20 @@ public class GuiMultiFormatLoad extends GuiScreen {
 
    public static void renderPreviewPopup(GuiMultiFormatLoad.PreviewData previewData, GuiScreen guiScreen, int value, int value2, int value3) {
       Minecraft minecraft2 = Minecraft.getMinecraft();
-      FontRenderer fontRenderer2 = minecraft2.fontRenderer;
+      FontRenderer fontRenderer2 = AnsFont.get();
       short value4 = 192;
       short value5 = 192;
       int min2 = Math.min(value + 14, guiScreen.width - value4 - 6);
       int max2 = Math.max(6, Math.min(value2 - 24, guiScreen.height - value5 - 6));
-      DarkPurpleStyle.drawOrnatePanel(min2, max2, value4, value5, -300872167, DarkPurpleStyle.BORDER_PURPLE);
-      guiScreen.drawCenteredString(fontRenderer2, "§dПрев'ю схеми", min2 + value4 / 2, max2 + 6, -1906448);
+      DarkPurpleStyle.drawOrnatePanel(min2, max2, value4, value5, DarkPurpleStyle.PANEL_BG, DarkPurpleStyle.BORDER_PURPLE);
+      guiScreen.drawCenteredString(fontRenderer2, "§dПрев'ю схеми", min2 + value4 / 2, max2 + 6, DarkPurpleStyle.TEXT_PRIMARY);
       if (previewData == LOADING_SENTINEL) {
-         guiScreen.drawCenteredString(fontRenderer2, "§7Завантаження прев'ю...", min2 + value4 / 2, max2 + value5 / 2, -7035976);
+         guiScreen.drawCenteredString(fontRenderer2, "§7Завантаження прев'ю...", min2 + value4 / 2, max2 + value5 / 2, DarkPurpleStyle.TEXT_MUTED);
       } else if (previewData.error != null) {
          guiScreen.drawCenteredString(fontRenderer2, "§c" + previewData.error, min2 + value4 / 2, max2 + value5 / 2, -43691);
       } else {
          String text2 = "§7" + previewData.w + "x" + previewData.h + "x" + previewData.l + "  |  " + previewData.totalBlocks + " бл.";
-         guiScreen.drawCenteredString(fontRenderer2, text2, min2 + value4 / 2, max2 + 18, -7035976);
+         guiScreen.drawCenteredString(fontRenderer2, text2, min2 + value4 / 2, max2 + 18, DarkPurpleStyle.TEXT_MUTED);
          float amount = (previewData.w + previewData.l) * 0.72F;
          float amount2 = previewData.h * 0.92F + (previewData.w + previewData.l) * 0.25F;
          float min3 = Math.min(138.0F / Math.max(1.0F, amount), 124.0F / Math.max(1.0F, amount2));
@@ -992,36 +985,36 @@ public class GuiMultiFormatLoad extends GuiScreen {
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       this.drawCenteredString(
-         this.fontRendererObj, "§lВибір схеми (.schematic / .litematic / .schem / .bp / .nbt)", this.panelX + this.panelW / 2, this.panelY + 10, -1906448
+         this.fontRendererObj, "§lВибір схеми (.schematic / .litematic / .schem / .bp / .nbt)", this.panelX + this.panelW / 2, this.panelY + 10, DarkPurpleStyle.TEXT_PRIMARY
       );
       this.drawCenteredString(
          this.fontRendererObj,
          "§7Папка: minecraft/schematics/  |  Показано: " + this.files.size() + " з " + this.allFiles.size(),
          this.panelX + this.panelW / 2,
          this.panelY + 23,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
-      this.tfSearch.drawTextBox();
+      DarkPurpleStyle.field(this.tfSearch);
       if (this.searchQuery.isEmpty() && !this.tfSearch.isFocused()) {
-         this.fontRendererObj.drawString("§8Пошук за назвою або автором...", this.panelX + 21, this.panelY + 62, -7035976);
+         this.fontRendererObj.drawString("§8Пошук за назвою або автором...", this.panelX + 21, this.panelY + 62, DarkPurpleStyle.TEXT_MUTED);
       }
 
       String text2 = "§7Сорт: "
          + (this.sortMode == GuiMultiFormatLoad.SortMode.NAME ? "Назва" : (this.sortMode == GuiMultiFormatLoad.SortMode.DATE ? "Дата" : "Тип"))
          + (this.sortAsc ? " ▲" : " ▼");
-      this.fontRendererObj.drawString(text2, this.panelX + 278, this.panelY + 62, -7035976);
-      this.fontRendererObj.drawString("§7Тип" + this.sortArrow(GuiMultiFormatLoad.SortMode.TYPE), this.listX + 8, this.listY - 12, -7035976);
-      this.fontRendererObj.drawString("§7Назва схеми" + this.sortArrow(GuiMultiFormatLoad.SortMode.NAME), this.listX + 88, this.listY - 12, -7035976);
-      this.fontRendererObj.drawString("§7Взято у (Автор)", this.listX + 320, this.listY - 12, -7035976);
+      this.fontRendererObj.drawString(text2, this.panelX + 278, this.panelY + 62, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("§7Тип" + this.sortArrow(GuiMultiFormatLoad.SortMode.TYPE), this.listX + 8, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("§7Назва схеми" + this.sortArrow(GuiMultiFormatLoad.SortMode.NAME), this.listX + 88, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+      if (this.listW >= 460) this.fontRendererObj.drawString("§7Взято у (Автор)", this.listX + 320, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
       String text3 = "§7Дата створення" + this.sortArrow(GuiMultiFormatLoad.SortMode.DATE);
-      this.fontRendererObj.drawString(text3, this.listX + this.listW - this.fontRendererObj.getStringWidth(text3) - 8, this.listY - 12, -7035976);
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.fontRendererObj.drawString(text3, this.listX + this.listW - this.fontRendererObj.getStringWidth(text3) - 8, this.listY - 12, DarkPurpleStyle.TEXT_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       int value3 = -1;
       if (this.files.isEmpty()) {
          String text4 = this.allFiles.isEmpty() ? "Файлів не знайдено в папці schematics/" : "За вашим запитом схем не знайдено";
-         this.drawCenteredString(this.fontRendererObj, text4, this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976);
+         this.drawCenteredString(this.fontRendererObj, text4, this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED);
       } else {
          for (int index = 0; index < this.visibleRows; index++) {
             int value4 = this.scrollOffset + index;
@@ -1037,23 +1030,23 @@ public class GuiMultiFormatLoad extends GuiScreen {
             }
 
             if (value4 == this.selectedIndex) {
-               Gui.drawRect(this.listX + 2, value5 - 1, this.listX + this.listW - 2, value5 + 20 - 3, -1435686695);
+               Gui.drawRect(this.listX + 2, value5 - 1, this.listX + this.listW - 2, value5 + 20 - 3, DarkPurpleStyle.SELECTED);
             } else if (flag) {
-               Gui.drawRect(this.listX + 2, value5 - 1, this.listX + this.listW - 2, value5 + 20 - 3, 1144730455);
+               Gui.drawRect(this.listX + 2, value5 - 1, this.listX + this.listW - 2, value5 + 20 - 3, DarkPurpleStyle.ROW);
             }
 
-            this.fontRendererObj.drawString(fileEntry.badge, this.listX + 6, value5 + 4, -1906448);
+            this.fontRendererObj.drawString(fileEntry.badge, this.listX + 6, value5 + 4, DarkPurpleStyle.TEXT_PRIMARY);
             int stringWidth = this.fontRendererObj.getStringWidth(fileEntry.dateStr);
-            short value6 = 224;
+            int value6 = Math.min(224, this.listW - stringWidth - 104);
             String text5 = fileEntry.name;
             if (this.fontRendererObj.getStringWidth(text5) > value6) {
                text5 = this.fontRendererObj.trimStringToWidth(text5, value6 - 8) + "...";
             }
 
-            this.fontRendererObj.drawString(fileEntry.nameColor + text5, this.listX + 88, value5 + 4, -1906448);
+            this.fontRendererObj.drawString(fileEntry.nameColor + text5, this.listX + 88, value5 + 4, DarkPurpleStyle.TEXT_PRIMARY);
             String text6 = fileEntry.takenAuthor != null ? "§d" + fileEntry.takenAuthor : "§8—";
-            this.fontRendererObj.drawString(text6, this.listX + 320, value5 + 4, -7035976);
-            this.fontRendererObj.drawString("§7" + fileEntry.dateStr, this.listX + this.listW - stringWidth - 8, value5 + 4, -7035976);
+            if (this.listW >= 460) this.fontRendererObj.drawString(text6, this.listX + 320, value5 + 4, DarkPurpleStyle.TEXT_MUTED);
+            this.fontRendererObj.drawString("§7" + fileEntry.dateStr, this.listX + this.listW - stringWidth - 8, value5 + 4, DarkPurpleStyle.TEXT_MUTED);
          }
       }
 
@@ -1066,10 +1059,10 @@ public class GuiMultiFormatLoad extends GuiScreen {
          byte value8 = 86;
          int value9 = this.panelX + (this.panelW - value7) / 2;
          int value10 = this.panelY + (this.panelH - value8) / 2;
-         Gui.drawRect(this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + this.panelH, -2013265920);
-         DarkPurpleStyle.drawOrnatePanel(value9, value10, value7, value8, -300411868, DarkPurpleStyle.BORDER_PURPLE);
-         this.drawCenteredString(this.fontRendererObj, "§lПерейменувати схему", value9 + value7 / 2, value10 + 10, -1906448);
-         this.tfRename.drawTextBox();
+         DarkPurpleStyle.dim(this.width, this.height);
+         DarkPurpleStyle.drawOrnatePanel(value9, value10, value7, value8, DarkPurpleStyle.PANEL_BG, DarkPurpleStyle.BORDER_PURPLE);
+         this.drawCenteredString(this.fontRendererObj, "§lПерейменувати схему", value9 + value7 / 2, value10 + 10, DarkPurpleStyle.TEXT_PRIMARY);
+         DarkPurpleStyle.field(this.tfRename);
       }
 
       super.drawScreen(value, value2, amount);

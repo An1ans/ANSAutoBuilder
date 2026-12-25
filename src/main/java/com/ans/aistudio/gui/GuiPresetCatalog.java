@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.ai.OfflinePresetLibrary;
 import com.ans.aistudio.core.SchematicImport;
 import com.ans.aistudio.core.StudioDocument;
@@ -26,7 +27,6 @@ public final class GuiPresetCatalog extends GuiScreen {
    private int page;
    private int sort;
    private boolean dropdown;
-   private boolean armed;
    private OfflinePresetLibrary.PresetInfo picked;
    private String hoveredId;
    private final CatalogPreview preview = new CatalogPreview();
@@ -307,13 +307,11 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.hoveredId = null;
       this.imported = null;
       this.importedName = "";
-      this.armed = false;
       this.notice = "";
    }
 
    private void move(int index) {
       this.page = Math.max(0, Math.min(this.pages() - 1, this.page + index));
-      this.armed = false;
    }
 
    private void refresh() {
@@ -368,26 +366,15 @@ public final class GuiPresetCatalog extends GuiScreen {
 
    private void apply() {
       if (this.picked != null || this.imported != null) {
-         if (!this.armed) {
-            this.armed = true;
-            this.notice = "Підтвердь заміну поточної схеми. Попередню можна повернути через Undo.";
-         } else {
-            try {
-               StudioDocument document2 = this.preview.document();
-               if (document2 == null) {
-                  this.armed = false;
-                  this.notice = "Не вдалося прочитати схему.";
-                  return;
-               }
-
-               this.parent.ansApplyCatalogPreset(document2);
-               close(this.parent);
-               this.parent.initGui();
-            } catch (RuntimeException runtimeException) {
-               this.armed = false;
-               this.notice = "Не вдалося відкрити схему.";
-            }
+         StudioDocument scheme = this.preview.document();
+         if (scheme == null) {
+            this.notice = "Не вдалося прочитати схему.";
+            return;
          }
+
+         this.parent.ansApplyCatalogPreset(scheme);
+         close(this.parent);
+         this.parent.initGui();
       }
    }
 
@@ -509,6 +496,11 @@ public final class GuiPresetCatalog extends GuiScreen {
    }
 
    private void box(String text2, int index, int index2, int index3, int index4, int index5, int index6, boolean flag, boolean flag2) {
+      if (index4 <= 22) {
+         DarkPurpleStyle.label(text2, index, index2, index3, index4, DarkPurpleStyle.plate(index, index2, index3, index4, flag ? DarkPurpleStyle.CHOSEN : DarkPurpleStyle.NORMAL, flag2, inside(index5, index6, index, index2, index3, index4)));
+         return;
+      }
+
       int index7 = flag ? UiTheme.BG_CARD : UiTheme.BG_PANEL;
       if (!flag && flag2 && inside(index5, index6, index, index2, index3, index4)) {
          index7 = UiTheme.BG_CARD;
@@ -546,7 +538,7 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.text("КАТАЛОГ ПРЕСЕТІВ", 9, 33, index3 - 18, UiTheme.TEXT_PRIMARY);
       boolean flag = "Відкрита ліцензія".equals(this.categories[this.category]) || AuthorPresets.authorOnly(this.categories[this.category]);
       this.box("Схеми з інтернету", index3 - 151, 28, 142, 17, index, index2, flag, true);
-      this.search.drawTextBox();
+      DarkPurpleStyle.field(this.search);
       if (this.query.isEmpty() && !this.search.isFocused()) {
          this.text("Назва або автор…", 13, 54, index3 - 177, UiTheme.TEXT_MUTED);
       }
@@ -639,7 +631,7 @@ public final class GuiPresetCatalog extends GuiScreen {
       this.box("›", 38, index4 - 29, 24, 19, index, index2, false, this.page + 1 < this.pages());
       this.text(this.page + 1 + " / " + this.pages() + " · " + this.items.size() + " схем", 68, index4 - 24, index3 - 224, UiTheme.TEXT_MUTED);
       this.box(
-         this.armed ? "Підтвердити заміну" : "У редактор", index3 - 146, index4 - 29, 137, 19, index, index2, this.armed, this.picked != null || this.imported != null
+         "У редактор", index3 - 146, index4 - 29, 137, 19, index, index2, false, this.picked != null || this.imported != null
       );
       if (this.dropdown) {
          for (int index6 = 0; index6 < this.categories.length; index6++) {

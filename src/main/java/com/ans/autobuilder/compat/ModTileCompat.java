@@ -17,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockStem;
 import net.minecraft.block.BlockBasePressurePlate;
+import net.minecraft.block.BlockBed;
 import net.minecraft.block.BlockButton;
 import net.minecraft.block.BlockCarpet;
 import net.minecraft.block.BlockCrops;
@@ -30,6 +31,7 @@ import net.minecraft.block.BlockRedstoneDiode;
 import net.minecraft.block.BlockRedstoneWire;
 import net.minecraft.block.BlockReed;
 import net.minecraft.block.BlockSign;
+import net.minecraft.block.BlockSlab;
 import net.minecraft.block.BlockSnow;
 import net.minecraft.block.BlockTorch;
 import net.minecraft.block.BlockTripWire;
@@ -37,6 +39,7 @@ import net.minecraft.block.BlockTripWireHook;
 import net.minecraft.block.BlockVine;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
@@ -205,6 +208,9 @@ public class ModTileCompat {
 
    public static List<ItemStack> resolveItemStacks(Block block, int value, NBTTagCompound tag) {
       if (block != null && block != Blocks.air) {
+         if (ArchCraft.isShape(block)) {
+            return tag == null ? Collections.<ItemStack>emptyList() : ArchCraft.cost(block, tag);
+         }
          if (tag != null && isGregTechMachineBlock(block)) {
             Item item = Item.getItemFromBlock(block);
             if (item != null) {
@@ -240,6 +246,18 @@ public class ModTileCompat {
                if (!list.isEmpty()) {
                   return list;
                }
+            }
+
+            ItemStack vanilla = vanillaCost(block);
+            if (vanilla != null) {
+               return Collections.singletonList(vanilla);
+            }
+            if (block instanceof BlockSlab && block.isOpaqueCube()) {
+               // A double slab has no item players can get: it is paid for with the two slabs it drops.
+               Item slab = block.getItemDropped(value, SAFE_RAND, 0);
+               return slab == null
+                  ? Collections.<ItemStack>emptyList()
+                  : Arrays.asList(new ItemStack(slab, 1, block.damageDropped(value)), new ItemStack(slab, 1, block.damageDropped(value)));
             }
 
             Item item = Item.getItemFromBlock(block);
@@ -291,6 +309,42 @@ public class ModTileCompat {
          }
       } else {
          return Collections.emptyList();
+      }
+   }
+
+   /** Vanilla blocks whose own item players cannot get, or that drop nothing, with the item that places them. */
+   private static ItemStack vanillaCost(Block block) {
+      Item item = block == Blocks.lit_furnace ? Item.getItemFromBlock(Blocks.furnace)
+         : block == Blocks.farmland ? Item.getItemFromBlock(Blocks.dirt)
+         : block == Blocks.carrots ? Items.carrot
+         : block == Blocks.potatoes ? Items.potato
+         : block == Blocks.cocoa ? Items.dye
+         : block == Blocks.nether_wart ? Items.nether_wart
+         : block == Blocks.pumpkin_stem ? Items.pumpkin_seeds
+         : block == Blocks.melon_stem ? Items.melon_seeds
+         : block == Blocks.cake ? Items.cake : null;
+      return item == null ? null : new ItemStack(item, 1, block == Blocks.cocoa ? 3 : 0);
+   }
+
+   /** Upper door half or bed head: paid for together with the first half. */
+   public static boolean isSecondHalf(Block block, int meta) {
+      return (block instanceof BlockDoor || block instanceof BlockBed) && (meta & 8) != 0;
+   }
+
+   /** True when the paid half of this door or bed already stands in the world. */
+   public static boolean hasFirstHalf(World world, int x, int y, int z, Block block, int meta) {
+      if (block instanceof BlockDoor) {
+         return world.getBlock(x, y - 1, z) == block && (world.getBlockMetadata(x, y - 1, z) & 8) == 0;
+      }
+      int[] head = BlockBed.field_149981_a[meta & 3];
+      return world.getBlock(x - head[0], y, z - head[1]) == block && world.getBlockMetadata(x - head[0], y, z - head[1]) == (meta & 3);
+   }
+
+   /** Vanilla containers keep only their facing in the meta, so the schematic's value costs nothing extra. */
+   public static void restoreFacing(World world, int x, int y, int z, int meta) {
+      if (Arrays.<Block>asList(Blocks.furnace, Blocks.lit_furnace, Blocks.chest, Blocks.trapped_chest, Blocks.ender_chest,
+            Blocks.hopper, Blocks.dispenser, Blocks.dropper).contains(world.getBlock(x, y, z))) {
+         world.setBlockMetadataWithNotify(x, y, z, meta & 7, 2);
       }
    }
 
@@ -569,6 +623,9 @@ public class ModTileCompat {
 
    public static NBTTagCompound validatedBuildTile(Block block, NBTTagCompound tag) {
       if (tag != null && block != null) {
+         if (ArchCraft.isShape(block)) {
+            return ArchCraft.validate(tag);
+         }
          NBTTagCompound tag2 = new NBTTagCompound();
          String name = block.getClass().getName();
          if (name.contains("BlockCableBus") && name.startsWith("appeng.")) {

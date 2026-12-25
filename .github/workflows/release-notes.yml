@@ -1,0 +1,20 @@
+name: Опис релізу
+# Порожній опис нового релізу заповнюється розділом його версії з CHANGELOG.md.
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: ${{ !github.event.release.body }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          awk -v head="## ${TAG#v}" '/^## /{on = ($0 == head); next} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "::error::У CHANGELOG.md немає розділу для $TAG"; exit 1; }
+          gh release edit "$TAG" --notes-file notes.md

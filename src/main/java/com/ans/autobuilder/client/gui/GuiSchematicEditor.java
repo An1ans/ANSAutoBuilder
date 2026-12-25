@@ -97,8 +97,8 @@ public class GuiSchematicEditor extends GuiScreen {
       this.buttonList.add(this.btnUndo);
       this.buttonList.add(this.btnRedo);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(23, this.panelX + 144, value, 102, 18, "Кабелі/труби ↑↓", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, this.panelX + 250, value, 116, 18, "Пресети GT §e(BETA)", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 76, value, 64, 18, "Готово", true));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, this.panelX + 250, value, 116, 18, "Мультиблоки GT", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 76, value, 64, 18, "Готово", false));
       short value2 = 194;
       this.listX = this.panelX + 12;
       this.listY = this.panelY + 54;
@@ -175,7 +175,8 @@ public class GuiSchematicEditor extends GuiScreen {
 
       for (int index = 0; index < 6; index++) {
          boolean flag = SchematicEditorState.placeDir == index;
-         this.dirButtons[index].displayString = (flag ? "§a● " : "§7") + SchematicEditorState.PLACE_DIR_LABELS[index];
+         this.dirButtons[index].displayString = SchematicEditorState.PLACE_DIR_LABELS[index];
+         this.dirButtons[index].chosen(flag);
       }
 
       if (this.btnHighlightMode != null) {
@@ -386,7 +387,7 @@ public class GuiSchematicEditor extends GuiScreen {
                   this.mc.displayGuiScreen(new GuiCableTierSwap(this, true));
                   break;
                case 24:
-                  this.mc.displayGuiScreen(new GuiGtnhPresets(this));
+                  com.ans.autobuilder.client.mb.GuiMultiblocks.open(this);
                   break;
                case 25:
                   this.mc
@@ -398,7 +399,7 @@ public class GuiSchematicEditor extends GuiScreen {
                                  GuiSchematicEditor.this.targetBlockText = GuiSchematicEditor.this.formatPick(guiButton);
                               }
                            }
-                        )
+                        ).world()
                      );
                   break;
                case 26:
@@ -411,7 +412,7 @@ public class GuiSchematicEditor extends GuiScreen {
                                  GuiSchematicEditor.this.maskBlockText = GuiSchematicEditor.this.formatPick(guiButton);
                               }
                            }
-                        )
+                        ).world()
                      );
                   break;
                case 27:
@@ -541,9 +542,9 @@ public class GuiSchematicEditor extends GuiScreen {
 
    private void renderPanel(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lРедактор схем / Злиття", this.panelX + this.panelW / 2, this.panelY + 7, -1906448);
-      this.fontRendererObj.drawString("Схеми в сцені (" + SchematicEditorState.sceneItems.size() + "):", this.listX, this.listY - 10, -7035976);
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      this.drawCenteredString(this.fontRendererObj, "§lРедактор схем / Злиття", this.panelX + this.panelW / 2, this.panelY + 7, DarkPurpleStyle.TEXT_PRIMARY);
+      this.fontRendererObj.drawString("Схеми в сцені (" + SchematicEditorState.sceneItems.size() + "):", this.listX, this.listY - 10, DarkPurpleStyle.TEXT_MUTED);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
 
@@ -567,25 +568,25 @@ public class GuiSchematicEditor extends GuiScreen {
             Gui.drawRect(this.listX + 2, value4, this.listX + 4, value4 + 17, DarkPurpleStyle.ACCENT_GLOW);
          }
 
-         this.fontRendererObj.drawString(text2, this.listX + 8, value4 + 4, -1906448);
-         this.fontRendererObj.drawString(text, this.listX + this.listW - stringWidth - 6, value4 + 4, flag ? -1906448 : -7035976);
+         this.fontRendererObj.drawString(text2, this.listX + 8, value4 + 4, DarkPurpleStyle.TEXT_PRIMARY);
+         this.fontRendererObj.drawString(text, this.listX + this.listW - stringWidth - 6, value4 + 4, flag ? DarkPurpleStyle.TEXT_PRIMARY : DarkPurpleStyle.TEXT_MUTED);
       }
 
       int value5 = this.listX + this.listW + 12;
       int value6 = this.panelY + 54;
-      this.fontRendererObj.drawString("Куди ставити при додаванні / дублюванні:", value5, value6 - 10, -7035976);
-      this.fontRendererObj.drawString("Відступ (бл.):", value5, value6 + 48, -7035976);
-      Gui.drawRect(value5 + 108, value6 + 44, value5 + 146, value6 + 60, -871231716);
-      this.drawCenteredString(this.fontRendererObj, "§e" + SchematicEditorState.placeGap, value5 + 127, value6 + 48, -1906448);
-      this.fontRendererObj.drawString("§7(Shift: ±5)", value5 + 178, value6 + 48, -7035976);
+      this.fontRendererObj.drawString("Куди ставити при додаванні / дублюванні:", value5, value6 - 10, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Відступ (бл.):", value5, value6 + 48, DarkPurpleStyle.TEXT_MUTED);
+      Gui.drawRect(value5 + 108, value6 + 44, value5 + 146, value6 + 60, DarkPurpleStyle.INSET);
+      this.drawCenteredString(this.fontRendererObj, "§e" + SchematicEditorState.placeGap, value5 + 127, value6 + 48, DarkPurpleStyle.TEXT_PRIMARY);
+      this.fontRendererObj.drawString("§7(Shift: ±5)", value5 + 178, value6 + 48, DarkPurpleStyle.TEXT_MUTED);
       int value7 = value6 + 74;
-      this.fontRendererObj.drawString("Новий блок", value5, value7 - 1, -7035976);
-      this.fontRendererObj.drawString("Що замінити", value5 + (this.panelX + this.panelW - 12 - value5 - 6) / 2 + 6, value7 - 1, -7035976);
-      this.fontRendererObj.drawString("Ctrl+Z / Y   Історія     Ctrl+D   Копія     Ctrl+S   Зберегти", value5, this.panelY + this.panelH - 63, -7035976);
-      this.tfTargetBlock.drawTextBox();
-      this.tfMaskBlock.drawTextBox();
-      this.fontRendererObj.drawString("Назва файлу для збереження:", this.panelX + 12, this.panelY + this.panelH - 44, -7035976);
-      this.tfSaveName.drawTextBox();
+      this.fontRendererObj.drawString("Новий блок", value5, value7 - 1, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Що замінити", value5 + (this.panelX + this.panelW - 12 - value5 - 6) / 2 + 6, value7 - 1, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Ctrl+Z / Y   Історія     Ctrl+D   Копія     Ctrl+S   Зберегти", value5, this.panelY + this.panelH - 63, DarkPurpleStyle.TEXT_MUTED);
+      DarkPurpleStyle.field(this.tfTargetBlock);
+      DarkPurpleStyle.field(this.tfMaskBlock);
+      this.fontRendererObj.drawString("Назва файлу для збереження:", this.panelX + 12, this.panelY + this.panelH - 44, DarkPurpleStyle.TEXT_MUTED);
+      DarkPurpleStyle.field(this.tfSaveName);
       super.drawScreen(value, value2, amount);
    }
 

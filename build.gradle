@@ -38,11 +38,16 @@ repositories {
     mavenCentral()
 }
 
-// GTNH 2.9.0 pack versions. Compile-time only: GregTech, NEI and ServerUtilities are reached by reflection.
+// GTNH 2.9.0 pack versions, compile-time only. Code that touches GregTech (client/mb) runs only when it is installed.
 dependencies {
     ['com.github.GTNewHorizons:Schematica:1.12.6-GTNH:dev',
      'com.github.GTNewHorizons:LunatriusCore:1.2.1-GTNH:dev',
-     'com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-1095-GTNH:dev'].each {
+     'com.github.GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-1095-GTNH:dev',
+     'com.github.GTNewHorizons:StructureLib:1.4.46:dev',
+     'com.github.GTNewHorizons:GT5-Unofficial:5.09.54.265:dev',
+     'com.github.GTNewHorizons:GTNHLib:0.12.25:dev',
+     'com.github.GTNewHorizons:ModularUI:1.3.4:dev',
+     'com.github.GTNewHorizons:ModularUI2:2.3.92-1.7.10:dev'].each {
         compileOnly(it) { transitive = false }
     }
 }
@@ -100,8 +105,9 @@ def sideJars = ['client', 'server', 'universal'].collect { side ->
         from(zipTree(tasks.named('reobfJar').flatMap { it.archiveFile })) {
             exclude 'META-INF/MANIFEST.MF'
             if (side == 'client') exclude 'assets/ansautobuilder/license.pub'
-            if (side == 'server') exclude 'ans_author_presets/**', 'assets/ans_ai_studio/licensed/**',
-                    'assets/ansautobuilder/textures/**', 'ans-library.zip'
+            if (side == 'server') exclude 'ans_author_presets/**', 'assets/ans_ai_studio/**',
+                    'assets/ansautobuilder/textures/**', 'ans-library.zip',
+                    'assets/ansautobuilder/fonts/**', 'com/ans/autobuilder/client/**', 'com/ans/aistudio/**'
         }
         if (side != 'universal') {
             from(resources.text.fromString(side)) { rename { "ans-${side}-only" } }
@@ -113,20 +119,10 @@ def sideJars = ['client', 'server', 'universal'].collect { side ->
     }
 }
 
-// One folder per install type: copy its mods/ and config/ into the game or server folder.
-def readyZip = tasks.register('readyZip', Zip) {
-    destinationDirectory = file('dist')
-    archiveFileName = "ANSAutoBuilder-${project.version}-ready.zip"
-    ['client', 'server', 'universal'].eachWithIndex { side, i ->
-        from(sideJars[i].flatMap { it.archiveFile }) { into "${side}/mods" }
-        if (side != 'client') from('dist/server-config/config') { into "${side}/config" }
-    }
-}
-
 tasks.register('buildAnsJars') {
     group = 'build'
-    description = 'Builds the three JARs and the ready-to-copy zip into dist/'
-    dependsOn readyZip
+    description = 'Builds the client, server and universal JARs into dist/'
+    dependsOn sideJars
 }
 
 // Plain `gradlew build` must give the client, server and universal JARs too.

@@ -2,11 +2,14 @@ package com.ans.autobuilder.client.gui;
 
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.editor.Viewport3DRenderer;
+import com.ans.aistudio.gui.UiTheme;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 
 public final class GuiAppearance extends GuiScreen {
+   private static final int COLUMNS = 4, TILE_H = 17, STEP = 20, H = 228;
    private final GuiScreen parent;
    private GuiTextField accent;
    private GuiTextField panel;
@@ -23,37 +26,65 @@ public final class GuiAppearance extends GuiScreen {
       return new GuiAppearance(guiScreen);
    }
 
-   private void button(int value, int value2, int value3, int value4, String text, boolean flag) {
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(value, value2, value3, value4, value<40?15:17, text, flag));
+   /** A theme shown in its own colours. */
+   static void drawTheme(int id, int x, int y, int w, int h, boolean over) {
+      boolean on = DarkPurpleStyle.theme == id;
+      int accent = DarkPurpleStyle.accentOf(id), panel = DarkPurpleStyle.panelOf(id);
+      Gui.drawRect(x, y, x + w, y + h, on ? accent : over ? DarkPurpleStyle.mix(panel, accent, 0.6F) : DarkPurpleStyle.mix(panel, accent, 0.25F));
+      Gui.drawRect(x + 1, y + 1, x + w - 1, y + h - 1, on || over ? DarkPurpleStyle.mix(panel, accent, 0.16F) : panel);
+      Gui.drawRect(x + 1, y + 1, x + 5, y + h - 1, accent);
+      DarkPurpleStyle.label((on ? "§l" : "") + DarkPurpleStyle.names[id], x + 6, y, w - 7, h, on ? accent : 0xFFECEAF1);
+   }
+
+   private static final class ThemeTile extends GuiButton {
+      ThemeTile(int theme, int x, int y, int w) {
+         super(10 + theme, x, y, w, TILE_H, DarkPurpleStyle.names[theme]);
+      }
+
+      @Override
+      public void drawButton(net.minecraft.client.Minecraft mc, int mx, int my) {
+         this.field_146123_n = mx >= this.xPosition && my >= this.yPosition && mx < this.xPosition + this.width && my < this.yPosition + this.height;
+         drawTheme(this.id - 10, this.xPosition, this.yPosition, this.width, this.height, this.field_146123_n);
+      }
+   }
+
+   private DarkPurpleStyle.StyledButton button(int id, int column, int row, String text) {
+      int width = (this.w - 26) / 2;
+      DarkPurpleStyle.StyledButton b = new DarkPurpleStyle.StyledButton(id, this.x + 10 + column * (width + 6), this.y + row, width, 17, text, id == 47);
+      this.buttonList.add(b);
+      return b;
+   }
+
+   private static String state(String name, boolean on) {
+      return name + ": " + (on ? "увімк." : "вимк.");
    }
 
    public void initGui() {
       this.buttonList.clear();
       this.w = Math.min(this.width - 12, 460);
       this.x = (this.width - this.w) / 2;
-      this.y = Math.max(4, (this.height - 221) / 2);
-      int value = (this.w - 18) / 2;
+      this.y = Math.max(5, (this.height - H) / 2);
+      int tile = (this.w - 20 - (COLUMNS - 1) * 4) / COLUMNS;
 
-      for (int index = 0; index < DarkPurpleStyle.names.length; index++) {
-         this.button(
-            10 + index, this.x + 6 + index % 2 * (value + 6), this.y + 16 + 15 * (index / 2), value, DarkPurpleStyle.names[index], DarkPurpleStyle.theme == index
-         );
+      for (int i = 0; i < DarkPurpleStyle.ORDER.length; i++) {
+         this.buttonList.add(new ThemeTile(DarkPurpleStyle.ORDER[i], this.x + 10 + i % COLUMNS * (tile + 4), this.y + 22 + i / COLUMNS * STEP, tile));
       }
 
-      this.accent = new GuiTextField(this.fontRendererObj, this.x + 6, this.y + 122, value, 16);
-      this.panel = new GuiTextField(this.fontRendererObj, this.x + 12 + value, this.y + 122, value, 16);
+      int value = (this.w - 26 - 86) / 2;
+      this.accent = new GuiTextField(this.fontRendererObj, this.x + 11, this.y + 118, value - 2, 15);
+      this.panel = new GuiTextField(this.fontRendererObj, this.x + 15 + value, this.y + 118, value - 2, 15);
       this.accent.setMaxStringLength(7);
       this.panel.setMaxStringLength(7);
       this.accent.setText(String.format("#%06X", DarkPurpleStyle.customAccent));
       this.panel.setText(String.format("#%06X", DarkPurpleStyle.customPanel));
-      this.button(40, this.x + 6, this.y + 140, value, "Застосувати кольори", false);
-      this.button(41, this.x + 12 + value, this.y + 140, value, "Панелі " + Math.round(DarkPurpleStyle.opacity * 100.0F / 255.0F) + "%  ·  ↻", false);
-      this.button(42, this.x + 6, this.y + 158, value, "Масштаб " + DarkPurpleStyle.scalePercent + "%  ·  ↻", false);
-      this.button(43, this.x + 12 + value, this.y + 158, value, "FPS / RAM " + (DarkPurpleStyle.telemetry ? "ON" : "OFF"), DarkPurpleStyle.telemetry);
-      this.button(44, this.x + 6, this.y + 176, value, "Профіль · " + DarkPurpleStyle.profile, false);
-      this.button(45, this.x + 12 + value, this.y + 176, value, "Обертання " + (StudioConfig.spinPreview ? "ON" : "OFF"), StudioConfig.spinPreview);
-      this.button(46, this.x + 6, this.y + 194, value, "Кеш граней " + (Viewport3DRenderer.fast ? "ON" : "OFF"), Viewport3DRenderer.fast);
-      this.button(47, this.x + 12 + value, this.y + 194, value, "Назад", true);
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(40, this.x + this.w - 10 - 88, this.y + 117, 88, 17, "Мої кольори", false));
+      this.button(41, 0, 142, "Щільність панелей: " + Math.round(DarkPurpleStyle.opacity * 100.0F / 255.0F) + "%");
+      this.button(42, 1, 142, "Масштаб меню: " + DarkPurpleStyle.scalePercent + "%");
+      this.button(44, 0, 162, "Профіль: " + DarkPurpleStyle.profile);
+      this.button(43, 1, 162, state("FPS і пам’ять", DarkPurpleStyle.telemetry)).chosen(DarkPurpleStyle.telemetry);
+      this.button(45, 0, 182, state("Обертання моделей", StudioConfig.spinPreview)).chosen(StudioConfig.spinPreview);
+      this.button(46, 1, 182, state("Кеш граней", Viewport3DRenderer.fast)).chosen(Viewport3DRenderer.fast);
+      this.button(47, 1, 204, "Назад");
    }
 
    protected void actionPerformed(GuiButton guiButton) {
@@ -68,14 +99,14 @@ public final class GuiAppearance extends GuiScreen {
 
             DarkPurpleStyle.customAccent = Integer.parseInt(this.accent.getText().replace("#", ""), 16);
             DarkPurpleStyle.customPanel = Integer.parseInt(this.panel.getText().replace("#", ""), 16);
-            DarkPurpleStyle.select(DarkPurpleStyle.names.length - 1);
+            DarkPurpleStyle.select(DarkPurpleStyle.CUSTOM);
             this.notice = "";
          } catch (Exception exception) {
             this.notice = "Потрібні кольори формату #RRGGBB";
             return;
          }
       } else if (value == 41) {
-         DarkPurpleStyle.opacity = DarkPurpleStyle.opacity >= 205 ? 65 : Math.min(230, DarkPurpleStyle.opacity + 35);
+         DarkPurpleStyle.opacity = DarkPurpleStyle.opacity >= 240 ? 65 : Math.min(240, DarkPurpleStyle.opacity + 35);
       } else if (value == 42) {
          DarkPurpleStyle.scalePercent = DarkPurpleStyle.scalePercent >= 100 ? 65 : Math.min(100, DarkPurpleStyle.scalePercent + 9);
       } else if (value == 43) {
@@ -116,13 +147,13 @@ public final class GuiAppearance extends GuiScreen {
    }
 
    public void drawScreen(int value, int value2, float amount) {
-      drawRect(0, 0, this.width, this.height, 1947209750);
-      DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, 218);
-      this.drawString(this.fontRendererObj, "ANS · Оформлення та продуктивність", this.x + 7, this.y + 5, -1906448);
-      this.drawString(this.fontRendererObj, this.notice.isEmpty() ? "Акцент / #RRGGBB" : this.notice, this.x + 6, this.y + 112, -7035976);
-      this.drawString(this.fontRendererObj, "Фон", this.x + this.w / 2 + 3, this.y + 112, -7035976);
-      this.accent.drawTextBox();
-      this.panel.drawTextBox();
+      DarkPurpleStyle.dim(this.width, this.height);
+      DarkPurpleStyle.drawOrnatePanel(this.x, this.y, this.w, H);
+      this.drawString(this.fontRendererObj, "§lОформлення", this.x + 10, this.y + 9, DarkPurpleStyle.TEXT_PRIMARY);
+      this.fontRendererObj.drawString(this.notice.isEmpty() ? "Акцент" : this.notice, this.x + 10, this.y + 106, this.notice.isEmpty() ? DarkPurpleStyle.TEXT_MUTED : UiTheme.ACCENT_RED);
+      if (this.notice.isEmpty()) this.fontRendererObj.drawString("Фон", this.panel.xPosition - 1, this.y + 106, DarkPurpleStyle.TEXT_MUTED);
+      DarkPurpleStyle.field(this.accent);
+      DarkPurpleStyle.field(this.panel);
       super.drawScreen(value, value2, amount);
    }
 

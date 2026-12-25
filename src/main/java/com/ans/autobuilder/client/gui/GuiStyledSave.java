@@ -90,11 +90,16 @@ public class GuiStyledSave extends GuiScreenBase {
       this.tfFilename.setText(text);
       this.btnSave = new DarkPurpleStyle.StyledButton(4, this.panelX + 20, this.panelY + this.panelH - 32, 160, 22, "Зберегти схему", true);
       this.buttonList.add(this.btnSave);
+      DarkPurpleStyle.StyledButton toMultiblocks = new DarkPurpleStyle.StyledButton(
+         9, this.panelX + 190, this.panelY + 148, 150, 20, "У мультиблоки GT", false
+      );
+      toMultiblocks.enabled = com.ans.autobuilder.client.mb.GuiMultiblocks.available();
+      this.buttonList.add(toMultiblocks);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(5, this.panelX + this.panelW - 150, this.panelY + this.panelH - 32, 130, 22, "Назад", false));
    }
 
    private GuiNumericField createNumField(int value, int value2, int value3, int value4) {
-      GuiNumericField guiNumericField = new GuiNumericField(this.fontRendererObj, value, value2, value3, 130, 18);
+      GuiNumericField guiNumericField = new AnsNumericField(this.fontRendererObj, value, value2, value3, 130, 18);
       guiNumericField.setMinimum(-30000000);
       guiNumericField.setMaximum(30000000);
       guiNumericField.setValue(value4);
@@ -119,6 +124,14 @@ public class GuiStyledSave extends GuiScreenBase {
          this.syncPointsFromFields();
       } else {
          switch (guiButton.id) {
+            case 9:
+               this.syncPointsFromFields();
+               boolean stored = com.ans.autobuilder.client.mb.MbEngine.saveRegion(
+                  this.mc.theWorld, ClientProxy.pointMin, ClientProxy.pointMax, stripKnownExt(this.tfFilename.getText().trim()));
+               this.mc.thePlayer.addChatMessage(new ChatComponentText(stored
+                  ? "§a[ANS AutoBuilder]§f Збережено в мультиблоки GT → «Мої шаблони»."
+                  : "§c[ANS AutoBuilder]§f Не збережено: порожня або завелика область."));
+               return;
             case 8:
                syncPointsFromFields();
                com.ans.autobuilder.client.ClientEventHandler.beginSelection(this);
@@ -277,25 +290,25 @@ public class GuiStyledSave extends GuiScreenBase {
 
    private void drawSelection(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "§lСтворення схеми (вибір 2 точок)", this.panelX + this.panelW / 2, this.panelY + 7, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lСтворення схеми (вибір 2 точок)", this.panelX + this.panelW / 2, this.panelY + 7, DarkPurpleStyle.TEXT_PRIMARY);
       
       int value3 = this.panelX + 20;
       int value4 = this.panelX + 190;
       int value5 = this.panelY + 48;
-      this.fontRendererObj.drawString("X:", value3 + 4, value5 + 30, -7035976);
-      this.fontRendererObj.drawString("Y:", value3 + 4, value5 + 52, -7035976);
-      this.fontRendererObj.drawString("Z:", value3 + 4, value5 + 74, -7035976);
-      this.fontRendererObj.drawString("X:", value4 + 4, value5 + 30, -7035976);
-      this.fontRendererObj.drawString("Y:", value4 + 4, value5 + 52, -7035976);
-      this.fontRendererObj.drawString("Z:", value4 + 4, value5 + 74, -7035976);
+      this.fontRendererObj.drawString("X:", value3 + 4, value5 + 30, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Y:", value3 + 4, value5 + 52, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Z:", value3 + 4, value5 + 74, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("X:", value4 + 4, value5 + 30, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Y:", value4 + 4, value5 + 52, DarkPurpleStyle.TEXT_MUTED);
+      this.fontRendererObj.drawString("Z:", value4 + 4, value5 + 74, DarkPurpleStyle.TEXT_MUTED);
       Vector3i vector3i = ClientProxy.pointMin;
       Vector3i vector3i2 = ClientProxy.pointMax;
       int abs2 = Math.abs(vector3i2.x - vector3i.x) + 1;
       int abs3 = Math.abs(vector3i2.y - vector3i.y) + 1;
       int abs4 = Math.abs(vector3i2.z - vector3i.z) + 1;
-      this.fontRendererObj.drawString("§7Розмір: §e" + abs2 + " x " + abs3 + " x " + abs4, this.panelX + 190, this.panelY + 154, -1906448);
-      this.fontRendererObj.drawString("Назва файлу (" + this.selectedFormat.ext + "):", this.panelX + 20, this.panelY + 202, -1906448);
-      this.tfFilename.drawTextBox();
+      this.fontRendererObj.drawString("§7Розмір: §e" + abs2 + " x " + abs3 + " x " + abs4, this.panelX + 190, this.panelY + 202, DarkPurpleStyle.TEXT_PRIMARY);
+      this.fontRendererObj.drawString("Назва файлу (" + this.selectedFormat.ext + "):", this.panelX + 20, this.panelY + 202, DarkPurpleStyle.TEXT_PRIMARY);
+      DarkPurpleStyle.field(this.tfFilename);
       super.drawScreen(value, value2, amount);
       if (this.formatDropdownOpen) {
          MultiFormatSaver.Format[] formatArray = MultiFormatSaver.Format.values();
@@ -304,18 +317,18 @@ public class GuiStyledSave extends GuiScreenBase {
          int value8 = this.btnFormat.width;
          byte value9 = 16;
          int value10 = formatArray.length * value9 + 6;
-         DarkPurpleStyle.drawOrnatePanel(value6, value7, value8, value10, -183234526, DarkPurpleStyle.BORDER_PURPLE);
+         DarkPurpleStyle.drawOrnatePanel(value6, value7, value8, value10, DarkPurpleStyle.PANEL_BG, DarkPurpleStyle.BORDER_PURPLE);
 
          for (int index = 0; index < formatArray.length; index++) {
             int value11 = value7 + 3 + index * value9;
             boolean flag = value >= value6 + 2 && value <= value6 + value8 - 2 && value2 >= value11 && value2 < value11 + value9;
             if (formatArray[index] == this.selectedFormat) {
-               Gui.drawRect(value6 + 3, value11, value6 + value8 - 3, value11 + value9, -1435686695);
+               Gui.drawRect(value6 + 3, value11, value6 + value8 - 3, value11 + value9, DarkPurpleStyle.SELECTED);
             } else if (flag) {
-               Gui.drawRect(value6 + 3, value11, value6 + value8 - 3, value11 + value9, 1715155799);
+               Gui.drawRect(value6 + 3, value11, value6 + value8 - 3, value11 + value9, DarkPurpleStyle.ROW);
             }
 
-            this.fontRendererObj.drawString(formatArray[index].label, value6 + 10, value11 + 4, -1906448);
+            this.fontRendererObj.drawString(formatArray[index].label, value6 + 10, value11 + 4, DarkPurpleStyle.TEXT_PRIMARY);
          }
       }
    }

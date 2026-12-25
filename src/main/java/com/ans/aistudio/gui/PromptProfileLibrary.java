@@ -15,6 +15,7 @@ final class PromptProfileLibrary {
    static final int LIMIT = 48;
    static final int NAME = 40;
    static final int TEXT = 240;
+   private final int limit;
    final LinkedHashMap<String, String> entries = new LinkedHashMap<>();
    String active = "";
    int preset = -1;
@@ -29,11 +30,23 @@ final class PromptProfileLibrary {
       }
    }
 
+   PromptProfileLibrary() {
+      this(TEXT);
+   }
+
+   PromptProfileLibrary(int limit) {
+      this.limit = limit;
+   }
+
    static PromptProfileLibrary read(Path path) throws IOException {
-      PromptProfileLibrary promptProfileLibrary = new PromptProfileLibrary();
+      return read(path, TEXT);
+   }
+
+   static PromptProfileLibrary read(Path path, int limit) throws IOException {
+      PromptProfileLibrary promptProfileLibrary = new PromptProfileLibrary(limit);
       if (!Files.exists(path)) {
          return promptProfileLibrary;
-      } else if (Files.size(path) > 131072L) {
+      } else if (Files.size(path) > 524288L) {
          throw new IOException("Oversize prompt profiles");
       } else {
          Properties properties = new Properties();
@@ -64,7 +77,7 @@ final class PromptProfileLibrary {
          } else {
             for (int index = 0; index < 48; index++) {
                String clean4 = clean(properties.getProperty("name." + index), 40);
-               String clean2 = clean(properties.getProperty("text." + index), 240);
+               String clean2 = clean(properties.getProperty("text." + index), limit);
                if (!clean4.isEmpty() && !clean2.isEmpty() && promptProfileLibrary.find(clean4) == null) {
                   promptProfileLibrary.entries.put(clean4, clean2);
                }
@@ -78,7 +91,7 @@ final class PromptProfileLibrary {
    }
 
    PromptProfileLibrary copy() {
-      PromptProfileLibrary promptProfileLibrary = new PromptProfileLibrary();
+      PromptProfileLibrary promptProfileLibrary = new PromptProfileLibrary(this.limit);
       promptProfileLibrary.entries.putAll(this.entries);
       promptProfileLibrary.active = this.active;
       promptProfileLibrary.preset = this.preset;
@@ -97,7 +110,7 @@ final class PromptProfileLibrary {
 
    boolean put(String text, String text2, String text3) {
       String clean2 = clean(text2, 40);
-      String clean3 = clean(text3, 240);
+      String clean3 = clean(text3, this.limit);
       String find2 = this.find(clean2);
       if (!clean2.isEmpty() && !clean3.isEmpty() && (find2 == null || find2.equals(text)) && (text != null || this.entries.size() < 48)) {
          if (text != null) {

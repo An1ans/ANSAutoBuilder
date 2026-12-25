@@ -30,7 +30,7 @@ final class LightPanel extends GuiScreen {
    protected void keyTyped(char c,int key){if(key==1)actionPerformed(new GuiButton(17,0,0,""));}
    public void drawScreen(int mx,int my,float pt){
       int x=width/2-144,y=height/2-86;
-      drawRect(0,0,width,height,UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       UiTheme.drawPanel(x-6,y-20,300,210,UiTheme.BG_PANEL,UiTheme.BORDER_SUBTLE);
       drawCenteredString(fontRendererObj,"Яскравість інтерфейсу",x+144,y-15,UiTheme.TEXT_PRIMARY);
       int[] swatches={UiTheme.BG_PANEL,UiTheme.BG_CARD,UiTheme.BORDER_PIP,UiTheme.ACCENT_CYAN,UiTheme.BG_BACKDROP,UiTheme.BG_HEADER,UiTheme.BG_INPUT,UiTheme.TEXT_PRIMARY};

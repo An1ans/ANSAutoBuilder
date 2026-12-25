@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
@@ -30,6 +31,7 @@ import java.util.Map.Entry;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
 import net.minecraft.init.Blocks;
 
 public final class StudioProjects {
@@ -45,6 +47,72 @@ public final class StudioProjects {
 
    public StudioProjects(Path path9) {
       this.root = path9;
+   }
+
+   private static StudioProjects shared;
+   /** Starts the name of a version the editor made by itself. Old projects have none. */
+   private static final String AUTO = "[авто] ";
+   private static final int MAX_AUTO = 16;
+
+   public static synchronized StudioProjects shared() {
+      if (shared == null) {
+         shared = new StudioProjects(new File(Minecraft.getMinecraft().mcDataDir, "ans-studio-projects").toPath());
+      }
+      return shared;
+   }
+
+   /** Keeps the scheme in the project without asking; the oldest automatic versions make room. */
+   public synchronized void autoVersion(String id, StudioDocument.Snapshot snapshot) throws IOException {
+      Project project = this.find(id);
+      if (project == null) return;
+      List<String> automatic = new ArrayList<>();
+      for (String version : this.versions(id)) {
+         try {
+            if (this.info(id, version).automatic) automatic.add(version);
+         } catch (IOException damaged) {
+            // Left for the player to look at.
+         }
+      }
+      for (int i = MAX_AUTO - 1; i < automatic.size(); i++) this.deleteVersion(id, automatic.get(i));
+      this.saveVersion(project, AUTO + project.name, snapshot);
+   }
+
+   public Project find(String id) throws IOException {
+      for (Project project : this.list()) if (project.id.equals(id)) return project;
+      return null;
+   }
+
+   public synchronized void deleteVersion(String id, String version) throws IOException {
+      Files.deleteIfExists(this.versionPath(id, version));
+   }
+
+   public synchronized void delete(String id) throws IOException {
+      Path folder = this.projectDir(id);
+      List<Path> files = new ArrayList<>();
+      try (DirectoryStream<Path> all = Files.newDirectoryStream(folder)) {
+         for (Path file : all) files.add(file);
+      }
+      for (Path file : files) Files.deleteIfExists(file);
+      Files.delete(folder);
+   }
+
+   /** A new project with all versions of this one. */
+   public synchronized Project duplicate(Project from) throws IOException {
+      Project copy = this.create(from.name + " (копія)", from.folder, from.tags, from.notes, from.budget);
+      try {
+         if (this.usage() + this.size(from.id) > STORAGE_LIMIT) throw new IOException("Ліміт сховища 512 МіБ");
+         for (String version : this.versions(from.id)) Files.copy(this.versionPath(from.id, version), this.versionPath(copy.id, version));
+         return copy;
+      } catch (IOException e) {
+         this.delete(copy.id);
+         throw e;
+      }
+   }
+
+   private long size(String id) throws IOException {
+      long size = 0;
+      for (String version : this.versions(id)) size += Files.size(this.versionPath(id, version));
+      return size;
    }
 
    private Path projectDir(String string98) throws IOException {
@@ -601,6 +669,8 @@ public final class StudioProjects {
    public static final class Version {
       public final String id;
       public final String name;
+      /** Made by the editor itself, not by the player. */
+      public final boolean automatic;
       public final int w;
       public final int h;
       public final int l;
@@ -611,7 +681,8 @@ public final class StudioProjects {
 
       private Version(String string98, String string99, int value241, int value242, int value243, Map<String, Integer> map10, int[] intArray26) {
          this.id = string98;
-         this.name = string99;
+         this.automatic = string99.startsWith(AUTO);
+         this.name = this.automatic ? string99.substring(AUTO.length()) : string99;
          this.w = value241;
          this.h = value242;
          this.l = value243;

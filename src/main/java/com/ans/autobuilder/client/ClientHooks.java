@@ -1,5 +1,6 @@
 package com.ans.autobuilder.client;
 
+import com.ans.autobuilder.client.gui.GuiStyledControl;
 import com.ans.aistudio.StudioConfig;
 import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.SideHooks;
@@ -7,7 +8,6 @@ import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.autobuilder.network.ClientStatusCache;
-import com.ans.autobuilder.network.PacketLiveState;
 import com.ans.autobuilder.network.PacketPublicDownloadChunk;
 import com.ans.autobuilder.network.PacketSyncBuildProgress;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -43,6 +43,9 @@ public class ClientHooks extends SideHooks {
       Minecraft.getMinecraft().func_152344_a(() -> applyProgress(message));
    }
 
+   /** Which hologram each build was started from, so only that one is unloaded when it is done. */
+   public static final java.util.Map<String, Object> builtFrom = new java.util.HashMap<>();
+
       private static void applyProgress(PacketSyncBuildProgress packetSyncBuildProgress) {
       boolean flag = ClientStatusCache.buildActive;
       ClientStatusCache.buildActive = packetSyncBuildProgress.active;
@@ -52,6 +55,12 @@ public class ClientHooks extends SideHooks {
             MultiblockHighlighter.invalidate();
          } catch (Throwable throwable) {
          }
+      }
+
+      // the packet of a finished build may already name the next queued one
+      Object finished = packetSyncBuildProgress.completedNow ? builtFrom.remove(ClientStatusCache.buildProjectName) : null;
+      if (finished != null && finished == com.github.lunatrius.schematica.proxy.ClientProxy.schematic) {
+         GuiStyledControl.unload();
       }
 
       ClientStatusCache.buildPaused = packetSyncBuildProgress.paused;
@@ -64,11 +73,6 @@ public class ClientHooks extends SideHooks {
          ClientStatusCache.completionNoticeText = packetSyncBuildProgress.completionText;
          ClientStatusCache.completionNoticeUntilMs = System.currentTimeMillis() + 5500L;
       }
-   }
-
-   @Override
-   public void onLiveState(PacketLiveState message) {
-      LiveClientState.receive(message);
    }
 
    @Override

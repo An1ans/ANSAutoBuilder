@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.core.SchematicDownload;
 import com.ans.aistudio.core.SchematicImport;
 import java.awt.Desktop;
@@ -183,7 +184,7 @@ public final class GuiPresetImport extends GuiScreen {
    }
 
    public void drawScreen(int index, int index2, float scale) {
-      drawRect(0, 0, this.width, this.height, UiTheme.BG_BACKDROP);
+      DarkPurpleStyle.backdrop(this.width, this.height);
       UiTheme.drawPanel(this.x, this.y, this.w, 224, UiTheme.BG_PANEL, UiTheme.BORDER_SUBTLE);
       this.line("Імпорт у пресети", 11, UiTheme.TEXT_PRIMARY);
       this.line("Пряме посилання на файл (HTTPS)", 64, UiTheme.TEXT_DIM);
@@ -191,7 +192,7 @@ public final class GuiPresetImport extends GuiScreen {
       this.line("Для GTNH шукай файли Minecraft Java 1.7.10.", 116, UiTheme.TEXT_DIM);
       this.line("Сайти зі схемами · відкриються у браузері", 131, UiTheme.TEXT_PRIMARY);
       if (this.url != null) {
-         this.url.drawTextBox();
+         DarkPurpleStyle.field(this.url);
       }
 
       this.line(this.status.isEmpty() ? "Нові схеми можуть потребувати адаптації блоків." : this.status, 190, UiTheme.ACCENT_CYAN);

@@ -1,14 +1,26 @@
 package com.ans.autobuilder.compat;
 
+import com.ans.autobuilder.builder.ServerAutoBuilder;
 import com.ans.autobuilder.config.ModConfig;
 import cpw.mods.fml.common.FMLLog;
+import cpw.mods.fml.common.eventhandler.Event;
 import java.lang.reflect.Method;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.server.MinecraftServer;
 
 public class DeluxeHelper {
+   private static final Map<String, Class<?>> CLASSES = new ConcurrentHashMap<>();
+   private static final Map<UUID, Boolean> SENT = new ConcurrentHashMap<>();
+   private static boolean ranksChecked;
    private static boolean loggedBukkitErr = false;
    private static boolean loggedLpErr = false;
    private static boolean loggedSuErr = false;
@@ -47,7 +59,10 @@ public class DeluxeHelper {
 
    private static boolean checkBukkitPermission(UUID uuid, String name) {
       try {
-         Class<?> bukkit = Class.forName("org.bukkit.Bukkit");
+         Class<?> bukkit = find("org.bukkit.Bukkit");
+         if (bukkit == null) {
+            return false;
+         }
          Object bPlayer = null;
          try {
             bPlayer = bukkit.getMethod("getPlayer", UUID.class).invoke(null, uuid);
@@ -68,8 +83,6 @@ public class DeluxeHelper {
             && Boolean.TRUE.equals(hasPerm.invoke(bPlayer, "group." + ModConfig.deluxeGroupName))) {
             return true;
          }
-      } catch (ClassNotFoundException ignored) {
-         // Pure Forge without Bukkit/Crucible
       } catch (Throwable err) {
          if (!loggedBukkitErr) {
             loggedBukkitErr = true;
@@ -81,7 +94,10 @@ public class DeluxeHelper {
 
    private static boolean checkLuckPerms(UUID uuid) {
       try {
-         Class<?> lpProvider = Class.forName("net.luckperms.api.LuckPermsProvider");
+         Class<?> lpProvider = find("net.luckperms.api.LuckPermsProvider");
+         if (lpProvider == null) {
+            return false;
+         }
          Object lp = lpProvider.getMethod("get").invoke(null);
          if (lp == null) {
             return false;
@@ -140,8 +156,6 @@ public class DeluxeHelper {
                return true;
             }
          }
-      } catch (ClassNotFoundException ignored) {
-         // LuckPerms not installed
       } catch (Throwable err) {
          if (!loggedLpErr) {
             loggedLpErr = true;
@@ -151,56 +165,111 @@ public class DeluxeHelper {
       return false;
    }
 
+   /**
+    * A rank named like {@link ModConfig#deluxeGroupName} (own or inherited, any letter case) is enough;
+    * the permission node set to false on the player or a rank takes the mode away again.
+    */
    private static boolean checkServerUtilitiesRanks(EntityPlayerMP player) {
       try {
-         Class<?> ranksClass = Class.forName("serverutils.ranks.Ranks");
-         Object isActiveObj = ranksClass.getMethod("isActive").invoke(null);
-         if (!Boolean.TRUE.equals(isActiveObj)) {
+         Class<?> ranksClass = find("serverutils.ranks.Ranks");
+         if (ranksClass == null || !Boolean.TRUE.equals(ranksClass.getMethod("isActive").invoke(null))) {
             return false;
          }
-         Object ranksInstance = ranksClass.getField("INSTANCE").get(null);
-         if (ranksInstance == null) {
-            return false;
-         }
-
-         // Try PermissionAPI.hasPermission(EntityPlayer, String) first (standard Forge/ServerUtilities 2.4.22)
-         if (ModConfig.deluxePermissionNode != null && !ModConfig.deluxePermissionNode.isEmpty()) {
-            try {
-               Class<?> permApi = Class.forName("serverutils.lib.util.permission.PermissionAPI");
-               Object has = permApi.getMethod("hasPermission", net.minecraft.entity.player.EntityPlayer.class, String.class)
-                  .invoke(null, player, ModConfig.deluxePermissionNode);
-               if (Boolean.TRUE.equals(has)) {
-                  return true;
-               }
-            } catch (Throwable ignored) {
+         Object ranks = ranksClass.getField("INSTANCE").get(null);
+         String node = ModConfig.deluxePermissionNode == null ? "" : ModConfig.deluxePermissionNode.trim();
+         if (!node.isEmpty()) {
+            Object explicit = ranksClass.getMethod("getPermissionResult", EntityPlayerMP.class, String.class, boolean.class).invoke(ranks, player, node, false);
+            if (explicit == Event.Result.DENY) {
+               return false;
             }
          }
-
-         // Fallback: check Ranks.getPlayerData / getRank match against deluxeGroupName
-         String targetGroup = ModConfig.deluxeGroupName != null ? ModConfig.deluxeGroupName.trim() : "";
-         if (!targetGroup.isEmpty()) {
-            Method getPerm = null;
-            for (Method m : ranksInstance.getClass().getMethods()) {
-               if ("getPermission".equals(m.getName()) && m.getParameterCount() == 2) {
-                  getPerm = m;
-                  break;
-               }
-            }
-            if (getPerm != null && ModConfig.deluxePermissionNode != null && !ModConfig.deluxePermissionNode.isEmpty()) {
-               Object val = getPerm.invoke(ranksInstance, player, ModConfig.deluxePermissionNode);
-               if (val != null && ("true".equalsIgnoreCase(val.toString()) || "1".equals(val.toString()))) {
-                  return true;
-               }
-            }
+         String group = ModConfig.deluxeGroupName == null ? "" : ModConfig.deluxeGroupName.trim();
+         if (!group.isEmpty() && inherits(ranksClass.getMethod("getPlayerRank", EntityPlayer.class).invoke(ranks, player), group)) {
+            return true;
          }
-      } catch (ClassNotFoundException ignored) {
-         // ServerUtilities Ranks not installed
+         // Covers the exact node and wildcards such as "ansautobuilder.*".
+         Class<?> api = node.isEmpty() ? null : find("serverutils.lib.util.permission.PermissionAPI");
+         return api != null && Boolean.TRUE.equals(api.getMethod("hasPermission", EntityPlayer.class, String.class).invoke(null, player, node));
       } catch (Throwable err) {
          if (!loggedSuErr) {
             loggedSuErr = true;
-            FMLLog.warning("[ANS Deluxe] ServerUtilities Ranks check error: %s", err.getClass().getSimpleName());
+            FMLLog.warning("[ANS Deluxe] ServerUtilities Ranks check error: %s", err);
+         }
+         return false;
+      }
+   }
+
+   /** True when a rank with this id is among the parents, at any depth. Parent loops are harmless. */
+   static boolean inherits(Object rank, String group) throws ReflectiveOperationException {
+      Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<Object, Boolean>());
+      ArrayDeque<Object> open = new ArrayDeque<>();
+      open.add(rank);
+      while (!open.isEmpty()) {
+         Object next = open.poll();
+         for (Object parent : (Collection<?>)next.getClass().getMethod("getActualParents").invoke(next)) {
+            if (seen.add(parent)) {
+               if (group.equalsIgnoreCase(String.valueOf(parent.getClass().getMethod("getId").invoke(parent)))) {
+                  return true;
+               }
+               open.add(parent);
+            }
          }
       }
       return false;
+   }
+
+   /** Once a second: a rank given or taken by a command reaches the player's client without a relog. */
+   public static void tick(MinecraftServer server) {
+      if (!ranksChecked) {
+         ranksChecked = true;
+         warnAboutDisabledRanks(server);
+      }
+      for (Object online : server.getConfigurationManager().playerEntityList) {
+         EntityPlayerMP player = (EntityPlayerMP)online;
+         Boolean sent = SENT.get(player.getUniqueID());
+         if (sent != null && sent != hasDeluxe(player)) {
+            ServerAutoBuilder.syncStatusToPlayer(player);
+         }
+      }
+   }
+
+   /** Remembers what the client was told last. */
+   public static void sent(EntityPlayerMP player, boolean deluxe) {
+      SENT.put(player.getUniqueID(), deluxe);
+   }
+
+   public static void forget(UUID uuid) {
+      SENT.remove(uuid);
+   }
+
+   public static void reset() {
+      SENT.clear();
+      ranksChecked = false;
+   }
+
+   private static void warnAboutDisabledRanks(MinecraftServer server) {
+      Class<?> ranks = server.isDedicatedServer() ? find("serverutils.ranks.Ranks") : null;
+      try {
+         if (ranks != null && !Boolean.TRUE.equals(ranks.getMethod("isActive").invoke(null))) {
+            FMLLog.warning("[ANS Deluxe] Ранги ServerUtilities вимкнено, тому ранг \"%s\" не дає Deluxe. Увімкніть: "
+               + "serverutilities/serverutilities.cfg -> ranks -> enabled=true, і перезапустіть сервер.", ModConfig.deluxeGroupName);
+         }
+      } catch (ReflectiveOperationException | LinkageError err) {
+         FMLLog.warning("[ANS Deluxe] ServerUtilities Ranks check error: %s", err);
+      }
+   }
+
+   /** Missing optional mods are remembered: the check runs often. */
+   private static Class<?> find(String name) {
+      Class<?> known = CLASSES.get(name);
+      if (known == null) {
+         try {
+            known = Class.forName(name);
+         } catch (ClassNotFoundException | LinkageError missing) {
+            known = Void.class;
+         }
+         CLASSES.put(name, known);
+      }
+      return known == Void.class ? null : known;
    }
 }

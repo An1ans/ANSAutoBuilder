@@ -1,9 +1,9 @@
 package com.ans.aistudio.command;
 
-import com.ans.aistudio.ai.AiResult;
-import com.ans.aistudio.ai.AiService;
+import com.ans.aistudio.ai.AiSession;
 import com.ans.aistudio.core.StudioDocument;
 import com.ans.aistudio.gui.GuiAnsStudio;
+import com.ans.aistudio.gui.GuiDetailProfiles;
 import com.ans.aistudio.proxy.ClientProxy;
 import com.ans.autobuilder.client.gui.BuilderHub;
 import com.ans.autobuilder.network.PacketHandler;
@@ -81,48 +81,19 @@ public class CommandStudio extends CommandBase {
                var1.addChatMessage(
                   new ChatComponentText(
                      saveToSchematicFile2
-                        ? EnumChatFormatting.GREEN + "[ANS AI Studio] Збережено: " + text + ".schematic"
+                        ? EnumChatFormatting.GREEN + "[ANS AI Studio] Збережено: " + ClientProxy.getActiveDocument().getName() + ".schematic"
                         : EnumChatFormatting.RED + "[ANS AI Studio] Помилка збереження."
                   )
                );
             } else if ("gen".equals(lowerCase) && textArray.length >= 2) {
-               final StudioDocument var9 = ClientProxy.getActiveDocument();
-               final long var6 = var9.revision();
-               String joinArgs2 = this.joinArgs(textArray, 1);
-               var1.addChatMessage(new ChatComponentText(EnumChatFormatting.AQUA + "[ANS AI Studio] Генерація: " + joinArgs2 + "..."));
-               AiService.generateAsync(
-                  joinArgs2,
-                  new AiService.Callback() {
-                     @Override
-                     public void onComplete(final AiResult var1x) {
-                        var3.func_152344_a(
-                           new Runnable() {
-                              @Override
-                              public void run() {
-                                 if (var1x.document != null) {
-                                    if (var9 != ClientProxy.getActiveDocument()
-                                       || var6 != var9.revision()
-                                       || var3.thePlayer != var1
-                                       || var3.currentScreen != null) {
-                                       var1.addChatMessage(new ChatComponentText("ANS · Документ чи екран змінився. Повтори запит у вкладці AI."));
-                                       return;
-                                    }
-
-                                    GuiAnsStudio guiAnsStudio = new GuiAnsStudio(var9, 1);
-                                    guiAnsStudio.previewResult(var1x);
-                                    var3.displayGuiScreen(guiAnsStudio);
-                                    var1.addChatMessage(
-                                       new ChatComponentText(EnumChatFormatting.GREEN + "[ANS AI Studio] Готово (" + var1x.source + "): " + var1x.message)
-                                    );
-                                 } else {
-                                    var1.addChatMessage(new ChatComponentText(EnumChatFormatting.RED + "[ANS AI Studio] Помилка генерації: " + var1x.message));
-                                 }
-                              }
-                           }
-                        );
-                     }
+               AiSession.open();
+               AiSession.start(this.joinArgs(textArray, 1), GuiDetailProfiles.wishes(), null, null, false);
+               var3.func_152344_a(new Runnable() {
+                  @Override
+                  public void run() {
+                     var3.displayGuiScreen(new GuiAnsStudio(ClientProxy.getActiveDocument(), 1));
                   }
-               );
+               });
             } else {
                var1.addChatMessage(new ChatComponentText(EnumChatFormatting.GRAY + this.getCommandUsage(var1)));
             }

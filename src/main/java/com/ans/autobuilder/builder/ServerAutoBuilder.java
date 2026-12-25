@@ -3,6 +3,7 @@ package com.ans.autobuilder.builder;
 import appeng.api.config.SecurityPermissions;
 import appeng.api.networking.crafting.ICraftingJob;
 import appeng.api.networking.crafting.ICraftingLink;
+import com.ans.autobuilder.compat.ArchCraft;
 import com.ans.autobuilder.compat.AE2Helper;
 import com.ans.autobuilder.compat.ClaimProtectionHelper;
 import com.ans.autobuilder.compat.DeluxeHelper;
@@ -17,8 +18,8 @@ import com.ans.autobuilder.network.PacketSyncBuildProgress;
 import com.ans.autobuilder.network.PacketSyncMaterialsStatus;
 import com.ans.autobuilder.network.PacketSyncTasks;
 import com.ans.autobuilder.network.PacketTaskAction;
-import com.ans.autobuilder.server.LiveCollaboration;
 import com.ans.autobuilder.server.PublicSchematicManager;
+import com.ans.autobuilder.server.StashRefund;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent;
@@ -71,8 +72,8 @@ import net.minecraftforge.event.entity.living.LivingDeathEvent;
 
 public class ServerAutoBuilder {
    public static final String NBT_BOUND_KEY = "ansAutoBuilderMeKey";
-   private static final Map<UUID, ServerAutoBuilder.BuildJob> ACTIVE_JOBS = new ConcurrentHashMap<>();
-   private static final Map<UUID, List<ServerAutoBuilder.BuildJob>> QUEUED_JOBS = new ConcurrentHashMap<>();
+   static final Map<UUID, ServerAutoBuilder.BuildJob> ACTIVE_JOBS = new ConcurrentHashMap<>();
+   static final Map<UUID, List<ServerAutoBuilder.BuildJob>> QUEUED_JOBS = new ConcurrentHashMap<>();
    private static final Map<UUID, List<ServerAutoBuilder.BuildBlock>> STAGING_BUFFERS = new ConcurrentHashMap<>();
    private static final Map<UUID, Integer> DAILY_QUOTA_USED = new ConcurrentHashMap<>();
    private static volatile String currentQuotaDay = "";
@@ -81,7 +82,7 @@ public class ServerAutoBuilder {
    private int tickCounter = 0;
    private long tickStartNs;
    private int jobCursor;
-   private static boolean dirty = true;
+   static boolean dirty = true;
    private static boolean emergencyLocked = false;
    private static final ArrayBlockingQueue<Runnable> requests = new ArrayBlockingQueue<>(8192);
    /** Above the ~420 chunks of the largest default upload, far below the shared queue. */
@@ -173,8 +174,8 @@ public class ServerAutoBuilder {
       STAGING_NEXT.clear();
       OVERFLOWED.clear();
       LAST_MATERIALS_MS.clear();
+      DeluxeHelper.reset();
       PublicSchematicManager.resetTransfers();
-      LiveCollaboration.reset();
       DAILY_QUOTA_USED.clear();
       currentQuotaDay = "";
       emergencyLocked = false;
@@ -190,6 +191,7 @@ public class ServerAutoBuilder {
 
             persistenceFile = new File(file2, "tasks.dat");
             loadTasksFromDisk();
+            StashRefund.load(file2);
          } catch (Throwable ex) {
          }
       }
@@ -198,7 +200,6 @@ public class ServerAutoBuilder {
    public static void onServerStopping() {
       serverStopping = true;
       PublicSchematicManager.resetTransfers();
-      LiveCollaboration.reset();
       requests.clear();
       STAGING_BUFFERS.clear();
       saveTasksToDisk();
@@ -269,6 +270,7 @@ public class ServerAutoBuilder {
          }
 
          PacketHandler.INSTANCE.sendTo(new PacketSyncBoundKey(flag, value, isDeluxe, ModConfig.normalBuildRadius), player);
+         DeluxeHelper.sent(player, isDeluxe);
          syncTasksToPlayer(player);
          syncProgressToPlayer(player, buildJob, false, "");
       }
@@ -338,8 +340,8 @@ public class ServerAutoBuilder {
       if (playerLoggedOutEvent.player != null) {
          UUID uuid = playerLoggedOutEvent.player.getUniqueID();
          STAGING_BUFFERS.remove(uuid);
+         DeluxeHelper.forget(uuid);
          PublicSchematicManager.forget(uuid);
-         LiveCollaboration.forget(uuid);
          dirty = true;
       }
    }
@@ -622,7 +624,25 @@ public class ServerAutoBuilder {
       }
    }
 
-   private static void cancelCraft(ServerAutoBuilder.BuildJob job) {
+   /** Removes an active or queued job; the next queued one takes the place of an active job. */
+   static void removeJob(ServerAutoBuilder.BuildJob job, EntityPlayerMP owner) {
+      if (ACTIVE_JOBS.get(job.playerUuid) == job) {
+         cancelCraft(job);
+         ACTIVE_JOBS.remove(job.playerUuid);
+         promoteNextQueuedJob(job.playerUuid, owner);
+      } else {
+         List<ServerAutoBuilder.BuildJob> queued = QUEUED_JOBS.get(job.playerUuid);
+         if (queued != null && queued.remove(job) && queued.isEmpty()) {
+            QUEUED_JOBS.remove(job.playerUuid);
+         }
+      }
+      if (owner != null) {
+         syncTasksToPlayer(owner);
+      }
+      dirty = true;
+   }
+
+   static void cancelCraft(ServerAutoBuilder.BuildJob job) {
       if (job.pendingCraftFuture != null) {
          job.pendingCraftFuture.cancel(true);
          job.pendingCraftFuture = null;
@@ -770,13 +790,9 @@ public class ServerAutoBuilder {
             String text = (String)list.get(i);
 
             try {
-               String[] texts = text.split(":");
-               int value4 = Integer.parseInt(texts[0]);
-               int value5 = texts.length > 1 ? Integer.parseInt(texts[1]) : 0;
-               Item item = Item.getItemById(value4);
-               if (item != null) {
-                  ItemStack stack = new ItemStack(item, 1, value5);
-                  int value6 = value4 << 16 ^ value5;
+               ItemStack stack = ArchCraft.fromItemKey(text);
+               if (stack != null) {
+                  int value6 = Item.getIdFromItem(stack.getItem()) << 16 ^ stack.getItemDamage();
                   if (AE2Helper.canAccess(flag2, value2, player, cachedMEHandle, SecurityPermissions.EXTRACT)) {
                      longs[i] = AE2Helper.getAvailableInME(flag2, value2, stack, value6, cachedMEHandle);
                   }
@@ -1011,11 +1027,20 @@ public class ServerAutoBuilder {
 
          abortOverflowedUploads();
          this.tickCounter++;
+         if (this.tickCounter % 20 == 0) {
+            DeluxeHelper.tick(MinecraftServer.getServer());
+         }
          if (this.tickCounter % 100 == 0) {
             this.expireIdleUploads();
          }
 
-         LiveCollaboration.tick();
+         if (this.tickCounter % 100 == 0) {
+            StashRefund.tick();
+         }
+         for (ServerAutoBuilder.BuildJob job : ACTIVE_JOBS.values()) {
+            job.loadNs = job.loadNs * 0.95 + job.tickNs * 0.05;
+            job.tickNs = 0L;
+         }
          if (this.tickCounter % 600 == 0 && dirty) {
             saveTasksToDisk();
          }
@@ -1032,9 +1057,18 @@ public class ServerAutoBuilder {
                   int maxConcurrent = Math.max(1, ModConfig.maxConcurrentBuilds);
                   int runningBuilds = 0;
 
+                  ServerAutoBuilder.BuildJob timed = null;
+                  long timedFrom = 0L;
+
                   for (int i = 0; i < list.size() && System.nanoTime() < value2; i++) {
                      UUID uuid = (UUID)list.get((value3 + i) % list.size());
                      ServerAutoBuilder.BuildJob buildJob = ACTIVE_JOBS.get(uuid);
+                     long now = System.nanoTime();
+                     if (timed != null) {
+                        timed.tickNs += now - timedFrom;
+                     }
+                     timed = buildJob;
+                     timedFrom = now;
                      if (buildJob != null) {
                         EntityPlayerMP player = this.findPlayer(server, buildJob.playerUuid);
                         if (player != null && !player.isDead && player.dimension == buildJob.dimensionId) {
@@ -1345,7 +1379,12 @@ public class ServerAutoBuilder {
             if (block2 == block && (blockMetadata == buildBlock.meta || blockMetadata == placedMeta) && buildBlock.tileNbt == null) {
                return 0;
             } else if (block2 == Blocks.air || ModConfig.replaceSoftBlocks && block2.isReplaceable(world, buildBlock.x, buildBlock.y, buildBlock.z)) {
-               if (ModTileCompat.isSupportDependent(block)) {
+               boolean secondHalf = ModTileCompat.isSecondHalf(block, buildBlock.meta);
+               if (secondHalf) {
+                  if (!ModTileCompat.hasFirstHalf(world, buildBlock.x, buildBlock.y, buildBlock.z, block, buildBlock.meta)) {
+                     return 2;
+                  }
+               } else if (ModTileCompat.isSupportDependent(block)) {
                   boolean flag = false;
 
                   try {
@@ -1372,6 +1411,10 @@ public class ServerAutoBuilder {
                } else {
                   boolean flag = player != null && player.capabilities.isCreativeMode;
                   NBTTagCompound tag = buildBlock.tileNbt == null ? null : ModTileCompat.validatedBuildTile(block, buildBlock.tileNbt);
+                  // A shape without its data is a broken block, in creative too.
+                  if (tag == null && ArchCraft.isShape(block)) {
+                     return 0;
+                  }
                   if (buildBlock.tileNbt != null && tag == null) {
                      long lastClaimNotifyMs = System.currentTimeMillis();
                      if (lastClaimNotifyMs - buildJob.lastClaimNotifyMs > 8000L) {
@@ -1393,7 +1436,7 @@ public class ServerAutoBuilder {
 
                   int meta = flag ? buildBlock.meta : ModTileCompat.survivalMeta(block, buildBlock.meta);
                   List<ItemStack> list = ModTileCompat.resolveItemStacks(block, meta, tag);
-                  if (list.isEmpty() && !flag) {
+                  if (list.isEmpty() && !flag && !secondHalf) {
                      return 0;
                   } else {
                      ArrayList<ItemStack> list2 = new ArrayList<>(list.size());
@@ -1462,6 +1505,9 @@ public class ServerAutoBuilder {
                               ? (ItemStack)list.get(0)
                               : (item != null ? new ItemStack(item, 1, ModTileCompat.isGregTechFrameBlock(block) ? 305 : meta & 15) : null);
                            placed = ModTileCompat.placeItemBlock(world, player, buildBlock.x, buildBlock.y, buildBlock.z, block, meta, stack);
+                           if (placed) {
+                              ModTileCompat.restoreFacing(world, buildBlock.x, buildBlock.y, buildBlock.z, meta);
+                           }
                         }
                         if (flag2 && player != null) {
                            ModTileCompat.assignGregTechOwner(world, buildBlock.x, buildBlock.y, buildBlock.z, block, player);
@@ -1973,6 +2019,8 @@ public class ServerAutoBuilder {
       public final Map<Long, Integer> remainingByType = new HashMap<>();
       public boolean isDeluxe;
       public boolean paused = false;
+      long tickNs;
+      double loadNs;
       public int scheduleMode = 0;
       public boolean allowOffline = false;
       public long lastClaimNotifyMs = 0L;

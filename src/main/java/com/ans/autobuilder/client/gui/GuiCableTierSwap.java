@@ -1,5 +1,6 @@
 package com.ans.autobuilder.client.gui;
 
+import com.ans.aistudio.gui.UiTheme;
 import com.ans.autobuilder.client.editor.CablePipeTierManager;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -58,7 +59,7 @@ public class GuiCableTierSwap extends GuiScreen {
       this.panelY = (this.height - this.panelH) / 2;
       int value = this.panelY + 38;
       int value2 = (this.panelW - 44) / 3;
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + 12, value, value2 / 2 - 2, 18, "Усі ↑", true));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + 12, value, value2 / 2 - 2, 18, "Усі ↑", false));
       this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.panelX + 12 + value2 / 2 + 2, value, value2 / 2 - 2, 18, "Усі ↓", false));
       int value3 = this.panelX + 22 + value2;
       this.buttonList.add(new DarkPurpleStyle.StyledButton(3, value3, value, value2 / 2 - 2, 18, "Кабелі ↑", false));
@@ -194,20 +195,20 @@ public class GuiCableTierSwap extends GuiScreen {
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
       String text = this.useEditorScene ? "Редактор" : "Активна схема";
-      this.drawCenteredString(this.fontRendererObj, "§lАвтозаміна тірів кабелів і труб (" + text + ")", this.panelX + this.panelW / 2, this.panelY + 11, -1906448);
+      this.drawCenteredString(this.fontRendererObj, "§lАвтозаміна тірів кабелів і труб (" + text + ")", this.panelX + this.panelW / 2, this.panelY + 11, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawCenteredString(
          this.fontRendererObj,
          "§7Показано всі знайдені кабелі, проводи та труби — підвищуйте або понижуйте тір одним кліком",
          this.panelX + this.panelW / 2,
          this.panelY + 23,
-         -7035976
+         DarkPurpleStyle.TEXT_MUTED
       );
-      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, -1726869732);
+      Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.INSET);
       Gui.drawRect(this.listX, this.listY, this.listX + this.listW, this.listY + 1, DarkPurpleStyle.BORDER_MUTED);
       Gui.drawRect(this.listX, this.listY + this.listH - 1, this.listX + this.listW, this.listY + this.listH, DarkPurpleStyle.BORDER_MUTED);
       if (this.entries.isEmpty()) {
          this.drawCenteredString(
-            this.fontRendererObj, "У схемі не знайдено кабелів або труб.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, -7035976
+            this.fontRendererObj, "У схемі не знайдено кабелів або труб.", this.panelX + this.panelW / 2, this.listY + this.listH / 2 - 4, DarkPurpleStyle.TEXT_MUTED
          );
       } else {
          byte value3 = 78;
@@ -227,11 +228,11 @@ public class GuiCableTierSwap extends GuiScreen {
             int value10 = this.listY + 2 + index * 26;
             int value11 = value10 + 4;
             this.fontRendererObj.drawString("[" + entry.kind.label + "]", this.listX + 6, value10 + 4, entry.kind.color);
-            this.fontRendererObj.drawString(this.trim(entry.displayName, 28), this.listX + 102, value10 + 4, -1906448);
+            this.fontRendererObj.drawString(this.trim(entry.displayName, 28), this.listX + 102, value10 + 4, DarkPurpleStyle.TEXT_PRIMARY);
             String text2 = "Тір: §e" + entry.tierName + " §7| Кількість: §f" + entry.count;
-            this.fontRendererObj.drawString(text2, this.listX + 6, value10 + 15, -7035976);
+            this.fontRendererObj.drawString(text2, this.listX + 6, value10 + 15, DarkPurpleStyle.TEXT_MUTED);
             boolean flag = value >= value6 && value <= value6 + value3 && value2 >= value11 && value2 <= value11 + value5;
-            this.drawBtn(value6, value11, value3, value5, "Замінити (NEI)", flag ? -866440318 : -1439950270, flag ? -1726149 : DarkPurpleStyle.BORDER_PURPLE);
+            this.drawBtn(value6, value11, value3, value5, "Замінити (NEI)", flag ? DarkPurpleStyle.SELECTED : DarkPurpleStyle.CARD_BG, flag ? UiTheme.ACCENT_AMBER : DarkPurpleStyle.BORDER_PURPLE);
             if (entry.tierIdx >= 0) {
                boolean flag2 = value >= value8 && value <= value8 + value4 && value2 >= value11 && value2 <= value11 + value5;
                this.drawBtn(
@@ -244,13 +245,13 @@ public class GuiCableTierSwap extends GuiScreen {
                   flag2 ? DarkPurpleStyle.BORDER_PURPLE : DarkPurpleStyle.BORDER_MUTED
                );
                boolean flag3 = value >= value7 && value <= value7 + value4 && value2 >= value11 && value2 <= value11 + value5;
-               this.drawBtn(value7, value11, value4, value5, "↑ +1", flag3 ? -869503415 : -1440921808, flag3 ? -9834322 : -13730510);
+               this.drawBtn(value7, value11, value4, value5, "↑ +1", flag3 ? DarkPurpleStyle.SELECTED : DarkPurpleStyle.CARD_BG, UiTheme.ACCENT_GREEN);
             }
          }
       }
 
       if (!this.lastStatus.isEmpty()) {
-         this.fontRendererObj.drawString(this.lastStatus, this.panelX + 150, this.panelY + this.panelH - 24, -1906448);
+         this.fontRendererObj.drawString(this.lastStatus, this.panelX + 150, this.panelY + this.panelH - 24, DarkPurpleStyle.TEXT_PRIMARY);
       }
 
       super.drawScreen(value, value2, amount);
@@ -262,7 +263,7 @@ public class GuiCableTierSwap extends GuiScreen {
       Gui.drawRect(value, value2 + value4 - 1, value + value3, value2 + value4, value6);
       Gui.drawRect(value, value2, value + 1, value2 + value4, value6);
       Gui.drawRect(value + value3 - 1, value2, value + value3, value2 + value4, value6);
-      this.drawCenteredString(this.fontRendererObj, text, value + value3 / 2, value2 + 5, -1906448);
+      this.drawCenteredString(this.fontRendererObj, text, value + value3 / 2, value2 + 5, DarkPurpleStyle.TEXT_PRIMARY);
    }
 
    private String trim(String text, int value) {

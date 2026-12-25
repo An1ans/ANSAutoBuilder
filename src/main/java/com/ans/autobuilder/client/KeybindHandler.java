@@ -3,12 +3,16 @@ package com.ans.autobuilder.client;
 import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.client.gui.BuilderHub;
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
+import com.ans.autobuilder.client.gui.GuiAutoBuildConfirm;
 import com.ans.autobuilder.client.gui.GuiCableTierSwap;
-import com.ans.autobuilder.client.gui.GuiGtnhPresets;
+import com.ans.autobuilder.client.gui.GuiMultiFormatLoad;
 import com.ans.autobuilder.client.gui.GuiSchematicEditor;
 import com.ans.autobuilder.client.gui.GuiSettings;
+import com.ans.autobuilder.client.gui.GuiStyledControl;
 import com.ans.autobuilder.client.gui.GuiStyledMaterials;
 import com.ans.autobuilder.client.gui.GuiTaskManager;
+import com.ans.autobuilder.compat.SchematicaHelper;
 import com.ans.autobuilder.config.ModConfig;
 import com.ans.autobuilder.network.ClientStatusCache;
 import com.ans.autobuilder.network.PacketHandler;
@@ -53,6 +57,12 @@ public class KeybindHandler {
    public static KeyBinding keyMirrorX;
    public static KeyBinding keySaveCoords;
    public static KeyBinding keyStopBuild;
+   public static KeyBinding keyStartBuild;
+   public static KeyBinding keyOpenLibrary;
+   public static KeyBinding keyPrinter;
+   public static KeyBinding keyMoveUp;
+   public static KeyBinding keyMoveDown;
+   public static KeyBinding keyShowFps;
    public static final List<KeyBinding> ALL_KEYS = new ArrayList<>();
 
    public static void init() {
@@ -63,11 +73,11 @@ public class KeybindHandler {
       keyOpenSettings = register(0, "Відкрити налаштування");
       keyOpenMaterials = register(0, "Відкрити матеріали");
       keyOpenTasks = register(0, "Відкрити проєкти / завдання");
-      keyOpenPresets = register(0, "Відкрити пресети GTNH");
+      keyOpenPresets = register(0, "Відкрити мультиблоки GT");
       keyOpenCableTiers = register(0, "Відкрити тіри кабелів/труб");
       keyUndo = register(0, "Редактор: Відмінити (Undo)");
       keyRedo = register(0, "Редактор: Повернути (Redo)");
-      keyToggleHighlight = register(0, "Панель/підсвітка позицій (Alt+H)");
+      keyToggleHighlight = register(0, "Панель позицій мультиблока");
       keyToggleVisible = register(0, "Показати/сховати голограму");
       keyMoveHere = register(0, "Пересунути схему до себе");
       keyLayerToggle = register(0, "Режим шару (УСІ / ШАР)");
@@ -77,6 +87,12 @@ public class KeybindHandler {
       keyMirrorX = register(0, "Віддзеркалити схему (вісь X)");
       keySaveCoords = register(0, "Зберегти координати схеми");
       keyStopBuild = register(0, "Зупинити автобудівництво");
+      keyStartBuild = register(0, "Почати автобудівництво");
+      keyOpenLibrary = register(0, "Відкрити список схем");
+      keyPrinter = register(0, "Увімк./Вимк. принтер");
+      keyMoveUp = register(0, "Підняти голограму на блок");
+      keyMoveDown = register(0, "Опустити голограму на блок");
+      keyShowFps = register(0, "Показати FPS і пам'ять");
    }
 
    private static KeyBinding register(int value, String text) {
@@ -106,18 +122,22 @@ public class KeybindHandler {
          } else if (keyOpenTasks.isPressed()) {
             minecraft2.displayGuiScreen(new GuiTaskManager(null));
          } else if (keyOpenPresets.isPressed()) {
-            minecraft2.displayGuiScreen(new GuiGtnhPresets(null));
+            com.ans.autobuilder.client.mb.GuiMultiblocks.open(null);
          } else if (keyOpenCableTiers.isPressed()) {
             minecraft2.displayGuiScreen(new GuiCableTierSwap(null, false));
          } else if (keyUndo.isPressed()) {
             if (SchematicEditorState.editorMode && SchematicEditorState.undo()) {
                SchematicEditorState.syncToActiveHologram();
-               say(minecraft2, "§d[Редактор]§f Undo виконано.");
+               say(minecraft2, "§d[Редактор]§f Скасовано.");
+            } else {
+               say(minecraft2, "§d[Редактор]§f Нема чого скасовувати.");
             }
          } else if (keyRedo.isPressed()) {
             if (SchematicEditorState.editorMode && SchematicEditorState.redo()) {
                SchematicEditorState.syncToActiveHologram();
-               say(minecraft2, "§d[Редактор]§f Redo виконано.");
+               say(minecraft2, "§d[Редактор]§f Повернуто.");
+            } else {
+               say(minecraft2, "§d[Редактор]§f Нема чого повертати.");
             }
          } else if (keyToggleHighlight.isPressed()) {
             if (MultiblockHighlighter.enabled && !MultiblockHighlighter.collapsed) {
@@ -135,7 +155,7 @@ public class KeybindHandler {
             schematicWorld.toggleRendering();
             say(minecraft2, "§d[Голограма]§f " + (schematicWorld.isRendering ? "§aПоказано" : "§7Сховано"));
          } else if (keyMoveHere.isPressed() && schematicWorld != null) {
-            ClientProxy.moveSchematicToPlayer(schematicWorld);
+            WorldPlacement.moveToPlayer(schematicWorld);
             RendererSchematicGlobal.INSTANCE.refresh();
             SchematicPrinter.INSTANCE.refresh();
             say(minecraft2, "§d[Схема]§f Пересунуто до вас.");
@@ -160,6 +180,7 @@ public class KeybindHandler {
                say(minecraft2, "§d[Схема]§f Повернуто вибрану схему навколо Y.");
             } else {
                schematicWorld.rotate(ForgeDirection.UP);
+               GuiStyledControl.recordTransform(schematicWorld, "RY");
                RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
                SchematicPrinter.INSTANCE.refresh();
                say(minecraft2, "§d[Схема]§f Повернуто навколо Y.");
@@ -170,18 +191,39 @@ public class KeybindHandler {
                say(minecraft2, "§d[Схема]§f Віддзеркалено вибрану схему по X.");
             } else {
                schematicWorld.flip(ForgeDirection.EAST);
+               GuiStyledControl.recordTransform(schematicWorld, "FX");
                RendererSchematicGlobal.INSTANCE.createRendererSchematicChunks(schematicWorld);
                SchematicPrinter.INSTANCE.refresh();
                say(minecraft2, "§d[Схема]§f Віддзеркалено по X.");
             }
          } else if (keySaveCoords.isPressed() && schematicWorld != null) {
-            ModConfig.saveSchematicCoords(schematicWorld.name, schematicWorld.position.x, schematicWorld.position.y, schematicWorld.position.z, "");
+            ModConfig.saveSchematicCoords(schematicWorld.name, schematicWorld.position.x, schematicWorld.position.y, schematicWorld.position.z, GuiStyledControl.getActiveTransformsString(schematicWorld));
             say(minecraft2, "§a[Схема]§f Координати збережено.");
          } else if (keyStopBuild.isPressed()) {
             PacketHandler.INSTANCE.sendToServer(new PacketStopAutoBuild());
             say(minecraft2, "§e[Автобудівництво]§f Надіслано запит зупинки.");
+         } else if (keyStartBuild.isPressed() && schematicWorld != null) {
+            minecraft2.displayGuiScreen(new GuiAutoBuildConfirm(null, SchematicaHelper.collectBlocksWithStats()));
+         } else if (keyOpenLibrary.isPressed()) {
+            minecraft2.displayGuiScreen(new GuiMultiFormatLoad(null));
+         } else if (keyPrinter.isPressed()) {
+            say(minecraft2, "§d[Принтер]§f " + (SchematicPrinter.INSTANCE.togglePrinting() ? "§aУВІМК." : "§cВИМК."));
+         } else if (keyMoveUp.isPressed() && schematicWorld != null) {
+            nudge(schematicWorld, 1);
+         } else if (keyMoveDown.isPressed() && schematicWorld != null) {
+            nudge(schematicWorld, -1);
+         } else if (keyShowFps.isPressed()) {
+            DarkPurpleStyle.telemetry = !DarkPurpleStyle.telemetry;
+            DarkPurpleStyle.save();
+            say(minecraft2, "§d[FPS]§f У меню мода: " + (DarkPurpleStyle.telemetry ? "§aПОКАЗАНО" : "§7СХОВАНО"));
          }
       }
+   }
+
+   private static void nudge(SchematicWorld world, int by) {
+      world.position.y += by;
+      RendererSchematicGlobal.INSTANCE.refresh();
+      SchematicPrinter.INSTANCE.refresh();
    }
 
    private static void say(Minecraft minecraft2, String text) {

@@ -1,5 +1,6 @@
 package com.ans.aistudio.gui;
 
+import com.ans.autobuilder.client.gui.DarkPurpleStyle;
 import com.ans.aistudio.ai.GtnhComplexBuilder;
 import com.ans.aistudio.ai.IndustrialSites;
 import com.ans.aistudio.core.AutoBuilderBridge;
@@ -455,11 +456,9 @@ final class GuiGtnhCatalog extends GuiScreen {
       if (this.selected != null) {
          if (index != 1 && !this.canWorld()) {
             this.status = "Ця дія доступна у відкритому світі.";
-         } else if ((index == 1 || index == 4) && this.armed != index) {
+         } else if (index == 4 && this.armed != index) {
             this.armed = index;
-            this.status = index == 1
-               ? "Ще один клік «Відкрити» замінить поточну схему. Можна скасувати через Undo."
-               : "Ще один клік «Автобудівник» передасть замовлення для цієї схеми.";
+            this.status = "Ще один клік «Автобудівник» передасть замовлення для цієї схеми.";
          } else {
             this.armed = 0;
 
@@ -502,6 +501,11 @@ final class GuiGtnhCatalog extends GuiScreen {
 
    private void box(String text2, int index, int index2, int index3, int index4, int index5, int index6, boolean flag, boolean flag2) {
       boolean flag3 = flag2 && !this.chooseLayout && this.hit(index5, index6, index, index2, index3, index4);
+      if (index4 <= 22) {
+         DarkPurpleStyle.label(text2, index, index2, index3, index4, DarkPurpleStyle.plate(index, index2, index3, index4, flag ? DarkPurpleStyle.CHOSEN : DarkPurpleStyle.NORMAL, flag2, flag3));
+         return;
+      }
+
       UiTheme.drawPanel(index, index2, index3, index4, !flag && !flag3 ? UiTheme.BG_PANEL : UiTheme.BG_CARD, flag ? UiTheme.ACCENT_CYAN : UiTheme.BORDER_SUBTLE);
       this.text(text2, index + 5, index2 + 5, index3 - 10, flag ? UiTheme.ACCENT_CYAN : (flag2 ? UiTheme.TEXT_PRIMARY : UiTheme.TEXT_MUTED));
    }
@@ -547,7 +551,7 @@ final class GuiGtnhCatalog extends GuiScreen {
       drawRect(0, 0, index3, index4, UiTheme.BG_BACKDROP);
       this.text("ANS AI STUDIO", 9, 10, 91, UiTheme.ACCENT_CYAN);
       this.text("GTNH  /  КАТАЛОГ КОМПЛЕКСІВ", 9, 33, index3 - 18, UiTheme.TEXT_PRIMARY);
-      this.search.drawTextBox();
+      DarkPurpleStyle.field(this.search);
       if (this.query.isEmpty() && !this.search.isFocused()) {
          this.text("Назва, призначення або планування…", 13, 53, index3 - 113, UiTheme.TEXT_MUTED);
       }
@@ -606,7 +610,7 @@ final class GuiGtnhCatalog extends GuiScreen {
       this.text("×" + this.scale, index9 + 34, index8 + 5, 30, UiTheme.TEXT_PRIMARY);
       this.box("+", index9 + 67, index8, 23, 19, index, index2, false, this.scale < 4);
       this.box(this.expanded ? "Деталі: більше" : "Деталі: базові", index3 - 101, index8, 92, 19, index, index2, this.expanded, true);
-      String[] string = new String[]{this.armed == 1 ? "Підтвердити" : "Відкрити", "У Schematica", "Зберегти", this.armed == 4 ? "Підтвердити" : "Автобудівник"};
+      String[] string = new String[]{"Відкрити", "У Schematica", "Зберегти", this.armed == 4 ? "Підтвердити" : "Автобудівник"};
 
       for (int index6 = 1; index6 <= 4; index6++) {
          this.box(
