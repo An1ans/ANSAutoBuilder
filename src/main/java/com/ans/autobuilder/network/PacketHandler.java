@@ -28,5 +28,7 @@ public class PacketHandler {
       INSTANCE.registerMessage(PacketSyncMaterialsStatus.Handler.class, PacketSyncMaterialsStatus.class, index++, Side.CLIENT);
       INSTANCE.registerMessage(PacketLiveAction.Handler.class, PacketLiveAction.class, index++, Side.SERVER);
       INSTANCE.registerMessage(PacketLiveState.Handler.class, PacketLiveState.class, index++, Side.CLIENT);
+      INSTANCE.registerMessage(PacketHubAction.Handler.class, PacketHubAction.class, index++, Side.SERVER);
+      INSTANCE.registerMessage(PacketHubState.Handler.class, PacketHubState.class, index++, Side.CLIENT);
    }
 }

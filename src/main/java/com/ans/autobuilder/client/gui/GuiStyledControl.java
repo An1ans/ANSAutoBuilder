@@ -1,6 +1,9 @@
 package com.ans.autobuilder.client.gui;
 
 import com.ans.autobuilder.ANSAutoBuilderMod;
+import com.ans.autobuilder.builder.BuildHub;
+import com.ans.autobuilder.network.PacketHubAction;
+import com.ans.autobuilder.network.PacketHubState;
 import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.compat.SchematicaHelper;
@@ -114,6 +117,7 @@ public class GuiStyledControl extends GuiScreenBase {
    private int logicalW;
    private int logicalH;
    private int pollTicks;
+   private GuiButton btnAdmin;
 
    public static void setActiveTransforms(SchematicWorld schematicWorld, String text) {
       trackedSchematic = schematicWorld;
@@ -284,6 +288,12 @@ public class GuiStyledControl extends GuiScreenBase {
          this.buttonList.add(new DarkPurpleStyle.StyledButton(19, value2, value3 + 222, 122, 18, "Готово", false));
       }
 
+      int hubX = (168 + this.logicalW - 140) / 2 - 70;
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(30, hubX, this.logicalH - 48, 140, 18, "Спільна стройка", false));
+      this.btnAdmin = new RedButton(31, hubX, this.logicalH - 26, 140, 20, "§lАДМІН ПАНЕЛЬ");
+      this.btnAdmin.visible = PacketHubState.last.admin;
+      this.buttonList.add(this.btnAdmin);
+      PacketHandler.INSTANCE.sendToServer(new PacketHubAction(BuildHub.REFRESH, ""));
       this.refreshAxisLabels();
    }
 
@@ -516,6 +526,12 @@ public class GuiStyledControl extends GuiScreenBase {
                      break;
                   case 29:
                      this.mc.displayGuiScreen(new GuiGtnhPresets(this));
+                     break;
+                  case 30:
+                     this.mc.displayGuiScreen(new GuiBuildHub(this, false));
+                     break;
+                  case 31:
+                     this.mc.displayGuiScreen(new GuiBuildHub(this, true));
                }
             }
          }
@@ -664,7 +680,7 @@ public class GuiStyledControl extends GuiScreenBase {
       int value15 = this.logicalW - 140;
       DarkPurpleStyle.drawTranslucentOrnatePanel(value15, 14, 134, ModConfig.coordsCollapsed ? 276 : 254);
       this.drawCenteredString(this.fontRendererObj, "Операції", value15 + 67, 92, -7035976);
-      String text6 = "ANS AutoBuilder 1.2.3 BETA  /  An1ans";
+      String text6 = "ANS AutoBuilder 1.3.0 BETA  /  An1ans";
       String text7 = DarkPurpleStyle.frameMetrics();
       if (!text7.isEmpty()) {
          text6 = text7 + "  /  " + text6;
@@ -698,7 +714,7 @@ public class GuiStyledControl extends GuiScreenBase {
          int value19 = (this.logicalH - min3) / 2;
          DarkPurpleStyle.drawOrnatePanel(value18, value19, min2, min3);
          Gui.drawRect(value18 + 2, value19 + 2, value18 + min2 - 2, value19 + 4, -6467875);
-         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.2.3 BETA", value18 + min2 / 2, value19 + 14, -1);
+         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.3.0 BETA", value18 + min2 / 2, value19 + 14, -1);
          this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, -1315856);
          this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, -1315856);
          String text8 = "§9§nhttps://discord.gg/wgqgTbTrT";
@@ -918,6 +934,9 @@ public class GuiStyledControl extends GuiScreenBase {
 
    private int statusTicks;
    public void updateScreen() {
+      if (this.btnAdmin != null) {
+         this.btnAdmin.visible = PacketHubState.last.admin;
+      }
       if(statusTicks++%100==0 && mc.thePlayer!=null)
          PacketHandler.INSTANCE.sendToServer(new com.ans.autobuilder.network.PacketRequestStatus());
       if (++this.pollTicks % 40 == 0 && ClientStatusCache.buildActive) {

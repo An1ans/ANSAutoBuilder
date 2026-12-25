@@ -51,6 +51,7 @@ public class ClientEventHandler {
    @SubscribeEvent
    public void onClientDisconnect(ClientDisconnectionFromServerEvent clientDisconnectionFromServerEvent) {
       selecting = null; ClientStatusCache.reset();
+      com.ans.autobuilder.network.PacketHubState.last = new com.ans.autobuilder.network.PacketHubState();
       ClientPublicCache.reset();
       SchematicEditorState.resetOnDisconnect();
       MultiblockHighlighter.invalidate();
