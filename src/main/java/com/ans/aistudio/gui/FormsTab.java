@@ -254,6 +254,23 @@ final class FormsTab {
       StudioDocument read() throws Exception;
    }
 
+   /** The skin of a player in this world as the game shows it, or null for the default one. */
+   private java.awt.image.BufferedImage wornSkin(String nick) {
+      net.minecraft.entity.player.EntityPlayer player = mc.theWorld == null ? null : mc.theWorld.getPlayerEntityByName(nick);
+      if (!(player instanceof net.minecraft.client.entity.AbstractClientPlayer) || !((net.minecraft.client.entity.AbstractClientPlayer)player).func_152123_o()) return null;
+      mc.getTextureManager().bindTexture(((net.minecraft.client.entity.AbstractClientPlayer)player).getLocationSkin());
+      int w = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_TEXTURE_WIDTH);
+      int h = org.lwjgl.opengl.GL11.glGetTexLevelParameteri(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL11.GL_TEXTURE_HEIGHT);
+      if (w < 64 || h < 32 || w > 1024 || h > 1024) return null;
+      java.nio.IntBuffer pixels = org.lwjgl.BufferUtils.createIntBuffer(w * h);
+      org.lwjgl.opengl.GL11.glGetTexImage(org.lwjgl.opengl.GL11.GL_TEXTURE_2D, 0, org.lwjgl.opengl.GL12.GL_BGRA, org.lwjgl.opengl.GL12.GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
+      int[] argb = new int[w * h];
+      pixels.get(argb);
+      java.awt.image.BufferedImage skin = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+      skin.setRGB(0, 0, w, h, argb, 0, w);
+      return skin;
+   }
+
    private void load(String wait, Source source) {
       studio.say(wait);
       int mine = self;
@@ -285,7 +302,7 @@ final class FormsTab {
       File file = picture;
       int size = pictureSize;
       boolean lying = selfVariant == 1;
-      load("Перетворюю картинку…", () -> PixelArtConverter.convert(file, size, lying, true));
+      load("Перетворюю картинку…", () -> PixelArtConverter.convert(file, size, lying, false));
    }
 
    private void chooseFile() {
@@ -301,7 +318,7 @@ final class FormsTab {
             File file = chooser.getSelectedFile();
             if (skin) return SkinStatueGenerator.fromFile(file);
             picture = file;
-            return PixelArtConverter.convert(file, pictureSize, selfVariant == 1, true);
+            return PixelArtConverter.convert(file, pictureSize, selfVariant == 1, false);
          } finally {
             owner.dispose();
          }
@@ -331,7 +348,12 @@ final class FormsTab {
       } else if (id == NICK) {
          String nick = text.getText().trim();
          if (nick.isEmpty()) studio.say("Напиши нік гравця");
-         else load("Завантажую скін " + nick + "…", () -> SkinStatueGenerator.fromUsername(nick));
+         else {
+            // a player who is here wears the skin the server gave them, which the skin site may not know
+            java.awt.image.BufferedImage worn = wornSkin(nick);
+            if (worn != null) load("Будую зі скіна гравця " + nick + "…", () -> SkinStatueGenerator.buildFromImage(worn, "Statue_" + nick));
+            else load("Завантажую скін " + nick + "… Якщо вийде не твій скін, натисни «З файлу»", () -> SkinStatueGenerator.fromUsername(nick));
+         }
       } else if (doc != null && id == ADD) {
          mc.displayGuiScreen(new GuiFormPlace(studio, copy()));
       } else if (doc != null && id == OPEN) {
@@ -396,12 +418,13 @@ final class FormsTab {
          return true;
       }
       if (button != 0 || x < studio.width - right + 5 || y < blocksTop || doc == null) return false;
-      int i = (y - blocksTop) / row;
+      int i = (y - blocksTop) / row + blockScroll;
+      if ((y - blocksTop) / row >= shownRows()) return false;
       if (self < 0) {
          if (i < parts.size()) mc.displayGuiScreen(new GuiFormMix(studio, params, parts.get(i), this::make));
       } else {
          List<com.ans.aistudio.core.StudioStats.MaterialCount> found = materials();
-         if (i < found.size() && blocksTop + (i + 1) * row < studio.height - 17) {
+         if (i < found.size()) {
             BlockEntry old = found.get(i).entry;
             GuiFormMix.choose(studio, "Замінити: " + old.getDisplayName(), block -> doc.replaceBlock(old, block));
          }
@@ -409,8 +432,19 @@ final class FormsTab {
       return false;
    }
 
+   private int blockScroll;
+
    private List<com.ans.aistudio.core.StudioStats.MaterialCount> materials() {
       return com.ans.aistudio.core.StudioStats.compute(doc).materials;
+   }
+
+   /** Rows of the block list that fit under its title. */
+   private int shownRows() {
+      return Math.max(1, (studio.height - 56 - blocksTop) / row);
+   }
+
+   private int blockCount() {
+      return self < 0 ? parts.size() : doc == null ? 0 : materials().size();
    }
 
    private boolean inView(int x, int y) {
@@ -433,6 +467,7 @@ final class FormsTab {
    boolean wheel(int x, int y, boolean up) {
       if (x < left) slide(up ? -3 : 3);
       else if (inView(x, y)) view.zoom = Math.max(0.25F, Math.min(8.0F, view.zoom * (up ? 1.15F : 0.87F)));
+      else if (x > studio.width - right && y >= blocksTop) blockScroll = Math.max(0, Math.min(blockCount() - shownRows(), blockScroll + (up ? -3 : 3)));
       else if (x > studio.width - right) {
          int at = y < sizes ? -1 : (y - sizes) / row;
          for (int i = 0; i < 4; i++) if (has(i) && at-- == 0) {
@@ -499,18 +534,28 @@ final class FormsTab {
       if (self < 0) {
          font.drawString(font.trimStringToWidth("Блоки: " + params.palette.name(params.type), w), x, blocksTop - row - 9, UiTheme.TEXT_DIM);
          if (mixes == null) mixes = params.palette.mixes(params.type, params.variant);
-         for (int i = 0; i < parts.size() && blocksTop + (i + 1) * row <= bottom + 1; i++) {
+         blockScroll = Math.max(0, Math.min(blockScroll, parts.size() - shownRows()));
+         for (int i = blockScroll; i < parts.size() && i - blockScroll < shownRows(); i++) {
             List<FormPalette.Share> mix = mixes.get(parts.get(i));
             List<BlockEntry> blocks = new ArrayList<>();
             for (int k = 0; k < mix.size() && k < (params.palette.random ? 3 : 1); k++) blocks.add(mix.get(k).block);
-            blockRow(font, parts.get(i).label, blocks, x, blocksTop + i * row, w, mx, my);
+            blockRow(font, parts.get(i).label, blocks, x, blocksTop + (i - blockScroll) * row, w, mx, my);
          }
+         scrollbar(parts.size(), x + w + 1);
       } else if (doc != null) {
          font.drawString("Блоки, клік замінює", x, blocksTop - 9, UiTheme.TEXT_DIM);
          List<com.ans.aistudio.core.StudioStats.MaterialCount> found = materials();
-         for (int i = 0; i < found.size() && blocksTop + (i + 1) * row <= bottom + 1; i++)
-            blockRow(font, found.get(i).entry.getDisplayName(), java.util.Collections.singletonList(found.get(i).entry), x, blocksTop + i * row, w, mx, my);
+         blockScroll = Math.max(0, Math.min(blockScroll, found.size() - shownRows()));
+         for (int i = blockScroll; i < found.size() && i - blockScroll < shownRows(); i++)
+            blockRow(font, found.get(i).entry.getDisplayName(), java.util.Collections.singletonList(found.get(i).entry), x, blocksTop + (i - blockScroll) * row, w, mx, my);
+         scrollbar(found.size(), x + w + 1);
       }
+   }
+
+   private void scrollbar(int total, int x) {
+      if (total <= shownRows()) return;
+      int track = shownRows() * row, bar = Math.max(12, track * shownRows() / total), top = blocksTop + (track - bar) * blockScroll / (total - shownRows());
+      Gui.drawRect(x, top, x + 2, top + bar, UiTheme.BORDER_PIP);
    }
 
    private void blockRow(FontRenderer font, String label, List<BlockEntry> blocks, int x, int y, int w, int mx, int my) {

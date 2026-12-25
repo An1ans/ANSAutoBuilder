@@ -399,7 +399,7 @@ public class GuiSchematicEditor extends GuiScreen {
                                  GuiSchematicEditor.this.targetBlockText = GuiSchematicEditor.this.formatPick(guiButton);
                               }
                            }
-                        )
+                        ).world()
                      );
                   break;
                case 26:
@@ -412,7 +412,7 @@ public class GuiSchematicEditor extends GuiScreen {
                                  GuiSchematicEditor.this.maskBlockText = GuiSchematicEditor.this.formatPick(guiButton);
                               }
                            }
-                        )
+                        ).world()
                      );
                   break;
                case 27:

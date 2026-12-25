@@ -37,11 +37,10 @@ import org.lwjgl.opengl.GL11;
 public class GuiRegistryBlockPicker extends GuiScreen {
    private static final RenderItem ITEMS = new RenderItem();
    private static final int CELL = 24, ROW = 14;
-   private static final int CANCEL = 2, PAGE_UP = 3, PAGE_DOWN = 4, MODS_UP = 5, MODS_DOWN = 6, KIND = 7;
+   private static final int CANCEL = 2, PAGE_UP = 3, PAGE_DOWN = 4, MODS_UP = 5, MODS_DOWN = 6;
    private static final String ALL_MODS = "", STARRED = "*";
    private static List<PickResult> catalog;
    /** Kept for the whole game, so the next choice starts where the last one ended. */
-   private static boolean everything;
    private static String mod = ALL_MODS;
 
    private final GuiScreen parentScreen;
@@ -50,6 +49,13 @@ public class GuiRegistryBlockPicker extends GuiScreen {
    private final Callback callback;
    /** False when the caller can keep only a block and its metadata, so GregTech machines are of no use. */
    private boolean machines = true;
+   /** Editing a hologram in the world has to reach machines, pipes and everything else. */
+   private boolean world;
+
+   public GuiRegistryBlockPicker world() {
+      world = true;
+      return this;
+   }
    private String searchText;
    private String modText = "";
    private GuiTextField search, modSearch;
@@ -132,7 +138,7 @@ public class GuiRegistryBlockPicker extends GuiScreen {
 
    private boolean fits(PickResult r) {
       if (filterMode == FilterMode.CABLES_AND_PIPES) return r.search.matches("(?s).*(cable|wire|pipe|conduit|кабел|провід|провод|труб).*");
-      return (machines || r.gtMid < 0) && (everything || r.building || Bookmarks.get().blocks.contains(r.key));
+      return (machines || r.gtMid < 0) && (world || r.building);
    }
 
    @Override
@@ -155,10 +161,6 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       int bottom = y + h - 25;
       button(PAGE_UP, x + 9, bottom, 24, "<", "Попередня сторінка. Можна тримати");
       button(PAGE_DOWN, x + 35, bottom, 24, ">", "Наступна сторінка. Можна тримати");
-      if (filterMode == FilterMode.ALL) {
-         UiTheme.FlatButton kind = button(KIND, x + 63, bottom, 112, everything ? "Показано все" : "Лише будівельні", everything ? "Сховати техніку, рослини й руди" : "Показати також техніку, рослини й руди");
-         kind.active = !everything;
-      }
       button(MODS_UP, listX, bottom, 20, "▲", "Моди вище. Можна тримати");
       button(MODS_DOWN, listX + 22, bottom, 20, "▼", "Моди нижче. Можна тримати");
       button(CANCEL, listX + 46, bottom, listW - 46, "Назад", "");
@@ -234,10 +236,7 @@ public class GuiRegistryBlockPicker extends GuiScreen {
    @Override
    protected void actionPerformed(GuiButton button) {
       if (button.id == CANCEL) mc.displayGuiScreen(parentScreen);
-      else if (button.id == KIND) {
-         everything = !everything;
-         initGui();
-      } else {
+      else {
          held = button.id;
          heldTicks = 0;
          step(held);
@@ -398,7 +397,7 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       }
       bar(listX + listW - 2, top, listRows * ROW - 1, modScroll, listRows, mods.size());
 
-      int left = x + (filterMode == FilterMode.ALL ? 181 : 65);
+      int left = x + 65;
       int count = (shown.size() + columns - 1) / columns, page = rows == 0 ? 1 : (scroll + rows - 1) / rows + 1;
       fontRendererObj.drawString(fontRendererObj.trimStringToWidth(page + "/" + Math.max(1, (count + rows - 1) / rows) + " · " + shown.size(), listX - left - 6), left, y + h - 20, UiTheme.TEXT_MUTED);
       super.drawScreen(mx, my, partial);

@@ -8,45 +8,28 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 
 public final class PixelArtConverter {
-   private static final PixelArtConverter.Swatch[] PALETTE = new PixelArtConverter.Swatch[]{
-      new PixelArtConverter.Swatch("minecraft:wool:0", 233, 236, 236),
-      new PixelArtConverter.Swatch("minecraft:wool:1", 240, 118, 19),
-      new PixelArtConverter.Swatch("minecraft:wool:2", 189, 68, 179),
-      new PixelArtConverter.Swatch("minecraft:wool:3", 58, 175, 217),
-      new PixelArtConverter.Swatch("minecraft:wool:4", 248, 198, 39),
-      new PixelArtConverter.Swatch("minecraft:wool:5", 112, 185, 25),
-      new PixelArtConverter.Swatch("minecraft:wool:6", 237, 141, 172),
-      new PixelArtConverter.Swatch("minecraft:wool:7", 62, 68, 71),
-      new PixelArtConverter.Swatch("minecraft:wool:8", 142, 142, 134),
-      new PixelArtConverter.Swatch("minecraft:wool:9", 21, 137, 145),
-      new PixelArtConverter.Swatch("minecraft:wool:10", 121, 42, 172),
-      new PixelArtConverter.Swatch("minecraft:wool:11", 53, 57, 157),
-      new PixelArtConverter.Swatch("minecraft:wool:12", 114, 71, 40),
-      new PixelArtConverter.Swatch("minecraft:wool:13", 84, 109, 27),
-      new PixelArtConverter.Swatch("minecraft:wool:14", 161, 39, 34),
-      new PixelArtConverter.Swatch("minecraft:wool:15", 20, 21, 25),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:0", 209, 178, 161),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:1", 161, 83, 37),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:4", 186, 133, 35),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:9", 86, 91, 91),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:12", 77, 51, 35),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:14", 143, 61, 46),
-      new PixelArtConverter.Swatch("minecraft:stained_hardened_clay:15", 37, 22, 16),
-      new PixelArtConverter.Swatch("minecraft:stone", 125, 125, 125),
-      new PixelArtConverter.Swatch("minecraft:stonebrick", 122, 121, 122),
-      new PixelArtConverter.Swatch("minecraft:quartz_block", 235, 229, 222),
-      new PixelArtConverter.Swatch("minecraft:obsidian", 16, 13, 28),
-      new PixelArtConverter.Swatch("minecraft:planks:0", 162, 130, 78),
-      new PixelArtConverter.Swatch("minecraft:planks:1", 114, 84, 48),
-      new PixelArtConverter.Swatch("minecraft:iron_block", 220, 220, 220),
-      new PixelArtConverter.Swatch("minecraft:gold_block", 246, 208, 61),
-      new PixelArtConverter.Swatch("minecraft:lapis_block", 30, 67, 140),
-      new PixelArtConverter.Swatch("minecraft:emerald_block", 42, 203, 87),
-      new PixelArtConverter.Swatch("minecraft:diamond_block", 98, 237, 228),
-      new PixelArtConverter.Swatch("minecraft:netherrack", 97, 38, 38),
-      new PixelArtConverter.Swatch("minecraft:sandstone", 216, 203, 155),
-      new PixelArtConverter.Swatch("minecraft:glowstone", 171, 131, 84)
-   };
+   // wool, clay and a few plain blocks only: noisy textures (glowstone, planks, ores) spoil a picture.
+   // Colours are the average of the vanilla 1.7.10 textures.
+   private static final String WOOL = "222,222,222 219,125,63 180,81,189 107,138,201 177,166,39 66,174,57 208,132,153 64,64,64 155,161,161 47,111,137 127,62,182 46,57,142 79,51,31 53,71,27 151,52,49 26,22,22";
+   private static final String CLAY = "210,178,161 162,84,38 150,88,109 113,109,138 186,133,35 104,118,53 162,78,79 58,42,36 135,107,98 87,91,91 118,70,86 74,60,91 77,51,36 76,83,42 143,61,47 37,23,16";
+   private static final java.util.List<Swatch> PALETTE = new java.util.ArrayList<>();
+
+   static {
+      row("minecraft:wool:", WOOL);
+      row("minecraft:stained_hardened_clay:", CLAY);
+      PALETTE.add(new Swatch("minecraft:hardened_clay", 151, 93, 67));
+      PALETTE.add(new Swatch("minecraft:quartz_block", 236, 233, 226));
+      PALETTE.add(new Swatch("minecraft:snow", 240, 251, 251));
+      PALETTE.add(new Swatch("minecraft:coal_block", 19, 19, 19));
+   }
+
+   private static void row(String id, String colours) {
+      int meta = 0;
+      for (String c : colours.split(" ")) {
+         String[] p = c.split(",");
+         PALETTE.add(new Swatch(id + meta++, Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2])));
+      }
+   }
 
    private PixelArtConverter() {
    }
@@ -58,22 +41,35 @@ public final class PixelArtConverter {
       return BlockEntry.parse(nearestSwatch(index2, index3, index4).spec);
    }
 
-   private static PixelArtConverter.Swatch nearestSwatch(int index, int index2, int index3) {
-      PixelArtConverter.Swatch swatch = PALETTE[0];
-      int index4 = Integer.MAX_VALUE;
-
-      for (PixelArtConverter.Swatch swatch2 : PALETTE) {
-         int index5 = index - swatch2.r;
-         int index6 = index2 - swatch2.g;
-         int index7 = index3 - swatch2.b;
-         int index8 = index5 * index5 * 3 + index6 * index6 * 4 + index7 * index7 * 2;
-         if (index8 < index4) {
-            index4 = index8;
-            swatch = swatch2;
+   private static PixelArtConverter.Swatch nearestSwatch(int r, int g, int b) {
+      double[] want = lab(r, g, b);
+      Swatch best = null;
+      double distance = Double.MAX_VALUE;
+      for (Swatch s : PALETTE) {
+         double l = want[0] - s.lab[0], a = want[1] - s.lab[1], c = want[2] - s.lab[2];
+         // hue matters more than lightness: a face must not turn grey or green
+         double d = l * l + 2 * (a * a + c * c);
+         if (d < distance) {
+            distance = d;
+            best = s;
          }
       }
+      return best;
+   }
 
-      return swatch;
+   private static double[] lab(int r, int g, int b) {
+      double lr = linear(r), lg = linear(g), lb = linear(b);
+      double x = f((0.4124 * lr + 0.3576 * lg + 0.1805 * lb) / 0.95047), y = f(0.2126 * lr + 0.7152 * lg + 0.0722 * lb), z = f((0.0193 * lr + 0.1192 * lg + 0.9505 * lb) / 1.08883);
+      return new double[]{116 * y - 16, 500 * (x - y), 200 * (y - z)};
+   }
+
+   private static double linear(int v) {
+      double c = v / 255.0;
+      return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+   }
+
+   private static double f(double t) {
+      return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16.0 / 116;
    }
 
    public static StudioDocument convert(File file, int index, boolean flag, boolean flag2) throws Exception {
@@ -155,7 +151,10 @@ public final class PixelArtConverter {
       final int g;
       final int b;
 
+      final double[] lab;
+
       Swatch(String text, int index, int index2, int index3) {
+         this.lab = lab(index, index2, index3);
          this.spec = text;
          this.r = index;
          this.g = index2;
