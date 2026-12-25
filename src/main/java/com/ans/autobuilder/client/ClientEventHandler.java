@@ -53,7 +53,7 @@ public class ClientEventHandler {
    }
    @SubscribeEvent
    public void onClientDisconnect(ClientDisconnectionFromServerEvent clientDisconnectionFromServerEvent) {
-      selecting = null; ClientStatusCache.reset();
+      selecting = null; ClientHooks.builtFrom.clear(); ClientStatusCache.reset();
       com.ans.autobuilder.network.PacketHubState.last = new com.ans.autobuilder.network.PacketHubState();
       ClientPublicCache.reset();
       SchematicEditorState.resetOnDisconnect();

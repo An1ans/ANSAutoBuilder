@@ -28,6 +28,11 @@ public class DupeTest {
         check(ModTileCompat.resolveItemStacks(Blocks.lit_redstone_ore, 0, null).isEmpty(), "lit ore for one dust");
         check(ModTileCompat.resolveItemStacks(Blocks.piston_extension, 0, null).isEmpty(), "piston extension");
         check(!ModTileCompat.resolveItemStacks(Blocks.redstone_wire, 0, null).isEmpty(), "redstone wire still places");
+        java.util.List<net.minecraft.item.ItemStack> slabs = ModTileCompat.resolveItemStacks(Blocks.double_stone_slab, 1, null);
+        check(slabs.size() == 2 && slabs.get(0).getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.stone_slab) && slabs.get(0).getItemDamage() == 1, "double slab costs two slabs");
+        check(ModTileCompat.resolveItemStacks(Blocks.carrots, 0, null).get(0).getItem() == net.minecraft.init.Items.carrot, "carrots");
+        check(ModTileCompat.resolveItemStacks(Blocks.lit_furnace, 0, null).get(0).getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.furnace), "lit furnace");
+        check(ModTileCompat.isSecondHalf(Blocks.wooden_door, 8) && !ModTileCompat.isSecondHalf(Blocks.wooden_door, 1), "door halves");
         System.out.println("dupe checks OK");
     }
 

@@ -604,18 +604,79 @@ public class MultiFormatLoader {
    private static MultiFormatLoader.LoadResult loadLitematic(MultiFormatLoader.NbtCompound nbtCompound13) {
       MultiFormatLoader.NbtCompound compound8 = nbtCompound13.getCompound("Regions");
       if (compound8 != null && !compound8.tags.isEmpty()) {
-         MultiFormatLoader.NbtCompound nbtCompound14 = null;
+         List<int[]> corners = new ArrayList<>();
+         List<LoadResult> parts = new ArrayList<>();
+         int[] min = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE};
+         int[] max = {Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+         long volume = 0L;
+         for (MultiFormatLoader.NbtTag tag : compound8.tags.values()) {
+            if (tag instanceof MultiFormatLoader.NbtCompound) {
+               MultiFormatLoader.NbtCompound region = (MultiFormatLoader.NbtCompound)tag;
+               MultiFormatLoader.NbtCompound position = region.getCompound("Position");
+               MultiFormatLoader.NbtCompound size = region.getCompound("Size");
+               LoadResult part = loadLitematicRegion(region);
+               volume += (long)part.schematic.getWidth() * part.schematic.getHeight() * part.schematic.getLength();
+               if (volume > MAX_ARRAY) {
+                  throw new IllegalArgumentException("Завелика схема: забагато регіонів");
+               }
 
-         for (MultiFormatLoader.NbtTag nbtTag9 : compound8.tags.values()) {
-            if (nbtTag9 instanceof MultiFormatLoader.NbtCompound) {
-               nbtCompound14 = (MultiFormatLoader.NbtCompound)nbtTag9;
-               break;
+               int[] corner = new int[3];
+               int[] dims = {part.schematic.getWidth(), part.schematic.getHeight(), part.schematic.getLength()};
+               for (int axis = 0; axis < 3; axis++) {
+                  String name = axis == 0 ? "x" : axis == 1 ? "y" : "z";
+                  // A negative size grows from the position towards smaller coordinates.
+                  corner[axis] = (position == null ? 0 : position.getInt(name)) + Math.min(0, size.getInt(name) + 1);
+                  min[axis] = Math.min(min[axis], corner[axis]);
+                  max[axis] = Math.max(max[axis], corner[axis] + dims[axis]);
+               }
+
+               corners.add(corner);
+               parts.add(part);
             }
          }
 
-         if (nbtCompound14 == null) {
+         if (parts.isEmpty()) {
             throw new IllegalArgumentException("Порожній регіон у .litematic.");
-         } else {
+         }
+
+         if (parts.size() == 1) {
+            return parts.get(0);
+         }
+
+         checkVolume(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+         Schematic whole = new Schematic(new ItemStack(Blocks.grass), max[0] - min[0], max[1] - min[1], max[2] - min[2]);
+         int approximated = 0;
+         for (int i = 0; i < parts.size(); i++) {
+            ISchematic part = parts.get(i).schematic;
+            int[] corner = corners.get(i);
+            approximated += parts.get(i).approximatedCount;
+            for (int y = 0; y < part.getHeight(); y++) {
+               for (int z = 0; z < part.getLength(); z++) {
+                  for (int x = 0; x < part.getWidth(); x++) {
+                     Block block = part.getBlock(x, y, z);
+                     if (block != Blocks.air) {
+                        whole.setBlock(x + corner[0] - min[0], y + corner[1] - min[1], z + corner[2] - min[2], block, part.getBlockMetadata(x, y, z));
+                     }
+                  }
+               }
+            }
+
+            for (Object value : part.getTileEntities()) {
+               TileEntity tile = (TileEntity)value;
+               tile.xCoord += corner[0] - min[0];
+               tile.yCoord += corner[1] - min[1];
+               tile.zCoord += corner[2] - min[2];
+               whole.setTileEntity(tile.xCoord, tile.yCoord, tile.zCoord, tile);
+            }
+         }
+
+         return new LoadResult(whole, approximated);
+      } else {
+         throw new IllegalArgumentException("У файлі .litematic немає регіонів.");
+      }
+   }
+
+   private static MultiFormatLoader.LoadResult loadLitematicRegion(MultiFormatLoader.NbtCompound nbtCompound14) {
             MultiFormatLoader.NbtCompound compound9 = nbtCompound14.getCompound("Size");
             int abs2 = Math.abs(compound9.getInt("x"));
             int abs3 = Math.abs(compound9.getInt("y"));
@@ -689,10 +750,6 @@ public class MultiFormatLoader {
             } else {
                throw new IllegalArgumentException("Невірні розміри регіону .litematic.");
             }
-         }
-      } else {
-         throw new IllegalArgumentException("У файлі .litematic немає регіонів.");
-      }
    }
 
    private static void restoreTileEntity(Schematic schematic7, MultiFormatLoader.NbtCompound nbtCompound16, int number72, int number73, int number74) {

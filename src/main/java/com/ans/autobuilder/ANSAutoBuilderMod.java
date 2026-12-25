@@ -27,14 +27,14 @@ import net.minecraftforge.oredict.ShapedOreRecipe;
 @Mod(
    modid = "ansautobuilder",
    name = "ANS AutoBuilder Ultimate Edition BETA",
-   version = "1.9.0-beta",
+   version = "1.9.1-beta",
    // Only "after:*": naming a mod here moves it and its dependencies earlier in the pack, which breaks recipes.
    dependencies = "after:*"
 )
 public class ANSAutoBuilderMod {
    public static final String MODID = "ansautobuilder";
    public static final String NAME = "ANS AutoBuilder Ultimate Edition BETA";
-   public static final String VERSION = "1.9.0-beta";
+   public static final String VERSION = "1.9.1-beta";
    @SidedProxy(clientSide = "com.ans.autobuilder.client.ClientHooks", serverSide = "com.ans.autobuilder.SideHooks")
    public static SideHooks hooks;
    @Instance("ansautobuilder")
@@ -51,6 +51,9 @@ public class ANSAutoBuilderMod {
       boolean client = fMLPreInitializationEvent.getSide().isClient();
       if (ANSAutoBuilderMod.class.getResource(client ? "/ans-server-only" : "/ans-client-only") != null)
          throw new IllegalStateException("ANS AutoBuilder: встановіть universal або JAR для відповідної сторони");
+      // Checked here because "after:*" must stay the only dependency string.
+      if (!cpw.mods.fml.common.Loader.isModLoaded("appliedenergistics2"))
+         throw new IllegalStateException("ANS AutoBuilder: потрібен мод Applied Energistics 2");
       File file = new File(fMLPreInitializationEvent.getModConfigurationDirectory(), "ansautobuilder.cfg");
       ModConfig.init(file);
       meBuilderCard = new ItemMECard().setUnlocalizedName("ans_me_card").setCreativeTab(CreativeTabs.tabTools);

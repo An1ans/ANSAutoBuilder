@@ -26,6 +26,8 @@ Minecraft 1.7.10 · GTNH 2.9–2.9.3 · байткод Java 8
 
 ## Нове в 1.9
 
+1.9.1: виправлено напрямок печей, сундуків і воронок, двері, ліжка й подвійні плити у виживанні, `.litematic` з кількома регіонами.
+
 Гізмо для форм, 146 нових виглядів, інструмент «Лінія», простіші вікна й дах, узгоджене «Випадково», декор зі своїми блоками, виправлення камери, заміни та мультиблоків. Повний список у [CHANGELOG.md](CHANGELOG.md), безпека в [docs/AUDIT_1.9.md](docs/AUDIT_1.9.md).
 
 Профілювання лагів (необов'язково): [sparkNH](https://github.com/GTNewHorizons/sparkNH/releases) кладеться в `mods/`; команди `/sparkc` (клієнт) і `/spark` (сервер).
@@ -57,7 +59,7 @@ Minecraft 1.7.10 · GTNH 2.9–2.9.3 · байткод Java 8
 
 ## Обов'язкові моди
 
-Applied Energistics 2 (GTNH). Schematica і LunatriusCore потрібні клієнту. ServerUtilities потрібен для Deluxe.
+Applied Energistics 2 (GTNH): без нього гра не стартує й пише причину. Schematica і LunatriusCore потрібні клієнту. ServerUtilities потрібен для Deluxe.
 ArchitectureCraft, Chisel, GregTech і StructureLib підтримуються, якщо встановлені.
 
 ## Документи

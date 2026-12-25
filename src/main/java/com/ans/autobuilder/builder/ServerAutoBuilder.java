@@ -1379,7 +1379,12 @@ public class ServerAutoBuilder {
             if (block2 == block && (blockMetadata == buildBlock.meta || blockMetadata == placedMeta) && buildBlock.tileNbt == null) {
                return 0;
             } else if (block2 == Blocks.air || ModConfig.replaceSoftBlocks && block2.isReplaceable(world, buildBlock.x, buildBlock.y, buildBlock.z)) {
-               if (ModTileCompat.isSupportDependent(block)) {
+               boolean secondHalf = ModTileCompat.isSecondHalf(block, buildBlock.meta);
+               if (secondHalf) {
+                  if (!ModTileCompat.hasFirstHalf(world, buildBlock.x, buildBlock.y, buildBlock.z, block, buildBlock.meta)) {
+                     return 2;
+                  }
+               } else if (ModTileCompat.isSupportDependent(block)) {
                   boolean flag = false;
 
                   try {
@@ -1431,7 +1436,7 @@ public class ServerAutoBuilder {
 
                   int meta = flag ? buildBlock.meta : ModTileCompat.survivalMeta(block, buildBlock.meta);
                   List<ItemStack> list = ModTileCompat.resolveItemStacks(block, meta, tag);
-                  if (list.isEmpty() && !flag) {
+                  if (list.isEmpty() && !flag && !secondHalf) {
                      return 0;
                   } else {
                      ArrayList<ItemStack> list2 = new ArrayList<>(list.size());
@@ -1500,6 +1505,9 @@ public class ServerAutoBuilder {
                               ? (ItemStack)list.get(0)
                               : (item != null ? new ItemStack(item, 1, ModTileCompat.isGregTechFrameBlock(block) ? 305 : meta & 15) : null);
                            placed = ModTileCompat.placeItemBlock(world, player, buildBlock.x, buildBlock.y, buildBlock.z, block, meta, stack);
+                           if (placed) {
+                              ModTileCompat.restoreFacing(world, buildBlock.x, buildBlock.y, buildBlock.z, meta);
+                           }
                         }
                         if (flag2 && player != null) {
                            ModTileCompat.assignGregTechOwner(world, buildBlock.x, buildBlock.y, buildBlock.z, block, player);

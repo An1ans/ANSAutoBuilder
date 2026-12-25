@@ -306,7 +306,7 @@ public class GuiStyledSave extends GuiScreenBase {
       int abs2 = Math.abs(vector3i2.x - vector3i.x) + 1;
       int abs3 = Math.abs(vector3i2.y - vector3i.y) + 1;
       int abs4 = Math.abs(vector3i2.z - vector3i.z) + 1;
-      this.fontRendererObj.drawString("§7Розмір: §e" + abs2 + " x " + abs3 + " x " + abs4, this.panelX + 190, this.panelY + 154, DarkPurpleStyle.TEXT_PRIMARY);
+      this.fontRendererObj.drawString("§7Розмір: §e" + abs2 + " x " + abs3 + " x " + abs4, this.panelX + 190, this.panelY + 202, DarkPurpleStyle.TEXT_PRIMARY);
       this.fontRendererObj.drawString("Назва файлу (" + this.selectedFormat.ext + "):", this.panelX + 20, this.panelY + 202, DarkPurpleStyle.TEXT_PRIMARY);
       DarkPurpleStyle.field(this.tfFilename);
       super.drawScreen(value, value2, amount);
