@@ -48,6 +48,11 @@ Forge 1.7.10-10.13.4.1614 server + UniMixins, GTNHLib >= 0.12.12, CodeChickenCor
 Graphify (граф коду, в репозиторій не входить): `uv tool install graphifyy && graphify install`, потім `graphify update .`
 (лише локальний розбір коду, без AI-ключів). Результат у `graphify-out/`, питати: `graphify explain "ServerAutoBuilder"`.
 
+Для тестування (ставилися в контейнер): `obra/superpowers@systematic-debugging`, `decebals/claude-code-java@java-code-review`,
+`trailofbits/skills@sharp-edges`, `trailofbits/skills@differential-review`, `github/awesome-copilot@java-junit`.
+SpotBugs 4.9.3 по dev JAR (1.2.3): справжніх багів не підтверджено. Серверний тест 1.2.3 з нехваткою матеріалів, повторним
+запуском і 200 000 зіпсованих пакетів пройдений.
+
 ## Плагіни
 Прив'язані до акаунта claude.ai, переносяться самі: `ponytail` (власник то вмикав, то вимикав його; хук вмикає `full` на старті),
 `asn3dmd-gtnh-models`. Для цього мода потрібен лише ponytail, і то за бажанням.
