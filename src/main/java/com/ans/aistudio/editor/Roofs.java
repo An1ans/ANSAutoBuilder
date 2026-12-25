@@ -25,8 +25,13 @@ public final class Roofs {
    private boolean alongX;
 
    public Plan build(StudioDocument doc, int[] at) {
+      return build(doc, at, null);
+   }
+
+   /** @param to the opposite corner of a rectangle to cover, or null to follow the building under {@code at} */
+   public Plan build(StudioDocument doc, int[] at, int[] to) {
       p = new Plan(doc);
-      if (!outline(at)) return p;
+      if (!outline(at, to)) return p;
       int count = 0, spanX = 0, spanZ = 0;
       for (int x = 0; x < w; x++) for (int z = 0; z < l; z++) if (in[x][z]) count++;
       spanX = w - 2 * pad();
@@ -68,17 +73,21 @@ public final class Roofs {
    }
 
    /** Finds the top of the building under the cursor (or the selection) and fills its outline. */
-   private boolean outline(int[] at) {
+   private boolean outline(int[] at, int[] to) {
       StudioDocument doc = p.doc;
       Map<Long, int[]> found = new HashMap<>();
-      if (doc.hasSelection) {
+      if (to != null) {
+         base = Math.max(at[1], to[1]);
+         for (int x = Math.min(at[0], to[0]); x <= Math.max(at[0], to[0]) && found.size() <= LIMIT; x++)
+            for (int z = Math.min(at[2], to[2]); z <= Math.max(at[2], to[2]); z++) found.put(Plan.key(x, 0, z), new int[]{x, z});
+      } else if (doc.hasSelection) {
          base = -1;
          for (int x = doc.selMinX; x <= doc.selMaxX; x++) for (int z = doc.selMinZ; z <= doc.selMaxZ; z++) base = Math.max(base, p.ground(x, doc.selMaxY, z));
          for (int x = doc.selMinX; x <= doc.selMaxX; x++) for (int z = doc.selMinZ; z <= doc.selMaxZ; z++) if (base >= 0 && !Materials.soft(doc.getBlock(x, base, z))) found.put(Plan.key(x, 0, z), new int[]{x, z});
       } else {
          if (at == null) return false;
          base = p.ground(at[0], doc.getHeight(), at[2]);
-         if (base < 1) {
+         if (base < 0) {
             p.note = "Наведи на верх будівлі або виділи її.";
             return false;
          }

@@ -20,7 +20,7 @@ public final class Windows {
    /**
     * @param at a block of the wall
     * @param side the side of the block that faces outside
-    * @param to the opposite corner of the area, or null for the whole wall
+    * @param to the opposite corner of the area, or null for one window right there
     */
    public Plan build(StudioDocument doc, int[] at, int side, int[] to) {
       p = new Plan(doc);
@@ -52,7 +52,14 @@ public final class Windows {
             queue.add(new int[]{u, v});
          }
       }
-      boolean drag = to != null;
+      if (to == null) {
+         // one window around the clicked block, shifted until it fits
+         int w1 = style == 5 ? 1 : width;
+         for (int dv : new int[]{(height - 1) / 2, 0, height - 1}) for (int du : new int[]{(w1 - 1) / 2, 0, w1 - 1}) if (window(-du, -dv, w1, height)) return p;
+         p.note = "Тут вікно не вміщається: потрібна рівна стіна.";
+         return p;
+      }
+      boolean drag = true;
       int margin = drag ? 0 : 1, w = style == 5 ? 1 : Math.min(width, u1 - u0 + 1 - 2 * margin), h = height;
       int room = u1 - u0 + 1 - 2 * margin, unit = w + Math.max(style == 1 ? 2 + (gap > 2 ? 1 : 0) : 1, gap);
       if (style == 4) {

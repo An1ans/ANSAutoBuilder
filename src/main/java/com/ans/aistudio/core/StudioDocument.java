@@ -322,23 +322,35 @@ public class StudioDocument {
       this.hasSelection = false;
    }
 
-   public int replaceBlock(BlockEntry blockEntry57, BlockEntry blockEntry58) {
-      int value226 = 0;
+   public int replaceBlock(BlockEntry from, BlockEntry to) {
+      int count = 0;
       this.beginAction("Replace Block");
 
-      for (int index297 = 0; index297 < this.height; index297++) {
-         for (int index298 = 0; index298 < this.length; index298++) {
-            for (int index299 = 0; index299 < this.width; index299++) {
-               if (this.getBlock(index299, index297, index298).equals(blockEntry57)) {
-                  this.setBlockWithHistory(index299, index297, index298, blockEntry58);
-                  value226++;
+      for (int y = 0; y < this.height; y++) {
+         for (int z = 0; z < this.length; z++) {
+            for (int x = 0; x < this.width; x++) {
+               BlockEntry old = this.getBlock(x, y, z);
+               // stairs, slabs and logs are one material whichever way they lie
+               if (old.block == from.block && (old.meta & ~turnBits(from)) == (from.meta & ~turnBits(from))) {
+                  BlockEntry next = turnBits(old) != 0 && turnBits(old) == turnBits(to) ? new BlockEntry(to.block, to.meta & ~turnBits(to) | old.meta & turnBits(old)) : to;
+                  if (!next.equals(old)) {
+                     this.setBlockWithHistory(x, y, z, next);
+                     count++;
+                  }
                }
             }
          }
       }
 
       this.commitAction();
-      return value226;
+      return count;
+   }
+
+   /** The meta bits that only say which way a block lies. */
+   private static int turnBits(BlockEntry b) {
+      if (b.block instanceof net.minecraft.block.BlockStairs) return 7;
+      if (b.block instanceof net.minecraft.block.BlockSlab && !b.block.isOpaqueCube()) return 8;
+      return b.block instanceof net.minecraft.block.BlockRotatedPillar ? 12 : 0;
    }
 
    public void rotateY90() {

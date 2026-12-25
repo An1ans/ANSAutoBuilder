@@ -91,9 +91,9 @@ public class Viewport3DRenderer {
    }
 
    private float getBaseScale(StudioDocument studioDocument, int index, int index2) {
-      double tilt = Math.toRadians(this.pitch);
       double across = Math.max(1.0, Math.hypot(studioDocument.getWidth(), studioDocument.getLength()));
-      double up = studioDocument.getHeight() * Math.cos(tilt) + across * Math.abs(Math.sin(tilt));
+      // the same scale at every tilt, so turning never makes the build jump
+      double up = Math.hypot(studioDocument.getHeight(), across * 0.7);
       return (float)Math.min(index * 0.92 / across, index2 * 0.88 / up) * this.zoom;
    }
 

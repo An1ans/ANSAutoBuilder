@@ -66,7 +66,7 @@ public final class StudioLayout {
       }
 
       if (!flag) {
-         int[] intArray2 = flag2 ? new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109} : new int[]{140, 109, 100, 101, 103, 107, 108, 143, 142, 145, 146, 147, 148, 149, 150, 151};
+         int[] intArray2 = flag2 ? new int[]{100, 101, 102, 103, 104, 105, 106, 107, 108, 109} : new int[]{140, 109, 100, 101, 102, 103, 107, 108, 143, 142, 145, 146, 147, 148, 149, 150, 151};
          String[] string3 = new String[]{"Пензель", "Гумка", "Лінія", "Бокс", "Рамка", "Диск", "Кільце", "Заливка", "Піпетка", "Виділення"};
          int index11 = this.labels ? Math.min(28, (this.barY - 74) / intArray2.length) : Math.min(30, (this.barY - 60) / ((intArray2.length + 1) / 2));
 

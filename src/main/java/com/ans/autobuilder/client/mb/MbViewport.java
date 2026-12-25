@@ -308,8 +308,8 @@ public final class MbViewport {
                   continue;
                }
                try {
-                  // casings and frames lose whole sides in the mod renderers of some packs, so these cubes are drawn here
-                  if (!c.block.hasTileEntity(c.meta) && (gtCube(c.block) || c.block.isOpaqueCube() && c.block.getRenderType() == 0)) {
+                  // mod renderers lose whole sides in some packs, so every full cube without a tile is drawn from its textures
+                  if (!c.block.hasTileEntity(c.meta) && c.block.getRenderBlockPass() == 0 && fullCube(c.block)) {
                      if (pass != 0 || plainCube(access, c)) continue;
                   }
                   render.renderBlockByRenderType(c.block, c.x + ORIGIN, c.y + ORIGIN, c.z + ORIGIN);
@@ -326,12 +326,9 @@ public final class MbViewport {
       }
    }
 
-   /** GregTech casings (GT++ ones extend them) and frame boxes, told apart by class so no new dependency is needed. */
-   private static boolean gtCube(Block block) {
-      for (Class<?> k = block.getClass(); k != null; k = k.getSuperclass()) {
-         if (k.getName().equals("gregtech.common.blocks.BlockFrameBox") || k.getName().startsWith("gregtech.common.blocks.BlockCasings")) return true;
-      }
-      return false;
+   private static boolean fullCube(Block b) {
+      b.setBlockBoundsForItemRender();
+      return b.getBlockBoundsMinX() == 0 && b.getBlockBoundsMinY() == 0 && b.getBlockBoundsMinZ() == 0 && b.getBlockBoundsMaxX() == 1 && b.getBlockBoundsMaxY() == 1 && b.getBlockBoundsMaxZ() == 1;
    }
 
    /** A frame box icon is grey: the material colours it. */

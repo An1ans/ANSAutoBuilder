@@ -39,8 +39,8 @@ final class SmartTools {
       "Рівні ряди вікон на стіні", "Дерева, кущі, клумби, каміння", "Повторити виділене вздовж лінії", "Прикрасити фасад: цоколь, карниз, рами, ліхтарі, плющ"
    };
    private static final String[] HOW = {
-      "ЛКМ  точки шляху    Enter  збудувати    Backspace  крок назад", "ЛКМ  кути стіни    Enter  збудувати    Backspace  крок назад",
-      "Наведи на верх будівлі    ЛКМ  поставити дах", "Наведи на стіну    ЛКМ  уся стіна, потягнути  ділянка", "Наведи на траву    ЛКМ  посадити",
+      "ЛКМ  точки шляху    подвійний клік  збудувати    Backspace  крок назад", "ЛКМ  кути стіни    подвійний клік  збудувати    Backspace  крок назад",
+      "ЛКМ на верху будівлі  дах по контуру, потягнути  дах над прямокутником", "ЛКМ на стіні  одне вікно, потягнути  ряди вікон", "Наведи на траву    ЛКМ  посадити",
       "Виділи частину, тоді ЛКМ  точки лінії    Enter  збудувати", "Прикрашає виділене або всю сцену    Enter  збудувати"
    };
    private static final int[][] ICONS = {
@@ -166,6 +166,9 @@ final class SmartTools {
       }
    }
 
+   private long clicked;
+   private int clickX, clickY;
+
    boolean click(int mx, int my, int button) {
       if (g.activeTab != 0 || g.focusMode && !inView(mx, my)) return false;
       if (g.inspector == 3 && !g.focusMode) for (Knob k : knobs()) if (k.over(mx, my)) {
@@ -190,7 +193,12 @@ final class SmartTools {
          points.add(hover);
       } else if (byPoints(t)) {
          int n = points.size();
-         if (n > 1 && same(points.get(n - 1), hover)) {
+         // a double click finishes even when the second one lands on the next cell
+         boolean twice = System.currentTimeMillis() - clicked < 400 && Math.abs(mx - clickX) + Math.abs(my - clickY) < 8;
+         clicked = System.currentTimeMillis();
+         clickX = mx;
+         clickY = my;
+         if (n > 1 && (twice || same(points.get(n - 1), hover))) {
             pressed = null;
             build();
          } else if (n == 0 || !same(points.get(n - 1), hover)) points.add(hover);
@@ -286,9 +294,10 @@ final class SmartTools {
          return FIGURES.build(doc, a, b);
       }
       if (byPoints(t)) {
+         if (points.isEmpty()) return null;
          List<int[]> way = new ArrayList<>(points);
          if (hover != null && (way.isEmpty() || !same(way.get(way.size() - 1), hover))) way.add(hover);
-         return way.isEmpty() ? null : t == ROAD ? ROADS.build(doc, way) : t == WALL ? WALLS.build(doc, way) : ROWS.build(doc, way);
+         return t == ROAD ? ROADS.build(doc, way) : t == WALL ? WALLS.build(doc, way) : ROWS.build(doc, way);
       }
       if (hover == null) return t == ROOF && doc.hasSelection ? ROOFS.build(doc, null) : null;
       if (t == BRUSH) {
@@ -296,7 +305,7 @@ final class SmartTools {
          if (!stroke) cells.add(hover);
          return Figure.stroke(doc, cells, size, ball, repaint, mix());
       }
-      if (t == ROOF) return ROOFS.build(doc, hover);
+      if (t == ROOF) return ROOFS.build(doc, pressed == null ? hover : pressed, pressed != null && !same(pressed, hover) ? hover : null);
       if (t == GARDEN) return GARDENS.build(doc, hover);
       int[] from = pressed == null ? hover : pressed;
       boolean flat = pressed != null && !same(pressed, hover) && ((side & 1) == 1 ? pressed[0] == hover[0] : pressed[2] == hover[2]);

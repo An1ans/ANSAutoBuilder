@@ -1645,7 +1645,7 @@ public class GuiAnsStudio extends GuiScreen {
                                     this.flat = !this.flat;
                                     this.mode3D = 1;
                                     if (!this.flat
-                                       && (this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.LINE || this.activeTool == ToolType.RECT_HOLLOW)
+                                       && (this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.RECT_HOLLOW)
                                        )
                                      {
                                        this.activeTool = ToolType.BRUSH;
@@ -1659,7 +1659,7 @@ public class GuiAnsStudio extends GuiScreen {
                                  } else {
                                     if (id2 >= 140 && id2 <= 143) {
                                        this.flat = false;
-                                       if (this.activeTool == ToolType.LINE || this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.RECT_HOLLOW) {
+                                       if (this.activeTool == ToolType.CIRCLE || this.activeTool == ToolType.CIRCLE_HOLLOW || this.activeTool == ToolType.RECT_HOLLOW) {
                                           this.activeTool = ToolType.BRUSH;
                                        }
                                     }
@@ -2651,7 +2651,18 @@ public class GuiAnsStudio extends GuiScreen {
                         this.building3D = true;
                         this.smart.build();
                         this.building3D = false;
-                           } else {
+                     } else if (this.activeTool == ToolType.LINE) {
+                        this.doc.beginAction("Лінія");
+                        int dx = this.buildCurX - this.buildStartX, dy = this.buildCurY - this.buildStartY, dz = this.buildCurZ - this.buildStartZ;
+                        int steps = Math.max(1, Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz))));
+                        for (int i = 0; i <= steps; i++) {
+                           this.doc.setBlockWithSymmetry(this.buildStartX + Math.round((float)dx * i / steps), this.buildStartY + Math.round((float)dy * i / steps),
+                              this.buildStartZ + Math.round((float)dz * i / steps), this.activeBlock);
+                        }
+                        this.doc.commitAction();
+                        this.cachedStats = StudioStats.compute(this.doc);
+                        this.statusText = "Лінія: " + (steps + 1) + " блоків    Ctrl+Z  скасувати";
+                     } else {
                         this.doc.beginAction("Гумка");
 
                         for (int index4 = min3; index4 <= max3; index4++) {
@@ -2714,7 +2725,15 @@ public class GuiAnsStudio extends GuiScreen {
                      return;
                   }
 
-                  this.viewport3D.zoom = Math.max(0.25F, Math.min(5.0F, this.viewport3D.zoom * (eventDWheel > 0 ? 1.15F : 0.87F)));
+                  // zoom towards the cursor
+                  float next = Math.max(0.25F, Math.min(5.0F, this.viewport3D.zoom * (eventDWheel > 0 ? 1.15F : 0.87F))), by = next / this.viewport3D.zoom;
+                  int[] view = this.getViewport3DRect();
+                  int mx = Mouse.getEventX() * this.width / this.mc.displayWidth, my = this.height - Mouse.getEventY() * this.height / this.mc.displayHeight - 1;
+                  if (mx >= view[0] && my >= view[1] && mx < view[0] + view[2] && my < view[1] + view[3]) {
+                     this.viewport3D.panX += (mx - view[0] - view[2] * 0.5F - this.viewport3D.panX) * (1 - by);
+                     this.viewport3D.panY += (my - view[1] - view[3] * 0.5F - this.viewport3D.panY) * (1 - by);
+                  }
+                  this.viewport3D.zoom = next;
                }
             }
          }
