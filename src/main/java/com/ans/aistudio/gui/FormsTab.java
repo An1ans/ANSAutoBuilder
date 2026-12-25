@@ -33,7 +33,7 @@ import org.lwjgl.opengl.GL11;
 
 /** The forms tab: the list on the left, the form in 3D, its size and blocks on the right. */
 final class FormsTab {
-   private static final int BACK = 3000, NEXT = 3001, SIZE = 3010, HOLLOW = 3020, LOOK = 3021, MIX = 3022, RANDOM = 3023, ADD = 3030, OPEN = 3031, SCHEMATICA = 3032, SAVE = 3033, FILE = 3040, NICK = 3041, PART = 3050;
+   private static final int BACK = 3000, NEXT = 3001, SIZE = 3010, HOLLOW = 3020, LOOK = 3021, MIX = 3022, RANDOM = 3023, ADD = 3030, OPEN = 3031, SCHEMATICA = 3032, SAVE = 3033, FILE = 3040, NICK = 3041, PART = 3050, VARIANTS = 3060, CHAOS = 3061, CALM = 3062;
    /** Two entries that make a scheme from the player's own picture instead of a generator. */
    private static final String PICTURE = "Картинка з файлу", STATUE = "Статуя гравця";
    private static final String[][] SELF = {{"Стіна", "Підлога"}, {"За ніком"}};
@@ -93,6 +93,33 @@ final class FormsTab {
       mixes = null;
    }
 
+   /** Gives every solid part its own random set of blocks of a close colour. */
+   private void chaos() {
+      List<BlockEntry> all = new ArrayList<>();
+      for (BlockEntry b : com.ans.autobuilder.client.gui.GuiRegistryBlockPicker.find(""))
+         if (b.block.isOpaqueCube() && !b.block.hasTileEntity(b.meta) && !(b.block instanceof net.minecraft.block.BlockFalling)) all.add(b);
+      if (all.isEmpty()) return;
+      java.util.Random random = new java.util.Random();
+      // glass, light, plants and liquids keep doing their job
+      java.util.EnumSet<Part> keep = java.util.EnumSet.of(Part.GLASS, Part.LIGHT, Part.WATER, Part.LAVA, Part.LEAF, Part.FLOWER, Part.FENCE, Part.GRASS, Part.SOIL);
+      for (Part part : params.parts()) {
+         if (keep.contains(part)) continue;
+         BlockEntry main = all.get(random.nextInt(all.size()));
+         int colour = main.block.getMapColor(main.meta).colorValue;
+         List<BlockEntry> near = new ArrayList<>();
+         for (BlockEntry b : all) if (b != main && distance(b.block.getMapColor(b.meta).colorValue, colour) < 1600) near.add(b);
+         List<FormPalette.Share> mix = new ArrayList<>();
+         mix.add(new FormPalette.Share(main, 6));
+         for (int weight = 2; weight > 0 && !near.isEmpty(); weight--) mix.add(new FormPalette.Share(near.remove(random.nextInt(near.size())), weight));
+         params.palette.own.put(part, mix);
+      }
+   }
+
+   private static int distance(int a, int b) {
+      int r = (a >> 16 & 255) - (b >> 16 & 255), g = (a >> 8 & 255) - (b >> 8 & 255), bl = (a & 255) - (b & 255);
+      return r * r + g * g + bl * bl;
+   }
+
    private UiTheme.FlatButton button(List<GuiButton> to, int id, int x, int y, int w, int h, String title, String hint) {
       UiTheme.FlatButton button = new UiTheme.FlatButton(id, x, y, w, h, title, UiTheme.ACCENT_CYAN);
       button.hint = hint;
@@ -124,6 +151,7 @@ final class FormsTab {
       if (variants().length > 1) {
          button(to, BACK, x, y, 16, row - 1, "‹", "Попередній вигляд, стрілка ліворуч");
          button(to, NEXT, x + w - 16, y, 16, row - 1, "›", "Наступний вигляд, стрілка праворуч");
+         if (self < 0) button(to, VARIANTS, x + 18, y, w - 36, row - 1, params.type.variants[params.variant] + "  ▾", "Усі вигляди з картинками");
       }
       y += row;
       GuiTextField typed = text;
@@ -153,7 +181,9 @@ final class FormsTab {
          if (hollow || look) y += row;
          button(to, MIX, x, y + 11, half, row - 1, "Інша суміш", "Наступний набір споріднених блоків");
          button(to, RANDOM, x + half + 2, y + 11, w - half - 2, row - 1, params.palette.random ? "Мішати: так" : "Мішати: ні", "Випадково чергувати споріднені блоки або брати лише головний").active = params.palette.random;
-         blocksTop = y + 11 + row;
+         button(to, CHAOS, x, y + 11 + row, params.palette.own.isEmpty() ? w : half, row - 1, "Випадково", "Кожна частина отримує інші споріднені за кольором блоки, і з модів теж");
+         if (!params.palette.own.isEmpty()) button(to, CALM, x + half + 2, y + 11 + row, w - half - 2, row - 1, "Скинути", "Повернути звичайні блоки");
+         blocksTop = y + 11 + 2 * row;
          parts.clear();
          parts.addAll(params.parts());
       } else {
@@ -332,6 +362,17 @@ final class FormsTab {
       else if (id >= SIZE && id < SIZE + 8) resize((id - SIZE) / 2, (id - SIZE) % 2 == 0 ? -1 : 1);
       else if (id == HOLLOW) {
          params.hollow = !params.hollow;
+         make();
+      } else if (id == VARIANTS) {
+         mc.displayGuiScreen(new GuiFormVariants(studio, params, i -> {
+            params.vary(i);
+            make();
+         }));
+      } else if (id == CHAOS) {
+         chaos();
+         make();
+      } else if (id == CALM) {
+         params.palette.own.clear();
          make();
       } else if (id == LOOK) {
          params.seed++;
@@ -521,7 +562,7 @@ final class FormsTab {
       }
 
       int choice = self < 0 ? params.variant : selfVariant, edge = variants().length > 1 ? 18 : 0;
-      DarkPurpleStyle.label(font.trimStringToWidth(variants()[choice], w - 2 * edge), x + edge, 31, w - 2 * edge, row - 1, UiTheme.TEXT_PRIMARY);
+      if (self >= 0 || edge == 0) DarkPurpleStyle.label(font.trimStringToWidth(variants()[choice], w - 2 * edge), x + edge, 31, w - 2 * edge, row - 1, UiTheme.TEXT_PRIMARY);
       if (text != null) {
          font.drawString(self < 0 ? "Текст" : "Нік", x, text.yPosition + 3, UiTheme.TEXT_MUTED);
          DarkPurpleStyle.field(text);
