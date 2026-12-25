@@ -33,6 +33,8 @@ public class DupeTest {
         check(ModTileCompat.resolveItemStacks(Blocks.carrots, 0, null).get(0).getItem() == net.minecraft.init.Items.carrot, "carrots");
         check(ModTileCompat.resolveItemStacks(Blocks.lit_furnace, 0, null).get(0).getItem() == net.minecraft.item.Item.getItemFromBlock(Blocks.furnace), "lit furnace");
         check(ModTileCompat.isSecondHalf(Blocks.wooden_door, 8) && !ModTileCompat.isSecondHalf(Blocks.wooden_door, 1), "door halves");
+        check(ModTileCompat.firstHalf(5, 9, 7, Blocks.wooden_door, 8).equals(new net.minecraft.util.ChunkCoordinates(5, 8, 7)), "door bottom");
+        check(ModTileCompat.firstHalf(5, 9, 8, Blocks.bed, 8).equals(new net.minecraft.util.ChunkCoordinates(5, 9, 7)), "bed foot");
         System.out.println("dupe checks OK");
     }
 

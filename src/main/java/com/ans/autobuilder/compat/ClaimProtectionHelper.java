@@ -72,7 +72,7 @@ public class ClaimProtectionHelper {
          checkedSU = true;
          try {
             Class<?> suClass = Class.forName("serverutils.data.ClaimedChunks");
-            // ServerUtilities 2.4.22: blockBlockEditing(EntityPlayer, int dim, int x, int y, int z) returns TRUE when BLOCKED
+            // ServerUtilities 2.4.22-2.5.13: blockBlockEditing(player, x, y, z, meta) returns TRUE when BLOCKED; the world is the player's
             suBlockEditingMethod = suClass.getMethod(
                "blockBlockEditing", EntityPlayer.class, int.class, int.class, int.class, int.class
             );
@@ -106,7 +106,7 @@ public class ClaimProtectionHelper {
                   return !ModConfig.requireServerUtilities;
                }
             }
-            Object blocked = suBlockEditingMethod.invoke(target, player, world.provider.dimensionId, x, y, z);
+            Object blocked = suBlockEditingMethod.invoke(target, player, x, y, z, 0);
             if (blocked instanceof Boolean) {
                return !((Boolean)blocked);
             }

@@ -191,7 +191,7 @@ public class GuiSettings extends GuiScreen {
 
    public void drawScreen(int value, int value2, float amount) {
       DarkPurpleStyle.drawOrnatePanel(this.panelX, this.panelY, this.panelW, this.panelH);
-      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.9.1 BETA", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
+      this.drawCenteredString(this.fontRendererObj, "ANS AutoBuilder · 1.9.2 BETA", this.panelX + this.panelW / 2, this.panelY + 12, DarkPurpleStyle.TEXT_PRIMARY);
       String text = String.format("Прозорість голограми: §e%.0f%%", ModConfig.hologramAlpha * 100.0F);
       this.fontRendererObj.drawString(text, this.alphaSliderX, this.alphaSliderY - 12, DarkPurpleStyle.TEXT_PRIMARY);
       this.drawSlider(this.alphaSliderX, this.alphaSliderY, this.sliderW, this.sliderH, (ModConfig.hologramAlpha - 0.1F) / 0.9F, DarkPurpleStyle.ACCENT_GLOW);

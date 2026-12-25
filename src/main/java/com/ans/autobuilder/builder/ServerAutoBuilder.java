@@ -46,6 +46,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 import java.util.Map.Entry;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
@@ -67,6 +68,8 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatStyle;
+import net.minecraft.util.ChunkCoordinates;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 
@@ -1107,11 +1110,8 @@ public class ServerAutoBuilder {
                                              }
                                           }
                                        } else {
-                                          if (buildJob.activeCraftLink != null) {
-                                             if (!buildJob.activeCraftLink.isDone() && !buildJob.activeCraftLink.isCanceled()) {
-                                                continue;
-                                             }
-
+                                          // A running craft does not stop the build: AE2 delivers finished items one by one.
+                                          if (buildJob.activeCraftLink != null && (buildJob.activeCraftLink.isDone() || buildJob.activeCraftLink.isCanceled())) {
                                              buildJob.activeCraftLink = null;
                                           }
 
@@ -1314,7 +1314,46 @@ public class ServerAutoBuilder {
       }
    }
 
+   /** Skips door tops and bed heads whose first half is neither standing nor still to be built. */
+   private boolean skipOrphanHalves(World world, ServerAutoBuilder.BuildJob buildJob) {
+      List<ServerAutoBuilder.BuildBlock> seconds = new ArrayList<>();
+      Set<ChunkCoordinates> pending = new HashSet<>();
+      for (ServerAutoBuilder.BuildBlock buildBlock : buildJob.queue) {
+         if (!buildBlock.done) {
+            if (ModTileCompat.isSecondHalf(Block.getBlockById(buildBlock.blockId), buildBlock.meta)) {
+               seconds.add(buildBlock);
+            } else {
+               pending.add(new ChunkCoordinates(buildBlock.x, buildBlock.y, buildBlock.z));
+            }
+         }
+      }
+
+      boolean skipped = false;
+      for (ServerAutoBuilder.BuildBlock buildBlock : seconds) {
+         Block block = Block.getBlockById(buildBlock.blockId);
+         ChunkCoordinates first = ModTileCompat.firstHalf(buildBlock.x, buildBlock.y, buildBlock.z, block, buildBlock.meta);
+         if (!pending.contains(first)
+            && world.blockExists(first.posX, first.posY, first.posZ)
+            && !ModTileCompat.hasFirstHalf(world, buildBlock.x, buildBlock.y, buildBlock.z, block, buildBlock.meta)) {
+            buildBlock.done = true;
+            buildJob.skippedCount++;
+            buildJob.remainingCount--;
+            this.recordCompletion(buildJob, buildBlock);
+            dirty = true;
+            skipped = true;
+         }
+      }
+      return skipped;
+   }
+
    private void stopForMissingSupport(EntityPlayerMP player, ServerAutoBuilder.BuildJob buildJob, ServerAutoBuilder.BuildBlock buildBlock) {
+      if (this.skipOrphanHalves(player.worldObj, buildJob)) {
+         buildJob.index = 0;
+         buildJob.madeProgressThisPass = false;
+         buildJob.lastDeferredSupportBlock = null;
+         return;
+      }
+
       buildJob.retryAtMs = System.currentTimeMillis() + 3000L;
       if (buildJob.waitReason.isEmpty()) {
          buildJob.waitReason = "Очікування опори/чанку/матеріалу";
@@ -1656,6 +1695,7 @@ public class ServerAutoBuilder {
       Integer value2 = buildJob.remainingByType.get(demandKey(buildBlock));
       int value3 = value > 1 ? 1 : Math.max(1, value2 == null ? 1 : value2);
       if (text == null
+         && buildJob.activeCraftLink == null
          && !buildJob.outstandingCrafts.pending(craftWaitItemKey, System.currentTimeMillis())
          && AE2Helper.canAccess(buildJob.hasMeKey, buildJob.meSecurityKey, player, buildJob.meHandle, SecurityPermissions.CRAFT)
          && AE2Helper.isCraftableInME(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle)) {
