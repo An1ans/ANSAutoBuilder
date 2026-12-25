@@ -93,31 +93,15 @@ final class FormsTab {
       mixes = null;
    }
 
-   /** Gives every solid part its own random set of blocks of a close colour. */
-   private void chaos() {
-      List<BlockEntry> all = new ArrayList<>();
-      for (BlockEntry b : com.ans.autobuilder.client.gui.GuiRegistryBlockPicker.find(""))
-         if (b.block.isOpaqueCube() && !b.block.hasTileEntity(b.meta) && !(b.block instanceof net.minecraft.block.BlockFalling)) all.add(b);
-      if (all.isEmpty()) return;
-      java.util.Random random = new java.util.Random();
-      // glass, light, plants and liquids keep doing their job
-      java.util.EnumSet<Part> keep = java.util.EnumSet.of(Part.GLASS, Part.LIGHT, Part.WATER, Part.LAVA, Part.LEAF, Part.FLOWER, Part.FENCE, Part.GRASS, Part.SOIL);
-      for (Part part : params.parts()) {
-         if (keep.contains(part)) continue;
-         BlockEntry main = all.get(random.nextInt(all.size()));
-         int colour = main.block.getMapColor(main.meta).colorValue;
-         List<BlockEntry> near = new ArrayList<>();
-         for (BlockEntry b : all) if (b != main && distance(b.block.getMapColor(b.meta).colorValue, colour) < 1600) near.add(b);
-         List<FormPalette.Share> mix = new ArrayList<>();
-         mix.add(new FormPalette.Share(main, 6));
-         for (int weight = 2; weight > 0 && !near.isEmpty(); weight--) mix.add(new FormPalette.Share(near.remove(random.nextInt(near.size())), weight));
-         params.palette.own.put(part, mix);
-      }
-   }
+   private int worn = -1;
 
-   private static int distance(int a, int b) {
-      int r = (a >> 16 & 255) - (b >> 16 & 255), g = (a >> 8 & 255) - (b >> 8 & 255), bl = (a & 255) - (b & 255);
-      return r * r + g * g + bl * bl;
+   /** A random set of blocks that belong together; never the same one twice in a row. */
+   private void chaos() {
+      java.util.Random random = new java.util.Random();
+      int next = random.nextInt(FormPalette.sets() - (worn < 0 ? 0 : 1));
+      worn = worn >= 0 && next >= worn ? next + 1 : next;
+      params.palette.own.clear();
+      params.palette.wear(worn, params.parts());
    }
 
    private UiTheme.FlatButton button(List<GuiButton> to, int id, int x, int y, int w, int h, String title, String hint) {
@@ -181,7 +165,7 @@ final class FormsTab {
          if (hollow || look) y += row;
          button(to, MIX, x, y + 11, half, row - 1, "Інша суміш", "Наступний набір споріднених блоків");
          button(to, RANDOM, x + half + 2, y + 11, w - half - 2, row - 1, params.palette.random ? "Мішати: так" : "Мішати: ні", "Випадково чергувати споріднені блоки або брати лише головний").active = params.palette.random;
-         button(to, CHAOS, x, y + 11 + row, params.palette.own.isEmpty() ? w : half, row - 1, "Випадково", "Кожна частина отримує інші споріднені за кольором блоки, і з модів теж");
+         button(to, CHAOS, x, y + 11 + row, params.palette.own.isEmpty() ? w : half, row - 1, "Випадково", "Новий набір блоків одного стилю: стіни, дах, обрамлення і балки разом");
          if (!params.palette.own.isEmpty()) button(to, CALM, x + half + 2, y + 11 + row, w - half - 2, row - 1, "Скинути", "Повернути звичайні блоки");
          blocksTop = y + 11 + 2 * row;
          parts.clear();

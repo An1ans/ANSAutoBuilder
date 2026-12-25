@@ -53,6 +53,13 @@ public class FormsTest {
          check(normal >= 20, type + " " + v + " is almost empty: " + normal);
          made++;
       }
+      // Every matched set dresses all eight parts, with blocks that exist.
+      for (int set = 0; set < FormPalette.sets(); set++) {
+         FormPalette worn = new FormPalette();
+         worn.wear(set, java.util.Arrays.asList(FormSketch.Part.values()));
+         check(worn.own.size() == 8, "set " + set + ": parts " + worn.own.size());
+         for (java.util.List<FormPalette.Share> mix : worn.own.values()) check(!mix.isEmpty(), "set " + set + ": no blocks");
+      }
       // Every block name in every theme exists.
       for (AdvancedGenerators.GenType type : AdvancedGenerators.GenType.values()) for (int theme = 0; theme < 8; theme++) {
          p.palette.theme = theme;

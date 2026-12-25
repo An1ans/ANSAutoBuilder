@@ -603,8 +603,15 @@ final class SmartTools {
                   "Кам'яний цоколь унизу", "Стовпи на кутах", "Карниз під дахом", "Рами, підвіконня, віконниці", "Балки на поверхах", "Ліхтарі біля дверей і вздовж стін", "Потертий і мохнатий камінь", "Плющ, кущі та квіти"
                }[i]);
             }
-            choice(4, 0, Decorator.STYLES, () -> DECORATOR.style, v -> DECORATOR.style = v, "З чого робити декор");
-            number(5, 0, "Сила", () -> DECORATOR.power, v -> DECORATOR.power = v, 1, 3, "Скільки декору");
+            choice(4, 0, Decorator.STYLES, () -> DECORATOR.style, v -> {
+               DECORATOR.style = v;
+               DECORATOR.ownBase = DECORATOR.ownTrim = DECORATOR.ownBeam = null;
+            }, "З чого робити декор (скидає свої блоки)");
+            number(5, 0, "Густо", () -> DECORATOR.power, v -> DECORATOR.power = v, 1, 3, "Щільність декору: 1 мало, 3 багато");
+            block(6, 1, "Низ", () -> DECORATOR.ownBase == null ? BlockEntry.parse("minecraft:cobblestone") : DECORATOR.ownBase, b -> DECORATOR.ownBase = b, "Свій блок цоколя");
+            block(6, 2, "Кант", () -> DECORATOR.ownTrim == null ? BlockEntry.parse("minecraft:stonebrick") : DECORATOR.ownTrim, b -> DECORATOR.ownTrim = b, "Свій блок карнизів, кутів і рам (потрібні його сходи й плита)");
+            block(7, 1, "Балка", () -> DECORATOR.ownBeam == null ? BlockEntry.parse("minecraft:log:1") : DECORATOR.ownBeam, b -> DECORATOR.ownBeam = b, "Свій блок балок");
+            block(7, 2, "Світло", () -> DECORATOR.ownLight == null ? BlockEntry.parse("minecraft:glowstone") : DECORATOR.ownLight, b -> DECORATOR.ownLight = b, "Блок ліхтарів");
             flag(6, 0, before ? "До" : "Після", before, () -> before = !before, "Порівняти: будівля до і після декору");
             break;
          case BRUSH:

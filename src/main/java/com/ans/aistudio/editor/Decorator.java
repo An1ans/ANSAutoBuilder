@@ -16,16 +16,18 @@ import java.util.Set;
  */
 public final class Decorator {
    public static final String[] PARTS = {"Цоколь", "Кути", "Карниз", "Вікна", "Балки", "Ліхтарі", "Камінь", "Рослини"};
-   public static final String[] STYLES = {"Стиль: сам", "Камінь", "Дерево", "Піщаник", "Кварц", "Цегла"};
+   public static final String[] STYLES = {"Стиль: сам", "Камінь", "Дерево", "Піщаник", "Кварц", "Цегла", "Темний"};
    /** Base, corner, trim (needs stairs and a slab), beam. */
    private static final String[][] SETS = {
       null, {"cobblestone", "stonebrick:3", "stonebrick", "stonebrick"}, {"cobblestone", "log:1", "planks:1", "log:1"},
       {"stonebrick", "sandstone:2", "sandstone:2", "sandstone:1"}, {"double_stone_slab", "quartz_block:2", "quartz_block", "quartz_block:1"},
-      {"stonebrick", "stonebrick", "brick_block", "stonebrick"}
+      {"stonebrick", "stonebrick", "brick_block", "stonebrick"}, {"nether_brick", "obsidian", "nether_brick", "obsidian"}
    };
    private static final int LIMIT = 2_000_000;
    public final boolean[] parts = {true, true, true, true, true, true, true, true};
    public int power = 2, style;
+   /** The player's own blocks; null takes the block of the style. */
+   public BlockEntry ownBase, ownTrim, ownBeam, ownLight;
 
    private Plan p;
    private int x0, y0, z0, w, h, l;
@@ -218,12 +220,17 @@ public final class Decorator {
          String name = main.registryName;
          net.minecraft.block.material.Material m = main.block.getMaterial();
          pick = name.contains("sandstone") ? 3 : name.contains("quartz") || m == net.minecraft.block.material.Material.iron ? 4 : name.equals("minecraft:brick_block") ? 5
-            : name.contains("clay") || m == net.minecraft.block.material.Material.wood || m == net.minecraft.block.material.Material.cloth ? 2 : name.contains("stonebrick") || name.contains("cobble") ? 2 : 1;
+            : name.contains("nether") || name.contains("obsidian") || name.endsWith("clay:15") ? 6
+            // stone houses get timber, wooden and painted ones get a stone footing
+            : name.contains("stonebrick") || name.contains("cobble") || name.endsWith(":stone") ? 2 : m == net.minecraft.block.material.Material.wood || name.contains("clay") || m == net.minecraft.block.material.Material.cloth ? 2 : 1;
       }
       base = Materials.of(SETS[pick][0]);
       corner = Materials.of(SETS[pick][1]);
       trim = Materials.of(SETS[pick][2]);
       beam = Materials.of(SETS[pick][3]);
+      if (ownBase != null) base = ownBase;
+      if (ownTrim != null) trim = corner = ownTrim;
+      if (ownBeam != null) beam = ownBeam;
       if (main.equals(base)) base = Materials.of(main.equals(Materials.of("stonebrick")) ? "cobblestone" : "stonebrick");
       if (main.equals(corner)) corner = Materials.of("stonebrick:3");
    }
@@ -440,7 +447,12 @@ public final class Decorator {
          for (int[] o : lit) near |= Math.abs(o[0] - f.x) + Math.abs(o[1] - f.z) < (pass == 0 ? 2 : 12 - power * 2);
          if (near || !front(f, 0, Materials.stairs(trim, f.side + 2 & 3, true))) continue;
          int x = f.x + Turn.DX[f.side], z = f.z + Turn.DZ[f.side];
-         if (kind(x, f.y - 1, z) == 0 && p.at(x + x0, f.y - 1 + y0, z + z0).isAir()) put(x, f.y - 1, z, Materials.of("glowstone"));
+         // a lantern on a short chain under the bracket, or right under it when there is no room
+         int low = free(x, f.y - 2, z) && free(x, f.y - 1, z) && power > 1 ? f.y - 2 : f.y - 1;
+         if (free(x, low, z)) {
+            if (low == f.y - 2) put(x, f.y - 1, z, Materials.of("fence"));
+            put(x, low, z, ownLight != null ? ownLight : Materials.of("glowstone"));
+         }
          lit.add(new int[]{f.x, f.z});
       }
    }

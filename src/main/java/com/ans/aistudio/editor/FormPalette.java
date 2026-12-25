@@ -54,6 +54,40 @@ public final class FormPalette {
    public int seed = 1;
    public boolean random = true;
 
+   /** Sets that look right together: walls, trim, roof, floor, beams, fence, cloth, stripe. */
+   private static final String[][] SETS = {
+      {"stonebrick*8,stonebrick:2*2,cobblestone*1", "stonebrick:3", "planks:1*5,planks:5*1", "planks:1", "log:1", "fence", "wool:11", "wool:4"},
+      {"stonebrick*8,stonebrick:1*2,mossy_cobblestone*1", "cobblestone", "planks:5", "cobblestone", "log:1", "cobblestone_wall", "wool:13", "wool:12"},
+      {"cobblestone*6,stone*2,mossy_cobblestone*1", "planks:1", "planks:1", "planks", "log", "fence", "wool:14", "wool"},
+      {"planks*7,planks:2*2", "log", "planks:1", "planks:1", "log", "fence", "wool:13", "wool"},
+      {"planks:2*8,planks*1", "log:2", "planks:5", "planks", "log:2", "fence", "wool:11", "wool"},
+      {"planks:1*7,planks:5*2", "log:1", "planks:5", "planks", "log:1", "fence", "wool:14", "wool:4"},
+      {"quartz_block*9,stained_hardened_clay:0*1", "quartz_block:2", "stained_hardened_clay:11", "quartz_block:1", "quartz_block:2", "nether_brick_fence", "wool:11", "wool"},
+      {"quartz_block*8,snow*2", "quartz_block:1", "stained_hardened_clay:9", "stone", "quartz_block:2", "iron_bars", "wool:3", "wool"},
+      {"sandstone:2*7,sandstone*3", "sandstone:1", "planks:4", "sandstone:2", "log2", "fence", "wool:1", "wool:4"},
+      {"sandstone*6,stained_hardened_clay:0*2", "sandstone:2", "stained_hardened_clay:1*4,stained_hardened_clay:14*1", "planks", "planks:4", "fence", "wool:14", "wool:1"},
+      {"brick_block*8,stained_hardened_clay:14*1", "quartz_block", "nether_brick", "planks:1", "planks:5", "nether_brick_fence", "wool:15", "wool"},
+      {"brick_block*8,stained_hardened_clay*1", "stonebrick", "planks:5", "planks:1", "log:1", "iron_bars", "wool:12", "wool:4"},
+      {"nether_brick*8,stained_hardened_clay:15*1", "quartz_block", "stained_hardened_clay:14", "nether_brick", "obsidian", "nether_brick_fence", "wool:15", "wool:14"},
+      {"stained_hardened_clay:8*6,stone*2", "stained_hardened_clay:15", "stained_hardened_clay:7", "double_stone_slab:8", "iron_block", "iron_bars", "wool:4", "wool:15"},
+      {"stained_hardened_clay:0*9,quartz_block*1", "log:1", "planks:5", "planks:1", "log:1", "fence", "wool:11", "wool"},
+      {"stone*5,double_stone_slab:8*3", "stonebrick", "stained_hardened_clay:9", "stonebrick", "stonebrick:3", "cobblestone_wall", "wool:9", "wool"},
+   };
+   private static final Part[] SET_PARTS = {Part.WALL, Part.TRIM, Part.ROOF, Part.FLOOR, Part.BEAM, Part.FENCE, Part.CLOTH, Part.STRIPE};
+
+   public static int sets() {
+      return SETS.length;
+   }
+
+   /** Makes the parts wear one of the matched sets. */
+   public void wear(int set, Iterable<Part> parts) {
+      Map<Part, List<Share>> all = new EnumMap<>(Part.class);
+      StringBuilder text = new StringBuilder();
+      for (int i = 0; i < SET_PARTS.length; i++) text.append(SET_PARTS[i]).append('=').append(SETS[set][i]).append(';');
+      read(all, text.toString());
+      for (Part part : parts) if (all.containsKey(part)) own.put(part, all.get(part));
+   }
+
    private static String[][] themes(AdvancedGenerators.GenType type) {
       return type.wild ? WILD : BUILT;
    }
