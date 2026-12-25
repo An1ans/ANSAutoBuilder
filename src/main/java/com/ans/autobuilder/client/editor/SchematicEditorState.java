@@ -622,7 +622,7 @@ public class SchematicEditorState {
                                        if (block2 != null) {
                                           schematic2.setBlock(value13 + index8, value14 + index7, value15 + index9, block2, blockCell.meta);
                                           if (blockCell.tileNbt != null) {
-                                             GtnhPresets.attachTileEntity(schematic2, value13 + index8, value14 + index7, value15 + index9, block2, blockCell.meta, blockCell.tileNbt);
+                                             GtBlocks.attachTileEntity(schematic2, value13 + index8, value14 + index7, value15 + index9, block2, blockCell.meta, blockCell.tileNbt);
                                           }
                                        }
                                     }
@@ -751,7 +751,7 @@ public class SchematicEditorState {
                         if (block2 != null) {
                            schematic2.setBlock(index2, index, index3, block2, blockCell.meta);
                            if (blockCell.tileNbt != null) {
-                              GtnhPresets.attachTileEntity(schematic2, index2, index, index3, block2, blockCell.meta, blockCell.tileNbt);
+                              GtBlocks.attachTileEntity(schematic2, index2, index, index3, block2, blockCell.meta, blockCell.tileNbt);
                            }
                         }
                      }

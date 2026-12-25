@@ -90,6 +90,11 @@ public class GuiStyledSave extends GuiScreenBase {
       this.tfFilename.setText(text);
       this.btnSave = new DarkPurpleStyle.StyledButton(4, this.panelX + 20, this.panelY + this.panelH - 32, 160, 22, "Зберегти схему", true);
       this.buttonList.add(this.btnSave);
+      DarkPurpleStyle.StyledButton toMultiblocks = new DarkPurpleStyle.StyledButton(
+         9, this.panelX + 190, this.panelY + 148, 150, 20, "У мультиблоки GT", false
+      );
+      toMultiblocks.enabled = com.ans.autobuilder.client.mb.GuiMultiblocks.available();
+      this.buttonList.add(toMultiblocks);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(5, this.panelX + this.panelW - 150, this.panelY + this.panelH - 32, 130, 22, "Назад", false));
    }
 
@@ -119,6 +124,14 @@ public class GuiStyledSave extends GuiScreenBase {
          this.syncPointsFromFields();
       } else {
          switch (guiButton.id) {
+            case 9:
+               this.syncPointsFromFields();
+               boolean stored = com.ans.autobuilder.client.mb.MbEngine.saveRegion(
+                  this.mc.theWorld, ClientProxy.pointMin, ClientProxy.pointMax, stripKnownExt(this.tfFilename.getText().trim()));
+               this.mc.thePlayer.addChatMessage(new ChatComponentText(stored
+                  ? "§a[ANS AutoBuilder]§f Збережено в мультиблоки GT → «Мої шаблони»."
+                  : "§c[ANS AutoBuilder]§f Не збережено: порожня або завелика область."));
+               return;
             case 8:
                syncPointsFromFields();
                com.ans.autobuilder.client.ClientEventHandler.beginSelection(this);

@@ -4,7 +4,6 @@ import com.ans.autobuilder.client.editor.MultiblockHighlighter;
 import com.ans.autobuilder.client.editor.SchematicEditorState;
 import com.ans.autobuilder.client.gui.BuilderHub;
 import com.ans.autobuilder.client.gui.GuiCableTierSwap;
-import com.ans.autobuilder.client.gui.GuiGtnhPresets;
 import com.ans.autobuilder.client.gui.GuiSchematicEditor;
 import com.ans.autobuilder.client.gui.GuiSettings;
 import com.ans.autobuilder.client.gui.GuiStyledMaterials;
@@ -63,7 +62,7 @@ public class KeybindHandler {
       keyOpenSettings = register(0, "Відкрити налаштування");
       keyOpenMaterials = register(0, "Відкрити матеріали");
       keyOpenTasks = register(0, "Відкрити проєкти / завдання");
-      keyOpenPresets = register(0, "Відкрити пресети GTNH");
+      keyOpenPresets = register(0, "Відкрити мультиблоки GT");
       keyOpenCableTiers = register(0, "Відкрити тіри кабелів/труб");
       keyUndo = register(0, "Редактор: Відмінити (Undo)");
       keyRedo = register(0, "Редактор: Повернути (Redo)");
@@ -106,7 +105,7 @@ public class KeybindHandler {
          } else if (keyOpenTasks.isPressed()) {
             minecraft2.displayGuiScreen(new GuiTaskManager(null));
          } else if (keyOpenPresets.isPressed()) {
-            minecraft2.displayGuiScreen(new GuiGtnhPresets(null));
+            com.ans.autobuilder.client.mb.GuiMultiblocks.open(null);
          } else if (keyOpenCableTiers.isPressed()) {
             minecraft2.displayGuiScreen(new GuiCableTierSwap(null, false));
          } else if (keyUndo.isPressed()) {

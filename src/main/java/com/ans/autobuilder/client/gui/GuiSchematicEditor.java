@@ -97,7 +97,7 @@ public class GuiSchematicEditor extends GuiScreen {
       this.buttonList.add(this.btnUndo);
       this.buttonList.add(this.btnRedo);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(23, this.panelX + 144, value, 102, 18, "Кабелі/труби ↑↓", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, this.panelX + 250, value, 116, 18, "Пресети GT §e(BETA)", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(24, this.panelX + 250, value, 116, 18, "Мультиблоки GT", false));
       this.buttonList.add(new DarkPurpleStyle.StyledButton(1, this.panelX + this.panelW - 76, value, 64, 18, "Готово", true));
       short value2 = 194;
       this.listX = this.panelX + 12;
@@ -386,7 +386,7 @@ public class GuiSchematicEditor extends GuiScreen {
                   this.mc.displayGuiScreen(new GuiCableTierSwap(this, true));
                   break;
                case 24:
-                  this.mc.displayGuiScreen(new GuiGtnhPresets(this));
+                  com.ans.autobuilder.client.mb.GuiMultiblocks.open(this);
                   break;
                case 25:
                   this.mc

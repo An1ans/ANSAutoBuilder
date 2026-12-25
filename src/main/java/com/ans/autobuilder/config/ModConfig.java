@@ -41,7 +41,6 @@ public class ModConfig {
    public static int coordsPanelX = -1;
    public static int coordsPanelY = 16;
    public static boolean coordsCollapsed = false;
-   public static boolean gtPresetsBetaAccepted = false;
    public static boolean welcomeNoticeShown = false;
    public static float hologramAlpha = 0.55F;
    public static float highlightBrightness = 1.0F;
@@ -182,9 +181,6 @@ public class ModConfig {
          coordsPanelX = config.getInt("coordsPanelX", "client", -1, -1, 10000, "Збережена X-позиція пересувної панелі координат (-1 = по центру).");
          coordsPanelY = config.getInt("coordsPanelY", "client", 16, 0, 10000, "Збережена Y-позиція пересувної панелі координат.");
          coordsCollapsed = config.getBoolean("coordsCollapsed", "client", false, "Чи згорнута панель координат.");
-         gtPresetsBetaAccepted = config.getBoolean(
-            "gtPresetsBetaAccepted", "client", false, "Чи прийнято попередження про BETA-режим пресетів мультиблоків GT."
-         );
          welcomeNoticeShown = config.getBoolean("welcomeNoticeShown", "client", false, "Чи показано привітальне повідомлення з посиланням на Discord-форум.");
          config.addCustomCategoryComment("hologram", "Налаштування зовнішнього вигляду голограми, рентген-режиму та кольорової індикації.");
          hologramAlpha = config.getFloat("hologramAlpha", "hologram", 0.55F, 0.1F, 1.0F, "Прозорість голограми (0.1 = майже прозора, 1.0 = непрозора).");
@@ -467,14 +463,6 @@ public class ModConfig {
       coordsCollapsed = flag2;
       if (config != null) {
          config.get("client", "coordsCollapsed", false).set(flag2);
-         config.save();
-      }
-   }
-
-   public static void saveGtPresetsBetaAccepted(boolean flag3) {
-      gtPresetsBetaAccepted = flag3;
-      if (config != null) {
-         config.get("client", "gtPresetsBetaAccepted", false).set(flag3);
          config.save();
       }
    }

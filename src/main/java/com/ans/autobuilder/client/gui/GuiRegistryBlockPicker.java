@@ -1,6 +1,6 @@
 package com.ans.autobuilder.client.gui;
 
-import com.ans.autobuilder.client.editor.GtnhPresets;
+import com.ans.autobuilder.client.editor.GtBlocks;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier;
 import cpw.mods.fml.relauncher.Side;
@@ -228,7 +228,7 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       if (block2 == null || block2 == Blocks.air || value < 0 || value > 15) {
          return false;
       } else if (block2 == Block.blockRegistry.getObject("gregtech:gt.blockcasings5")) {
-         return GtnhPresets.coilTier(value) >= 0;
+         return GtBlocks.coilTier(value) >= 0;
       } else {
          try {
             Object invoke2 = block2.getClass().getMethod("getCoilHeat", int.class).invoke(block2, value);
@@ -245,11 +245,11 @@ public class GuiRegistryBlockPicker extends GuiScreen {
       if (object instanceof Block && object != Blocks.air) {
          Block block2 = (Block)object;
 
-         for (int index = 0; index < GtnhPresets.COIL_METAS.length; index++) {
-            int value = GtnhPresets.COIL_METAS[index];
+         for (int index = 0; index < GtBlocks.COIL_METAS.length; index++) {
+            int value = GtBlocks.COIL_METAS[index];
             ItemStack itemStack = new ItemStack(block2, 1, value);
             if (itemStack.getItem() != null) {
-               String text = GtnhPresets.COIL_NAMES[index];
+               String text = GtBlocks.COIL_NAMES[index];
 
                try {
                   String text2 = itemStack.getDisplayName();
@@ -259,7 +259,7 @@ public class GuiRegistryBlockPicker extends GuiScreen {
                } catch (Exception exception) {
                }
 
-               arrayList.add(new GuiRegistryBlockPicker.PickResult(block2, value, -1, text, "gt.blockcasings5 " + GtnhPresets.COIL_NAMES[index], "gregtech", itemStack));
+               arrayList.add(new GuiRegistryBlockPicker.PickResult(block2, value, -1, text, "gt.blockcasings5 " + GtBlocks.COIL_NAMES[index], "gregtech", itemStack));
             }
          }
       }

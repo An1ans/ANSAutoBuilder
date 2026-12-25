@@ -211,7 +211,7 @@ public class GuiStyledControl extends GuiScreenBase {
       this.buttonList.add(new DarkPurpleStyle.StyledButton(28, value + 128, 22, 22, 16, "⚙", false));
       this.btnWelcomeOk = new DarkPurpleStyle.StyledButton(98, this.logicalW / 2 - 70, this.logicalH / 2 + 44, 140, 22, "§lПрийняти", true);
       this.buttonList.add(new DarkPurpleStyle.StyledButton(21, value, 213, 52, 16, "Схеми", false));
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(29, value + 56, 213, 94, 16, "Пресети GT §e(BETA)", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(29, value + 56, 213, 94, 16, "Мультиблоки GT", false));
       this.buttonList.add(new DarkPurpleStyle.StyledButton(22, value, 233, 73, 16, "Створити", false));
       DarkPurpleStyle.StyledButton styledButton2 = new DarkPurpleStyle.StyledButton(27, value + 77, 233, 73, 16, "Редактор", false);
       styledButton2.enabled = flag;
@@ -525,7 +525,7 @@ public class GuiStyledControl extends GuiScreenBase {
                      this.mc.displayGuiScreen(new GuiSettings(this));
                      break;
                   case 29:
-                     this.mc.displayGuiScreen(new GuiGtnhPresets(this));
+                     com.ans.autobuilder.client.mb.GuiMultiblocks.open(this);
                      break;
                   case 30:
                      this.mc.displayGuiScreen(new GuiBuildHub(this, false));
@@ -680,7 +680,7 @@ public class GuiStyledControl extends GuiScreenBase {
       int value15 = this.logicalW - 140;
       DarkPurpleStyle.drawTranslucentOrnatePanel(value15, 14, 134, ModConfig.coordsCollapsed ? 276 : 254);
       this.drawCenteredString(this.fontRendererObj, "Операції", value15 + 67, 92, -7035976);
-      String text6 = "ANS AutoBuilder 1.3.0 BETA  /  An1ans";
+      String text6 = "ANS AutoBuilder 1.4.0 BETA  /  An1ans";
       String text7 = DarkPurpleStyle.frameMetrics();
       if (!text7.isEmpty()) {
          text6 = text7 + "  /  " + text6;
@@ -714,7 +714,7 @@ public class GuiStyledControl extends GuiScreenBase {
          int value19 = (this.logicalH - min3) / 2;
          DarkPurpleStyle.drawOrnatePanel(value18, value19, min2, min3);
          Gui.drawRect(value18 + 2, value19 + 2, value18 + min2 - 2, value19 + 4, -6467875);
-         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.3.0 BETA", value18 + min2 / 2, value19 + 14, -1);
+         this.drawCenteredString(this.fontRendererObj, "§b§lANS AutoBuilder 1.4.0 BETA", value18 + min2 / 2, value19 + 14, -1);
          this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, -1315856);
          this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, -1315856);
          String text8 = "§9§nhttps://discord.gg/wgqgTbTrT";
