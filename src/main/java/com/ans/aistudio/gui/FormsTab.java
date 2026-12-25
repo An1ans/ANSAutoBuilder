@@ -33,7 +33,7 @@ import org.lwjgl.opengl.GL11;
 
 /** The forms tab: the list on the left, the form in 3D, its size and blocks on the right. */
 final class FormsTab {
-   private static final int BACK = 3000, NEXT = 3001, SIZE = 3010, HOLLOW = 3020, LOOK = 3021, MIX = 3022, RANDOM = 3023, ADD = 3030, OPEN = 3031, SCHEMATICA = 3032, SAVE = 3033, FILE = 3040, NICK = 3041, PART = 3050, VARIANTS = 3060, CHAOS = 3061, CALM = 3062;
+   private static final int BACK = 3000, NEXT = 3001, SIZE = 3010, HOLLOW = 3020, LOOK = 3021, MIX = 3022, RANDOM = 3023, ADD = 3030, OPEN = 3031, SCHEMATICA = 3032, SAVE = 3033, FILE = 3040, NICK = 3041, PART = 3050, VARIANTS = 3060, CHAOS = 3061, CALM = 3062, REPLACE = 3063;
    /** Two entries that make a scheme from the player's own picture instead of a generator. */
    private static final String PICTURE = "Картинка з файлу", STATUE = "Статуя гравця";
    private static final String[][] SELF = {{"Стіна", "Підлога"}, {"За ніком"}};
@@ -190,7 +190,10 @@ final class FormsTab {
          blocksTop = y + 11;
       }
       int vx = left + 4, vw = width - left - right - 8, cell = (vw - 2) / 2, by = height - 19 - 36;
-      button(to, ADD, vx, by, cell, 17, "Додати до схеми", "Поставити форму поруч із тим, що вже є в редакторі").kind = 3;
+      // next to "add": take up the last added form again
+      boolean again = GuiFormPlace.canReopen(studio.document());
+      if (again) button(to, REPLACE, vx + cell - 56, by, 56, 17, "Посунути", "Пересунути, повернути чи змінити розмір щойно доданої форми").enabled = true;
+      button(to, ADD, vx, by, again ? cell - 58 : cell, 17, again ? "Додати" : "Додати до схеми", "Поставити форму поруч із тим, що вже є в редакторі").kind = 3;
       button(to, OPEN, vx + cell + 2, by, vw - cell - 2, 17, "У новий проєкт", "Відкрити форму окремо в редакторі");
       button(to, SCHEMATICA, vx, by + 18, cell, 17, "У Schematica", "Показати голограму у світі");
       button(to, SAVE, vx + cell + 2, by + 18, vw - cell - 2, 17, "Зберегти", "Зберегти файл .schematic");
@@ -395,6 +398,8 @@ final class FormsTab {
             if (worn != null) load("Будую зі скіна гравця " + nick + "…", () -> SkinStatueGenerator.buildFromImage(worn, "Statue_" + nick));
             else load("Завантажую скін " + nick + "… Якщо вийде не твій скін, натисни «З файлу»", () -> SkinStatueGenerator.fromUsername(nick));
          }
+      } else if (id == REPLACE) {
+         if (GuiFormPlace.canReopen(studio.document())) mc.displayGuiScreen(GuiFormPlace.reopen(studio));
       } else if (doc != null && id == ADD) {
          mc.displayGuiScreen(new GuiFormPlace(studio, copy()));
       } else if (doc != null && id == OPEN) {
