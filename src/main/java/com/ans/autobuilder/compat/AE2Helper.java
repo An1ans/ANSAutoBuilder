@@ -165,6 +165,18 @@ public class AE2Helper {
       }
    }
 
+   /** Some crafting processor of the network is making this item right now. */
+   public static boolean isRequesting(boolean flag, long value, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (stack == null || ensureConnected(flag, value, cachedMEHandle) != null || cachedMEHandle.craftingGrid == null) {
+         return false;
+      }
+      try {
+         return cachedMEHandle.craftingGrid.isRequesting(getOrCreateRequest(stack, value2, cachedMEHandle, 1L));
+      } catch (Throwable ex) {
+         return false;
+      }
+   }
+
    public static Future<ICraftingJob> beginAutocraftJob(
       boolean flag, long value, World world, EntityPlayer player, ItemStack stack, int value2, long value3, AE2Helper.CachedMEHandle cachedMEHandle
    ) {

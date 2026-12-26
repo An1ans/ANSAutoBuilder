@@ -19,6 +19,7 @@ import com.ans.autobuilder.network.PacketSyncMaterialsStatus;
 import com.ans.autobuilder.network.PacketSyncTasks;
 import com.ans.autobuilder.network.PacketTaskAction;
 import com.ans.autobuilder.server.PublicSchematicManager;
+import com.ans.autobuilder.server.BuildJournal;
 import com.ans.autobuilder.server.StashRefund;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -96,6 +97,8 @@ public class ServerAutoBuilder {
    private static final Map<UUID, Long> STAGING_LAST = new ConcurrentHashMap<>();
    private static final long STAGING_IDLE_MS = 120000L;
    private static final Map<UUID, Long> LAST_MATERIALS_MS = new ConcurrentHashMap<>();
+   /** Built controllers wait here until GregTech has ticked them. */
+   private static final List<LaunchTask> LAUNCH_CHECKS = new ArrayList<>();
    private static final ThreadLocal<SimpleDateFormat> DAY_FMT = new ThreadLocal<SimpleDateFormat>() {
       protected SimpleDateFormat initialValue() {
          return new SimpleDateFormat("yyyy-MM-dd");
@@ -157,7 +160,7 @@ public class ServerAutoBuilder {
       }
    }
 
-   private static boolean verifiedCard(EntityPlayerMP player, long value) {
+   static boolean verifiedCard(EntityPlayerMP player, long value) {
       for (ItemStack stack : player.inventory.mainInventory) {
          if (stack != null && stack.getItem() instanceof ItemMECard && ItemMECard.isLinked(stack) && ItemMECard.getParsedKey(stack) == value) {
             return true;
@@ -177,6 +180,9 @@ public class ServerAutoBuilder {
       STAGING_NEXT.clear();
       OVERFLOWED.clear();
       LAST_MATERIALS_MS.clear();
+      BuildJournal.unload();
+      CraftOrder.clear();
+      LAUNCH_CHECKS.clear();
       DeluxeHelper.reset();
       PublicSchematicManager.resetTransfers();
       DAILY_QUOTA_USED.clear();
@@ -195,6 +201,7 @@ public class ServerAutoBuilder {
             persistenceFile = new File(file2, "tasks.dat");
             loadTasksFromDisk();
             StashRefund.load(file2);
+            BuildJournal.load(file2);
          } catch (Throwable ex) {
          }
       }
@@ -206,6 +213,9 @@ public class ServerAutoBuilder {
       requests.clear();
       STAGING_BUFFERS.clear();
       saveTasksToDisk();
+      BuildJournal.unload();
+      CraftOrder.clear();
+      LAUNCH_CHECKS.clear();
       ACTIVE_JOBS.clear();
       QUEUED_JOBS.clear();
       PENDING.clear();
@@ -548,7 +558,10 @@ public class ServerAutoBuilder {
                         }
 
                         ServerAutoBuilder.BuildJob replaced = ACTIVE_JOBS.get(uuid);
-                        if (replaced != null) cancelCraft(replaced);
+                        if (replaced != null) {
+                           cancelCraft(replaced);
+                           journal(replaced, BuildJournal.STOPPED);
+                        }
                         ACTIVE_JOBS.put(uuid, buildJob);
                         dirty = true;
                         syncStatusToPlayer(player);
@@ -631,6 +644,7 @@ public class ServerAutoBuilder {
    static void removeJob(ServerAutoBuilder.BuildJob job, EntityPlayerMP owner) {
       if (ACTIVE_JOBS.get(job.playerUuid) == job) {
          cancelCraft(job);
+         journal(job, BuildJournal.STOPPED);
          ACTIVE_JOBS.remove(job.playerUuid);
          promoteNextQueuedJob(job.playerUuid, owner);
       } else {
@@ -664,6 +678,7 @@ public class ServerAutoBuilder {
          ServerAutoBuilder.BuildJob stopped = ACTIVE_JOBS.remove(uuid);
          if (stopped != null) {
             cancelCraft(stopped);
+            journal(stopped, BuildJournal.STOPPED);
             dirty = true;
             player.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Автобудування зупинено."));
             promoteNextQueuedJob(uuid, player);
@@ -762,6 +777,7 @@ public class ServerAutoBuilder {
                } else if (value == 1) {
                   dirty = true;
                   cancelCraft(buildJob);
+                  journal(buildJob, BuildJournal.STOPPED);
                   ACTIVE_JOBS.remove(uuid);
                   player.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Завдання «§f" + buildJob.projectName + "§e» скасовано."));
                   promoteNextQueuedJob(uuid, player);
@@ -967,6 +983,7 @@ public class ServerAutoBuilder {
             if (buildJob != null && (buildJob.playerName.equalsIgnoreCase(text) || player != null && player.getUniqueID().equals(uuid))) {
                dirty = true;
                cancelCraft(buildJob);
+               journal(buildJob, BuildJournal.STOPPED);
                ACTIVE_JOBS.remove(uuid);
                QUEUED_JOBS.remove(uuid);
                STAGING_BUFFERS.remove(uuid);
@@ -1037,6 +1054,11 @@ public class ServerAutoBuilder {
             this.expireIdleUploads();
          }
 
+         MinecraftServer running = MinecraftServer.getServer();
+         if (running != null) {
+            CraftOrder.tick(running.getConfigurationManager().playerEntityList);
+            this.runLaunchChecks(running);
+         }
          if (this.tickCounter % 100 == 0) {
             StashRefund.tick();
          }
@@ -1282,6 +1304,10 @@ public class ServerAutoBuilder {
                                              }
 
                                              dirty = true;
+                                             journal(buildJob, BuildJournal.DONE);
+                                             for (int[] at : buildJob.controllers) {
+                                                LAUNCH_CHECKS.add(new LaunchTask(uuid, buildJob.dimensionId, at));
+                                             }
                                              ACTIVE_JOBS.remove(uuid);
                                              promoteNextQueuedJob(uuid, player);
                                              ServerAutoBuilder.BuildJob buildJob2 = ACTIVE_JOBS.get(uuid);
@@ -1571,7 +1597,7 @@ public class ServerAutoBuilder {
                            syncStatusToPlayer(player);
                            return -1;
                         } else {
-                           buildJob.placedCount++;
+                           recordPlaced(world, buildJob, buildBlock);
                            if (ModConfig.enableDailyQuotas) {
                               addDailyUsed(player.getUniqueID(), 1);
                            }
@@ -1579,7 +1605,7 @@ public class ServerAutoBuilder {
                            return 1;
                         }
                      } else if (placed) {
-                        buildJob.placedCount++;
+                        recordPlaced(world, buildJob, buildBlock);
                         dirty = true;
                         if (ModConfig.enableDailyQuotas) {
                            addDailyUsed(player.getUniqueID(), 1);
@@ -1612,6 +1638,101 @@ public class ServerAutoBuilder {
       } else {
          return 2;
       }
+   }
+
+   private static void recordPlaced(World world, ServerAutoBuilder.BuildJob job, ServerAutoBuilder.BuildBlock at) {
+      job.placedCount++;
+      if (job.box == null) {
+         job.box = new int[] {at.x, at.y, at.z, at.x, at.y, at.z};
+      }
+      int[] b = job.box;
+      b[0] = Math.min(b[0], at.x);
+      b[1] = Math.min(b[1], at.y);
+      b[2] = Math.min(b[2], at.z);
+      b[3] = Math.max(b[3], at.x);
+      b[4] = Math.max(b[4], at.y);
+      b[5] = Math.max(b[5], at.z);
+      // Four reports at most, or a factory floods the chat.
+      if (job.controllers.size() < 4 && ModTileCompat.isGregTechMachineBlock(Block.getBlockById(at.blockId)) && LaunchCheck.isController(world, at.x, at.y, at.z)) {
+         job.controllers.add(new int[] {at.x, at.y, at.z});
+      }
+   }
+
+   static BuildJournal.Entry journalEntry(ServerAutoBuilder.BuildJob job, int status) {
+      BuildJournal.Entry e = new BuildJournal.Entry();
+      e.start = job.startedMs;
+      e.end = System.currentTimeMillis();
+      e.player = job.playerName;
+      e.project = job.projectName;
+      e.dim = job.dimensionId;
+      e.x1 = job.box[0];
+      e.y1 = job.box[1];
+      e.z1 = job.box[2];
+      e.x2 = job.box[3];
+      e.y2 = job.box[4];
+      e.z2 = job.box[5];
+      e.placed = job.placedCount;
+      e.total = job.totalCount;
+      e.status = status;
+      return e;
+   }
+
+   private static void journal(ServerAutoBuilder.BuildJob job, int status) {
+      // Nothing placed, nothing to look for later.
+      if (job.box != null) {
+         BuildJournal.add(journalEntry(job, status));
+      }
+   }
+
+   private static final class LaunchTask {
+      final UUID player;
+      final int dim;
+      final int[] at;
+      int ticks = 40;
+
+      LaunchTask(UUID player, int dim, int[] at) {
+         this.player = player;
+         this.dim = dim;
+         this.at = at;
+      }
+   }
+
+   private void runLaunchChecks(MinecraftServer server) {
+      for (Iterator<LaunchTask> it = LAUNCH_CHECKS.iterator(); it.hasNext(); ) {
+         LaunchTask task = it.next();
+         if (--task.ticks <= 0) {
+            it.remove();
+            EntityPlayerMP player = this.findPlayer(server, task.player);
+            if (player != null && player.dimension == task.dim) {
+               sendLaunchReport(player, task.at[0], task.at[1], task.at[2]);
+            }
+         }
+      }
+   }
+
+   /** Tells the player what the multiblock at the position still needs, with a link that checks again. */
+   public static void sendLaunchReport(EntityPlayerMP player, int x, int y, int z) {
+      World world = player.worldObj;
+      List<String> lines = null;
+      if (world.blockExists(x, y, z) && ModTileCompat.isGregTechMachineBlock(world.getBlock(x, y, z))) {
+         try {
+            lines = LaunchCheck.report(world, x, y, z);
+         } catch (RuntimeException | LinkageError ex) {
+            FMLLog.warning("[ANS] Launch check failed at %s %s %s: %s", x, y, z, ex);
+            player.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Цей мультиблок не дає себе перевірити. Дивіться його меню."));
+            return;
+         }
+      }
+      if (lines == null) {
+         player.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Тут немає контролера мультиблока."));
+         return;
+      }
+      for (String line : lines) {
+         player.addChatMessage(new ChatComponentText(line));
+      }
+      ChatComponentText again = new ChatComponentText("§b§n[Перевірити ще раз]");
+      again.setChatStyle(new ChatStyle().setChatClickEvent(new ClickEvent(Action.RUN_COMMAND, "/ansab check " + x + " " + y + " " + z)));
+      player.addChatMessage(again);
    }
 
    static long demandKey(ServerAutoBuilder.BuildBlock buildBlock) {
@@ -1696,6 +1817,7 @@ public class ServerAutoBuilder {
       int value3 = value > 1 ? 1 : Math.max(1, value2 == null ? 1 : value2);
       if (text == null
          && buildJob.activeCraftLink == null
+         && !AE2Helper.isRequesting(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle)
          && !buildJob.outstandingCrafts.pending(craftWaitItemKey, System.currentTimeMillis())
          && AE2Helper.canAccess(buildJob.hasMeKey, buildJob.meSecurityKey, player, buildJob.meHandle, SecurityPermissions.CRAFT)
          && AE2Helper.isCraftableInME(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle)) {
@@ -1867,6 +1989,15 @@ public class ServerAutoBuilder {
       tag.setInteger("placedCount", buildJob.placedCount);
       tag.setInteger("skippedCount", buildJob.skippedCount);
       tag.setInteger("totalCount", buildJob.totalCount);
+      tag.setLong("started", buildJob.startedMs);
+      if (buildJob.box != null) {
+         tag.setIntArray("box", buildJob.box);
+      }
+      int[] controllers = new int[buildJob.controllers.size() * 3];
+      for (int i = 0; i < controllers.length; i++) {
+         controllers[i] = buildJob.controllers.get(i / 3)[i % 3];
+      }
+      tag.setIntArray("controllers", controllers);
       NBTTagList list = new NBTTagList();
 
       for (int i = 0; i < buildJob.queue.size(); i++) {
@@ -1981,6 +2112,15 @@ public class ServerAutoBuilder {
                   buildJob.placedCount = compoundTagAt.getInteger("placedCount");
                   buildJob.skippedCount = compoundTagAt.getInteger("skippedCount");
                   buildJob.totalCount = buildJob.placedCount + buildJob.skippedCount + list2.size();
+                  if (compoundTagAt.hasKey("started")) {
+                     buildJob.startedMs = compoundTagAt.getLong("started");
+                  }
+                  int[] box = compoundTagAt.getIntArray("box");
+                  buildJob.box = box.length == 6 ? box : null;
+                  int[] controllers = compoundTagAt.getIntArray("controllers");
+                  for (int j = 0; j + 2 < controllers.length; j += 3) {
+                     buildJob.controllers.add(new int[] {controllers[j], controllers[j + 1], controllers[j + 2]});
+                  }
                   if (!compoundTagAt.getBoolean("queued") && !ACTIVE_JOBS.containsKey(uuid)) {
                      ACTIVE_JOBS.put(uuid, buildJob);
                   } else {
@@ -2046,6 +2186,9 @@ public class ServerAutoBuilder {
       public int totalCount;
       public int remainingCount;
       public int placedCount = 0;
+      /** Lowest and highest corner of the blocks placed so far; null before the first one. */
+      int[] box;
+      final List<int[]> controllers = new ArrayList<>();
       public long retryAtMs = 0L;
       public int skippedCount = 0;
       public int bucketCursor = 0;

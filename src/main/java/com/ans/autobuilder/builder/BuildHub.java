@@ -3,6 +3,9 @@ package com.ans.autobuilder.builder;
 import com.ans.autobuilder.network.HubRow;
 import com.ans.autobuilder.network.PacketHandler;
 import com.ans.autobuilder.network.PacketHubState;
+import com.ans.autobuilder.network.PacketJournalPage;
+import com.ans.autobuilder.network.PacketJournalRequest;
+import com.ans.autobuilder.server.BuildJournal;
 import cpw.mods.fml.common.FMLLog;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -76,6 +79,22 @@ public final class BuildHub {
          }
       }
       FMLLog.info("[ANS] Admin %s: action %s on %s job(s)", player.getCommandSenderName(), action, targets.size());
+   }
+
+   public static void sendJournal(EntityPlayerMP player, PacketJournalRequest request) {
+      if (!isAdmin(player)) {
+         return;
+      }
+      List<BuildJournal.Entry> running = new ArrayList<BuildJournal.Entry>();
+      for (ServerAutoBuilder.BuildJob job : ServerAutoBuilder.ACTIVE_JOBS.values()) {
+         if (job.box != null) {
+            running.add(ServerAutoBuilder.journalEntry(job, BuildJournal.RUNNING));
+         }
+      }
+      List<BuildJournal.Entry> found = BuildJournal.find(running, request.name, player.dimension, request.x, request.z, request.radius);
+      int from = (int)Math.min((long)request.page * PacketJournalPage.SIZE, found.size());
+      List<BuildJournal.Entry> rows = found.subList(from, Math.min(from + PacketJournalPage.SIZE, found.size()));
+      PacketHandler.INSTANCE.sendTo(new PacketJournalPage(request.page, found.size(), new ArrayList<BuildJournal.Entry>(rows)), player);
    }
 
    private static boolean isActive(ServerAutoBuilder.BuildJob job) {
