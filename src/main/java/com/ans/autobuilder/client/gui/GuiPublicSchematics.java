@@ -93,13 +93,13 @@ public class GuiPublicSchematics extends GuiScreen {
    private void rebuildFiltered() {
       this.filtered.clear();
       String text2 = this.filterCategories.get(this.categoryFilterIndex);
-      String text3 = this.lastQuery == null ? "" : this.lastQuery.trim().toLowerCase();
+      String text3 = this.lastQuery == null ? "" : this.lastQuery.trim().toLowerCase(java.util.Locale.ROOT);
 
       for (ClientPublicCache.PublicItem publicItem : ClientPublicCache.items) {
          if ("Всі".equals(text2) || text2.equals(publicItem.category)) {
             if (!text3.isEmpty()) {
-               boolean contains2 = publicItem.name != null && publicItem.name.toLowerCase().contains(text3);
-               boolean contains3 = publicItem.authorName != null && publicItem.authorName.toLowerCase().contains(text3);
+               boolean contains2 = publicItem.name != null && publicItem.name.toLowerCase(java.util.Locale.ROOT).contains(text3);
+               boolean contains3 = publicItem.authorName != null && publicItem.authorName.toLowerCase(java.util.Locale.ROOT).contains(text3);
                if (!contains2 && !contains3) {
                   continue;
                }
@@ -362,7 +362,7 @@ public class GuiPublicSchematics extends GuiScreen {
    }
 
    private String formatColor(String text2) {
-      String text3 = text2.toLowerCase();
+      String text3 = text2.toLowerCase(java.util.Locale.ROOT);
       if (text3.endsWith(".schematic")) {
          return "§a";
       } else if (text3.endsWith(".litematic")) {

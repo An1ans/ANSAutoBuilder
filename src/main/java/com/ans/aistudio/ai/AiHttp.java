@@ -249,12 +249,12 @@ final class AiHttp {
    }
 
    static boolean chats(String id) {
-      return !id.toLowerCase().matches(".*(embed|rerank|whisper|tts|audio|speech|transcri|moderation|guard|safety|ocr|realtime|dall-e|gpt-image|-image|sora|veo-|imagen|lyria|-live|robotics|computer-use|search-preview|bge-|instruct-0914|babbage|davinci).*");
+      return !id.toLowerCase(java.util.Locale.ROOT).matches(".*(embed|rerank|whisper|tts|audio|speech|transcri|moderation|guard|safety|ocr|realtime|dall-e|gpt-image|-image|sora|veo-|imagen|lyria|-live|robotics|computer-use|search-preview|bge-|instruct-0914|babbage|davinci).*");
    }
 
    static boolean sees(AiProvider provider, String id) {
       return provider == AiProvider.CLAUDE || provider == AiProvider.GEMINI || provider == AiProvider.OPENAI
-         || id.toLowerCase().matches(".*(vision|[-/.]vl|vl[-:.]|gemma-?[3-9]|pixtral|llava|llama-?4|omni|minicpm-v|mistral-(small|medium|large)).*");
+         || id.toLowerCase(java.util.Locale.ROOT).matches(".*(vision|[-/.]vl|vl[-:.]|gemma-?[3-9]|pixtral|llava|llama-?4|omni|minicpm-v|mistral-(small|medium|large)).*");
    }
 
    static JsonElement call(AiProvider provider, String address, JsonObject body, int timeoutMs, int limit, Cancel cancel) throws IOException {
@@ -329,7 +329,7 @@ final class AiHttp {
 
    /** The body only helps to sort the error; its text never leaves this method. */
    static Failure refusal(int status, String body, String retryHeader) {
-      String text = body == null ? "" : body.toLowerCase();
+      String text = body == null ? "" : body.toLowerCase(java.util.Locale.ROOT);
       int wait = retryAfter(retryHeader);
       java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("retry_?after\"?\\s*:\\s*\"?(\\d{1,6})").matcher(text);
       if (wait == 0 && matcher.find()) wait = Integer.parseInt(matcher.group(1));

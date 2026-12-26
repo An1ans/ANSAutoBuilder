@@ -101,7 +101,7 @@ public class MultiblockHighlighter {
          } catch (Throwable throwable) {
          }
 
-         String text2 = text.toLowerCase();
+         String text2 = text.toLowerCase(java.util.Locale.ROOT);
          if (text2.contains("gt.blockmachines")) {
             TileEntity tileEntity = null;
 
@@ -123,7 +123,7 @@ public class MultiblockHighlighter {
                   Object[] mtesArray = getMtes();
                   if (mtesArray != null && short2 < mtesArray.length && mtesArray[short2] != null) {
                      Class class2 = mtesArray[short2].getClass();
-                     String text3 = class2.getSimpleName().toLowerCase();
+                     String text3 = class2.getSimpleName().toLowerCase(java.util.Locale.ROOT);
                      if (text3.contains("catalyst")) {
                         return MultiblockHighlighter.Role.CATALYST;
                      }
@@ -243,11 +243,17 @@ public class MultiblockHighlighter {
    private static void rebuildIfNeeded(SchematicWorld schematicWorld) {
       if (schematicWorld == null) {
          invalidate();
-      } else if (schematicWorld != lastSchematic || schematicWorld.position.x != lastOriginX || schematicWorld.position.y != lastOriginY || schematicWorld.position.z != lastOriginZ) {
-         lastSchematic = schematicWorld;
+         return;
+      }
+      if (schematicWorld.position.x != lastOriginX || schematicWorld.position.y != lastOriginY || schematicWorld.position.z != lastOriginZ) {
          lastOriginX = schematicWorld.position.x;
          lastOriginY = schematicWorld.position.y;
          lastOriginZ = schematicWorld.position.z;
+         // Markers are relative to the schematic: a move only needs a new look at what is already placed.
+         lastTickCheck = -999;
+      }
+      if (schematicWorld != lastSchematic) {
+         lastSchematic = schematicWorld;
          markers.clear();
          totalCounts.clear();
          missingCounts.clear();
@@ -299,7 +305,7 @@ public class MultiblockHighlighter {
                            }
 
                            if (text != null) {
-                              String text2 = text.toLowerCase();
+                              String text2 = text.toLowerCase(java.util.Locale.ROOT);
                               if (text2.contains("casing")) {
                                  boolean airBlock = index6 == 0
                                     || index6 == width - 1

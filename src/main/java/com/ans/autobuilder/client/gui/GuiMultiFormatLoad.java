@@ -137,7 +137,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
       if (fileArray != null) {
          for (File file3 : fileArray) {
             if (file3.isFile()) {
-               String text2 = file3.getName().toLowerCase();
+               String text2 = file3.getName().toLowerCase(java.util.Locale.ROOT);
                if (text2.endsWith(".schematic")
                   || text2.endsWith(".schem")
                   || text2.endsWith(".litematic")
@@ -167,13 +167,13 @@ public class GuiMultiFormatLoad extends GuiScreen {
    private void applyFilterAndSort() {
       String text2 = this.selectedIndex >= 0 && this.selectedIndex < this.files.size() ? this.files.get(this.selectedIndex).name : null;
       this.files.clear();
-      String text3 = this.searchQuery == null ? "" : this.searchQuery.trim().toLowerCase();
+      String text3 = this.searchQuery == null ? "" : this.searchQuery.trim().toLowerCase(java.util.Locale.ROOT);
 
       for (int index = 0; index < this.allFiles.size(); index++) {
          GuiMultiFormatLoad.FileEntry fileEntry = this.allFiles.get(index);
          if (!text3.isEmpty()) {
-            boolean contains2 = fileEntry.name.toLowerCase().contains(text3);
-            boolean contains3 = fileEntry.takenAuthor != null && fileEntry.takenAuthor.toLowerCase().contains(text3);
+            boolean contains2 = fileEntry.name.toLowerCase(java.util.Locale.ROOT).contains(text3);
+            boolean contains3 = fileEntry.takenAuthor != null && fileEntry.takenAuthor.toLowerCase(java.util.Locale.ROOT).contains(text3);
             if (!contains2 && !contains3) {
                continue;
             }
@@ -457,7 +457,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
          if (text2.isEmpty()) {
             this.errorMessage = "Введіть нову назву файлу.";
          } else {
-            String text3 = text2.toLowerCase().endsWith(fileEntry.ext) ? text2 : text2 + fileEntry.ext;
+            String text3 = text2.toLowerCase(java.util.Locale.ROOT).endsWith(fileEntry.ext) ? text2 : text2 + fileEntry.ext;
             File file2 = new File(fileEntry.file.getParentFile(), text3);
             if (file2.exists() && !file2.equals(fileEntry.file)) {
                this.errorMessage = "Файл з такою назвою вже існує!";
@@ -541,7 +541,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
             if (this.selectedIndex >= 0 && this.selectedIndex < this.files.size()) {
                GuiMultiFormatLoad.FileEntry fileEntry = this.files.get(this.selectedIndex);
                String text2 = fileEntry.name;
-               if (text2.toLowerCase().endsWith(fileEntry.ext)) {
+               if (text2.toLowerCase(java.util.Locale.ROOT).endsWith(fileEntry.ext)) {
                   text2 = text2.substring(0, text2.length() - fileEntry.ext.length());
                }
 
@@ -640,7 +640,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
    }
 
    public static GuiMultiFormatLoad.PreviewData buildPreviewDataFromBytes(String text2, byte[] byteArray) throws Exception {
-      String text3 = text2 != null ? text2.toLowerCase() : "";
+      String text3 = text2 != null ? text2.toLowerCase(java.util.Locale.ROOT) : "";
       String text4 = ".schematic";
       if (text3.endsWith(".litematic")) {
          text4 = ".litematic";
@@ -1106,7 +1106,7 @@ public class GuiMultiFormatLoad extends GuiScreen {
       FileEntry(File file2, long value, String text2, String text3) {
          this.file = file2;
          this.name = file2.getName();
-         String text4 = this.name.toLowerCase();
+         String text4 = this.name.toLowerCase(java.util.Locale.ROOT);
          if (text4.endsWith(".schematic")) {
             this.ext = ".schematic";
             this.badge = "§a[SCHEMATIC]";

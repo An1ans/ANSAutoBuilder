@@ -5,6 +5,7 @@ import com.ans.autobuilder.compat.ModTileCompat;
 import com.ans.autobuilder.compat.SchematicaHelper;
 import com.ans.autobuilder.network.ClientStatusCache;
 import com.ans.autobuilder.network.PacketHandler;
+import com.ans.autobuilder.network.PacketOrderMaterials;
 import com.ans.autobuilder.network.PacketRequestMaterialsStatus;
 import com.github.lunatrius.schematica.api.ISchematic;
 import com.github.lunatrius.schematica.client.printer.SchematicPrinter;
@@ -61,6 +62,7 @@ public class GuiStyledMaterials extends GuiScreen {
    private static final int BTN_SAVE_CHANGES = 1;
    private static final int BTN_BACK = 2;
    private static final int BTN_CABLE_TIERS = 3;
+   private static final int BTN_ORDER_MISSING = 4;
 
    public GuiStyledMaterials(GuiScreen guiScreen) {
       this.parentScreen = guiScreen;
@@ -217,11 +219,16 @@ public class GuiStyledMaterials extends GuiScreen {
       styledButton.enabled = ClientProxy.schematic != null;
       this.buttonList.add(styledButton);
       DarkPurpleStyle.StyledButton styledButton2 = new DarkPurpleStyle.StyledButton(
-         3, this.panelX + 16, this.panelY + this.panelH - 30, 170, 20, "Тіри кабелів / труб ↑↓", false
+         3, this.panelX + 16, this.panelY + this.panelH - 30, 134, 20, "Тіри кабелів / труб", false
       );
       styledButton2.enabled = ClientProxy.schematic != null;
       this.buttonList.add(styledButton2);
-      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 146, this.panelY + this.panelH - 30, 130, 20, "Назад", false));
+      this.buttonList.add(new DarkPurpleStyle.StyledButton(2, this.panelX + this.panelW - 96, this.panelY + this.panelH - 30, 80, 20, "Назад", false));
+      DarkPurpleStyle.StyledButton orderButton = new DarkPurpleStyle.StyledButton(
+         BTN_ORDER_MISSING, this.panelX + 154, this.panelY + this.panelH - 30, this.panelW - 254, 20, this.panelW < 440 ? "Замовити нестачу" : "Замовити все, чого бракує", false
+      );
+      orderButton.enabled = ClientProxy.schematic != null;
+      this.buttonList.add(orderButton);
       this.rebuildList();
    }
 
@@ -232,7 +239,59 @@ public class GuiStyledMaterials extends GuiScreen {
          this.saveModifiedSchematic();
       } else if (guiButton.id == 3) {
          this.mc.displayGuiScreen(new GuiCableTierSwap(this, false));
+      } else if (guiButton.id == BTN_ORDER_MISSING) {
+         this.orderMissing();
+         guiButton.enabled = false; // one click, one order; reopening the screen allows the next
       }
+   }
+
+   /** Item key to amount for every block that does not stand in the world yet. */
+   static java.util.Map<String, Integer> missingItems(net.minecraft.world.World world, SchematicWorld hologram, ISchematic schematic) {
+      java.util.Map<String, Integer> needed = new LinkedHashMap<>();
+      for (int y = 0; y < schematic.getHeight(); y++) {
+         for (int x = 0; x < schematic.getWidth(); x++) {
+            for (int z = 0; z < schematic.getLength(); z++) {
+               Block block = schematic.getBlock(x, y, z);
+               if (block == null || block == Blocks.air || ModTileCompat.isLiquidBlock(block)) {
+                  continue;
+               }
+               int meta = schematic.getBlockMetadata(x, y, z);
+               int placed = ModTileCompat.survivalMeta(block, meta);
+               int wx = hologram.position.x + x, wy = hologram.position.y + y, wz = hologram.position.z + z;
+               if (world.getBlock(wx, wy, wz) == block) {
+                  int standing = world.getBlockMetadata(wx, wy, wz);
+                  if (standing == meta || standing == placed) {
+                     continue;
+                  }
+               }
+               NBTTagCompound tag = ModTileCompat.captureAndSanitizeTileNbt(schematic.getTileEntity(x, y, z));
+               for (ItemStack stack : ModTileCompat.resolveItemStacks(block, placed, tag)) {
+                  if (stack != null && stack.getItem() != null) {
+                     needed.merge(com.ans.autobuilder.compat.ArchCraft.itemKey(stack), 1, (a, b) -> Math.min(PacketOrderMaterials.MAX_COUNT, a + b));
+                  }
+               }
+            }
+         }
+      }
+      return needed;
+   }
+
+   /** Sends what the blocks not yet standing in the world cost; the server subtracts the stock and starts the crafts. */
+   private void orderMissing() {
+      SchematicWorld hologram = ClientProxy.schematic;
+      ISchematic schematic = SchematicaHelper.getUnderlyingSchematic(hologram);
+      if (hologram == null || schematic == null || this.mc.thePlayer == null) {
+         return;
+      }
+      java.util.Map<String, Integer> needed = missingItems(this.mc.theWorld, hologram, schematic);
+      if (needed.isEmpty() || needed.size() > PacketOrderMaterials.MAX_KINDS) {
+         this.mc.thePlayer.addChatMessage(new ChatComponentText(needed.isEmpty()
+            ? "§a[ANS AutoBuilder]§f Схему вже побудовано: замовляти нічого."
+            : "§c[ANS AutoBuilder]§f Забагато видів предметів (" + needed.size() + ", можна " + PacketOrderMaterials.MAX_KINDS + "). Розділіть схему."));
+         return;
+      }
+      PacketHandler.INSTANCE.sendToServer(new PacketOrderMaterials(
+         GuiStyledControl.hasActiveKey(this.mc.thePlayer), GuiStyledControl.resolveActiveSecurityKey(this.mc.thePlayer), needed));
    }
 
    private void saveModifiedSchematic() {
@@ -245,7 +304,7 @@ public class GuiStyledMaterials extends GuiScreen {
          }
 
          this.currentNameText = text;
-         String text2 = text.toLowerCase().endsWith(".schematic") ? text : text + ".schematic";
+         String text2 = text.toLowerCase(java.util.Locale.ROOT).endsWith(".schematic") ? text : text + ".schematic";
          File file = ConfigurationHandler.schematicDirectory;
          if (file == null) {
             file = new File(this.mc.mcDataDir, "schematics");

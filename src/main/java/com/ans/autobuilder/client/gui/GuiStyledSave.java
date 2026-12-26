@@ -347,7 +347,7 @@ public class GuiStyledSave extends GuiScreenBase {
    }
 
    private static String stripKnownExt(String text) {
-      String text2 = text.toLowerCase();
+      String text2 = text.toLowerCase(java.util.Locale.ROOT);
       String[] textArray = new String[]{".schematic", ".litematic", ".schem", ".nbt", ".bp"};
 
       for (int index = 0; index < textArray.length; index++) {

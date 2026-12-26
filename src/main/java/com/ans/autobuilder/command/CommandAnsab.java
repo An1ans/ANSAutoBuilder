@@ -1,9 +1,12 @@
 package com.ans.autobuilder.command;
 
+import com.ans.autobuilder.builder.CraftOrder;
 import com.ans.autobuilder.builder.ServerAutoBuilder;
 import com.ans.autobuilder.network.PacketHandler;
 import com.ans.autobuilder.network.PacketHighlightBlock;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -12,6 +15,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChatComponentText;
 
 public class CommandAnsab extends CommandBase {
+   private static final Map<EntityPlayerMP, Long> LAST_CHECK = new WeakHashMap<>();
+
    public int compareTo(Object value) {
       return this.getCommandName().compareTo(((ICommand)value).getCommandName());
    }
@@ -21,7 +26,7 @@ public class CommandAnsab extends CommandBase {
    }
 
    public String getCommandUsage(ICommandSender sender) {
-      return "/ansab diagnose | pause | resume | status | <нік> stop | emergency lock | emergency unlock";
+      return "/ansab diagnose | pause | resume | check <x> <y> <z> | cancel | status | <нік> stop | emergency lock | emergency unlock";
    }
 
    public int getRequiredPermissionLevel() {
@@ -36,7 +41,7 @@ public class CommandAnsab extends CommandBase {
       if (texts.length == 0) {
          sender.addChatMessage(new ChatComponentText("§eВикористання: §f" + this.getCommandUsage(sender)));
       } else {
-         String lowerCase = texts[0].toLowerCase();
+         String lowerCase = texts[0].toLowerCase(java.util.Locale.ROOT);
          if ("highlight".equals(lowerCase) && texts.length >= 5) {
             if (sender instanceof EntityPlayerMP) {
                try {
@@ -55,6 +60,22 @@ public class CommandAnsab extends CommandBase {
                } catch (NumberFormatException ex) {
                }
             }
+         } else if ("check".equals(lowerCase) && texts.length == 4 && sender instanceof EntityPlayerMP) {
+            EntityPlayerMP player = (EntityPlayerMP)sender;
+            try {
+               int x = Integer.parseInt(texts[1]), y = Integer.parseInt(texts[2]), z = Integer.parseInt(texts[3]);
+               if (player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > 64.0 * 64.0) {
+                  sender.addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Підійдіть до мультиблока ближче ніж на 64 блоки."));
+               } else if (!LAST_CHECK.containsKey(player) || System.currentTimeMillis() - LAST_CHECK.get(player) >= 1000L) {
+                  // One check scans a whole multiblock, so a chat macro must not run it every tick.
+                  LAST_CHECK.put(player, System.currentTimeMillis());
+                  ServerAutoBuilder.sendLaunchReport(player, x, y, z);
+               }
+            } catch (NumberFormatException ex) {
+               sender.addChatMessage(new ChatComponentText("§e/ansab check <x> <y> <z>"));
+            }
+         } else if ("cancel".equals(lowerCase) && texts.length == 1 && sender instanceof EntityPlayerMP) {
+            CraftOrder.cancel((EntityPlayerMP)sender);
          } else if ("diagnose".equals(lowerCase) && sender instanceof EntityPlayerMP) {
             for (String text : ServerAutoBuilder.getPlayerDiagnostics((EntityPlayerMP)sender)) {
                sender.addChatMessage(new ChatComponentText(text));
@@ -101,10 +122,10 @@ public class CommandAnsab extends CommandBase {
       boolean isAdmin = sender.canCommandSenderUseCommand(2, "ansab");
       if (texts.length == 1) {
          if (!isAdmin) {
-            return getListOfStringsMatchingLastWord(texts, new String[]{"diagnose", "pause", "resume"});
+            return getListOfStringsMatchingLastWord(texts, new String[]{"diagnose", "pause", "resume", "check", "cancel"});
          }
          String[] allUsernames = MinecraftServer.getServer().getAllUsernames();
-         String[] texts2 = new String[]{"diagnose", "pause", "resume", "status", "emergency"};
+         String[] texts2 = new String[]{"diagnose", "pause", "resume", "check", "cancel", "status", "emergency"};
          String[] texts3 = new String[allUsernames.length + texts2.length];
          System.arraycopy(texts2, 0, texts3, 0, texts2.length);
          System.arraycopy(allUsernames, 0, texts3, texts2.length, allUsernames.length);

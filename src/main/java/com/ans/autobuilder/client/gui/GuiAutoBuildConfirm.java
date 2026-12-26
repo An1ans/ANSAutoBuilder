@@ -55,15 +55,12 @@ public class GuiAutoBuildConfirm extends GuiScreen {
    private String projectName;
    private DarkPurpleStyle.StyledButton btnOrder;
    private DarkPurpleStyle.StyledButton btnSchedule;
-   private DarkPurpleStyle.StyledButton btnOffline;
    private int scheduleMode = 0;
-   private boolean allowOffline = false;
    private static final int BTN_START = 1;
    private static final int BTN_ENQUEUE = 2;
    private static final int BTN_ORDER = 3;
    private static final int BTN_CANCEL = 4;
    private static final int BTN_SCHEDULE = 5;
-   private static final int BTN_OFFLINE = 6;
 
    public GuiAutoBuildConfirm(GuiScreen guiScreen, List<SchematicaHelper.BlockEntry> blockEntryList) {
       this(guiScreen, new SchematicaHelper.CollectResult(blockEntryList, 0, 0));
@@ -97,21 +94,10 @@ public class GuiAutoBuildConfirm extends GuiScreen {
       this.tfProjectName.setText(this.projectName);
       boolean flag = ClientStatusCache.hasDeluxeStatus && ModConfig.enableScheduler;
       this.btnSchedule = new DarkPurpleStyle.StyledButton(
-         5, this.panelX + 16, this.panelY + this.panelH - 80, (this.panelW - 36) / 2, 18, this.getScheduleLabel(), false
+         5, this.panelX + 16, this.panelY + this.panelH - 80, this.panelW - 32, 18, this.getScheduleLabel(), false
       );
       this.btnSchedule.enabled = flag;
-      this.btnOffline = new DarkPurpleStyle.StyledButton(
-         6,
-         this.panelX + 20 + (this.panelW - 36) / 2,
-         this.panelY + this.panelH - 80,
-         (this.panelW - 36) / 2,
-         18,
-         "Офлайн: " + (this.allowOffline ? "§aУВІМК." : "ВИМК."),
-         false
-      );
-      this.btnOffline.enabled = flag;
       this.buttonList.add(this.btnSchedule);
-      this.buttonList.add(this.btnOffline);
       this.btnOrder = new DarkPurpleStyle.StyledButton(
          3, this.panelX + 16, this.panelY + this.panelH - 58, this.panelW - 32, 20, "Порядок: " + this.buildOrder.displayName, false
       );
@@ -166,9 +152,6 @@ public class GuiAutoBuildConfirm extends GuiScreen {
       } else if (guiButton.id == 5) {
          this.scheduleMode = (this.scheduleMode + 1) % 3;
          this.btnSchedule.displayString = this.getScheduleLabel();
-      } else if (guiButton.id == 6) {
-         this.allowOffline = !this.allowOffline;
-         this.btnOffline.displayString = "Офлайн: " + (this.allowOffline ? "§aУВІМК." : "ВИМК.");
       } else if (guiButton.id == 3) {
          this.buildOrder = this.buildOrder.next();
          this.btnOrder.displayString = "Порядок: " + this.buildOrder.displayName;
@@ -238,7 +221,7 @@ public class GuiAutoBuildConfirm extends GuiScreen {
                text,
                flag,
                flag4 ? this.scheduleMode : 0,
-               flag4 && this.allowOffline,
+               false,
                buildBlockList);
          packet.seq = seq++;
          com.ans.autobuilder.client.ClientHooks.builtFrom.put(text, ClientProxy.schematic);

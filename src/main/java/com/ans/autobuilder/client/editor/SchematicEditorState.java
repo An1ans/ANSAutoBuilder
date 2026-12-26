@@ -217,7 +217,7 @@ public class SchematicEditorState {
       if (file != null && file.exists()) {
          try {
             ISchematic iSchematic = null;
-            if (file.getName().toLowerCase().endsWith(".schematic")) {
+            if (file.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".schematic")) {
                iSchematic = SchematicFormat.readFromFile(file);
             }
 
@@ -700,7 +700,7 @@ public class SchematicEditorState {
             String text2 = text != null && !text.trim().isEmpty() ? text.trim() : "merged_scene";
 
             for (MultiFormatSaver.Format format3 : MultiFormatSaver.Format.values()) {
-               if (text2.toLowerCase().endsWith(format3.ext)) {
+               if (text2.toLowerCase(java.util.Locale.ROOT).endsWith(format3.ext)) {
                   text2 = text2.substring(0, text2.length() - format3.ext.length());
                   break;
                }
@@ -950,7 +950,7 @@ public class SchematicEditorState {
          } else {
             Block block2 = Block.getBlockById(editCurrentBlockId);
             if (block2 != null) {
-               String text = block2.getClass().getName().toLowerCase();
+               String text = block2.getClass().getName().toLowerCase(java.util.Locale.ROOT);
                if (text.contains("stairs")) {
                   int value3 = editCurrentMeta & 3;
                   int value4 = editCurrentMeta & -4;

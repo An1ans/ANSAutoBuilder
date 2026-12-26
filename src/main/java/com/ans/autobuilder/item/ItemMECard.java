@@ -34,7 +34,7 @@ public class ItemMECard extends Item implements INetworkEncodable {
          return false;
       }
       TileEntity tileEntity = world2.getTileEntity(number, number2, number3);
-      if (tileEntity instanceof ILocatable && tileEntity.getClass().getSimpleName().toLowerCase().contains("security")) {
+      if (tileEntity instanceof ILocatable && tileEntity.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT).contains("security")) {
          if (!world2.isRemote && world2 instanceof WorldServer && entityPlayer instanceof EntityPlayerMP) {
             WorldServer ws = (WorldServer)world2;
             EntityPlayerMP mp = (EntityPlayerMP)entityPlayer;
@@ -104,10 +104,6 @@ public class ItemMECard extends Item implements INetworkEncodable {
 
    public static long getParsedKey(ItemStack itemStack5) {
       return Long.parseLong(itemStack5.getTagCompound().getString("encryptionKey"));
-   }
-
-   public String getItemStackDisplayName(ItemStack itemStack6) {
-      return "ME Карта Будівництва";
    }
 
    @SideOnly(Side.CLIENT)

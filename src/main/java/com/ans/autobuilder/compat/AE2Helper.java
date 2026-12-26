@@ -7,6 +7,7 @@ import appeng.api.features.ILocatable;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridHost;
 import appeng.api.networking.IGridNode;
+import appeng.api.networking.crafting.ICraftingCPU;
 import appeng.api.networking.crafting.ICraftingGrid;
 import appeng.api.networking.crafting.ICraftingJob;
 import appeng.api.networking.crafting.ICraftingLink;
@@ -163,6 +164,29 @@ public class AE2Helper {
             return false;
          }
       }
+   }
+
+   /** How many of this item the crafting processors still have to deliver as a final result; steps inside a bigger craft do not count. */
+   public static long craftingAmount(boolean flag, long value, ItemStack stack, int value2, AE2Helper.CachedMEHandle cachedMEHandle) {
+      if (stack == null || ensureConnected(flag, value, cachedMEHandle) != null || cachedMEHandle.craftingGrid == null) {
+         return 0L;
+      }
+      try {
+         return craftingAmount(cachedMEHandle.craftingGrid.getCpus(), getOrCreateRequest(stack, value2, cachedMEHandle, 1L));
+      } catch (Throwable ex) {
+         return 0L;
+      }
+   }
+
+   public static long craftingAmount(Iterable<ICraftingCPU> cpus, IAEItemStack wanted) {
+      long amount = 0L;
+      for (ICraftingCPU cpu : cpus) {
+         IAEItemStack output = cpu.isBusy() ? cpu.getFinalOutput() : null;
+         if (output != null && output.isSameType(wanted)) {
+            amount += output.getStackSize();
+         }
+      }
+      return amount;
    }
 
    public static Future<ICraftingJob> beginAutocraftJob(

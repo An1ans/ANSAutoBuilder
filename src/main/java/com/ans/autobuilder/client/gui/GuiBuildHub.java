@@ -41,7 +41,7 @@ public class GuiBuildHub extends GuiScreen {
       int listH = ph - 30 - 52;
       visibleRows = Math.max(2, listH / ROW_H);
       buttonList.clear();
-      row(ph - 46, new int[] {BuildHub.PAUSE, BuildHub.RESUME, BuildHub.STOP}, new String[] {"Пауза", "Поновити", "§cСтоп"});
+      row(ph - 46, new int[] {BuildHub.PAUSE, BuildHub.RESUME, BuildHub.STOP, 101}, new String[] {"Пауза", "Поновити", "§cСтоп", "Журнал"});
       row(ph - 24, new int[] {BuildHub.PAUSE_ALL, BuildHub.RESUME_ALL, BuildHub.STOP_ALL, 100},
             new String[] {"Пауза всім", "Поновити всім", "§cСтоп усім", "Назад"});
       send(BuildHub.REFRESH, "");
@@ -97,6 +97,10 @@ public class GuiBuildHub extends GuiScreen {
    protected void actionPerformed(GuiButton button) {
       if (button.id == 100) {
          mc.displayGuiScreen(parent);
+         return;
+      }
+      if (button.id == 101) {
+         mc.displayGuiScreen(new GuiJournal(this));
          return;
       }
       HubRow r = current(rows());

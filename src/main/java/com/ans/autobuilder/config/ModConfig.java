@@ -233,7 +233,7 @@ public class ModConfig {
       if (blacklistedBlocks != null) {
          for (String string : blacklistedBlocks) {
             if (string != null) {
-               String lowerCase = string.trim().toLowerCase();
+               String lowerCase = string.trim().toLowerCase(java.util.Locale.ROOT);
                if (!lowerCase.isEmpty()) {
                   BLACKLIST_SET.add(lowerCase);
                }
@@ -247,7 +247,7 @@ public class ModConfig {
          try {
             UniqueIdentifier uniqueIdentifierFor = GameRegistry.findUniqueIdentifierFor(block2);
             if (uniqueIdentifierFor != null) {
-               String lowerCase2 = (uniqueIdentifierFor.modId + ":" + uniqueIdentifierFor.name).toLowerCase();
+               String lowerCase2 = (uniqueIdentifierFor.modId + ":" + uniqueIdentifierFor.name).toLowerCase(java.util.Locale.ROOT);
                if (BLACKLIST_SET.contains(lowerCase2)) {
                   return true;
                }
@@ -263,7 +263,7 @@ public class ModConfig {
 
             String nameForObject = Block.blockRegistry.getNameForObject(block2);
             if (nameForObject != null) {
-               String lowerCase3 = nameForObject.toLowerCase();
+               String lowerCase3 = nameForObject.toLowerCase(java.util.Locale.ROOT);
                if (BLACKLIST_SET.contains(lowerCase3)) {
                   return true;
                }
@@ -291,7 +291,7 @@ public class ModConfig {
    }
 
    private static String normalizeSchemKey(String string5) {
-      return string5 == null ? "" : string5.trim().toLowerCase().replaceAll("[^a-z0-9._-]", "_");
+      return string5 == null ? "" : string5.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9._-]", "_");
    }
 
    public static void saveSchematicCoords(String string6, int number5, int number6, int number7) {

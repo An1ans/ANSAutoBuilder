@@ -27,14 +27,14 @@ public final class OfflinePresetLibrary {
 
    public static List<OfflinePresetLibrary.PresetInfo> getFiltered(String string51, String string52) {
       ArrayList arrayList4 = new ArrayList();
-      String string53 = string52 == null ? "" : string52.trim().toLowerCase();
+      String string53 = string52 == null ? "" : string52.trim().toLowerCase(java.util.Locale.ROOT);
 
       for (OfflinePresetLibrary.PresetInfo presetInfo2 : PRESETS) {
          boolean flag31 = "Всі".equals(string51) || presetInfo2.category.equals(string51);
          boolean flag32 = string53.isEmpty()
-            || presetInfo2.name.toLowerCase().contains(string53)
-            || presetInfo2.archetype.toLowerCase().contains(string53)
-            || presetInfo2.category.toLowerCase().contains(string53);
+            || presetInfo2.name.toLowerCase(java.util.Locale.ROOT).contains(string53)
+            || presetInfo2.archetype.toLowerCase(java.util.Locale.ROOT).contains(string53)
+            || presetInfo2.category.toLowerCase(java.util.Locale.ROOT).contains(string53);
          if (flag31 && flag32) {
             arrayList4.add(presetInfo2);
          }
@@ -429,7 +429,7 @@ public final class OfflinePresetLibrary {
    }
 
    public static StudioDocument generateByPrompt(String string51) {
-      String string52 = string51 == null ? "" : string51.toLowerCase();
+      String string52 = string51 == null ? "" : string51.toLowerCase(java.util.Locale.ROOT);
       if (!string52.contains("атб") && !string52.contains("atb") && !string52.contains("супермаркет")) {
          for (OfflinePresetLibrary.PresetInfo presetInfo2 : PRESETS) {
             if (string52.contains(presetInfo2.name.toLowerCase(Locale.ROOT))) {

@@ -39,7 +39,7 @@ public class MultiFormatLoader {
    private static final int AXIOM_MAGIC = 182827830;
 
    public static MultiFormatLoader.LoadResult load(File file) throws Exception {
-      String lowerCase = file.getName().toLowerCase();
+      String lowerCase = file.getName().toLowerCase(java.util.Locale.ROOT);
       if (lowerCase.endsWith(".schematic")) {
          ISchematic tryLoadSchematic162 = tryLoadSchematic16(file);
          if (tryLoadSchematic162 != null) {

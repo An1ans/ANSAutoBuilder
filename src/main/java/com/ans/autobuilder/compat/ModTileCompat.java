@@ -33,6 +33,7 @@ import net.minecraft.block.BlockReed;
 import net.minecraft.block.BlockSign;
 import net.minecraft.block.BlockSlab;
 import net.minecraft.block.BlockSnow;
+import net.minecraft.block.BlockStairs;
 import net.minecraft.block.BlockTorch;
 import net.minecraft.block.BlockTripWire;
 import net.minecraft.block.BlockTripWireHook;
@@ -47,10 +48,12 @@ import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
+import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.IFluidBlock;
 
 public class ModTileCompat {
@@ -268,7 +271,7 @@ public class ModTileCompat {
                   int value2 = value > 15 ? value : 305;
                   return Collections.singletonList(new ItemStack(item, 1, value2));
                }
-            } else if (isChiselBlock(block)) {
+            } else if (isChiselBlock(block) && !(block instanceof BlockStairs)) { // the meta of stairs is their facing
                if (item == null) {
                   return Collections.emptyList();
                } else {
@@ -331,13 +334,20 @@ public class ModTileCompat {
       return (block instanceof BlockDoor || block instanceof BlockBed) && (meta & 8) != 0;
    }
 
-   /** True when the paid half of this door or bed already stands in the world. */
-   public static boolean hasFirstHalf(World world, int x, int y, int z, Block block, int meta) {
+   /** Where the paid half of this door or bed belongs. */
+   public static ChunkCoordinates firstHalf(int x, int y, int z, Block block, int meta) {
       if (block instanceof BlockDoor) {
-         return world.getBlock(x, y - 1, z) == block && (world.getBlockMetadata(x, y - 1, z) & 8) == 0;
+         return new ChunkCoordinates(x, y - 1, z);
       }
       int[] head = BlockBed.field_149981_a[meta & 3];
-      return world.getBlock(x - head[0], y, z - head[1]) == block && world.getBlockMetadata(x - head[0], y, z - head[1]) == (meta & 3);
+      return new ChunkCoordinates(x - head[0], y, z - head[1]);
+   }
+
+   /** True when the paid half of this door or bed already stands in the world. */
+   public static boolean hasFirstHalf(World world, int x, int y, int z, Block block, int meta) {
+      ChunkCoordinates at = firstHalf(x, y, z, block, meta);
+      int found = world.getBlockMetadata(at.posX, at.posY, at.posZ);
+      return world.getBlock(at.posX, at.posY, at.posZ) == block && (block instanceof BlockDoor ? (found & 8) == 0 : found == (meta & 3));
    }
 
    /** Vanilla containers keep only their facing in the meta, so the schematic's value costs nothing extra. */
@@ -345,7 +355,38 @@ public class ModTileCompat {
       if (Arrays.<Block>asList(Blocks.furnace, Blocks.lit_furnace, Blocks.chest, Blocks.trapped_chest, Blocks.ender_chest,
             Blocks.hopper, Blocks.dispenser, Blocks.dropper).contains(world.getBlock(x, y, z))) {
          world.setBlockMetadataWithNotify(x, y, z, meta & 7, 2);
+      } else {
+         restoreModdedFacing(world, x, y, z, meta);
       }
+   }
+
+   /** Other mods' rotatable blocks get their meta back only when it does not change what the block costs. */
+   private static void restoreModdedFacing(World world, int x, int y, int z, int meta) {
+      Block block = world.getBlock(x, y, z);
+      int placed = world.getBlockMetadata(x, y, z);
+      if (placed == meta || isGregTechGroupBlock(block)) {
+         return;
+      }
+      try {
+         ForgeDirection[] rotations = block.getValidRotations(world, x, y, z);
+         if (rotations != null && rotations.length > 0 && samePrice(resolveItemStacks(block, meta, null), resolveItemStacks(block, placed, null))) {
+            world.setBlockMetadataWithNotify(x, y, z, meta, 2);
+         }
+      } catch (RuntimeException | LinkageError ex) {
+         // The block stays as its own item placed it.
+      }
+   }
+
+   private static boolean samePrice(List<ItemStack> a, List<ItemStack> b) {
+      if (a.size() != b.size()) {
+         return false;
+      }
+      for (int i = 0; i < a.size(); i++) {
+         if (!ItemStack.areItemStacksEqual(a.get(i), b.get(i))) {
+            return false;
+         }
+      }
+      return true;
    }
 
    /** Meta that survival may place: growth, stacked layers and contents are not paid for by one item. */
@@ -403,12 +444,12 @@ public class ModTileCompat {
       if (block == null) {
          return false;
       } else {
-         String lowerCase = block.getClass().getName().toLowerCase();
+         String lowerCase = block.getClass().getName().toLowerCase(java.util.Locale.ROOT);
          if (!lowerCase.contains("chisel") && !lowerCase.contains("carvable")) {
             try {
                UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(block);
                if (uniqueIdentifier != null && uniqueIdentifier.modId != null) {
-                  String text = uniqueIdentifier.modId.toLowerCase();
+                  String text = uniqueIdentifier.modId.toLowerCase(java.util.Locale.ROOT);
                   return "chisel".equals(text) || "chisel2".equals(text);
                }
             } catch (Throwable ex) {
@@ -857,7 +898,7 @@ public class ModTileCompat {
          } catch (Throwable ex) {
          }
       } else if (!name.startsWith("buildcraft.") && !name.startsWith("logisticspipes.")) {
-         if (!name.toLowerCase().contains("chisel") && !name.toLowerCase().contains("carvable")) {
+         if (!name.toLowerCase(java.util.Locale.ROOT).contains("chisel") && !name.toLowerCase(java.util.Locale.ROOT).contains("carvable")) {
             if (name.startsWith("codechicken.multipart.")) {
                invokeNoArg(tile, findMethod(type, "onChunkLoad", METHOD_ON_CHUNK_LOAD));
 

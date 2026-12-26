@@ -52,7 +52,7 @@ public class GuiEditorAddSchematic extends GuiScreen {
             Arrays.sort((Object[])fileArray);
 
             for (int index = 0; index < fileArray.length; index++) {
-               String text = fileArray[index].getName().toLowerCase();
+               String text = fileArray[index].getName().toLowerCase(java.util.Locale.ROOT);
                if (fileArray[index].isFile()
                   && (text.endsWith(".schematic") || text.endsWith(".litematic") || text.endsWith(".schem") || text.endsWith(".nbt") || text.endsWith(".bp"))) {
                   this.allFiles.add(fileArray[index]);
@@ -64,11 +64,11 @@ public class GuiEditorAddSchematic extends GuiScreen {
 
    private void rebuildFiltered() {
       this.filtered.clear();
-      String text = this.searchText == null ? "" : this.searchText.trim().toLowerCase();
+      String text = this.searchText == null ? "" : this.searchText.trim().toLowerCase(java.util.Locale.ROOT);
 
       for (int index = 0; index < this.allFiles.size(); index++) {
          File file = this.allFiles.get(index);
-         if (text.isEmpty() || file.getName().toLowerCase().contains(text)) {
+         if (text.isEmpty() || file.getName().toLowerCase(java.util.Locale.ROOT).contains(text)) {
             this.filtered.add(file);
          }
       }

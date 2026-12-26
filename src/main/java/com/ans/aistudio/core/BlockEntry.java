@@ -78,7 +78,7 @@ public class BlockEntry {
       if (this.isAir()) {
          return true;
       } else {
-         String string65 = this.registryName.toLowerCase();
+         String string65 = this.registryName.toLowerCase(java.util.Locale.ROOT);
          return string65.contains("glass") || string65.contains("ice") || string65.contains("leaves") || !this.block.isOpaqueCube();
       }
    }
@@ -217,7 +217,7 @@ public class BlockEntry {
    }
 
    private static Block resolveAlias(String string65) {
-      String string66 = string65.toLowerCase();
+      String string66 = string65.toLowerCase(java.util.Locale.ROOT);
       if (string66.contains("concrete")) {
          return Blocks.stained_hardened_clay;
       } else if (string66.contains("steel") || string66.contains("casing")) {

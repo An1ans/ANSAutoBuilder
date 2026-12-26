@@ -718,7 +718,7 @@ public class GuiStyledControl extends GuiScreenBase {
       DarkPurpleStyle.section("Показ", value15 + 6, 26, 122);
       DarkPurpleStyle.section("Положення", value15 + 6, 108, 122);
       DarkPurpleStyle.section("Робота", value15 + 6, 190, 122);
-      String text6 = "ANS AutoBuilder 1.9.1 BETA";
+      String text6 = "ANS AutoBuilder 1.10.2 BETA";
       String text7 = DarkPurpleStyle.frameMetrics();
       if (!text7.isEmpty()) {
          text6 += "  /  " + text7;
@@ -742,7 +742,7 @@ public class GuiStyledControl extends GuiScreenBase {
          int value18 = (this.logicalW - min2) / 2;
          int value19 = (this.logicalH - min3) / 2;
          DarkPurpleStyle.drawOrnatePanel(value18, value19, min2, min3);
-         this.drawCenteredString(this.fontRendererObj, "§lANS AutoBuilder 1.9.1 BETA", value18 + min2 / 2, value19 + 14, -1);
+         this.drawCenteredString(this.fontRendererObj, "§lANS AutoBuilder 1.10.2 BETA", value18 + min2 / 2, value19 + 14, -1);
          this.drawCenteredString(this.fontRendererObj, "§fЯкщо знайшли баг або маєте ідеї щодо покращення —", value18 + min2 / 2, value19 + 34, DarkPurpleStyle.TEXT_PRIMARY);
          this.drawCenteredString(this.fontRendererObj, "§fпишіть на форум у нашому Discord:", value18 + min2 / 2, value19 + 48, DarkPurpleStyle.TEXT_PRIMARY);
          String text8 = "§9§nhttps://discord.gg/wgqgTbTrT";
@@ -912,7 +912,7 @@ public class GuiStyledControl extends GuiScreenBase {
          if (this.mc.thePlayer != null) {
             this.mc
                .thePlayer
-               .addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Знайдіть §dME Карта Будівництва§f у NEI та натисніть §aA§f для закладки."));
+               .addChatMessage(new ChatComponentText("§e[ANS AutoBuilder]§f Знайдіть §d" + new ItemStack(com.ans.autobuilder.ANSAutoBuilderMod.meBuilderCard).getDisplayName() + "§f у NEI та натисніть §aA§f для закладки."));
          }
       }
    }

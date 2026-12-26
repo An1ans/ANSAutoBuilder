@@ -74,7 +74,7 @@ public class GuiDownloadsImport extends GuiScreen {
             if (fileArray != null) {
                for (File file4 : fileArray) {
                   if (file4.isFile()) {
-                     String text3 = file4.getName().toLowerCase();
+                     String text3 = file4.getName().toLowerCase(java.util.Locale.ROOT);
                      if (text3.endsWith(".schematic")
                         || text3.endsWith(".schem")
                         || text3.endsWith(".litematic")
@@ -316,7 +316,7 @@ public class GuiDownloadsImport extends GuiScreen {
          this.timestamp = value;
          this.dateStr = text2;
          this.alreadyExists = flag;
-         String text3 = this.name.toLowerCase();
+         String text3 = this.name.toLowerCase(java.util.Locale.ROOT);
          if (text3.endsWith(".schematic")) {
             this.badge = "§a[SCHEMATIC]";
             this.nameColor = "§a";
