@@ -48,7 +48,7 @@ public class CommandStudio extends CommandBase {
             }
          });
       } else {
-         String lowerCase = textArray[0].toLowerCase();
+         String lowerCase = textArray[0].toLowerCase(java.util.Locale.ROOT);
          if ("builder".equals(lowerCase)) {
             var3.func_152344_a(new Runnable() {
                @Override

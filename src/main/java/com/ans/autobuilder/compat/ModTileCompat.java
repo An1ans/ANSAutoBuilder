@@ -444,12 +444,12 @@ public class ModTileCompat {
       if (block == null) {
          return false;
       } else {
-         String lowerCase = block.getClass().getName().toLowerCase();
+         String lowerCase = block.getClass().getName().toLowerCase(java.util.Locale.ROOT);
          if (!lowerCase.contains("chisel") && !lowerCase.contains("carvable")) {
             try {
                UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(block);
                if (uniqueIdentifier != null && uniqueIdentifier.modId != null) {
-                  String text = uniqueIdentifier.modId.toLowerCase();
+                  String text = uniqueIdentifier.modId.toLowerCase(java.util.Locale.ROOT);
                   return "chisel".equals(text) || "chisel2".equals(text);
                }
             } catch (Throwable ex) {
@@ -898,7 +898,7 @@ public class ModTileCompat {
          } catch (Throwable ex) {
          }
       } else if (!name.startsWith("buildcraft.") && !name.startsWith("logisticspipes.")) {
-         if (!name.toLowerCase().contains("chisel") && !name.toLowerCase().contains("carvable")) {
+         if (!name.toLowerCase(java.util.Locale.ROOT).contains("chisel") && !name.toLowerCase(java.util.Locale.ROOT).contains("carvable")) {
             if (name.startsWith("codechicken.multipart.")) {
                invokeNoArg(tile, findMethod(type, "onChunkLoad", METHOD_ON_CHUNK_LOAD));
 

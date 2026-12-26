@@ -30,6 +30,7 @@ public class GuiJournal extends GuiScreen {
    private final String[] texts = {"", "", "", "32"};
    private int px, py, pw, ph, listY, visibleRows, scroll, page;
    private String error = "";
+   private long askedMs;
    private PacketJournalPage shown;
 
    public GuiJournal(GuiScreen parent) {
@@ -82,6 +83,8 @@ public class GuiJournal extends GuiScreen {
          int radius = anywhere ? -1 : Math.max(0, Integer.parseInt(texts[3].trim()));
          PacketHandler.INSTANCE.sendToServer(new PacketJournalRequest(texts[0].trim(), anywhere ? 0 : Integer.parseInt(x),
             anywhere ? 0 : Integer.parseInt(z), Math.min(radius, 30000000), toPage));
+         PacketJournalPage.last = null;
+         askedMs = System.currentTimeMillis();
          page = toPage;
          scroll = 0;
       } catch (NumberFormatException ex) {
@@ -189,7 +192,7 @@ public class GuiJournal extends GuiScreen {
       }
       List<BuildJournal.Entry> rows = rows();
       if (!error.isEmpty() || shown == null || rows.isEmpty()) {
-         drawCenteredString(fontRendererObj, !error.isEmpty() ? error : shown == null ? "§7Завантаження…" : "§7Нічого не знайдено", px + pw / 2, listY + 12, -1);
+         drawCenteredString(fontRendererObj, !error.isEmpty() ? error : shown == null ? System.currentTimeMillis() - askedMs < 5000L ? "§7Завантаження…" : "§cСервер не відповів. Журнал бачить лише адміністратор (OP)." : "§7Нічого не знайдено", px + pw / 2, listY + 12, -1);
       } else {
          for (int i = 0; i < visibleRows && scroll + i < rows.size(); i++) {
             BuildJournal.Entry e = rows.get(scroll + i);

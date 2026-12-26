@@ -110,6 +110,9 @@ public final class BuildJournal {
 
    public static void add(Entry e) {
       ENTRIES.add(e);
+      if (ENTRIES.size() > MAX) {
+         ENTRIES.remove(0);
+      }
       if (file != null) {
          try {
             // The leading line break closes a line cut off by a crash; empty lines are skipped on load.

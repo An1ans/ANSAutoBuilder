@@ -267,7 +267,7 @@ public class GuiStyledMaterials extends GuiScreen {
                NBTTagCompound tag = ModTileCompat.captureAndSanitizeTileNbt(schematic.getTileEntity(x, y, z));
                for (ItemStack stack : ModTileCompat.resolveItemStacks(block, placed, tag)) {
                   if (stack != null && stack.getItem() != null) {
-                     needed.merge(com.ans.autobuilder.compat.ArchCraft.itemKey(stack), 1, Integer::sum);
+                     needed.merge(com.ans.autobuilder.compat.ArchCraft.itemKey(stack), 1, (a, b) -> Math.min(PacketOrderMaterials.MAX_COUNT, a + b));
                   }
                }
             }
@@ -304,7 +304,7 @@ public class GuiStyledMaterials extends GuiScreen {
          }
 
          this.currentNameText = text;
-         String text2 = text.toLowerCase().endsWith(".schematic") ? text : text + ".schematic";
+         String text2 = text.toLowerCase(java.util.Locale.ROOT).endsWith(".schematic") ? text : text + ".schematic";
          File file = ConfigurationHandler.schematicDirectory;
          if (file == null) {
             file = new File(this.mc.mcDataDir, "schematics");

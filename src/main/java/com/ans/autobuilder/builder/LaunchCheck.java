@@ -8,7 +8,6 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
@@ -17,8 +16,11 @@ import net.minecraft.world.World;
 final class LaunchCheck {
    private static final String[] TIERS = {"ULV", "LV", "MV", "HV", "EV", "IV", "LuV", "ZPM", "UV", "UHV", "UEV", "UIV", "UMV", "UXV", "MAX"};
 
-   /** GregTech stops at the first of these, before it has seen the hatches. */
-   private static final List<String> UNFINISHED = Arrays.asList("POSITIONED_ERROR", "WRONG_BLOCK", "BLOCK_NOT_LOADED", "SIMPLE_STRUCTURE_ERROR", "UNKNOWN_STRUCTURE_ERROR");
+   /** Any other error means GregTech stopped before it had seen the hatches. */
+   private static boolean aboutHatches(StructureError error) {
+      String id = error.getId().name();
+      return id.contains("HATCH") || id.contains("MISSING_") || id.contains("MAINTENANCE") || id.contains("MUFFLER") || id.equals("TRANSLATABLE_ERROR");
+   }
 
    private LaunchCheck() {
    }
@@ -56,7 +58,8 @@ final class LaunchCheck {
       List<String> out = new ArrayList<>();
       out.add("§b[ANS AutoBuilder]§f Запуск «§e" + machine.getLocalName() + "§f» (" + x + ", " + y + ", " + z + "):");
       boolean unfinished = false;
-      if (machine.checkStructure(true, base)) {
+      boolean complete = machine.checkStructure(true, base);
+      if (complete) {
          out.add("§a ✔ Структуру зібрано");
       } else {
          // GregTech keeps its error list private, so the same check is run once more into our own.
@@ -68,13 +71,13 @@ final class LaunchCheck {
             out.add("§c   • §f" + errors.get(i).getDisplayString().replaceAll("\\s*\\n\\s*", " "));
          }
          for (StructureError error : errors) {
-            unfinished |= UNFINISHED.contains(error.getId().name());
+            unfinished |= !aboutHatches(error);
          }
          if (errors.size() > 8) {
             out.add("§7   … ще " + (errors.size() - 8));
          }
       }
-      recipes(machine, unfinished, out);
+      recipes(machine, complete, unfinished, out);
       if (machine.getDefaultHasMaintenanceChecks() && !MTEMultiBlockBase.disableMaintenance && machine.getRepairStatus() < machine.getIdealStatus()) {
          StringBuilder tools = new StringBuilder();
          tool(tools, machine.mWrench, "ключ");
@@ -94,7 +97,7 @@ final class LaunchCheck {
       }
    }
 
-   private static void recipes(MTEMultiBlockBase machine, boolean unfinished, List<String> out) {
+   private static void recipes(MTEMultiBlockBase machine, boolean complete, boolean unfinished, List<String> out) {
       RecipeMap<?> map = machine.getRecipeMap();
       if (map == null) {
          return;
@@ -121,6 +124,12 @@ final class LaunchCheck {
       }
       if (unfinished) {
          out.add("§e • §fЛюки перевіряться, коли корпус буде повний.");
+         return;
+      }
+      if (complete && machine.getExoticAndNormalEnergyHatchList().isEmpty() && machine.mInputBusses.isEmpty() && machine.mInputHatches.isEmpty()
+         && machine.mOutputBusses.isEmpty() && machine.mOutputHatches.isEmpty() && machine.mDualInputHatches.isEmpty()) {
+         // Modules of a bigger machine are fed through it and have no hatches of their own.
+         out.add("§e • §fЛюків немає, і GregTech їх тут не вимагає.");
          return;
       }
       if (high > 0 && !steam) {

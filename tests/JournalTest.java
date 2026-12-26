@@ -66,6 +66,7 @@ public class JournalTest {
       }
 
       for (int i = 0; i < BuildJournal.MAX + 5; i++) BuildJournal.add(entry("P" + i, 0, 0, 0));
+      check(count("", 0, 0, 0, -1) == BuildJournal.MAX, "limit holds without a restart");
       BuildJournal.load(dir);
       check(count("", 0, 0, 0, -1) == BuildJournal.MAX, "old records dropped");
       BuildJournal.load(dir);

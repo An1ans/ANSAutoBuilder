@@ -118,7 +118,7 @@ public class CablePipeTierManager {
       try {
          UniqueIdentifier uniqueIdentifier = GameRegistry.findUniqueIdentifierFor(block2);
          if (uniqueIdentifier != null) {
-            text = (uniqueIdentifier.modId + ":" + uniqueIdentifier.name).toLowerCase();
+            text = (uniqueIdentifier.modId + ":" + uniqueIdentifier.name).toLowerCase(java.util.Locale.ROOT);
          }
       } catch (Throwable throwable) {
       }
@@ -204,7 +204,7 @@ public class CablePipeTierManager {
 
       String text10 = value2 >= 0 ? resolveGtDisplayName(block2, value2, value) : resolveDisplayName(block2, value);
       String text11 = value2 >= 0 ? "gt:" + value2 : "blk:" + idFromBlock + ":" + value + ":-1";
-      String text12 = (text10 + " " + text).toLowerCase();
+      String text12 = (text10 + " " + text).toLowerCase(java.util.Locale.ROOT);
       boolean contains2 = TRACKED_CUSTOM_KEYS.contains(text11);
       if (contains2
          || text12.contains("cable")

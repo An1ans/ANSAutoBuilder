@@ -5,6 +5,7 @@ import appeng.api.networking.crafting.ICraftingCPU;
 import appeng.api.networking.crafting.ICraftingJob;
 import com.ans.autobuilder.compat.AE2Helper;
 import com.ans.autobuilder.compat.ArchCraft;
+import cpw.mods.fml.common.FMLLog;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -61,6 +62,10 @@ public final class CraftOrder {
          hasKey = ServerAutoBuilder.hasPersistedMeKey(player);
          key = hasKey ? ServerAutoBuilder.getPersistedMeKey(player) : 0L;
       }
+      if (ServerAutoBuilder.isEmergencyLocked()) {
+         say(player, "§cАварійний стоп: замовлення зараз вимкнено.");
+         return;
+      }
       CraftOrder order = new CraftOrder(key);
       String error = AE2Helper.ensureConnected(hasKey, key, order.me);
       if (error == null && !AE2Helper.canAccess(true, key, player, order.me, SecurityPermissions.CRAFT)) {
@@ -78,27 +83,12 @@ public final class CraftOrder {
          old.plan.cancel(true);
       }
       for (Map.Entry<String, Integer> e : needed.entrySet()) {
-         ItemStack stack = ArchCraft.fromItemKey(e.getKey());
-         if (stack == null) {
-            continue;
-         }
-         long missing = e.getValue() - AE2Helper.getAvailableInMESafe(true, key, player, stack, id(stack), order.me);
-         for (ItemStack have : player.inventory.mainInventory) {
-            if (ServerAutoBuilder.sameItem(have, stack)) {
-               missing -= have.stackSize;
-            }
-         }
-         if (missing <= 0) {
-            continue;
-         }
-         String name = stack.getDisplayName() + " §7x" + missing + "§f";
-         if (AE2Helper.isRequesting(true, key, stack, id(stack), order.me)) {
-            order.running.add(name);
-         } else if (!AE2Helper.isCraftableInME(true, key, stack, id(stack), order.me)) {
-            order.noPattern.add(name);
-         } else {
-            order.queue.add(stack);
-            order.amounts.add((int)missing);
+         try {
+            order.add(player, e.getKey(), e.getValue());
+         } catch (RuntimeException | LinkageError ex) {
+            // Items of other mods may fail on an unusual damage value; the rest of the list is still ordered.
+            FMLLog.warning("[ANS] Cannot order item %s: %s", e.getKey(), ex);
+            order.noPattern.add(e.getKey() + " §7x" + e.getValue() + "§f");
          }
       }
       if (order.queue.isEmpty()) {
@@ -107,6 +97,50 @@ public final class CraftOrder {
          say(player, "Замовляю в AE2 видів предметів: §e" + order.queue.size() + "§f. Підсумок буде в чаті.");
          ORDERS.put(player.getUniqueID(), order);
       }
+   }
+
+   private void add(EntityPlayerMP player, String itemKey, int needed) {
+      ItemStack stack = ArchCraft.fromItemKey(itemKey);
+      if (stack == null) {
+         return;
+      }
+      long missing = needed - AE2Helper.getAvailableInMESafe(true, this.key, player, stack, id(stack), this.me);
+      for (ItemStack have : player.inventory.mainInventory) {
+         if (ServerAutoBuilder.sameItem(have, stack)) {
+            missing -= have.stackSize;
+         }
+      }
+      if (missing <= 0) {
+         return;
+      }
+      long crafting = Math.min(missing, AE2Helper.craftingAmount(true, this.key, stack, id(stack), this.me));
+      if (crafting > 0) {
+         this.running.add(stack.getDisplayName() + " §7x" + crafting + "§f");
+         missing -= crafting;
+         if (missing == 0) {
+            return;
+         }
+      }
+      String name = stack.getDisplayName() + " §7x" + missing + "§f";
+      if (!AE2Helper.isCraftableInME(true, this.key, stack, id(stack), this.me)) {
+         this.noPattern.add(name);
+      } else {
+         this.queue.add(stack);
+         this.amounts.add((int)missing);
+      }
+   }
+
+   /** Crafts AE2 has already accepted stay in the network. */
+   public static void cancel(EntityPlayerMP player) {
+      CraftOrder order = ORDERS.remove(player.getUniqueID());
+      if (order == null) {
+         say(player, "Немає замовлення, яке можна скасувати.");
+         return;
+      }
+      if (order.plan != null) {
+         order.plan.cancel(true);
+      }
+      say(player, "Замовлення скасовано. Не замовлено видів предметів: §e" + order.queue.size() + "§f. Те, що AE2 уже крафтить, зупиняйте в терміналі AE2.");
    }
 
    static void tick(List<EntityPlayerMP> players) {
@@ -124,9 +158,18 @@ public final class CraftOrder {
                order.plan.cancel(true);
             }
             it.remove();
-         } else if (order.step(player)) {
-            it.remove();
-            order.finish(player);
+         } else {
+            try {
+               if (order.step(player)) {
+                  it.remove();
+                  order.finish(player);
+               }
+            } catch (RuntimeException | LinkageError ex) {
+               // An error of another mod here would take the whole server down.
+               it.remove();
+               FMLLog.warning("[ANS] Craft order failed: %s", ex);
+               say(player, "§cЗамовлення перервано через помилку. Подробиці в журналі сервера.");
+            }
          }
       }
    }
@@ -186,7 +229,8 @@ public final class CraftOrder {
          return false;
       }
       // Older AE2 returns no link for an accepted job, so the network itself is asked.
-      if (AE2Helper.submitAutocraftJob(this.me, player, job) != null || AE2Helper.isRequesting(true, this.key, stack, id(stack), this.me)) {
+      long before = AE2Helper.craftingAmount(true, this.key, stack, id(stack), this.me);
+      if (AE2Helper.submitAutocraftJob(this.me, player, job) != null || AE2Helper.craftingAmount(true, this.key, stack, id(stack), this.me) > before) {
          this.next(this.ordered, stack, amount);
          return false;
       }
@@ -210,7 +254,7 @@ public final class CraftOrder {
       this.waitUntil = now + 1000L;
       if (!this.waitSaid) {
          this.waitSaid = true;
-         say(player, "Процесори AE2 зайняті: решту замовлю, щойно звільняться. Не виходьте з гри.");
+         say(player, "Процесори AE2 зайняті: решту замовлю, щойно звільняться. Не виходьте з гри. Скасувати: §e/ansab cancel");
       }
    }
 

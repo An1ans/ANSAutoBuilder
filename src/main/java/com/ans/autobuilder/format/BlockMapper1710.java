@@ -18,7 +18,7 @@ public class BlockMapper1710 {
       if (string2 != null && !string2.isEmpty()) {
          int indexOf2 = string2.indexOf(91);
          String trim2 = (indexOf2 >= 0 ? string2.substring(0, indexOf2) : string2).trim();
-         String lowerCase = trim2.toLowerCase();
+         String lowerCase = trim2.toLowerCase(java.util.Locale.ROOT);
          int number2 = 0;
          if (indexOf2 >= 0) {
             int indexOf3 = string2.indexOf(93, indexOf2);

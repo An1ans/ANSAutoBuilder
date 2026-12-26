@@ -101,7 +101,7 @@ public class MultiblockHighlighter {
          } catch (Throwable throwable) {
          }
 
-         String text2 = text.toLowerCase();
+         String text2 = text.toLowerCase(java.util.Locale.ROOT);
          if (text2.contains("gt.blockmachines")) {
             TileEntity tileEntity = null;
 
@@ -123,7 +123,7 @@ public class MultiblockHighlighter {
                   Object[] mtesArray = getMtes();
                   if (mtesArray != null && short2 < mtesArray.length && mtesArray[short2] != null) {
                      Class class2 = mtesArray[short2].getClass();
-                     String text3 = class2.getSimpleName().toLowerCase();
+                     String text3 = class2.getSimpleName().toLowerCase(java.util.Locale.ROOT);
                      if (text3.contains("catalyst")) {
                         return MultiblockHighlighter.Role.CATALYST;
                      }
@@ -299,7 +299,7 @@ public class MultiblockHighlighter {
                            }
 
                            if (text != null) {
-                              String text2 = text.toLowerCase();
+                              String text2 = text.toLowerCase(java.util.Locale.ROOT);
                               if (text2.contains("casing")) {
                                  boolean airBlock = index6 == 0
                                     || index6 == width - 1

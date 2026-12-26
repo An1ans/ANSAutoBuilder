@@ -837,6 +837,7 @@ public class ServerAutoBuilder {
       dirty = true;
       int index = 0;
       if (locked) {
+         CraftOrder.clear();
          for (ServerAutoBuilder.BuildJob buildJob : ACTIVE_JOBS.values()) {
             buildJob.paused = true;
             buildJob.waitReason = "Аварійний стоп";
@@ -1815,13 +1816,15 @@ public class ServerAutoBuilder {
    ) {
       Integer value2 = buildJob.remainingByType.get(demandKey(buildBlock));
       int value3 = value > 1 ? 1 : Math.max(1, value2 == null ? 1 : value2);
+      long crafting = text == null && buildJob.activeCraftLink == null
+         ? AE2Helper.craftingAmount(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle) : 0L;
       if (text == null
          && buildJob.activeCraftLink == null
-         && !AE2Helper.isRequesting(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle)
+         && crafting < value3
          && !buildJob.outstandingCrafts.pending(craftWaitItemKey, System.currentTimeMillis())
          && AE2Helper.canAccess(buildJob.hasMeKey, buildJob.meSecurityKey, player, buildJob.meHandle, SecurityPermissions.CRAFT)
          && AE2Helper.isCraftableInME(buildJob.hasMeKey, buildJob.meSecurityKey, stack, craftWaitItemKey, buildJob.meHandle)) {
-         int value4 = Math.min(64, value3);
+         int value4 = (int)Math.min(64L, value3 - crafting);
          Future pendingCraftFuture = AE2Helper.beginAutocraftJob(buildJob.hasMeKey, buildJob.meSecurityKey, world, player, stack, craftWaitItemKey, value4, buildJob.meHandle);
          if (pendingCraftFuture != null) {
             buildJob.pendingCraftFuture = pendingCraftFuture;

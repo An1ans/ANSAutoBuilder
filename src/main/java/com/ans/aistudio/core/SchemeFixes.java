@@ -58,7 +58,7 @@ public final class SchemeFixes {
          if (b.isOpaqueCube()) f |= SchemeDoctor.FULL | SchemeDoctor.CUBE | SchemeDoctor.opacity(15);
          else {
             if (material != Material.leaves && material.isSolid()
-               && (b.getRenderType() == 0 && b.renderAsNormalBlock() || entry.registryName.toLowerCase().contains("glass") && b.getRenderType() != 18)) f |= SchemeDoctor.CUBE;
+               && (b.getRenderType() == 0 && b.renderAsNormalBlock() || entry.registryName.toLowerCase(java.util.Locale.ROOT).contains("glass") && b.getRenderType() != 18)) f |= SchemeDoctor.CUBE;
             f |= SchemeDoctor.opacity(b.getLightOpacity());
          }
          f |= SchemeDoctor.light(b.getLightValue());
