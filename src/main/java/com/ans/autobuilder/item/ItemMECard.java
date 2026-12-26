@@ -106,10 +106,6 @@ public class ItemMECard extends Item implements INetworkEncodable {
       return Long.parseLong(itemStack5.getTagCompound().getString("encryptionKey"));
    }
 
-   public String getItemStackDisplayName(ItemStack itemStack6) {
-      return "ME Карта Будівництва";
-   }
-
    @SideOnly(Side.CLIENT)
    public void addInformation(ItemStack itemStack7, EntityPlayer entityPlayer2, List list2, boolean flag) {
       if (isLinked(itemStack7)) {

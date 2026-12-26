@@ -243,11 +243,17 @@ public class MultiblockHighlighter {
    private static void rebuildIfNeeded(SchematicWorld schematicWorld) {
       if (schematicWorld == null) {
          invalidate();
-      } else if (schematicWorld != lastSchematic || schematicWorld.position.x != lastOriginX || schematicWorld.position.y != lastOriginY || schematicWorld.position.z != lastOriginZ) {
-         lastSchematic = schematicWorld;
+         return;
+      }
+      if (schematicWorld.position.x != lastOriginX || schematicWorld.position.y != lastOriginY || schematicWorld.position.z != lastOriginZ) {
          lastOriginX = schematicWorld.position.x;
          lastOriginY = schematicWorld.position.y;
          lastOriginZ = schematicWorld.position.z;
+         // Markers are relative to the schematic: a move only needs a new look at what is already placed.
+         lastTickCheck = -999;
+      }
+      if (schematicWorld != lastSchematic) {
+         lastSchematic = schematicWorld;
          markers.clear();
          totalCounts.clear();
          missingCounts.clear();
